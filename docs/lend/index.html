@@ -1,62 +1,74 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
-<head><script>/*cs-force*/(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: light)'),L={'colmeia-clara':1,papel:1};function t(){var s=r.getAttribute('data-site-theme');if(s)return L[s]?'light':'dark';var a=r.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return q.matches?'light':'dark'}function p(){var c='only '+t(),m=document.querySelectorAll('meta[name=color-scheme]'),i;if(r.style.colorScheme!==c)r.style.colorScheme=c;if(!m.length&&document.head){var n=document.createElement('meta');n.name='color-scheme';document.head.appendChild(n);m=[n]}for(i=0;i<m.length;i++)if(m[i].content!==c)m[i].content=c}var z=document.createElement('style');z.textContent=':root[data-theme=light],:root.light{color-scheme:only light!important}:root[data-theme=dark],:root.dark{color-scheme:only dark!important}:root[data-site-theme=colmeia-clara],:root[data-site-theme=papel]{color-scheme:only light!important}';(document.head||r).appendChild(z);p();new MutationObserver(p).observe(r,{attributes:true,attributeFilter:['data-theme','data-site-theme','style']});if(q.addEventListener)q.addEventListener('change',p);document.addEventListener('DOMContentLoaded',p)})();</script>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<script>(function(){var r=document.documentElement,C={mel:"#0B0A09","alto-contraste":"#000000","colmeia-clara":"#F6F1E7",floresta:"#0C120E","meia-noite":"#0A0D14",neon:"#07060D",papel:"#EFE6D2",pixel:"#1B1B2F"},t=null;try{t=localStorage.getItem("hivedesk.site.theme")}catch(e){}if(!t||!C[t])t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"colmeia-clara":"mel";if(t!=="mel")r.setAttribute("data-site-theme",t);function m(){var v=C[r.getAttribute("data-site-theme")||"mel"],e=document.querySelector('meta[name="theme-color"]');if(e&&v)e.setAttribute("content",v)}document.addEventListener("DOMContentLoaded",m);new MutationObserver(m).observe(r,{attributes:true,attributeFilter:["data-site-theme"]})})();</script>
-<title>A friend is lending you their PC: hivedesk</title>
-<meta name="description" content="Six words to pair your hivedesk with a friend's PC. The words stay in this page; nothing is sent anywhere.">
+<meta name="color-scheme" content="light dark">
+<script>/*theme*/(function(){var r=document.documentElement,q=matchMedia("(prefers-color-scheme: dark)"),s=null;try{s=localStorage.getItem("hivedesk.site.theme")}catch(e){}if(s==="colmeia-clara"||s==="papel")s="light";else if(s&&s!=="light"&&s!=="dark")s="dark";function a(t){r.setAttribute("data-theme",t);r.style.colorScheme="only "+t;var m=document.querySelectorAll("meta[name=color-scheme]"),k=document.querySelector("meta[name=theme-color]"),i;for(i=0;i<m.length;i++)m[i].content="only "+t;if(k)k.content=t==="dark"?"#0b110f":"#f6eedb"}a(s||(q.matches?"dark":"light"));document.addEventListener("DOMContentLoaded",function(){a(r.getAttribute("data-theme"))});if(!s&&q.addEventListener)q.addEventListener("change",function(e){try{if(localStorage.getItem("hivedesk.site.theme"))return}catch(x){}a(e.matches?"dark":"light")})})();</script>
+<title>A friend shared six words with you: hivedesk</title>
+<meta name="description" content="Six words to pair your hivedesk with a friend's. The words stay in this page; nothing is sent anywhere.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0A0908">
+<meta name="theme-color" content="#f6eedb">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&amp;family=Red+Hat+Mono:wght@400..700&amp;family=Unbounded:wght@500..800&amp;display=swap">
 <link rel="stylesheet" href="../assets/monsoon.css">
-<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="../assets/arcology.css">
 <script src="https://cdn.jsdelivr.net/npm/voodoojs@1.1.0/dist/voodoo.min.js" data-manual defer></script>
 <script type="module" src="lend.js"></script>
+<script type="module" src="../assets/sub.js"></script>
 </head>
 <body>
 <header class="top">
-  <div class="top-in">
-    <a class="brand" href="../" aria-label="hivedesk home"><img src="../assets/art/logo.svg" width="26" height="26" alt=""><span>hivedesk</span></a>
-    <div class="top-act"><a class="gh" href="../#lend"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-lend"/></svg><span>About lending</span></a></div>
+  <div class="top-in wrap">
+    <a class="brand" href="../" aria-label="hivedesk home"><img src="../assets/art/logo.svg" width="28" height="28" alt=""><span>hivedesk</span></a>
+    <div class="top-act">
+      <button class="icon-btn theme-btn" type="button" aria-label="Dark theme" aria-pressed="false" data-theme-toggle><svg class="i t-sun" aria-hidden="true"><use href="../assets/icons.svg#i-sun"/></svg><svg class="i t-moon" aria-hidden="true"><use href="../assets/icons.svg#i-moon"/></svg></button>
+      <a class="b b-light b-sm" href="../#borrow">About lending</a>
+    </div>
   </div>
 </header>
-<main class="lendpage" v-data="{ }">
-  <div class="hero-sky" aria-hidden="true"></div>
-  <div class="wrap wrap-narrow">
-    <img class="lend-mel mel-dark" src="../assets/art/mascot-dark.svg" width="140" height="140" alt="Mel, the bee foreman"><img class="lend-mel mel-light" src="../assets/art/mascot.svg" width="140" height="140" alt="Mel, the bee foreman">
-    <p class="kicker">Lend your PC</p>
-    <h1 v-if="LEND.words.length === 6">A friend is lending you their PC.</h1>
+<main class="sub" v-data="{ }">
+  <div class="sub-in">
+    <img class="sub-art" src="../assets/art/arcology/lend.svg" width="320" height="220" alt="Two glasshouse towers on floating islands, joined by a cable a bee is flying along">
+    <p class="kicker" v-text="LEND.collab ? 'Code together' : 'Lend your PC'">Lend your PC</p>
+    <h1 v-if="LEND.words.length === 6" v-text="LEND.collab ? 'A friend invited you to code together.' : 'A friend is lending you their PC.'">A friend is lending you their PC.</h1>
     <h1 v-else>This link has no words in it.</h1>
 
     <div v-if="LEND.words.length === 6">
-      <ol class="words" aria-label="The six words">
-        <li v-for="(w, i) in LEND.words" :key="i"><span v-text="i + 1"></span><b v-text="w"></b></li>
-      </ol>
-      <p class="lend-say">Open hivedesk on your computer, choose <b>Use a friend's PC</b> and enter these six words (or paste this link into the first box).</p>
-      <p class="muted">Or start hivedesk with the link and the window fills itself:</p>
-      <div class="cmd cmd-wide">
-        <span class="cmd-p" aria-hidden="true">$</span>
-        <code v-text="LEND.command">npx hivedesk --join "..."</code>
-        <button class="cmd-copy" type="button" @click="LEND.copy()" :aria-label="LEND.copied ? 'Copied' : 'Copy the command'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-copy"/></svg></button>
+      <div class="sub-card">
+        <ol class="sub-words" aria-label="The six words">
+          <li v-for="(w, i) in LEND.words" :key="i"><span v-text="i + 1"></span><b v-text="w"></b></li>
+        </ol>
+        <p class="sub-say" v-if="LEND.collab">Open hivedesk on your computer, choose <b>Code together</b> and enter these six words (or paste this link into the first box).</p>
+        <p class="sub-say" v-else>Open hivedesk on your computer, choose <b>Use a friend's PC</b> and enter these six words (or paste this link into the first box).</p>
+        <div v-if="!LEND.collab">
+          <p class="sub-note">Or start hivedesk with the link and the window fills itself:</p>
+          <div class="sub-cmd">
+            <span class="p" aria-hidden="true">$</span>
+            <code v-text="LEND.command">npx hivedesk --join "..."</code>
+            <button type="button" @click="LEND.copy()" :aria-label="LEND.copied ? 'Copied' : 'Copy the command'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-copy"/></svg></button>
+          </div>
+          <p class="sub-note" aria-live="polite" v-text="LEND.copied ? 'Copied.' : ''"></p>
+        </div>
       </div>
-      <p class="muted small" aria-live="polite" v-text="LEND.copied ? 'Copied.' : ''"></p>
     </div>
     <div v-else>
-      <p class="lend-say">Ask your friend to run <code>npx hivedesk --lend</code> and send you the link or the six words it shows.</p>
+      <p class="sub-say">Ask your friend to run <code>npx hivedesk --lend</code> and send you the link or the six words it shows.</p>
     </div>
 
-    <ul class="ticks lend-facts">
+    <ul class="sub-facts">
       <li><b>Nothing is sent from this page.</b> The words live in the part of the link after <code>#</code>, which browsers never send to a server.</li>
       <li><b>The words work once</b> and expire after 10 minutes.</li>
-      <li><b>Only model prompts and answers travel</b> between the two hivedesks. Your friend's files are never read or written, and they can stop lending at any time.</li>
+      <li><b>Only what you share travels</b> between the two hivedesks, encrypted, and your friend can stop at any time.</li>
     </ul>
   </div>
 </main>
 <footer class="foot foot-slim">
-  <p class="foot-legal wrap">Made by Alexandre Kohler (<a href="https://github.com/kwy404" rel="me noopener">GitHub</a> and <a href="https://www.linkedin.com/in/alexandre-silva-173687256/" rel="me noopener">LinkedIn</a>). Built with <a href="https://kwy404.github.io/monsoon/" rel="noopener">Monsoon</a>. Interactive parts built with <a href="https://kwy404.github.io/Voodoo.js/" rel="noopener">Voodoo.js</a>. <span>hivedesk 0.2.1</span></p>
+  <p class="foot-legal wrap"><span>Made by Alexandre Kohler (<a href="https://github.com/kwy404" rel="me noopener">GitHub</a> and <a href="https://www.linkedin.com/in/alexandre-silva-173687256/" rel="me noopener">LinkedIn</a>). Built with <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a> and <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a>.</span><span>hivedesk 1.0.2</span></p>
 </footer>
 </body>
 </html>
