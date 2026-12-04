@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.0.2 (2026-12-04)
+
+### Website
+* A new art direction: the City as a solarpunk arcology, painted like an old science fiction paperback cover, in a light (day) and a dark (night) theme with one switch in the header. It follows the system until you choose, and keeps your choice in browsers that force a dark mode. The design note is in docs/1.0/SITE-DESIGN.md.
+* The eight site themes are replaced by that one light and dark switch; an old saved theme maps to the nearest one.
+* No native form controls: the demo permissions, the model size and the pool slider are custom controls that work with the keyboard and screen readers, and the launch film has its own player.
+* Icons come from glyphfox (scripts/site-icons.mjs rebuilds the sprite). Built with Monsoon, Voodoo.js and glyphfox, credited in the footer and the README.
+* Every page fits from 320 to 1920 pixels wide with no sideways scroll, and a hyphenated word never splits across lines. Long labels fold the header into the menu.
+* A new social image (og.png), and the JSON-LD describes the source code too.
+* The playbook section says about 670 playbooks and lists all 18 categories, matching the library (it still said about 500).
+* The lend page reads Code together links (#cw=) as well as Lend links, and says which screen to open. The lend page and the 404 page use the new look, show the right version and link to sections that exist.
+
+### Fixes
+* hivedesk doctor --p2p no longer prints a Node.js deprecation warning when a relay is given as an IP address (SNI is sent only for host names).
+* A download whose part file turned into a folder ends in locked with a clear message on every system, and a part file that cannot be removed is reported instead of thrown.
+* A server test awaited its rejected WebSocket assertion, so a failure can no longer slip past.
+* README: the development section linked to a plan file that is not in the repository; it now points to docs/1.0/protocol/.
+
+### Project
+* CI uses the current majors of checkout, setup-node and the artifact actions (the old ones ran on the deprecated Node 20 runtime) and tests on Node 20, 22 and 24.
+
 ## 1.0.1 (2026-10-20)
 
 * Downloading a model works in the desktop app again. The packages bring the npm of their bundled Node.js, so a PC without Node.js can install the local runtime; npm runs without a shell, so a user folder with spaces stays one path; a broken runtime folder is retried fresh; and a failed install says why.
