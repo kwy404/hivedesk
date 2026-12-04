@@ -28,8 +28,8 @@ jobs:
     name: Desktop tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -58,12 +58,12 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - run: node desktop/scripts/runtime-assets.mjs dist
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: runtime
           path: dist/*
@@ -74,8 +74,8 @@ jobs:
     needs: check
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Bundled Node.js
@@ -123,11 +123,11 @@ jobs:
         run: |
           $p = Start-Process -FilePath dist\hivedesk-setup.exe -ArgumentList @('--render', "`"$env:RUNNER_TEMP\screens`"", '--lang', 'all') -Wait -PassThru -WindowStyle Hidden
           if ($p.ExitCode -ne 0) { exit 1 }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: installer-screens
           path: ${{ runner.temp }}/screens/*
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows
           path: dist/*
@@ -138,8 +138,8 @@ jobs:
     needs: check
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Bundled Node.js (universal, from the arm64 and x64 builds)
@@ -170,7 +170,7 @@ jobs:
           v="$(node -p "require('./package.json').version")"
           bash desktop/installer/macos/make-dmg.sh stage/hivedesk.app dist/hivedesk-macos.dmg "$v"
           hdiutil verify dist/hivedesk-macos.dmg
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos
           path: dist/*
@@ -181,8 +181,8 @@ jobs:
     needs: check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Bundled Node.js
@@ -238,7 +238,7 @@ jobs:
           sh dist/hivedesk-linux-install.sh --from "$RUNNER_TEMP" --prefix "$RUNNER_TEMP/local"
           test "$(cat "$RUNNER_TEMP/local/share/hivedesk/current.txt")" = "$v"
           "$RUNNER_TEMP/local/share/hivedesk/hivedesk" --version
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux
           path: dist/*
@@ -252,11 +252,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
