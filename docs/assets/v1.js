@@ -75,10 +75,11 @@ $$('[data-anim]').forEach(watch);
 // ---------- invite a friend ----------
 const inv = $('[data-invite]');
 if (inv) {
-  const LAST = 5;
+  const LAST = 4;
   let step = 0, auto = !reduced, timer = 0;
   const next = $('[data-inv-next]', inv);
-  const labels = [t('inv.next', 'Next step'), t('inv.next', 'Next step'), t('inv.next', 'Next step'), t('inv.match', 'The words match'), t('inv.accept', 'Accept'), t('inv.again', 'Again')];
+  // The permissions come first, before the words: after the words nobody is asked anything.
+  const labels = [t('inv.next', 'Next step'), t('inv.next', 'Next step'), t('inv.next', 'Next step'), t('inv.next', 'Next step'), t('inv.again', 'Again')];
   const GRANT = { view: 'city.view', member: 'city.member', gpu: 'compute.inference', read: 'workspace.read' };
   function show() {
     inv.dataset.step = String(step);
@@ -98,7 +99,7 @@ if (inv) {
     timer = setTimeout(() => {
       if (onScreen(inv) && step < LAST) go(step + 1);
       if (step < LAST) tick();
-    }, step === 4 ? 3600 : 2400);
+    }, step === 0 ? 3600 : 2400);
   }
   next.addEventListener('click', () => { auto = false; clearTimeout(timer); go(step + 1); });
   $('[data-inv-reset]', inv).addEventListener('click', () => { auto = false; clearTimeout(timer); go(0); });

@@ -790,7 +790,13 @@
   "0f0973483d": "Ton aus",
   "7044c31040": "Ton an",
   "d15f886d60": "Vollbild",
-  "54c98819f4": "Etwa 670 Playbooks von Experten.<x1/><x2>Die passendsten für jede Aufgabe.</x2>"
+  "54c98819f4": "Etwa 670 Playbooks von Experten.<x1/><x2>Die passendsten für jede Aufgabe.</x2>",
+  "169e862a5c": "Wähle, was dein Freund darf, und teile sechs Wörter. Er fügt sie ein, und seine Maschine erhebt sich neben deiner.",
+  "b42bda4e3f": "Sechs Wörter.<x1/><x2>Einfügen. Fertig.</x2>",
+  "8ade10ecf2": "Du wählst, was dein Freund darf, bevor du die Wörter erzeugst. Sie finden sich über ein Relay, bauen eine verschlüsselte Sitzung auf und lassen deinen Freund mit genau dem herein. Nichts zu vergleichen, nichts zu bestätigen.",
+  "15a7def789": "Sechs Wörter, 66 Bit, einmal nutzbar, 10 Minuten, verbrannt vom ersten Handshake, der beginnt. Wer ihn abschließt, bekommt genau das, was du gewählt hast, und du kannst es jederzeit widerrufen.",
+  "e531c03da3": "Freigaben, vorher gewählt",
+  "432d59b354": "Du hakst ab, was eine Einladung freigibt, bevor du die Wörter erzeugst, und dein Freund bekommt nur das. GPU, CPU, RAM, Speicher, Terminal, Bildschirm, Zwischenablage und Dateien sind getrennte Freigaben mit Limits; Bildschirm und Terminal enden nach höchstens 60 Minuten."
  },
  "js": {
   "toast.copied": "In die Zwischenablage kopiert",

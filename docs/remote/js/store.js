@@ -3,8 +3,8 @@
 //   pairing    { deviceId, name, host: { key, pin, name, peerId }, reconnect, pairedAt }
 // The private key cannot be read back as bytes; the browser only lets this origin sign with it.
 
-import { newIdentityKey, deviceIdOf } from './vendor/phone/core/crypto.js?v=b6c853c384';
-import { identityOf } from './vendor/phone/core/handshake.js?v=b6c853c384';
+import { newIdentityKey, deviceIdOf } from './vendor/phone/core/crypto.js?v=e76a61438c';
+import { identityOf } from './vendor/phone/core/handshake.js?v=e76a61438c';
 
 const DB = 'hivedesk-remote';
 const STORE = 'kv';

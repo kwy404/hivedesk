@@ -126,9 +126,9 @@
    "text": "Invite a friend"
   },
   {
-   "id": "72728b87c6",
+   "id": "169e862a5c",
    "kind": "html",
-   "text": "Share six words. You both compare check words, you choose what they may do, and their machine rises next to yours."
+   "text": "Choose what they may do and share six words. Your friend pastes them, and their machine rises next to yours."
   },
   {
    "id": "8380bffe5a",
@@ -221,14 +221,19 @@
    "text": "Screenshots of hivedesk 1.0 in demo mode, where every scripted event is labeled."
   },
   {
-   "id": "6ca58abcba",
+   "id": "b42bda4e3f",
    "kind": "html",
-   "text": "Six words.<x1/><x2>Two checks. One click.</x2>"
+   "text": "Six words.<x1/><x2>Paste them. That is it.</x2>"
   },
   {
-   "id": "bd9b0531af",
+   "id": "8ade10ecf2",
    "kind": "html",
-   "text": "The words find each other through a relay and set up an encrypted session. Then both screens show the same check words, and nothing is shared until you accept."
+   "text": "You choose what your friend may do before you make the words. They find each other through a relay, set up an encrypted session and let your friend in with exactly that. Nothing to compare, nothing to accept."
+  },
+  {
+   "id": "d06d555709",
+   "kind": "html",
+   "text": "Permissions"
   },
   {
    "id": "b136609f06",
@@ -244,16 +249,6 @@
    "id": "76ccff916d",
    "kind": "html",
    "text": "Handshake"
-  },
-  {
-   "id": "a1efbf647b",
-   "kind": "html",
-   "text": "Check words"
-  },
-  {
-   "id": "d06d555709",
-   "kind": "html",
-   "text": "Permissions"
   },
   {
    "id": "ca4f9dcf20",
@@ -274,26 +269,6 @@
    "id": "48681bc28a",
    "kind": "html",
    "text": "<c1/>Your screen"
-  },
-  {
-   "id": "30b758c841",
-   "kind": "html",
-   "text": "Invite words"
-  },
-  {
-   "id": "473acd5222",
-   "kind": "html",
-   "text": "Works once, for 10 minutes."
-  },
-  {
-   "id": "949f44b7a6",
-   "kind": "html",
-   "text": "<x1></x1>Checking keys"
-  },
-  {
-   "id": "33f7739551",
-   "kind": "html",
-   "text": "Do these words match on Ana's screen?"
   },
   {
    "id": "9300c1b539",
@@ -321,6 +296,21 @@
    "text": "Read the workspace"
   },
   {
+   "id": "30b758c841",
+   "kind": "html",
+   "text": "Invite words"
+  },
+  {
+   "id": "473acd5222",
+   "kind": "html",
+   "text": "Works once, for 10 minutes."
+  },
+  {
+   "id": "949f44b7a6",
+   "kind": "html",
+   "text": "<x1></x1>Checking keys"
+  },
+  {
    "id": "ef997101ca",
    "kind": "html",
    "text": "<c1/>Ana joined your City"
@@ -344,11 +334,6 @@
    "id": "09553ca341",
    "kind": "html",
    "text": "<x1></x1>Finding each other through the relay"
-  },
-  {
-   "id": "71a810fad0",
-   "kind": "html",
-   "text": "Waiting for you to accept"
   },
   {
    "id": "ba6c6aafab",
@@ -831,19 +816,19 @@
    "text": "Invites that burn"
   },
   {
-   "id": "81506ce165",
+   "id": "15a7def789",
    "kind": "html",
-   "text": "Six words, 66 bits, one use, 10 minutes, burned by the first handshake that starts. Then check words on both screens and your Accept."
+   "text": "Six words, 66 bits, one use, 10 minutes, burned by the first handshake that starts. Whoever completes it gets exactly what you chose, and you can revoke it at any time."
   },
   {
-   "id": "0e7f36f5ab",
+   "id": "e531c03da3",
    "kind": "html",
-   "text": "Grants, off by default"
+   "text": "Grants, chosen up front"
   },
   {
-   "id": "77cb911e12",
+   "id": "432d59b354",
    "kind": "html",
-   "text": "When a friend joins, only See the City is ticked. GPU, CPU, RAM, storage, terminal, screen, clipboard and files are separate grants with limits; screen and terminal grants end within 60 minutes."
+   "text": "You tick what an invite grants before you make the words, and the friend gets only that. GPU, CPU, RAM, storage, terminal, screen, clipboard and files are separate grants with limits; screen and terminal grants end within 60 minutes."
   },
   {
    "id": "0bd186d990",
@@ -1980,8 +1965,6 @@
   "toast.copied": "Copied to the clipboard",
   "toast.paste": "paste it in a terminal",
   "inv.next": "Next step",
-  "inv.match": "The words match",
-  "inv.accept": "Accept",
   "inv.again": "Again",
   "bor.gb": "{a} of {b} GB",
   "bor.youGpu": "Your GPU",

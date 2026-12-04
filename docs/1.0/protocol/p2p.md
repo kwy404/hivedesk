@@ -69,11 +69,11 @@ The PLAN list plus four compute resources, each with its own limits:
 
 ## Engine commands (local user only, src/p2p/engine.js)
 
-`p2p.identity`, `p2p.invite.create { caps, minutes }` (returns the words once and `rendezvous: { topic, seal }`, never the psk), `p2p.invite.cancel`, `p2p.invite.list`, `p2p.join { words, requestedCaps, name, via: 'pipe' | 'lan', address? }`, `p2p.join.status`, `p2p.join.requests`, `p2p.join.answer { requestId, accept, sasMatches, caps }`, `p2p.peers`, `p2p.grant { peerId, capability, minutes, scope }`, `p2p.revoke { grantId }`, `p2p.block`, `p2p.unblock`, `p2p.forget`, `p2p.audit { limit, verify }`, `p2p.lan.listen { host, port }`, `p2p.lan.stop`, `p2p.connect { peerId, address }`, `p2p.pipe.open { joinId? | peerId? }`, `p2p.pipe.in { pipeId, data }`, `p2p.pipe.close { pipeId }`.
+`p2p.identity`, `p2p.invite.create { caps, minutes, answer? }` (returns the words once, `autoAccept` and `rendezvous: { topic, seal }`, never the psk; with `answer`, the grants chosen up front, whoever completes the handshake is accepted at once with them and no `p2p.join.request` is raised), `p2p.invite.cancel`, `p2p.invite.list`, `p2p.join { words, requestedCaps, name, via: 'pipe' | 'lan', address? }`, `p2p.join.status`, `p2p.join.requests`, `p2p.join.answer { requestId, accept, sasMatches, caps }`, `p2p.peers`, `p2p.grant { peerId, capability, minutes, scope }`, `p2p.revoke { grantId }`, `p2p.block`, `p2p.unblock`, `p2p.forget`, `p2p.audit { limit, verify }`, `p2p.lan.listen { host, port }`, `p2p.lan.stop`, `p2p.connect { peerId, address }`, `p2p.pipe.open { joinId? | peerId? }`, `p2p.pipe.in { pipeId, data }`, `p2p.pipe.close { pipeId }`.
 
-Lend: `lend.offer { form }`, `lend.accept { requestId, form, sasMatches }`, `lend.grants`, `lend.revoke { peerId }`; `lend.stop` also revokes every compute grant; `lend.status` gains `p2p: { started, lending }`.
+Lend: `lend.offer { form }` (an invite whose answer is the form: city.view plus the compute grants, so nobody accepts anything after the words), `lend.accept { requestId, form, sasMatches }` (requests from invites made without an answer), `lend.grants`, `lend.revoke { peerId }`; `lend.stop` also revokes every compute grant; `lend.status` gains `p2p: { started, lending }`.
 
-Live frames: `p2p.join.request` (the dialog data), `p2p.join.gone`, `p2p.join.decided`, `p2p.join.update { joinId, phase: rendezvous | handshake | sas | accepted | refused | failed }`, `p2p.peers`, `p2p.cap.request`, `p2p.invite.burned`, `p2p.invite.expired`; to one window only: `p2p.pipe.out { pipeId, data }` and `p2p.pipe.closed`.
+Live frames: `p2p.join.request` (the dialog data, only for invites made without an answer), `p2p.join.gone`, `p2p.join.decided { requestId, peerId, name, accepted, auto, grants | reason }`, `p2p.join.update { joinId, phase: rendezvous | handshake | sas | accepted | refused | failed }`, `p2p.peers`, `p2p.cap.request`, `p2p.invite.burned`, `p2p.invite.expired`; to one window only: `p2p.pipe.out { pipeId, data }` and `p2p.pipe.closed`.
 
 Logged events (ids and names, never words, SAS words or keys): `p2p.join { peerId, accepted, reason? }`, `p2p.peer { peerId, online, reason? }`, `p2p.grant { grantId, peerId, capability, expiresAt, scope }`, `p2p.revoke { grantId, peerId, capability, reason }`.
 
@@ -89,7 +89,7 @@ The members of `docs/1.0/protocol/compute.md`: `selfId`, `send`, `onMessage`, `h
 
 ## CLI and doctor
 
-`src/p2p/cli.js` exports `P2P_SUBCOMMANDS = { invite, join, peers }`, each `(argv, { home, stdin, stdout, stderr }) => exit code`. They use the running engine through its token when there is one, else a headless node. From a terminal they pair over `--lan`; through the relays they say that a window is needed. The Accept in the terminal asks "Do these check words match on their screen?", then each capability.
+`src/p2p/cli.js` exports `P2P_SUBCOMMANDS = { invite, join, peers }`, each `(argv, { home, stdin, stdout, stderr }) => exit code`. They use the running engine through its token when there is one, else a headless node. From a terminal they pair over `--lan`; through the relays they say that a window is needed. `hivedesk invite` grants See the City plus its `--caps` to whoever uses the words, decided when the words are made: it prints what they grant and nobody is asked anything after that.
 
 `runDoctor({ p2p: true })` adds: identity and key privacy, peer store, audit chain, the stable port 4174 (free, or a hivedesk), the LAN port, the relays over WSS (an upgrade with `Sec-WebSocket-Protocol: mqtt`), and the NAT type from STUN binding requests to two servers from one UDP socket: open, cone, symmetric, blocked or unknown.
 

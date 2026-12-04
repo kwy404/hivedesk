@@ -58,7 +58,7 @@
    "inLanguage": "en",
    "applicationCategory": "DeveloperApplication",
    "operatingSystem": "Windows, macOS, Linux",
-   "softwareVersion": "1.0.2",
+   "softwareVersion": "1.1.0",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "downloadUrl": "https://github.com/kwy404/hivedesk/releases/latest",
@@ -225,11 +225,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&amp;family=Red+Hat+Mono:wght@400..700&amp;family=Unbounded:wght@500..800&amp;display=swap">
-<link rel="stylesheet" href="assets/monsoon.css?v=b6c853c384">
-<link rel="stylesheet" href="assets/arcology.css?v=b6c853c384">
+<link rel="stylesheet" href="assets/monsoon.css?v=e76a61438c">
+<link rel="stylesheet" href="assets/arcology.css?v=e76a61438c">
 <script>document.documentElement.classList.add('hd-js')</script>
-<script type="module" src="assets/site.js?v=b6c853c384"></script>
-<script type="module" src="assets/v1.js?v=b6c853c384"></script>
+<script type="module" src="assets/site.js?v=e76a61438c"></script>
+<script type="module" src="assets/v1.js?v=e76a61438c"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -522,7 +522,7 @@
     </header>
     <ol class="steps4 reveal">
       <li class="hd-card"><span class="step-n">1</span><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-city"/></svg><h3>Create your City</h3><p>Start hivedesk. Your PC becomes a building with rooms where agents work: Design, Code, Review, Test, Ops and Library.</p></li>
-      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-words"/></svg><h3>Invite a friend</h3><p>Share six words. You both compare check words, you choose what they may do, and their machine rises next to yours.</p></li>
+      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-words"/></svg><h3>Invite a friend</h3><p>Choose what they may do and share six words. Your friend pastes them, and their machine rises next to yours.</p></li>
       <li class="hd-card"><span class="step-n">3</span><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-plan"/></svg><h3>Agents take the tasks</h3><p>An Architect designs, a Developer writes, QA runs the tests and a Reviewer reads the diff. A failure loops back to the author, at most 3 times.</p></li>
       <li class="hd-card"><span class="step-n">4</span><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-gpu"/></svg><h3>Borrow a GPU</h3><p>When a model does not fit on your machine, the scheduler asks a friend's GPU for a lease, says why, and stops the moment either of you says so.</p></li>
     </ol>
@@ -583,14 +583,14 @@
   <div class="wrap">
     <header class="head head-center reveal">
       <p class="kicker">Invite a friend</p>
-      <h2 id="invite-h" class="h2">Six words.<br><span>Two checks. One click.</span></h2>
-      <p class="head-sub">The words find each other through a relay and set up an encrypted session. Then both screens show the same check words, and nothing is shared until you accept.</p>
+      <h2 id="invite-h" class="h2">Six words.<br><span>Paste them. That is it.</span></h2>
+      <p class="head-sub">You choose what your friend may do before you make the words. They find each other through a relay, set up an encrypted session and let your friend in with exactly that. Nothing to compare, nothing to accept.</p>
     </header>
 
     <div class="demo inv reveal" data-invite>
       <div class="demo-bar">
         <ol class="demo-steps" aria-label="Steps">
-          <li data-s="0">Invite</li><li data-s="1">Join</li><li data-s="2">Handshake</li><li data-s="3">Check words</li><li data-s="4">Permissions</li><li data-s="5">Welcome</li>
+          <li data-s="0">Permissions</li><li data-s="1">Invite</li><li data-s="2">Join</li><li data-s="3">Handshake</li><li data-s="4">Welcome</li>
         </ol>
         <div class="demo-act">
           <button type="button" class="b b-ghost b-sm" data-inv-reset>Start over</button>
@@ -601,10 +601,7 @@
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-screen"/></svg>Your screen</p>
           <div class="inv-panel" data-pane="you">
-            <div class="inv-v" data-v="0 1 2"><p class="inv-lbl">Invite words</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">Works once, for 10 minutes.</p></div>
-            <div class="inv-v" data-v="2"><p class="inv-status"><span class="spin" aria-hidden="true"></span>Checking keys</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">Check words</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">Do these words match on Ana's screen?</p></div>
-            <div class="inv-v" data-v="4">
+            <div class="inv-v" data-v="0">
               <p class="inv-lbl">What Ana may do</p>
               <ul class="perm">
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="view" aria-checked="true" :aria-checked="HDC.perm.view ? 'true' : 'false'" @click="HDC.toggle('view')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>See the City</span></button></li>
@@ -613,17 +610,18 @@
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="read" aria-checked="false" :aria-checked="HDC.perm.read ? 'true' : 'false'" @click="HDC.toggle('read')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>Read the workspace</span></button></li>
               </ul>
             </div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg>Ana joined your City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
+            <div class="inv-v" data-v="1 2 3"><p class="inv-lbl">Invite words</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">Works once, for 10 minutes.</p></div>
+            <div class="inv-v" data-v="3"><p class="inv-status"><span class="spin" aria-hidden="true"></span>Checking keys</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg>Ana joined your City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
           </div>
         </article>
         <div class="inv-mid" aria-hidden="true"><span class="inv-wire"></span><span class="inv-lock"><svg class="i"><use href="assets/icons.svg#i-lock"/></svg></span></div>
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-screen"/></svg>Ana's screen</p>
           <div class="inv-panel" data-pane="ana">
-            <div class="inv-v" data-v="0"><p class="inv-status dim">Waiting for the words</p></div>
-            <div class="inv-v" data-v="1 2"><p class="inv-lbl">Join with words</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="1"><span class="spin" aria-hidden="true"></span>Finding each other through the relay</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">Check words</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">Waiting for you to accept</p></div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg>You are in the City</p></div>
+            <div class="inv-v" data-v="0 1"><p class="inv-status dim">Waiting for the words</p></div>
+            <div class="inv-v" data-v="2 3"><p class="inv-lbl">Join with words</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="2"><span class="spin" aria-hidden="true"></span>Finding each other through the relay</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg>You are in the City</p></div>
           </div>
         </article>
         <div class="inv-city" aria-hidden="true">
@@ -857,8 +855,8 @@
     </figure>
     <div class="grid-3 sec-grid reveal">
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-key"/></svg><h3>An identity per install</h3><p>An Ed25519 key, shown to people as six fingerprint words. A key that cannot be read is an error, never a silent new identity.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-words"/></svg><h3>Invites that burn</h3><p>Six words, 66 bits, one use, 10 minutes, burned by the first handshake that starts. Then check words on both screens and your Accept.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-shield"/></svg><h3>Grants, off by default</h3><p>When a friend joins, only See the City is ticked. GPU, CPU, RAM, storage, terminal, screen, clipboard and files are separate grants with limits; screen and terminal grants end within 60 minutes.</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-words"/></svg><h3>Invites that burn</h3><p>Six words, 66 bits, one use, 10 minutes, burned by the first handshake that starts. Whoever completes it gets exactly what you chose, and you can revoke it at any time.</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-shield"/></svg><h3>Grants, chosen up front</h3><p>You tick what an invite grants before you make the words, and the friend gets only that. GPU, CPU, RAM, storage, terminal, screen, clipboard and files are separate grants with limits; screen and terminal grants end within 60 minutes.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-clock"/></svg><h3>Leases with deadlines</h3><p>A lent job holds a 15 second lease renewed by heartbeats, a hard deadline and a token limit. It runs only on the lender's local model, never on their cloud key.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-log"/></svg><h3>A hash chained audit log</h3><p>Joins, grants, revokes, jobs and remote sessions, month by month, each line chained to the last. It never stores words, keys, prompts or answers.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><h3>Encrypted end to end</h3><p>X25519 and HKDF for the keys, ChaCha20-Poly1305 for every frame, rekeyed every 60 minutes. Relays only ever carry ciphertext.</p></div>
@@ -1110,7 +1108,7 @@
   </div>
   <div class="wrap foot-legal">
     <p>MIT License. No tracking. Built with <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a> and <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a>.</p>
-    <p class="mono" translate="no">hivedesk 1.0.2</p>
+    <p class="mono" translate="no">hivedesk 1.1.0</p>
   </div>
 </footer>
 </body>

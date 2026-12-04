@@ -32,7 +32,7 @@ Your PC is the first building of your City. Friends join with six words and brin
 | **A friend's PC** | A building in your City, with its agents. Shares nothing until its owner says so. |
 | **Agents** | Architect, Developer, QA and Reviewer by default, each with a room, tools, a level and a memory. |
 | **GPU and CPU** | Lent per job with a lease, limits and a Stop button, separately for the GPU and the CPU. |
-| **P2P** | Ed25519 identities, six word invites, check words, end to end encryption, an audit log. |
+| **P2P** | Ed25519 identities, six word invites you just paste, end to end encryption, an audit log. |
 
 <table>
   <tr><td align="center" width="16%"><img src="assets/icons/1.0/tiles/crew.svg" width="48" height="48" alt=""><br><sub>A crew of agents</sub></td><td align="center" width="16%"><img src="assets/icons/1.0/tiles/city.svg" width="48" height="48" alt=""><br><sub>Your City</sub></td><td align="center" width="16%"><img src="assets/icons/1.0/tiles/machines.svg" width="48" height="48" alt=""><br><sub>Machines</sub></td><td align="center" width="16%"><img src="assets/icons/1.0/tiles/p2p-invite.svg" width="48" height="48" alt=""><br><sub>Six word invites</sub></td><td align="center" width="16%"><img src="assets/icons/1.0/tiles/gpu-share.svg" width="48" height="48" alt=""><br><sub>Share a GPU</sub></td><td align="center" width="16%"><img src="assets/icons/1.0/tiles/cpu-share.svg" width="48" height="48" alt=""><br><sub>Share a CPU</sub></td></tr>
@@ -125,10 +125,9 @@ The City is the state of the system: buildings are machines, rooms are places wi
 
 ## Invite a Friend
 
-1. Click **Invite a friend** in the City, or run `hivedesk invite`. You get six words. They work once, for 10 minutes.
-2. Your friend opens **Join** and types the words (or `hivedesk join "six words"`). The words meet through a relay and set up an encrypted session.
-3. Both screens show the same **check words**. If they match, you choose what your friend may do: only **See the City** is ticked by default; bringing a building and agents, using your GPU, or reading the workspace are separate boxes.
-4. Accept. Their building rises next to yours. `hivedesk peers` lists known peers and their grants, with `--revoke` and `--block`.
+1. Click **Invite a friend** in the City, or run `hivedesk invite`. First choose what your friend may do (GPU, CPU, RAM and storage, each with its limit, and for how long; See the City is always included), then make the words. You get six words. They work once, for 10 minutes.
+2. Your friend opens **Join** and pastes the words or the link (or `hivedesk join "six words"`). The words meet through a relay, set up an encrypted session, and your friend is in with exactly what you chose. Nobody compares or accepts anything.
+3. Their building rises next to yours, and **Lending now** shows them with a Revoke button and Stop lending to everyone. `hivedesk peers` lists known peers and their grants, with `--revoke` and `--block`. Known peers reconnect later without words.
 
 A wrong word burns the invite on the first handshake: make a new one. The terminal pairs over the LAN (`hivedesk invite --lan`); across the internet a window is needed.
 
@@ -188,7 +187,7 @@ The engine is the authority: identity keys, sessions, grants, jobs and the audit
 <summary><b>P2P</b></summary>
 
 - One Ed25519 identity per install in `~/.hivedesk/identity/`. The peer id comes from the public key, shown to people as six fingerprint words.
-- Invites: six words (66 bits), one use, 10 minutes, burned by the first handshake that starts on them. The handshake uses X25519 with the invite as a pre shared key, both identities sign the transcript, and both screens show six check words before the host accepts.
+- Invites: six words (66 bits), one use, 10 minutes, burned by the first handshake that starts on them. The handshake uses X25519 with the invite as a pre shared key, both identities sign the transcript, and whoever completes it is let in with the grants the host chose when making the words. There is no second step: the words are the secret, so share them only with the person you mean.
 - Sessions: ChaCha20-Poly1305 with separate streams for control, compute and media, rekeyed every 2^20 messages or 60 minutes, a replay window, and a ping every 5 seconds.
 - Transports: LAN (off until you turn it on), and the window's data channel through public relays that only carry ciphertext. Known peers reconnect without words.
 - `hivedesk doctor --p2p` checks the identity, the relays, the ports and your network type (open, cone, symmetric or blocked).

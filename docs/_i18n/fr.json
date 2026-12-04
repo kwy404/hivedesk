@@ -790,7 +790,13 @@
   "0f0973483d": "Couper le son",
   "7044c31040": "Remettre le son",
   "d15f886d60": "Plein écran",
-  "54c98819f4": "Environ 670 playbooks d'experts.<x1/><x2>Les plus proches, pour chaque tâche.</x2>"
+  "54c98819f4": "Environ 670 playbooks d'experts.<x1/><x2>Les plus proches, pour chaque tâche.</x2>",
+  "169e862a5c": "Choisis ce qu'il peut faire et partage six mots. Ton ami les colle, et sa machine s'élève à côté de la tienne.",
+  "b42bda4e3f": "Six mots.<x1/><x2>Colle-les. C'est tout.</x2>",
+  "8ade10ecf2": "Tu choisis ce que ton ami peut faire avant de créer les mots. Ils se retrouvent via un relais, ouvrent une session chiffrée et laissent entrer ton ami avec exactement cela. Rien à comparer, rien à accepter.",
+  "15a7def789": "Six mots, 66 bits, un seul usage, 10 minutes, brûlés par la première poignée de main qui commence. Qui la termine reçoit exactement ce que tu as choisi, et tu peux le révoquer à tout moment.",
+  "e531c03da3": "Des accès choisis d'avance",
+  "432d59b354": "Tu coches ce qu'une invitation accorde avant de créer les mots, et ton ami ne reçoit que cela. GPU, CPU, RAM, stockage, terminal, écran, presse-papiers et fichiers sont des accès séparés avec des limites ; les accès écran et terminal prennent fin en 60 minutes au plus."
  },
  "js": {
   "toast.copied": "Copié dans le presse-papiers",

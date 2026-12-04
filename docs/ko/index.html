@@ -58,7 +58,7 @@
    "inLanguage": "ko",
    "applicationCategory": "DeveloperApplication",
    "operatingSystem": "Windows, macOS, Linux",
-   "softwareVersion": "1.0.2",
+   "softwareVersion": "1.1.0",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "downloadUrl": "https://github.com/kwy404/hivedesk/releases/latest",
@@ -225,11 +225,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&amp;family=Red+Hat+Mono:wght@400..700&amp;family=Unbounded:wght@500..800&amp;display=swap">
-<link rel="stylesheet" href="../assets/monsoon.css?v=b6c853c384">
-<link rel="stylesheet" href="../assets/arcology.css?v=b6c853c384">
+<link rel="stylesheet" href="../assets/monsoon.css?v=e76a61438c">
+<link rel="stylesheet" href="../assets/arcology.css?v=e76a61438c">
 <script>document.documentElement.classList.add('hd-js')</script>
-<script type="module" src="../assets/site.js?v=b6c853c384"></script>
-<script type="module" src="../assets/v1.js?v=b6c853c384"></script>
+<script type="module" src="../assets/site.js?v=e76a61438c"></script>
+<script type="module" src="../assets/v1.js?v=e76a61438c"></script>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -520,7 +520,7 @@
     </header>
     <ol class="steps4 reveal">
       <li class="hd-card"><span class="step-n">1</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-city"/></svg><h3>City 만들기</h3><p>hivedesk를 시작하세요. 내 PC가 에이전트들이 일하는 방이 있는 건물이 됩니다. Design, Code, Review, Test, Ops, Library입니다.</p></li>
-      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>친구 초대하기</h3><p>여섯 단어를 공유하세요. 두 사람이 확인 단어를 비교하고, 친구가 할 수 있는 일을 내가 정하면, 친구의 컴퓨터가 내 컴퓨터 옆에 솟아오릅니다.</p></li>
+      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>친구 초대하기</h3><p>할 수 있는 일을 고르고 여섯 단어를 공유하세요. 친구가 붙여 넣으면 친구의 머신이 내 옆에 세워집니다.</p></li>
       <li class="hd-card"><span class="step-n">3</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-plan"/></svg><h3>에이전트가 작업을 맡습니다</h3><p>설계자가 설계하고, 개발자가 코드를 쓰고, QA가 테스트를 실행하고, 리뷰어가 diff를 읽습니다. 실패하면 작성자에게 돌아가며, 최대 3번까지입니다.</p></li>
       <li class="hd-card"><span class="step-n">4</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-gpu"/></svg><h3>GPU 빌리기</h3><p>모델이 내 컴퓨터에 맞지 않으면 스케줄러가 친구의 GPU에 임대를 요청하고 그 이유를 알려 주며, 둘 중 누구든 멈추자고 하는 순간 멈춥니다.</p></li>
     </ol>
@@ -581,14 +581,14 @@
   <div class="wrap">
     <header class="head head-center reveal">
       <p class="kicker">친구 초대하기</p>
-      <h2 id="invite-h" class="h2">여섯 단어.<br><span>확인 두 번. 클릭 한 번.</span></h2>
-      <p class="head-sub">단어들은 릴레이를 통해 서로를 찾고 암호화된 세션을 엽니다. 그다음 두 화면에 같은 확인 단어가 표시되며, 수락하기 전에는 아무것도 공유되지 않습니다.</p>
+      <h2 id="invite-h" class="h2">여섯 단어.<br><span>붙여 넣으면 끝.</span></h2>
+      <p class="head-sub">단어를 만들기 전에 친구가 할 수 있는 일을 고릅니다. 단어는 릴레이로 서로를 찾아 암호화된 세션을 열고, 친구를 딱 그만큼의 권한으로 들여보냅니다. 비교할 것도, 수락할 것도 없습니다.</p>
     </header>
 
     <div class="demo inv reveal" data-invite>
       <div class="demo-bar">
         <ol class="demo-steps" aria-label="단계">
-          <li data-s="0">초대</li><li data-s="1">합류</li><li data-s="2">핸드셰이크</li><li data-s="3">확인 단어</li><li data-s="4">권한</li><li data-s="5">환영</li>
+          <li data-s="0">권한</li><li data-s="1">초대</li><li data-s="2">합류</li><li data-s="3">핸드셰이크</li><li data-s="4">환영</li>
         </ol>
         <div class="demo-act">
           <button type="button" class="b b-ghost b-sm" data-inv-reset>처음부터</button>
@@ -599,10 +599,7 @@
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>내 화면</p>
           <div class="inv-panel" data-pane="you">
-            <div class="inv-v" data-v="0 1 2"><p class="inv-lbl">초대 단어</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">한 번만, 10분 동안 쓸 수 있습니다.</p></div>
-            <div class="inv-v" data-v="2"><p class="inv-status"><span class="spin" aria-hidden="true"></span>키 확인 중</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">확인 단어</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">Ana의 화면에서도 이 단어가 같나요?</p></div>
-            <div class="inv-v" data-v="4">
+            <div class="inv-v" data-v="0">
               <p class="inv-lbl">Ana가 할 수 있는 일</p>
               <ul class="perm">
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="view" aria-checked="true" :aria-checked="HDC.perm.view ? 'true' : 'false'" @click="HDC.toggle('view')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>City 보기</span></button></li>
@@ -611,17 +608,18 @@
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="read" aria-checked="false" :aria-checked="HDC.perm.read ? 'true' : 'false'" @click="HDC.toggle('read')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>작업 공간 읽기</span></button></li>
               </ul>
             </div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Ana가 내 City에 합류했습니다</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
+            <div class="inv-v" data-v="1 2 3"><p class="inv-lbl">초대 단어</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">한 번만, 10분 동안 쓸 수 있습니다.</p></div>
+            <div class="inv-v" data-v="3"><p class="inv-status"><span class="spin" aria-hidden="true"></span>키 확인 중</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Ana가 내 City에 합류했습니다</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
           </div>
         </article>
         <div class="inv-mid" aria-hidden="true"><span class="inv-wire"></span><span class="inv-lock"><svg class="i"><use href="../assets/icons.svg#i-lock"/></svg></span></div>
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>Ana의 화면</p>
           <div class="inv-panel" data-pane="ana">
-            <div class="inv-v" data-v="0"><p class="inv-status dim">단어를 기다리는 중</p></div>
-            <div class="inv-v" data-v="1 2"><p class="inv-lbl">단어로 합류</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="1"><span class="spin" aria-hidden="true"></span>릴레이를 통해 서로 찾는 중</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">확인 단어</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">수락을 기다리는 중</p></div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>City에 들어왔습니다</p></div>
+            <div class="inv-v" data-v="0 1"><p class="inv-status dim">단어를 기다리는 중</p></div>
+            <div class="inv-v" data-v="2 3"><p class="inv-lbl">단어로 합류</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="2"><span class="spin" aria-hidden="true"></span>릴레이를 통해 서로 찾는 중</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>City에 들어왔습니다</p></div>
           </div>
         </article>
         <div class="inv-city" aria-hidden="true">
@@ -855,8 +853,8 @@
     </figure>
     <div class="grid-3 sec-grid reveal">
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-key"/></svg><h3>설치마다 하나의 신원</h3><p>Ed25519 키이며, 사람에게는 여섯 개의 지문 단어로 보여 줍니다. 읽을 수 없는 키는 오류로 처리되며, 조용히 새 신원이 만들어지는 일은 없습니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>소멸하는 초대</h3><p>여섯 단어, 66비트, 1회용, 10분, 처음 시작된 핸드셰이크에서 소멸. 그다음 두 화면의 확인 단어와 나의 수락.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-shield"/></svg><h3>권한은 기본적으로 꺼짐</h3><p>친구가 합류하면 City 보기만 체크되어 있습니다. GPU, CPU, RAM, 저장 공간, 터미널, 화면, 클립보드, 파일은 각각 제한이 있는 별도의 권한이며, 화면과 터미널 권한은 60분 안에 끝납니다.</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>소멸하는 초대</h3><p>여섯 단어, 66비트, 한 번만, 10분. 처음 시작된 핸드셰이크가 소진합니다. 핸드셰이크를 마친 사람은 내가 고른 것만 받고, 언제든 취소할 수 있습니다.</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-shield"/></svg><h3>권한은 미리 선택</h3><p>단어를 만들기 전에 초대가 줄 권한을 체크하고, 친구는 그것만 받습니다. GPU, CPU, RAM, 저장소, 터미널, 화면, 클립보드, 파일은 한도가 있는 별도의 권한이며, 화면과 터미널 권한은 60분 안에 끝납니다.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-clock"/></svg><h3>기한이 있는 임대</h3><p>빌려준 작업에는 하트비트로 갱신되는 15초 임대, 절대 기한, 토큰 제한이 있습니다. 빌려준 사람의 로컬 모델에서만 실행되며, 그 사람의 클라우드 키로는 절대 실행되지 않습니다.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-log"/></svg><h3>해시 체인 감사 로그</h3><p>합류, 권한 부여, 회수, 작업, 원격 세션을 월별로 기록하며, 각 줄은 앞 줄에 체인으로 연결됩니다. 단어, 키, 프롬프트, 답변은 절대 저장하지 않습니다.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><h3>종단 간 암호화</h3><p>키에는 X25519와 HKDF, 모든 프레임에는 ChaCha20-Poly1305를 쓰고, 60분마다 키를 갱신합니다. 릴레이는 언제나 암호문만 전달합니다.</p></div>
@@ -1108,7 +1106,7 @@
   </div>
   <div class="wrap foot-legal">
     <p>MIT 라이선스. 추적 없음. <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a>, <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a>로 만들었습니다.</p>
-    <p class="mono" translate="no">hivedesk 1.0.2</p>
+    <p class="mono" translate="no">hivedesk 1.1.0</p>
   </div>
 </footer>
 <script type="application/json" id="hd-t">{"toast.copied": "클립보드에 복사했습니다", "toast.paste": "터미널에 붙여 넣으세요", "try.plan.game.build": "canvas 게임 루프, 키보드와 터치 조작, 점수, 다시 시작 버튼.", "try.plan.game.checks": "게임이 시작되고, 점수가 올라가고, 다시 시작이 동작함.", "try.plan.look": "디자인 정하기", "try.plan.game.loop": "게임 루프 작성", "try.plan.game.howto": "게임 방법 작성", "try.plan.game.test": "조작 플레이 테스트", "try.plan.list.build": "추가, 편집, 완료, 삭제가 되는 목록, localStorage에 저장.", "try.plan.list.checks": "새로고침해도 항목이 남고, 빈 입력은 거부됨.", "try.plan.list.style": "목록 꾸미기", "try.plan.list.crud": "추가, 편집, 삭제 만들기", "try.plan.list.save": "localStorage에 저장", "try.plan.list.edge": "예외 상황 검사", "try.plan.docs.build": "무엇을 하는지, 설치 방법, 사용 방법, 그리고 예시.", "try.plan.docs.checks": "README의 모든 명령이 적힌 그대로 실행됨.", "try.plan.docs.outline": "README 개요 잡기", "try.plan.docs.write": "설치와 사용법 작성", "try.plan.docs.cmds": "명령 확인", "try.plan.docs.read": "처음 보는 사람처럼 읽기", "try.plan.page.build": "히어로, 주요 섹션, 문의 양식, 푸터.", "try.plan.page.checks": "이미지에 대체 텍스트, 양식에 레이블, 375 px에서 동작.", "try.plan.page.build2": "페이지 만들기", "try.plan.page.copy": "문구 작성", "try.plan.page.check": "페이지 검사", "try.writing": "Mel이 브리프를 쓰는 중", "try.goal": "목표", "try.build": "만들 것", "try.constraints": "제약", "try.constraintsV": "순수 HTML, CSS, JavaScript, 휴대폰에서 동작.", "try.checks": "검사", "try.queued": "대기 중", "try.running": "실행 중", "try.done": "완료", "try.finished": "이 미리보기에서는 완료입니다. Hive에서는 내 폴더에 진짜 파일을 씁니다.", "inv.next": "다음 단계", "inv.match": "단어가 일치합니다", "inv.accept": "수락", "inv.again": "다시", "bor.gb": "{a} / {b} GB", "bor.youGpu": "내 GPU", "bor.fits": "여유 {free} GB에 들어감", "bor.noVram": "{need} GB 필요, 여유 {free} GB", "bor.anaGpu": "Ana의 GPU", "bor.fitsShare": "Ana가 공유하는 {share} GB에 들어감", "bor.noShare": "{need} GB 필요, Ana는 최대 {share} GB까지 공유", "bor.youCpu": "내 CPU", "bor.ram": "RAM {need} GB 필요, 여유 {free} GB", "bor.noRam": "여유 RAM {need} GB 필요, 여유 {free} GB", "bor.about": "약 {s}초", "bor.model": "{size}B 모델", "bor.none": "지금은 {model}을 실행할 수 있는 컴퓨터가 없습니다. 작업은 자원을 기다리며 이 이유들을 보여 줍니다. 자원을 모은 거대한 모델은 1.0에 없습니다.", "bor.why": "{target}: {model}, {detail}, 약 {s}초.", "bor.whyLocal": "로컬이 먼저입니다. 사적이고 네트워크가 필요 없습니다.", "bor.whyNot": "{target}: {detail}.", "bor.whyNext": "{target}에서는 약 {s}초가 걸립니다.", "bor.revoked": "Ana가 작업을 중지했습니다. 지금까지 쓴 토큰 {n}개는 그대로 남습니다.", "bor.done": "완료: {target}에서 토큰 {n}개.", "pool.short": "모은 양 {have} GB, 필요한 양 {need} GB: {miss} GB 부족.", "pool.ok": "모은 양 {have} GB, 필요한 양 {need} GB. 예상 속도는 초당 약 {tps}토큰으로, 미터의 잠금이 풀리기에 충분합니다.", "pool.slow": "모은 양 {have} GB, 필요한 양 {need} GB이지만 초당 약 {tps}토큰뿐이라, 잠금을 풀기에는 너무 느립니다.", "pb.hint": "작업을 입력하면 무엇이 선택될지 보여 드립니다", "pb.none": "가까운 플레이북이 없습니다. 크루는 브리프만으로 작업합니다.", "pb.count": "영어로 된 플레이북 {n}개 중에서 골랐습니다. 앱에서는 역할, 방, 파일 유형도 함께 반영됩니다."}</script>

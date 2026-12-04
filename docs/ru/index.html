@@ -58,7 +58,7 @@
    "inLanguage": "ru",
    "applicationCategory": "DeveloperApplication",
    "operatingSystem": "Windows, macOS, Linux",
-   "softwareVersion": "1.0.2",
+   "softwareVersion": "1.1.0",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "downloadUrl": "https://github.com/kwy404/hivedesk/releases/latest",
@@ -225,11 +225,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&amp;family=Red+Hat+Mono:wght@400..700&amp;family=Unbounded:wght@500..800&amp;display=swap">
-<link rel="stylesheet" href="../assets/monsoon.css?v=b6c853c384">
-<link rel="stylesheet" href="../assets/arcology.css?v=b6c853c384">
+<link rel="stylesheet" href="../assets/monsoon.css?v=e76a61438c">
+<link rel="stylesheet" href="../assets/arcology.css?v=e76a61438c">
 <script>document.documentElement.classList.add('hd-js')</script>
-<script type="module" src="../assets/site.js?v=b6c853c384"></script>
-<script type="module" src="../assets/v1.js?v=b6c853c384"></script>
+<script type="module" src="../assets/site.js?v=e76a61438c"></script>
+<script type="module" src="../assets/v1.js?v=e76a61438c"></script>
 </head>
 <body>
 <a class="skip" href="#main">Перейти к содержимому</a>
@@ -520,7 +520,7 @@
     </header>
     <ol class="steps4 reveal">
       <li class="hd-card"><span class="step-n">1</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-city"/></svg><h3>Создайте свой City</h3><p>Запустите hivedesk. Ваш ПК становится зданием с комнатами, где работают агенты: Design, Code, Review, Test, Ops и Library.</p></li>
-      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>Пригласите друга</h3><p>Поделитесь шестью словами. Вы оба сверяете проверочные слова, вы решаете, что ему можно, и его машина вырастает рядом с вашей.</p></li>
+      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>Пригласите друга</h3><p>Выберите, что можно другу, и поделитесь шестью словами. Друг вставляет их, и его машина вырастает рядом с вашей.</p></li>
       <li class="hd-card"><span class="step-n">3</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-plan"/></svg><h3>Агенты берут задачи</h3><p>Архитектор проектирует, разработчик пишет код, QA запускает тесты, а ревьюер читает diff. Неудача возвращается автору, не больше 3 раз.</p></li>
       <li class="hd-card"><span class="step-n">4</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-gpu"/></svg><h3>GPU взаймы</h3><p>Если модель не помещается на вашей машине, планировщик просит у GPU друга аренду, объясняет почему и останавливается, как только любой из вас скажет «стоп».</p></li>
     </ol>
@@ -581,14 +581,14 @@
   <div class="wrap">
     <header class="head head-center reveal">
       <p class="kicker">Пригласите друга</p>
-      <h2 id="invite-h" class="h2">Шесть слов.<br><span>Две проверки. Один клик.</span></h2>
-      <p class="head-sub">Слова находят друг друга через ретранслятор и создают зашифрованную сессию. Затем на обоих экранах появляются одинаковые проверочные слова, и ничего не передаётся, пока вы не примете приглашение.</p>
+      <h2 id="invite-h" class="h2">Шесть слов.<br><span>Вставил, и всё.</span></h2>
+      <p class="head-sub">Вы выбираете, что можно другу, ещё до того, как создать слова. Слова находят друг друга через ретранслятор, открывают зашифрованный сеанс и впускают друга ровно с этим. Нечего сверять, нечего подтверждать.</p>
     </header>
 
     <div class="demo inv reveal" data-invite>
       <div class="demo-bar">
         <ol class="demo-steps" aria-label="Шаги">
-          <li data-s="0">Приглашение</li><li data-s="1">Подключение</li><li data-s="2">Рукопожатие</li><li data-s="3">Проверочные слова</li><li data-s="4">Разрешения</li><li data-s="5">Добро пожаловать</li>
+          <li data-s="0">Разрешения</li><li data-s="1">Приглашение</li><li data-s="2">Подключение</li><li data-s="3">Рукопожатие</li><li data-s="4">Добро пожаловать</li>
         </ol>
         <div class="demo-act">
           <button type="button" class="b b-ghost b-sm" data-inv-reset>Начать заново</button>
@@ -599,10 +599,7 @@
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>Ваш экран</p>
           <div class="inv-panel" data-pane="you">
-            <div class="inv-v" data-v="0 1 2"><p class="inv-lbl">Слова приглашения</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">Действует один раз, 10 минут.</p></div>
-            <div class="inv-v" data-v="2"><p class="inv-status"><span class="spin" aria-hidden="true"></span>Проверка ключей</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">Проверочные слова</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">Эти слова совпадают на экране Ana?</p></div>
-            <div class="inv-v" data-v="4">
+            <div class="inv-v" data-v="0">
               <p class="inv-lbl">Что можно Ana</p>
               <ul class="perm">
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="view" aria-checked="true" :aria-checked="HDC.perm.view ? 'true' : 'false'" @click="HDC.toggle('view')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>Видеть City</span></button></li>
@@ -611,17 +608,18 @@
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="read" aria-checked="false" :aria-checked="HDC.perm.read ? 'true' : 'false'" @click="HDC.toggle('read')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>Читать рабочее пространство</span></button></li>
               </ul>
             </div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Ana присоединилась к вашему City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
+            <div class="inv-v" data-v="1 2 3"><p class="inv-lbl">Слова приглашения</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">Действует один раз, 10 минут.</p></div>
+            <div class="inv-v" data-v="3"><p class="inv-status"><span class="spin" aria-hidden="true"></span>Проверка ключей</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Ana присоединилась к вашему City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
           </div>
         </article>
         <div class="inv-mid" aria-hidden="true"><span class="inv-wire"></span><span class="inv-lock"><svg class="i"><use href="../assets/icons.svg#i-lock"/></svg></span></div>
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>Экран Ana</p>
           <div class="inv-panel" data-pane="ana">
-            <div class="inv-v" data-v="0"><p class="inv-status dim">Ожидание слов</p></div>
-            <div class="inv-v" data-v="1 2"><p class="inv-lbl">Войти по словам</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="1"><span class="spin" aria-hidden="true"></span>Поиск друг друга через ретранслятор</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">Проверочные слова</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">Ожидание вашего подтверждения</p></div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Вы в City</p></div>
+            <div class="inv-v" data-v="0 1"><p class="inv-status dim">Ожидание слов</p></div>
+            <div class="inv-v" data-v="2 3"><p class="inv-lbl">Войти по словам</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="2"><span class="spin" aria-hidden="true"></span>Поиск друг друга через ретранслятор</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Вы в City</p></div>
           </div>
         </article>
         <div class="inv-city" aria-hidden="true">
@@ -855,8 +853,8 @@
     </figure>
     <div class="grid-3 sec-grid reveal">
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-key"/></svg><h3>Своя идентичность у каждой установки</h3><p>Ключ Ed25519, который людям показывается как шесть слов отпечатка. Нечитаемый ключ считается ошибкой и никогда молча не заменяется новой идентичностью.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>Сгорающие приглашения</h3><p>Шесть слов, 66 бит, одно использование, 10 минут; приглашение сгорает при первом начатом рукопожатии. Затем проверочные слова на обоих экранах и ваше «Принять».</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-shield"/></svg><h3>Разрешения выключены по умолчанию</h3><p>Когда друг присоединяется, отмечено только «Видеть City». GPU, CPU, RAM, хранилище, терминал, экран, буфер обмена и файлы выдаются отдельными разрешениями с лимитами; разрешения на экран и терминал заканчиваются не позже чем через 60 минут.</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>Сгорающие приглашения</h3><p>Шесть слов, 66 бит, одно использование, 10 минут, сгорают при первом начатом рукопожатии. Тот, кто его завершит, получает ровно то, что вы выбрали, и вы можете отозвать это в любой момент.</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-shield"/></svg><h3>Доступы выбираются заранее</h3><p>Вы отмечаете, что даёт приглашение, до того как создать слова, и друг получает только это. GPU, CPU, RAM, хранилище, терминал, экран, буфер обмена и файлы являются отдельными доступами с ограничениями; доступ к экрану и терминалу заканчивается не позже чем через 60 минут.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-clock"/></svg><h3>Аренда со сроками</h3><p>Одолженное задание держит аренду на 15 секунд, которую продлевают сигналы heartbeat, а также жёсткий срок и лимит токенов. Оно выполняется только на локальной модели того, кто одалживает, и никогда на его облачном ключе.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-log"/></svg><h3>Журнал аудита с хеш-цепочкой</h3><p>Присоединения, разрешения, отзывы, задания и удалённые сессии, по месяцам, каждая строка связана с предыдущей. Журнал никогда не хранит слова, ключи, промпты или ответы.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><h3>Сквозное шифрование</h3><p>X25519 и HKDF для ключей, ChaCha20-Poly1305 для каждого кадра, смена ключей каждые 60 минут. Ретрансляторы передают только шифротекст.</p></div>
@@ -1108,7 +1106,7 @@
   </div>
   <div class="wrap foot-legal">
     <p>Лицензия MIT. Без отслеживания. Сделано на <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a> и <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a>.</p>
-    <p class="mono" translate="no">hivedesk 1.0.2</p>
+    <p class="mono" translate="no">hivedesk 1.1.0</p>
   </div>
 </footer>
 <script type="application/json" id="hd-t">{"toast.copied": "Скопировано в буфер обмена", "toast.paste": "вставьте в терминал", "try.plan.game.build": "Игровой цикл на canvas, управление с клавиатуры и касанием, счёт и кнопка перезапуска.", "try.plan.game.checks": "Игра запускается, счёт идёт, перезапуск работает.", "try.plan.look": "Задать стиль", "try.plan.game.loop": "Написать игровой цикл", "try.plan.game.howto": "Написать правила игры", "try.plan.game.test": "Проверить управление в игре", "try.plan.list.build": "Список с добавлением, правкой, отметкой о выполнении и удалением, сохраняется в localStorage.", "try.plan.list.checks": "Пункты переживают перезагрузку, пустой ввод отклоняется.", "try.plan.list.style": "Оформить список", "try.plan.list.crud": "Сделать добавление, правку и удаление", "try.plan.list.save": "Сохранять в localStorage", "try.plan.list.edge": "Проверить крайние случаи", "try.plan.docs.build": "Что он делает, как установить, как пользоваться, и пример.", "try.plan.docs.checks": "Каждая команда в README работает так, как написана.", "try.plan.docs.outline": "Составить план README", "try.plan.docs.write": "Написать установку и использование", "try.plan.docs.cmds": "Проверить команды", "try.plan.docs.read": "Прочитать глазами новичка", "try.plan.page.build": "Hero, основные разделы, форма обратной связи и подвал.", "try.plan.page.checks": "У изображений есть альтернативный текст, у формы есть подписи, работает на 375 px.", "try.plan.page.build2": "Собрать страницу", "try.plan.page.copy": "Написать тексты", "try.plan.page.check": "Проверить страницу", "try.writing": "Mel пишет бриф", "try.goal": "Цель", "try.build": "Создать", "try.constraints": "Ограничения", "try.constraintsV": "Простой HTML, CSS и JavaScript, работает на телефонах.", "try.checks": "Проверки", "try.queued": "в очереди", "try.running": "в работе", "try.done": "готово", "try.finished": "Готово в этом предпросмотре. В Hive это пишет настоящие файлы в вашу папку.", "inv.next": "Следующий шаг", "inv.match": "Слова совпадают", "inv.accept": "Принять", "inv.again": "Ещё раз", "bor.gb": "{a} из {b} ГБ", "bor.youGpu": "Ваш GPU", "bor.fits": "помещается, свободно {free} ГБ", "bor.noVram": "нужно {need} ГБ, свободно {free} ГБ", "bor.anaGpu": "GPU Ana", "bor.fitsShare": "помещается в {share} ГБ, которыми она делится", "bor.noShare": "нужно {need} ГБ, а она делится максимум {share} ГБ", "bor.youCpu": "Ваш CPU", "bor.ram": "нужно {need} ГБ RAM, свободно {free} ГБ", "bor.noRam": "нужно {need} ГБ свободной RAM, свободно {free} ГБ", "bor.about": "около {s} с", "bor.model": "модель {size}B", "bor.none": "Сейчас ни одна машина не может запустить {model}. Задача ждёт ресурс и показывает эти причины; объединённая гигантская модель не входит в 1.0.", "bor.why": "{target}: {model} ({detail}), около {s} с.", "bor.whyLocal": "Локальный вариант идёт первым: приватно и без сети.", "bor.whyNot": "{target}: {detail}.", "bor.whyNext": "{target}: заняло бы около {s} с.", "bor.revoked": "Ana остановила задание. Уже написанные токены сохранены: {n}.", "bor.done": "Готово: {target}, токенов: {n}.", "pool.short": "Собрано {have} ГБ, нужно {need} ГБ: не хватает {miss} ГБ.", "pool.ok": "Собрано {have} ГБ, нужно {need} ГБ. Оценка скорости в токенах в секунду: около {tps}, этого хватает, чтобы счётчик разблокировался.", "pool.slow": "Собрано {have} ГБ, нужно {need} ГБ, но скорость в токенах в секунду всего около {tps}: слишком медленно для разблокировки.", "pb.hint": "Введите задачу, чтобы увидеть, что будет выбрано", "pb.none": "Подходящих плейбуков нет. Команда работает только по брифу.", "pb.count": "Из {n} плейбуков, на английском. В приложении учитываются также роль, комната и типы файлов."}</script>

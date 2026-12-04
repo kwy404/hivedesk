@@ -5,7 +5,7 @@
 //   device identities: Ed25519 where the browser has it, ECDSA P-256 with SHA-256 everywhere else.
 // The desktop's phone key is always ECDSA P-256, so every phone browser can verify it.
 
-import { concatBytes, equalBytes, fromBase64Url, randomBytes, toBase64Url, utf8 } from '../../lend/core/bytes.js?v=b6c853c384';
+import { concatBytes, equalBytes, fromBase64Url, randomBytes, toBase64Url, utf8 } from '../../lend/core/bytes.js?v=e76a61438c';
 
 const subtle = () => globalThis.crypto.subtle;
 

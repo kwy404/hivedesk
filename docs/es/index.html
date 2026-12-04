@@ -58,7 +58,7 @@
    "inLanguage": "es",
    "applicationCategory": "DeveloperApplication",
    "operatingSystem": "Windows, macOS, Linux",
-   "softwareVersion": "1.0.2",
+   "softwareVersion": "1.1.0",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "downloadUrl": "https://github.com/kwy404/hivedesk/releases/latest",
@@ -225,11 +225,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&amp;family=Red+Hat+Mono:wght@400..700&amp;family=Unbounded:wght@500..800&amp;display=swap">
-<link rel="stylesheet" href="../assets/monsoon.css?v=b6c853c384">
-<link rel="stylesheet" href="../assets/arcology.css?v=b6c853c384">
+<link rel="stylesheet" href="../assets/monsoon.css?v=e76a61438c">
+<link rel="stylesheet" href="../assets/arcology.css?v=e76a61438c">
 <script>document.documentElement.classList.add('hd-js')</script>
-<script type="module" src="../assets/site.js?v=b6c853c384"></script>
-<script type="module" src="../assets/v1.js?v=b6c853c384"></script>
+<script type="module" src="../assets/site.js?v=e76a61438c"></script>
+<script type="module" src="../assets/v1.js?v=e76a61438c"></script>
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
@@ -520,7 +520,7 @@
     </header>
     <ol class="steps4 reveal">
       <li class="hd-card"><span class="step-n">1</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-city"/></svg><h3>Crea tu City</h3><p>Inicia hivedesk. Tu PC se convierte en un edificio con salas donde trabajan los agentes: Design, Code, Review, Test, Ops y Library.</p></li>
-      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>Invita a un amigo</h3><p>Comparte seis palabras. Ambos comparan las palabras de verificación, tú eliges qué puede hacer y su máquina se levanta junto a la tuya.</p></li>
+      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>Invita a un amigo</h3><p>Elige qué puede hacer y comparte seis palabras. Tu amigo las pega y su máquina aparece junto a la tuya.</p></li>
       <li class="hd-card"><span class="step-n">3</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-plan"/></svg><h3>Los agentes toman las tareas</h3><p>Un arquitecto diseña, un desarrollador escribe, QA ejecuta las pruebas y un revisor lee el diff. Un fallo vuelve al autor, como máximo 3 veces.</p></li>
       <li class="hd-card"><span class="step-n">4</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-gpu"/></svg><h3>Pide prestada una GPU</h3><p>Cuando un modelo no cabe en tu máquina, el planificador pide una concesión a la GPU de un amigo, explica por qué y se detiene en cuanto cualquiera de los dos lo diga.</p></li>
     </ol>
@@ -581,14 +581,14 @@
   <div class="wrap">
     <header class="head head-center reveal">
       <p class="kicker">Invita a un amigo</p>
-      <h2 id="invite-h" class="h2">Seis palabras.<br><span>Dos comprobaciones. Un clic.</span></h2>
-      <p class="head-sub">Las palabras se encuentran a través de un relay y establecen una sesión cifrada. Luego ambas pantallas muestran las mismas palabras de verificación, y no se comparte nada hasta que aceptas.</p>
+      <h2 id="invite-h" class="h2">Seis palabras.<br><span>Pégalas. Eso es todo.</span></h2>
+      <p class="head-sub">Eliges qué puede hacer tu amigo antes de generar las palabras. Se encuentran a través de un relay, abren una sesión cifrada y dejan entrar a tu amigo con exactamente eso. Nada que comparar, nada que aceptar.</p>
     </header>
 
     <div class="demo inv reveal" data-invite>
       <div class="demo-bar">
         <ol class="demo-steps" aria-label="Pasos">
-          <li data-s="0">Invitar</li><li data-s="1">Unirse</li><li data-s="2">Conexión</li><li data-s="3">Verificación</li><li data-s="4">Permisos</li><li data-s="5">Bienvenida</li>
+          <li data-s="0">Permisos</li><li data-s="1">Invitar</li><li data-s="2">Unirse</li><li data-s="3">Conexión</li><li data-s="4">Bienvenida</li>
         </ol>
         <div class="demo-act">
           <button type="button" class="b b-ghost b-sm" data-inv-reset>Empezar de nuevo</button>
@@ -599,10 +599,7 @@
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>Tu pantalla</p>
           <div class="inv-panel" data-pane="you">
-            <div class="inv-v" data-v="0 1 2"><p class="inv-lbl">Palabras de invitación</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">Sirve una sola vez, durante 10 minutos.</p></div>
-            <div class="inv-v" data-v="2"><p class="inv-status"><span class="spin" aria-hidden="true"></span>Comprobando claves</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">Verificación</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">¿Coinciden estas palabras en la pantalla de Ana?</p></div>
-            <div class="inv-v" data-v="4">
+            <div class="inv-v" data-v="0">
               <p class="inv-lbl">Qué puede hacer Ana</p>
               <ul class="perm">
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="view" aria-checked="true" :aria-checked="HDC.perm.view ? 'true' : 'false'" @click="HDC.toggle('view')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>Ver la City</span></button></li>
@@ -611,17 +608,18 @@
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="read" aria-checked="false" :aria-checked="HDC.perm.read ? 'true' : 'false'" @click="HDC.toggle('read')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>Leer el espacio de trabajo</span></button></li>
               </ul>
             </div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Ana se unió a tu City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
+            <div class="inv-v" data-v="1 2 3"><p class="inv-lbl">Palabras de invitación</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">Sirve una sola vez, durante 10 minutos.</p></div>
+            <div class="inv-v" data-v="3"><p class="inv-status"><span class="spin" aria-hidden="true"></span>Comprobando claves</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Ana se unió a tu City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
           </div>
         </article>
         <div class="inv-mid" aria-hidden="true"><span class="inv-wire"></span><span class="inv-lock"><svg class="i"><use href="../assets/icons.svg#i-lock"/></svg></span></div>
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>Pantalla de Ana</p>
           <div class="inv-panel" data-pane="ana">
-            <div class="inv-v" data-v="0"><p class="inv-status dim">Esperando las palabras</p></div>
-            <div class="inv-v" data-v="1 2"><p class="inv-lbl">Unirse con palabras</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="1"><span class="spin" aria-hidden="true"></span>Buscándose a través del relay</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">Verificación</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">Esperando a que aceptes</p></div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Estás en la City</p></div>
+            <div class="inv-v" data-v="0 1"><p class="inv-status dim">Esperando las palabras</p></div>
+            <div class="inv-v" data-v="2 3"><p class="inv-lbl">Unirse con palabras</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="2"><span class="spin" aria-hidden="true"></span>Buscándose a través del relay</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Estás en la City</p></div>
           </div>
         </article>
         <div class="inv-city" aria-hidden="true">
@@ -855,8 +853,8 @@
     </figure>
     <div class="grid-3 sec-grid reveal">
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-key"/></svg><h3>Una identidad por instalación</h3><p>Una clave Ed25519, que las personas ven como seis palabras de huella. Una clave que no se puede leer es un error, nunca una identidad nueva en silencio.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>Invitaciones de un solo uso</h3><p>Seis palabras, 66 bits, un solo uso, 10 minutos, anulada por el primer intento de conexión que empieza. Luego, palabras de verificación en ambas pantallas y tu Aceptar.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-shield"/></svg><h3>Permisos, desactivados por defecto</h3><p>Cuando un amigo se une, solo está marcado Ver la City. GPU, CPU, RAM, almacenamiento, terminal, pantalla, portapapeles y archivos son permisos separados con límites; los permisos de pantalla y de terminal terminan en 60 minutos como máximo.</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>Invitaciones de un solo uso</h3><p>Seis palabras, 66 bits, un solo uso, 10 minutos, quemadas por el primer handshake que empiece. Quien lo complete recibe exactamente lo que elegiste, y puedes revocarlo en cualquier momento.</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-shield"/></svg><h3>Permisos elegidos de antemano</h3><p>Marcas lo que concede una invitación antes de generar las palabras, y tu amigo recibe solo eso. GPU, CPU, RAM, almacenamiento, terminal, pantalla, portapapeles y archivos son permisos separados con límites; los de pantalla y terminal terminan en 60 minutos como máximo.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-clock"/></svg><h3>Concesiones con plazos</h3><p>Un trabajo prestado tiene una concesión de 15 segundos renovada por latidos, un plazo límite estricto y un límite de tokens. Solo se ejecuta en el modelo local de quien presta, nunca con su clave de la nube.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-log"/></svg><h3>Un registro de auditoría encadenado con hash</h3><p>Uniones, permisos, revocaciones, trabajos y sesiones remotas, mes a mes, cada línea encadenada a la anterior. Nunca guarda palabras, claves, prompts ni respuestas.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><h3>Cifrado de extremo a extremo</h3><p>X25519 y HKDF para las claves, ChaCha20-Poly1305 para cada trama, con claves nuevas cada 60 minutos. Los relays solo transportan texto cifrado.</p></div>
@@ -1108,7 +1106,7 @@
   </div>
   <div class="wrap foot-legal">
     <p>Licencia MIT. Sin rastreo. Hecho con <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a> y <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a>.</p>
-    <p class="mono" translate="no">hivedesk 1.0.2</p>
+    <p class="mono" translate="no">hivedesk 1.1.0</p>
   </div>
 </footer>
 <script type="application/json" id="hd-t">{"toast.copied": "Copiado al portapapeles", "toast.paste": "pégalo en un terminal", "try.plan.game.build": "Un bucle de juego en canvas, controles de teclado y táctiles, una puntuación y un botón de reinicio.", "try.plan.game.checks": "El juego arranca, la puntuación cuenta, el reinicio funciona.", "try.plan.look": "Definir el estilo", "try.plan.game.loop": "Escribir el bucle del juego", "try.plan.game.howto": "Escribir cómo se juega", "try.plan.game.test": "Probar los controles jugando", "try.plan.list.build": "Una lista para añadir, editar, completar y borrar, guardada en localStorage.", "try.plan.list.checks": "Los elementos sobreviven a una recarga, una entrada vacía se rechaza.", "try.plan.list.style": "Dar estilo a la lista", "try.plan.list.crud": "Crear añadir, editar y borrar", "try.plan.list.save": "Guardar en localStorage", "try.plan.list.edge": "Revisar los casos límite", "try.plan.docs.build": "Qué hace, cómo se instala, cómo se usa y un ejemplo.", "try.plan.docs.checks": "Cada comando del README funciona tal como está escrito.", "try.plan.docs.outline": "Esbozar el README", "try.plan.docs.write": "Escribir instalación y uso", "try.plan.docs.cmds": "Comprobar los comandos", "try.plan.docs.read": "Leerlo como alguien nuevo", "try.plan.page.build": "Una portada, las secciones principales, un formulario de contacto y un pie de página.", "try.plan.page.checks": "Las imágenes tienen texto alternativo, el formulario tiene etiquetas, funciona a 375 px.", "try.plan.page.build2": "Construir la página", "try.plan.page.copy": "Escribir los textos", "try.plan.page.check": "Revisar la página", "try.writing": "Mel está escribiendo el brief", "try.goal": "Objetivo", "try.build": "Construir", "try.constraints": "Restricciones", "try.constraintsV": "HTML, CSS y JavaScript simples, funciona en móviles.", "try.checks": "Comprobaciones", "try.queued": "en cola", "try.running": "en curso", "try.done": "hecho", "try.finished": "Hecho en esta vista previa. En la Colmena, esto escribe archivos reales en tu carpeta.", "inv.next": "Siguiente paso", "inv.match": "Las palabras coinciden", "inv.accept": "Aceptar", "inv.again": "Otra vez", "bor.gb": "{a} de {b} GB", "bor.youGpu": "Tu GPU", "bor.fits": "cabe en {free} GB libres", "bor.noVram": "necesita {need} GB, {free} GB libres", "bor.anaGpu": "La GPU de Ana", "bor.fitsShare": "cabe en los {share} GB que comparte", "bor.noShare": "necesita {need} GB, ella comparte como máximo {share} GB", "bor.youCpu": "Tu CPU", "bor.ram": "necesita {need} GB de RAM, {free} GB libres", "bor.noRam": "necesita {need} GB de RAM libre, {free} GB libres", "bor.about": "unos {s} s", "bor.model": "el modelo {size}B", "bor.none": "Ninguna máquina puede ejecutar {model} ahora. La tarea espera un recurso y enumera estos motivos; un modelo gigante reunido no está en 1.0.", "bor.why": "{target}: {model} {detail}, unos {s} s.", "bor.whyLocal": "Lo local va primero: privado y sin red.", "bor.whyNot": "{target}: {detail}.", "bor.whyNext": "{target} tardaría unos {s} s.", "bor.revoked": "Ana detuvo el trabajo. Se conservan los {n} tokens escritos hasta ahora.", "bor.done": "Hecho: {n} tokens en {target}.", "pool.short": "{have} GB reunidos, {need} GB necesarios: faltan {miss} GB.", "pool.ok": "{have} GB reunidos, {need} GB necesarios. Velocidad estimada: unos {tps} tokens por segundo, suficiente para que el medidor se desbloquee.", "pool.slow": "{have} GB reunidos, {need} GB necesarios, pero solo unos {tps} tokens por segundo: demasiado lento para desbloquearse.", "pb.hint": "Escribe una tarea para ver qué se elegiría", "pb.none": "Ningún playbook cercano. El equipo trabaja solo con el brief.", "pb.count": "De {n} playbooks, en inglés. En la app también cuentan el rol, la sala y los tipos de archivo."}</script>

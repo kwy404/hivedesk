@@ -58,7 +58,7 @@
    "inLanguage": "zh-Hans",
    "applicationCategory": "DeveloperApplication",
    "operatingSystem": "Windows, macOS, Linux",
-   "softwareVersion": "1.0.2",
+   "softwareVersion": "1.1.0",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "downloadUrl": "https://github.com/kwy404/hivedesk/releases/latest",
@@ -225,11 +225,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&amp;family=Red+Hat+Mono:wght@400..700&amp;family=Unbounded:wght@500..800&amp;display=swap">
-<link rel="stylesheet" href="../assets/monsoon.css?v=b6c853c384">
-<link rel="stylesheet" href="../assets/arcology.css?v=b6c853c384">
+<link rel="stylesheet" href="../assets/monsoon.css?v=e76a61438c">
+<link rel="stylesheet" href="../assets/arcology.css?v=e76a61438c">
 <script>document.documentElement.classList.add('hd-js')</script>
-<script type="module" src="../assets/site.js?v=b6c853c384"></script>
-<script type="module" src="../assets/v1.js?v=b6c853c384"></script>
+<script type="module" src="../assets/site.js?v=e76a61438c"></script>
+<script type="module" src="../assets/v1.js?v=e76a61438c"></script>
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
@@ -520,7 +520,7 @@
     </header>
     <ol class="steps4 reveal">
       <li class="hd-card"><span class="step-n">1</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-city"/></svg><h3>创建你的 City</h3><p>启动 hivedesk。你的电脑会变成一栋建筑,里面有供智能体工作的房间: Design、Code、Review、Test、Ops 和 Library。</p></li>
-      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>邀请朋友</h3><p>分享六个词。你们双方比对核对词,由你决定对方可以做什么,然后他的机器会在你的旁边拔地而起。</p></li>
+      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>邀请朋友</h3><p>选好对方可以做什么，再分享六个词。朋友粘贴进去，他的机器就会出现在你旁边。</p></li>
       <li class="hd-card"><span class="step-n">3</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-plan"/></svg><h3>智能体接下任务</h3><p>架构师做设计,开发者写代码,QA 跑测试,审查者阅读 diff。失败会退回给作者,最多 3 次。</p></li>
       <li class="hd-card"><span class="step-n">4</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-gpu"/></svg><h3>借用 GPU</h3><p>当模型在你的机器上放不下时,调度器会向朋友的 GPU 申请租约,说明原因,并且只要你们任何一方喊停,就立即停止。</p></li>
     </ol>
@@ -581,14 +581,14 @@
   <div class="wrap">
     <header class="head head-center reveal">
       <p class="kicker">邀请朋友</p>
-      <h2 id="invite-h" class="h2">六个词。<br><span>两次核对。一次点击。</span></h2>
-      <p class="head-sub">这些词通过中继找到彼此,并建立一个加密会话。接着两边的屏幕会显示相同的核对词,在你接受之前,什么都不会共享。</p>
+      <h2 id="invite-h" class="h2">六个词。<br><span>粘贴即可。</span></h2>
+      <p class="head-sub">在生成词语之前，你先选好朋友可以做什么。词语通过中继找到彼此，建立加密会话，并让朋友带着这些权限进入。无需比对，无需接受。</p>
     </header>
 
     <div class="demo inv reveal" data-invite>
       <div class="demo-bar">
         <ol class="demo-steps" aria-label="步骤">
-          <li data-s="0">邀请</li><li data-s="1">加入</li><li data-s="2">握手</li><li data-s="3">核对词</li><li data-s="4">权限</li><li data-s="5">欢迎</li>
+          <li data-s="0">权限</li><li data-s="1">邀请</li><li data-s="2">加入</li><li data-s="3">握手</li><li data-s="4">欢迎</li>
         </ol>
         <div class="demo-act">
           <button type="button" class="b b-ghost b-sm" data-inv-reset>重新开始</button>
@@ -599,10 +599,7 @@
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>你的屏幕</p>
           <div class="inv-panel" data-pane="you">
-            <div class="inv-v" data-v="0 1 2"><p class="inv-lbl">邀请词</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">只能用一次,有效期 10 分钟。</p></div>
-            <div class="inv-v" data-v="2"><p class="inv-status"><span class="spin" aria-hidden="true"></span>正在核对密钥</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">核对词</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">Ana 屏幕上的词和这些一致吗?</p></div>
-            <div class="inv-v" data-v="4">
+            <div class="inv-v" data-v="0">
               <p class="inv-lbl">Ana 可以做什么</p>
               <ul class="perm">
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="view" aria-checked="true" :aria-checked="HDC.perm.view ? 'true' : 'false'" @click="HDC.toggle('view')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>查看 City</span></button></li>
@@ -611,17 +608,18 @@
                 <li><button type="button" class="hx-check" role="checkbox" data-perm="read" aria-checked="false" :aria-checked="HDC.perm.read ? 'true' : 'false'" @click="HDC.toggle('read')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>读取工作区</span></button></li>
               </ul>
             </div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Ana 加入了你的 City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
+            <div class="inv-v" data-v="1 2 3"><p class="inv-lbl">邀请词</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">只能用一次,有效期 10 分钟。</p></div>
+            <div class="inv-v" data-v="3"><p class="inv-status"><span class="spin" aria-hidden="true"></span>正在核对密钥</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Ana 加入了你的 City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
           </div>
         </article>
         <div class="inv-mid" aria-hidden="true"><span class="inv-wire"></span><span class="inv-lock"><svg class="i"><use href="../assets/icons.svg#i-lock"/></svg></span></div>
         <article class="inv-pc">
           <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>Ana 的屏幕</p>
           <div class="inv-panel" data-pane="ana">
-            <div class="inv-v" data-v="0"><p class="inv-status dim">正在等待邀请词</p></div>
-            <div class="inv-v" data-v="1 2"><p class="inv-lbl">用邀请词加入</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="1"><span class="spin" aria-hidden="true"></span>正在通过中继寻找对方</p></div>
-            <div class="inv-v" data-v="3 4"><p class="inv-lbl">核对词</p><p class="words words-sas" translate="no"><span>tiger</span><span>velvet</span><span>anchor</span><span>maple</span><span>ribbon</span><span>ocean</span></p><p class="inv-q">正在等待你接受</p></div>
-            <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>你已进入 City</p></div>
+            <div class="inv-v" data-v="0 1"><p class="inv-status dim">正在等待邀请词</p></div>
+            <div class="inv-v" data-v="2 3"><p class="inv-lbl">用邀请词加入</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="2"><span class="spin" aria-hidden="true"></span>正在通过中继寻找对方</p></div>
+            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>你已进入 City</p></div>
           </div>
         </article>
         <div class="inv-city" aria-hidden="true">
@@ -855,8 +853,8 @@
     </figure>
     <div class="grid-3 sec-grid reveal">
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-key"/></svg><h3>每次安装一个身份</h3><p>一把 Ed25519 密钥,以六个指纹词的形式展示给人看。无法读取的密钥会报错,绝不会悄悄变成一个新身份。</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>会作废的邀请</h3><p>六个词,66 位,一次性,10 分钟,在第一次发起的握手时作废。之后两边的屏幕显示核对词,再由你点击接受。</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-shield"/></svg><h3>授权,默认关闭</h3><p>朋友加入时,只勾选了“查看 City”。GPU、CPU、内存、存储、终端、屏幕、剪贴板和文件都是带上限的独立授权;屏幕和终端授权会在 60 分钟内结束。</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>会作废的邀请</h3><p>六个词，66 位，只能用一次，有效 10 分钟，第一次开始的握手就会将其用掉。完成握手的人只会得到你选择的内容，你随时可以撤销。</p></div>
+      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-shield"/></svg><h3>权限事先选好</h3><p>在生成词语之前勾选邀请授予的权限，朋友只会得到这些。GPU、CPU、内存、存储、终端、屏幕、剪贴板和文件都是带上限的独立权限；屏幕和终端权限最多 60 分钟后结束。</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-clock"/></svg><h3>有截止时间的租约</h3><p>出借的作业持有一份由心跳续期的 15 秒租约、一个硬性截止时间和一个 token 上限。它只在出借方的本地模型上运行,绝不使用对方的云端密钥。</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-log"/></svg><h3>哈希链式审计日志</h3><p>加入、授权、撤销、作业和远程会话,按月记录,每一行都链接到上一行。它从不保存邀请词、密钥、提示词或回答。</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><h3>端到端加密</h3><p>密钥使用 X25519 和 HKDF,每一帧使用 ChaCha20-Poly1305,每 60 分钟更换一次密钥。中继始终只传输密文。</p></div>
@@ -1108,7 +1106,7 @@
   </div>
   <div class="wrap foot-legal">
     <p>MIT 许可证。无跟踪。使用 <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>、<a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a> 和 <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a> 构建。</p>
-    <p class="mono" translate="no">hivedesk 1.0.2</p>
+    <p class="mono" translate="no">hivedesk 1.1.0</p>
   </div>
 </footer>
 <script type="application/json" id="hd-t">{"toast.copied": "已复制到剪贴板", "toast.paste": "粘贴到终端里", "try.plan.game.build": "一个 canvas 游戏循环、键盘和触控操作、计分,以及重新开始按钮。", "try.plan.game.checks": "游戏能启动,分数会累计,重新开始可用。", "try.plan.look": "确定外观", "try.plan.game.loop": "编写游戏循环", "try.plan.game.howto": "编写玩法说明", "try.plan.game.test": "试玩测试操作", "try.plan.list.build": "一个可以添加、编辑、完成和删除的列表,保存在 localStorage 中。", "try.plan.list.checks": "刷新后条目还在,空输入会被拒绝。", "try.plan.list.style": "美化列表", "try.plan.list.crud": "实现添加、编辑和删除", "try.plan.list.save": "保存到 localStorage", "try.plan.list.edge": "检查边界情况", "try.plan.docs.build": "它做什么、怎么安装、怎么使用,再加一个示例。", "try.plan.docs.checks": "README 里的每条命令都能照着写的运行。", "try.plan.docs.outline": "列出 README 大纲", "try.plan.docs.write": "编写安装和用法", "try.plan.docs.cmds": "检查命令", "try.plan.docs.read": "像新手一样读一遍", "try.plan.page.build": "首屏、主要分区、联系表单和页脚。", "try.plan.page.checks": "图片有替代文本,表单有标签,在 375 px 下可用。", "try.plan.page.build2": "构建页面", "try.plan.page.copy": "编写文案", "try.plan.page.check": "检查页面", "try.writing": "Mel 正在写简报", "try.goal": "目标", "try.build": "构建", "try.constraints": "约束", "try.constraintsV": "纯 HTML、CSS 和 JavaScript,手机上可用。", "try.checks": "检查", "try.queued": "排队中", "try.running": "运行中", "try.done": "完成", "try.finished": "在这个预览里已完成。在 Hive 中,这会把真实文件写进你的文件夹。", "inv.next": "下一步", "inv.match": "这些词一致", "inv.accept": "接受", "inv.again": "再来一次", "bor.gb": "{a} / {b} GB", "bor.youGpu": "你的 GPU", "bor.fits": "放得进可用的 {free} GB", "bor.noVram": "需要 {need} GB,可用 {free} GB", "bor.anaGpu": "Ana 的 GPU", "bor.fitsShare": "放得进她共享的 {share} GB", "bor.noShare": "需要 {need} GB,她最多共享 {share} GB", "bor.youCpu": "你的 CPU", "bor.ram": "需要 {need} GB 内存,可用 {free} GB", "bor.noRam": "需要 {need} GB 可用内存,目前可用 {free} GB", "bor.about": "约 {s} 秒", "bor.model": "{size}B 模型", "bor.none": "目前没有任何机器能运行 {model}。任务会等待资源,并列出以下原因;1.0 不支持汇集运行巨型模型。", "bor.why": "{target}: {model}{detail},约 {s} 秒。", "bor.whyLocal": "本地优先: 私密,而且不走网络。", "bor.whyNot": "{target}: {detail}。", "bor.whyNext": "{target} 大约需要 {s} 秒。", "bor.revoked": "Ana 停止了这个作业。目前已写出的 {n} 个 token 会保留。", "bor.done": "完成: {target} 写出了 {n} 个 token。", "pool.short": "已汇集 {have} GB,需要 {need} GB: 还差 {miss} GB。", "pool.ok": "已汇集 {have} GB,需要 {need} GB。速度估计: 每秒约 {tps} 个 token,足以让测算器解锁。", "pool.slow": "已汇集 {have} GB,需要 {need} GB,但每秒只有约 {tps} 个 token: 太慢,无法解锁。", "pb.hint": "输入一个任务,看看会挑出哪些剧本", "pb.none": "没有相近的剧本。团队只根据简报工作。", "pb.count": "来自 {n} 份剧本,均为英文。在应用中,角色、房间和文件类型也会计入。"}</script>

@@ -790,7 +790,13 @@
   "0f0973483d": "Silenciar",
   "7044c31040": "Activar sonido",
   "d15f886d60": "Pantalla completa",
-  "54c98819f4": "Unos 670 playbooks expertos.<x1/><x2>Los más cercanos, para cada tarea.</x2>"
+  "54c98819f4": "Unos 670 playbooks expertos.<x1/><x2>Los más cercanos, para cada tarea.</x2>",
+  "169e862a5c": "Elige qué puede hacer y comparte seis palabras. Tu amigo las pega y su máquina aparece junto a la tuya.",
+  "b42bda4e3f": "Seis palabras.<x1/><x2>Pégalas. Eso es todo.</x2>",
+  "8ade10ecf2": "Eliges qué puede hacer tu amigo antes de generar las palabras. Se encuentran a través de un relay, abren una sesión cifrada y dejan entrar a tu amigo con exactamente eso. Nada que comparar, nada que aceptar.",
+  "15a7def789": "Seis palabras, 66 bits, un solo uso, 10 minutos, quemadas por el primer handshake que empiece. Quien lo complete recibe exactamente lo que elegiste, y puedes revocarlo en cualquier momento.",
+  "e531c03da3": "Permisos elegidos de antemano",
+  "432d59b354": "Marcas lo que concede una invitación antes de generar las palabras, y tu amigo recibe solo eso. GPU, CPU, RAM, almacenamiento, terminal, pantalla, portapapeles y archivos son permisos separados con límites; los de pantalla y terminal terminan en 60 minutos como máximo."
  },
  "js": {
   "toast.copied": "Copiado al portapapeles",

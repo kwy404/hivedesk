@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 (2026-12-04)
+
+### Pairing without confirmation
+* Lend your PC, Use a friend's PC, Invite a friend and Code together pair with the words alone: paste the six words or the link and you are connected. There are no check words to compare, no "They match" button and no Accept to wait for.
+* The lender chooses what to lend (GPU, CPU, RAM, storage, each with its limit, and for how long) before making the words. Whoever uses them gets exactly that, at once, and shows up under Lending now with Revoke and Stop lending to everyone. The older Lend screen goes straight to the Lending now indicator with its Stop lending button.
+* `hivedesk invite --lan` prints what the words grant (See the City plus `--caps`) and no longer asks anything in the terminal; `hivedesk join` no longer prints check words.
+* Known peers still reconnect without words. The words still decide who gets in: 66 bits, one use, 10 minutes, and a failed handshake burns them. Sessions stay end to end encrypted. SECURITY.md explains what changed.
+* Works with a friend on 1.0: each side still sends the frame an older app waits for.
+
+### Website
+* The Invite a friend demo starts with the permissions, then the words, the join and the welcome, with no check words. The copy in all 10 languages says the words are all it takes.
+
 ## 1.0.2 (2026-12-04)
 
 ### Website

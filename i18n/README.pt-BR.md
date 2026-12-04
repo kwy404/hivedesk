@@ -33,7 +33,7 @@ O seu PC é o primeiro prédio da sua City. Os amigos entram com seis palavras e
 | **O PC de um amigo** | Um prédio na sua City, com os agentes dele. Não compartilha nada até o dono dizer que sim. |
 | **Agentes** | Arquiteto, Desenvolvedor, QA e Revisor por padrão, cada um com uma sala, ferramentas, um nível e uma memória. |
 | **GPU e CPU** | Emprestadas por trabalho, com uma concessão temporária, limites e um botão Parar, separadamente para a GPU e a CPU. |
-| **P2P** | Identidades Ed25519, convites de seis palavras, palavras de conferência, criptografia de ponta a ponta e um registro de auditoria. |
+| **P2P** | Identidades Ed25519, convites de seis palavras que é só colar, criptografia de ponta a ponta e um registro de auditoria. |
 
 <table>
   <tr><td align="center" width="16%"><img src="../assets/icons/1.0/tiles/crew.svg" width="48" height="48" alt=""><br><sub>Uma equipe de agentes</sub></td><td align="center" width="16%"><img src="../assets/icons/1.0/tiles/city.svg" width="48" height="48" alt=""><br><sub>A sua City</sub></td><td align="center" width="16%"><img src="../assets/icons/1.0/tiles/machines.svg" width="48" height="48" alt=""><br><sub>Máquinas</sub></td><td align="center" width="16%"><img src="../assets/icons/1.0/tiles/p2p-invite.svg" width="48" height="48" alt=""><br><sub>Convites de seis palavras</sub></td><td align="center" width="16%"><img src="../assets/icons/1.0/tiles/gpu-share.svg" width="48" height="48" alt=""><br><sub>Compartilhe a GPU</sub></td><td align="center" width="16%"><img src="../assets/icons/1.0/tiles/cpu-share.svg" width="48" height="48" alt=""><br><sub>Compartilhe a CPU</sub></td></tr>
@@ -126,10 +126,9 @@ A City é o estado do sistema: prédios são máquinas, salas são lugares com a
 
 ## Convidar um amigo
 
-1. Clique em **Convidar um amigo** na City, ou rode `hivedesk invite`. Você recebe seis palavras. Elas valem uma vez, por 10 minutos.
-2. O seu amigo abre **Entrar** e digita as palavras (ou `hivedesk join "seis palavras"`). As palavras se encontram por um relay e montam uma sessão criptografada.
-3. As duas telas mostram as mesmas **palavras de conferência**. Se forem iguais, você escolhe o que o seu amigo pode fazer: só **Ver a City** vem marcado; trazer um prédio e agentes, usar a sua GPU ou ler o espaço de trabalho são opções separadas.
-4. Aceite. O prédio dele sobe ao lado do seu. `hivedesk peers` lista os amigos conhecidos e as permissões deles, com `--revoke` e `--block`.
+1. Clique em **Convidar um amigo** na City, ou rode `hivedesk invite`. Primeiro escolha o que o seu amigo pode fazer (GPU, CPU, RAM e armazenamento, cada um com seu limite, e por quanto tempo; Ver a City sempre vem junto) e depois gere as palavras. Você recebe seis palavras. Elas valem uma vez, por 10 minutos.
+2. O seu amigo abre **Entrar** e cola as palavras ou o link (ou `hivedesk join "seis palavras"`). As palavras se encontram por um relay, montam uma sessão criptografada e o seu amigo entra com exatamente o que você escolheu. Ninguém precisa conferir nem aceitar nada.
+3. O prédio dele sobe ao lado do seu, e **Emprestando agora** mostra o amigo com um botão Revogar e Parar de emprestar para todos. `hivedesk peers` lista os amigos conhecidos e as permissões deles, com `--revoke` e `--block`. Amigos conhecidos se reconectam depois sem palavras.
 
 Uma palavra errada queima o convite no primeiro handshake: é só criar outro. O terminal pareia pela rede local (`hivedesk invite --lan`); pela internet, é preciso uma janela.
 
@@ -189,7 +188,7 @@ O motor é quem decide: chaves de identidade, sessões, permissões, trabalhos e
 <summary><b>P2P</b></summary>
 
 - Uma identidade Ed25519 por instalação, em `~/.hivedesk/identity/`. O id vem da chave pública e aparece para as pessoas como seis palavras.
-- Convites: seis palavras (66 bits), um uso, 10 minutos, queimados pelo primeiro handshake que começar. O handshake usa X25519 com o convite como chave pré-compartilhada, as duas identidades assinam a conversa e as duas telas mostram seis palavras de conferência antes de quem convidou aceitar.
+- Convites: seis palavras (66 bits), um uso, 10 minutos, queimados pelo primeiro handshake que começar. O handshake usa X25519 com o convite como chave pré-compartilhada, as duas identidades assinam a conversa e quem concluir entra com as permissões que quem convidou escolheu ao gerar as palavras. Não há segunda etapa: as palavras são o segredo, então compartilhe só com quem você quer.
 - Sessões: ChaCha20-Poly1305 com canais separados para controle, computação e mídia, troca de chave a cada 2^20 mensagens ou 60 minutos, janela contra repetição e um ping a cada 5 segundos.
 - Transportes: rede local (desligada até você ligar) e o canal de dados da janela por relays públicos que só transportam texto cifrado. Amigos conhecidos reconectam sem palavras.
 - `hivedesk doctor --p2p` verifica a identidade, os relays, as portas e o tipo da sua rede (aberta, cone, simétrica ou bloqueada).

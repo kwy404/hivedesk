@@ -790,7 +790,13 @@
   "0f0973483d": "Sem som",
   "7044c31040": "Com som",
   "d15f886d60": "Tela cheia",
-  "54c98819f4": "Cerca de 670 playbooks de especialistas.<x1/><x2>Os mais próximos, para cada tarefa.</x2>"
+  "54c98819f4": "Cerca de 670 playbooks de especialistas.<x1/><x2>Os mais próximos, para cada tarefa.</x2>",
+  "169e862a5c": "Escolha o que a pessoa pode fazer e compartilhe seis palavras. Seu amigo cola as palavras, e a máquina dele surge ao lado da sua.",
+  "b42bda4e3f": "Seis palavras.<x1/><x2>Cole e pronto.</x2>",
+  "8ade10ecf2": "Você escolhe o que seu amigo pode fazer antes de gerar as palavras. Elas se encontram por um relay, abrem uma sessão criptografada e deixam seu amigo entrar com exatamente isso. Nada para comparar, nada para aceitar.",
+  "15a7def789": "Seis palavras, 66 bits, um uso, 10 minutos, queimadas pelo primeiro handshake que começar. Quem concluir recebe exatamente o que você escolheu, e você pode revogar a qualquer momento.",
+  "e531c03da3": "Permissões escolhidas antes",
+  "432d59b354": "Você marca o que um convite concede antes de gerar as palavras, e o amigo recebe só isso. GPU, CPU, RAM, armazenamento, terminal, tela, área de transferência e arquivos são permissões separadas com limites; permissões de tela e terminal acabam em até 60 minutos."
  },
  "js": {
   "toast.copied": "Copiado para a área de transferência",

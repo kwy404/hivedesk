@@ -790,7 +790,13 @@
     "0f0973483d": "Disattiva audio",
     "7044c31040": "Attiva audio",
     "d15f886d60": "Schermo intero",
-    "54c98819f4": "Circa 670 playbook esperti.<x1/><x2>I più adatti, per ogni attività.</x2>"
+    "54c98819f4": "Circa 670 playbook esperti.<x1/><x2>I più adatti, per ogni attività.</x2>",
+    "169e862a5c": "Scegli cosa può fare e condividi sei parole. Il tuo amico le incolla e la sua macchina sorge accanto alla tua.",
+    "b42bda4e3f": "Sei parole.<x1/><x2>Incollale. Tutto qui.</x2>",
+    "8ade10ecf2": "Scegli cosa può fare il tuo amico prima di creare le parole. Si trovano tramite un relay, aprono una sessione cifrata e fanno entrare il tuo amico con esattamente quello. Niente da confrontare, niente da accettare.",
+    "15a7def789": "Sei parole, 66 bit, un solo uso, 10 minuti, bruciate dal primo handshake che inizia. Chi lo completa riceve esattamente ciò che hai scelto, e puoi revocarlo in qualsiasi momento.",
+    "e531c03da3": "Permessi scelti prima",
+    "432d59b354": "Spunti cosa concede un invito prima di creare le parole, e l'amico riceve solo quello. GPU, CPU, RAM, archiviazione, terminale, schermo, appunti e file sono permessi separati con limiti; quelli di schermo e terminale finiscono entro 60 minuti."
   },
   "js": {
     "toast.copied": "Copiato negli appunti",
