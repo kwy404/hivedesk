@@ -11,7 +11,7 @@
 //             a replica of that CityState from the `city.event` frames, and offers it to this
 //             engine's own window (live frame `city.remote`, commands city.remote.*).
 //
-// The p2p facade this adapter needs (Stream 2 provides it, see docs/1.0/NOTES-p2p.md):
+// The p2p facade this adapter needs (src/p2p/city-port.js provides it):
 //   p2p.peerId                        this engine's PeerId
 //   p2p.on(name, fn) -> off           'session.open' ({ peerId, sessionId, via }), 'session.closed' ({ peerId, reason }),
 //                                     'grants.changed' ({ peerId })

@@ -67,7 +67,6 @@ Live (never logged): `resources.sample` (this machine, every 2 s while a window 
 * A worker serves only the model that is loaded; it never swaps the owner's model for a peer.
 * `format: "json"` without a schema runs as text on the worker; the requester validates and retries once.
 * Ollama and LM Studio pick their own device; the worker counts them as the discrete GPU when there is one, else the CPU, and cannot cap their threads (CPU jobs on them are refused when a thread count is known and over the limit).
-* Wiring into the engine and the `share` subcommand are Stream 1's (NOTES-s1-core.md); the real link is Stream 2's (NOTES-s2-p2p.md).
 
 ## Tasks
 

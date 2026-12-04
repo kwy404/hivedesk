@@ -292,9 +292,6 @@ WebKitGTK 4.1 (see Fallbacks). The tray icon needs an AppIndicator library
   a setup, "Use the system title bar" in the menu switches to the OS frame.
 * Windows on ARM runs the x64 runtime through emulation.
 * On Linux the tray icon depends on an AppIndicator library and the desktop environment.
-* `npx hivedesk` uses the desktop window once `src/cli.js` calls `desktop/index.js` (the hooks requested
-  in NOTES-engine.md) and `desktop` is in the package.json `files`. Until then it opens the browser
-  window as before; the downloadable packages do not depend on it.
 
 ## Credits
 

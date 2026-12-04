@@ -1,5 +1,5 @@
-// Window types for Lend your PC. The content lives in ui/lend/ (owned by the lend module,
-// see NOTES-ui.md): this file only hosts it in the window manager.
+// Window types for Lend your PC. The content lives in ui/lend/ (owned by the lend module):
+// this file only hosts it in the window manager.
 //   lend     "Use a friend's PC" (the host side), from lendWindow.mount(el)
 //   lending  the full Lend screen, shown when this hivedesk runs with --lend
 

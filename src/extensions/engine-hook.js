@@ -1,6 +1,6 @@
 // Adds extension tools to the engine's tool table so workers can call them through the normal
 // ToolBox (events, the allowed tools list per worker, approval mode for destructive tools).
-// When the engine grows `toolbox.registerTool(name, def, handler)` (see NOTES-engine.md) that is
+// When the engine grows `toolbox.registerTool(name, def, handler)` that is
 // used; until then the shared TOOLS table and ALL_TOOLS list are extended in place.
 import { TOOLS, ALL_TOOLS } from '../tools/index.js';
 

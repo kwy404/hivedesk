@@ -1,5 +1,5 @@
-// The p2p facade of the City membership adapter (src/city/membership.js, docs/1.0/NOTES-p2p.md of
-// Stream 4) over this engine's P2PNode:
+// The p2p facade of the City membership adapter (src/city/membership.js)
+// over this engine's P2PNode:
 //   peerId                         this engine's PeerId
 //   on(name, fn) -> off            'session.open' { peerId, sessionId, via: 'invite' | 'known' },
 //                                  'session.closed' { peerId, reason }, 'grants.changed' { peerId }
