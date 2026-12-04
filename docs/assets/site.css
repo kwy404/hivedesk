@@ -1095,3 +1095,8 @@ html[data-site-theme] body { transition: background-color .4s, color .4s; }
 html[lang=ja] { --hd-sans: "Inter", "Inter Fallback", "Hiragino Sans", "Hiragino Kaku Gothic ProN", Meiryo, "Noto Sans JP", sans-serif; }
 html[lang=zh-Hans] { --hd-sans: "Inter", "Inter Fallback", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
 html[lang=ko] { --hd-sans: "Inter", "Inter Fallback", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
+
+/* Mel has a dark and a light drawing; the light palettes show the light one. */
+.mel-light { display: none; }
+html[data-site-theme="colmeia-clara"] .mel-dark, html[data-site-theme="papel"] .mel-dark { display: none; }
+html[data-site-theme="colmeia-clara"] .mel-light, html[data-site-theme="papel"] .mel-light { display: block; }

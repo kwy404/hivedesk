@@ -222,7 +222,7 @@ function setTheme(id) {
   else document.documentElement.setAttribute('data-site-theme', id);
   for (const r of $$('[data-theme-seg] input')) r.checked = r.value === id;
 }
-setTheme(store.get('hivedesk.site.theme') || 'mel');
+setTheme(store.get('hivedesk.site.theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'colmeia-clara' : 'mel'));
 $('[data-theme-seg]')?.addEventListener('change', (e) => {
   if (e.target.name !== 'site-theme') return;
   setTheme(e.target.value);
