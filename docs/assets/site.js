@@ -26,6 +26,38 @@ function osGuess() {
   return 'win';
 }
 
+// ---------- no line break inside a hyphenated word ----------
+// "SHA-256", "on-screen" or "ChaCha20-Poly1305" must not split at the hyphen on a narrow screen. The hyphen in
+// running text becomes a non-breaking one (U+2011) after load, so the HTML (and what search engines read) keeps
+// the plain hyphen. Code, inputs and anything Voodoo renders later are left alone.
+function keepHyphens(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (/[\p{L}\p{N}]-[\p{L}\p{N}]/u.test(n.data) && !n.parentElement?.closest('code,pre,script,style,textarea,kbd,[contenteditable]')
+      ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+  });
+  const hits = [];
+  for (let n; (n = walker.nextNode());) hits.push(n);
+  for (const n of hits) n.data = n.data.replace(/(?<=[\p{L}\p{N}])-(?=[\p{L}\p{N}])/gu, '\u2011');
+}
+keepHyphens(document.body);
+
+// ---------- the header menu folds when the links do not fit ----------
+// Below 1060 px the CSS always folds it. Above that, longer labels (Russian, German) can still be too wide,
+// so the header is measured and folds into the menu button instead of overflowing.
+const topIn = $('.top-in');
+const navEl = $('#nav');
+if (topIn && navEl) {
+  const fit = () => {
+    const html = document.documentElement;
+    html.classList.remove('nav-fold');
+    if (getComputedStyle(navEl).position === 'absolute') return;
+    html.classList.toggle('nav-fold', topIn.scrollWidth > topIn.clientWidth + 1);
+  };
+  fit();
+  addEventListener('resize', fit, { passive: true });
+  document.fonts?.ready.then(fit);
+}
+
 // ---------- Voodoo, after the first paint ----------
 // The language dropdown, the command palette and the toasts are Monsoon components
 // (menu, command-palette, toast) driven by Voodoo directives. Their state lives in the
@@ -41,7 +73,9 @@ function startVoodoo() {
     LANGSEL = V.reactive(LANGSEL);
     PAL = V.reactive(PAL);
     TOAST = V.reactive(TOAST);
-    Object.assign(V.config.globals, { osGuess, LANGSEL, PAL, TOAST });
+    // The demo controls (custom checkboxes, the radio group, the slider) live in window.HDC (assets/v1.js).
+    if (window.HDC) window.HDC = V.reactive(window.HDC);
+    Object.assign(V.config.globals, { osGuess, LANGSEL, PAL, TOAST, HDC: window.HDC || {} });
     V.start();
     voodooReady = true;
     if (pendingClick) { const b = pendingClick; pendingClick = null; setTimeout(() => b.click(), 0); }
@@ -62,7 +96,7 @@ const WAKE = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll', '
 for (const ev of WAKE) addEventListener(ev, wakeVoodoo, { capture: true, passive: true });
 document.addEventListener('click', (e) => {
   if (voodooReady) return;
-  const b = e.target.closest?.('#lang-btn, .search-btn');
+  const b = e.target.closest?.('#lang-btn, .search-btn, [data-replay]');
   if (b) { pendingClick = b; wakeVoodoo(); }
 }, true);
 addEventListener('load', () => setTimeout(() => (window.requestIdleCallback || setTimeout)(wakeVoodoo), 9000), { once: true });
@@ -215,19 +249,30 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
 };
 
-// ---------- theme switcher: a Monsoon segmented control in a popover ----------
-function setTheme(id) {
-  id = id || 'mel';
-  if (id === 'mel') document.documentElement.removeAttribute('data-site-theme');
-  else document.documentElement.setAttribute('data-site-theme', id);
-  for (const r of $$('[data-theme-seg] input')) r.checked = r.value === id;
+// ---------- light and dark: the switch in the header (the head script applied the saved choice) ----------
+const themeBtn = $('[data-theme-toggle]');
+function syncThemeBtn() {
+  themeBtn?.setAttribute('aria-pressed', String(document.documentElement.getAttribute('data-theme') === 'dark'));
 }
-setTheme(store.get('hivedesk.site.theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'colmeia-clara' : 'mel'));
-$('[data-theme-seg]')?.addEventListener('change', (e) => {
-  if (e.target.name !== 'site-theme') return;
-  setTheme(e.target.value);
-  store.set('hivedesk.site.theme', e.target.value);
+themeBtn?.addEventListener('click', () => {
+  const root = document.documentElement;
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  root.setAttribute('data-theme', next);
+  root.style.colorScheme = `only ${next}`;
+  for (const m of $$('meta[name=color-scheme]')) m.content = `only ${next}`;
+  $('meta[name=theme-color]')?.setAttribute('content', next === 'dark' ? '#0b110f' : '#f6eedb');
+  store.set('hivedesk.site.theme', next);
+  syncThemeBtn();
 });
+syncThemeBtn();
+
+// ---------- the header condenses once the page scrolls ----------
+const topBar = $('.top');
+if (topBar) {
+  const onScroll = () => topBar.classList.toggle('is-scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+}
 
 // ---------- language: detected from the browser, or the visitor's own choice ----------
 const LANGS = [
@@ -466,40 +511,70 @@ for (const fx of $$('.fx, .office-fx')) {
   }).observe(fx);
 }
 
-// ---------- the film: a muted preview while it is on screen, sound on a click ----------
-const film = $('[data-film]');
-if (film) {
-  const video = $('video', film);
-  const btn = $('[data-film-play]', film);
-  let chosen = false;
-  const showCaptions = () => {
-    const want = document.documentElement.lang.startsWith('pt') ? 'pt-BR' : 'en';
-    for (const t of video.textTracks) t.mode = t.language === want ? 'showing' : 'disabled';
+// ---------- the film: a custom player (nothing loads until Play) ----------
+const filmBox = $('[data-film]');
+if (filmBox) {
+  const sec = filmBox.closest('.film') || filmBox;
+  const video = $('video', filmBox);
+  const seek = $('[data-fb-seek]', filmBox);
+  const time = $('[data-fb-time]', filmBox);
+  const mmss = (x) => `${Math.floor(x / 60)}:${String(Math.floor(x % 60)).padStart(2, '0')}`;
+  const dur = () => (Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 230);
+  const paint = () => {
+    const now = video.currentTime || 0;
+    seek.style.setProperty('--p', Math.min(1, now / dur()).toFixed(4));
+    seek.setAttribute('aria-valuemax', String(Math.round(dur())));
+    seek.setAttribute('aria-valuenow', String(Math.round(now)));
+    seek.setAttribute('aria-valuetext', mmss(now));
+    time.textContent = `${mmss(now)} / ${mmss(dur())}`;
   };
-  const preview = () => {
-    if (chosen || reduced) return;
-    video.muted = true;
-    showCaptions();
-    film.classList.add('is-preview');
-    video.play().catch(() => {});
+  const state = () => {
+    sec.classList.toggle('is-paused', video.paused);
+    sec.classList.toggle('is-muted', video.muted);
   };
-  new IntersectionObserver(([e]) => {
-    if (e.intersectionRatio >= 0.5) preview();
-    else if (!video.paused) video.pause();
-  }, { threshold: [0, 0.5] }).observe(film);
-  btn.addEventListener('click', () => {
-    chosen = true;
-    film.classList.remove('is-preview');
-    film.classList.add('is-playing');
-    video.muted = false;
-    video.loop = false;
-    video.controls = true;
-    showCaptions();
-    video.currentTime = 0;
-    video.play().catch(() => {});
-    video.focus({ preventScroll: true });
+  const focusFb = (k) => setTimeout(() => $(`[data-fb="${k}"]`, filmBox)?.focus({ preventScroll: true }), 40);
+  const play = () => { sec.classList.add('is-playing'); video.play().catch(() => {}); };
+  $('[data-film-play]', filmBox).addEventListener('click', () => { play(); focusFb('pause'); });
+  const OTHER = { play: 'pause', pause: 'play', mute: 'unmute', unmute: 'mute' };
+  filmBox.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fb]');
+    if (!b) return;
+    const k = b.dataset.fb;
+    if (k === 'play') play();
+    else if (k === 'pause') video.pause();
+    else if (k === 'mute' || k === 'unmute') video.muted = k === 'mute';
+    else if (k === 'full') {
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else if (filmBox.requestFullscreen) filmBox.requestFullscreen().catch(() => {});
+      else video.webkitEnterFullscreen?.();
+    }
+    if (OTHER[k]) focusFb(OTHER[k]);
   });
-  video.addEventListener('ended', () => { film.classList.remove('is-playing'); video.controls = false; chosen = false; });
+  video.addEventListener('click', () => (video.paused ? play() : video.pause()));
+  for (const ev of ['play', 'pause', 'volumechange']) video.addEventListener(ev, state);
+  video.addEventListener('timeupdate', paint);
+  video.addEventListener('loadedmetadata', paint);
+  video.addEventListener('ended', () => { sec.classList.remove('is-playing'); video.currentTime = 0; paint(); });
+  const seekTo = (x) => { video.currentTime = Math.max(0, Math.min(dur(), x)); paint(); };
+  seek.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 30, PageDown: -30 }[e.key];
+    if (step) seekTo(video.currentTime + step);
+    else if (e.key === 'Home') seekTo(0);
+    else if (e.key === 'End') seekTo(dur() - 1);
+    else return;
+    e.preventDefault();
+  });
+  seek.addEventListener('pointerdown', (e) => {
+    const r = seek.getBoundingClientRect();
+    const at = (ev) => seekTo(((ev.clientX - r.left) / r.width) * dur());
+    seek.setPointerCapture(e.pointerId);
+    at(e);
+    const move = (ev) => at(ev);
+    seek.addEventListener('pointermove', move);
+    seek.addEventListener('pointerup', () => seek.removeEventListener('pointermove', move), { once: true });
+  });
+  new IntersectionObserver(([e]) => { if (!e.isIntersecting && !video.paused) video.pause(); }).observe(filmBox);
+  state();
 }
 
 // ---------- Hive City: tabs that also advance by themselves while on screen ----------

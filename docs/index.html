@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
-<head><script>/*cs-force*/(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: light)'),L={'colmeia-clara':1,papel:1};function t(){var s=r.getAttribute('data-site-theme');if(s)return L[s]?'light':'dark';var a=r.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return q.matches?'light':'dark'}function p(){var c='only '+t(),m=document.querySelectorAll('meta[name=color-scheme]'),i;if(r.style.colorScheme!==c)r.style.colorScheme=c;if(!m.length&&document.head){var n=document.createElement('meta');n.name='color-scheme';document.head.appendChild(n);m=[n]}for(i=0;i<m.length;i++)if(m[i].content!==c)m[i].content=c}var z=document.createElement('style');z.textContent=':root[data-theme=light],:root.light{color-scheme:only light!important}:root[data-theme=dark],:root.dark{color-scheme:only dark!important}:root[data-site-theme=colmeia-clara],:root[data-site-theme=papel]{color-scheme:only light!important}';(document.head||r).appendChild(z);p();new MutationObserver(p).observe(r,{attributes:true,attributeFilter:['data-theme','data-site-theme','style']});if(q.addEventListener)q.addEventListener('change',p);document.addEventListener('DOMContentLoaded',p)})();</script>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<script>(function(){var r=document.documentElement,C={mel:"#0B0A09","alto-contraste":"#000000","colmeia-clara":"#F6F1E7",floresta:"#0C120E","meia-noite":"#0A0D14",neon:"#07060D",papel:"#EFE6D2",pixel:"#1B1B2F"},t=null;try{t=localStorage.getItem("hivedesk.site.theme")}catch(e){}if(!t||!C[t])t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"colmeia-clara":"mel";if(t!=="mel")r.setAttribute("data-site-theme",t);function m(){var v=C[r.getAttribute("data-site-theme")||"mel"],e=document.querySelector('meta[name="theme-color"]');if(e&&v)e.setAttribute("content",v)}document.addEventListener("DOMContentLoaded",m);new MutationObserver(m).observe(r,{attributes:true,attributeFilter:["data-site-theme"]})})();</script>
+<meta name="color-scheme" content="light dark">
+<script>/*theme*/(function(){var r=document.documentElement,q=matchMedia("(prefers-color-scheme: dark)"),s=null;try{s=localStorage.getItem("hivedesk.site.theme")}catch(e){}if(s==="colmeia-clara"||s==="papel")s="light";else if(s&&s!=="light"&&s!=="dark")s="dark";function a(t){r.setAttribute("data-theme",t);r.style.colorScheme="only "+t;var m=document.querySelectorAll("meta[name=color-scheme]"),k=document.querySelector("meta[name=theme-color]"),i;for(i=0;i<m.length;i++)m[i].content="only "+t;if(k)k.content=t==="dark"?"#0b110f":"#f6eedb"}a(s||(q.matches?"dark":"light"));document.addEventListener("DOMContentLoaded",function(){a(r.getAttribute("data-theme"))});if(!s&&q.addEventListener)q.addEventListener("change",function(e){try{if(localStorage.getItem("hivedesk.site.theme"))return}catch(x){}a(e.matches?"dark":"light")})})();</script>
 <title>hivedesk: AI agents across your own computers, peer to peer</title>
 <meta name="description" content="hivedesk is a free, open source peer-to-peer workspace where AI agents work together across your computers. Invite a friend, borrow a GPU, share a screen.">
 <meta name="author" content="Alexandre Kohler">
-<meta name="theme-color" content="#0B0A09">
+<meta name="theme-color" content="#f6eedb">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="hivedesk">
 <meta property="og:title" content="hivedesk: AI agents across your own computers, peer to peer">
@@ -58,7 +58,7 @@
    "inLanguage": "en",
    "applicationCategory": "DeveloperApplication",
    "operatingSystem": "Windows, macOS, Linux",
-   "softwareVersion": "1.0.1",
+   "softwareVersion": "1.0.2",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "downloadUrl": "https://github.com/kwy404/hivedesk/releases/latest",
@@ -72,6 +72,23 @@
    },
    "author": {
     "@id": "https://kwy404.github.io/hivedesk/#author"
+   }
+  },
+  {
+   "@type": "SoftwareSourceCode",
+   "@id": "https://kwy404.github.io/hivedesk/#code",
+   "name": "hivedesk",
+   "codeRepository": "https://github.com/kwy404/hivedesk",
+   "programmingLanguage": "JavaScript",
+   "runtimePlatform": "Node.js",
+   "license": "https://opensource.org/licenses/MIT",
+   "description": "hivedesk is a free, open source peer-to-peer workspace where AI agents work together across your computers. Invite a friend, borrow a GPU, share a screen.",
+   "inLanguage": "en",
+   "author": {
+    "@id": "https://kwy404.github.io/hivedesk/#author"
+   },
+   "targetProduct": {
+    "@id": "https://kwy404.github.io/hivedesk/#app"
    }
   },
   {
@@ -204,11 +221,12 @@
 })();
 </script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&amp;family=Red+Hat+Mono:wght@400..700&amp;family=Unbounded:wght@500..800&amp;display=swap">
 <link rel="stylesheet" href="assets/monsoon.css">
-<link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/v1.css">
+<link rel="stylesheet" href="assets/arcology.css">
 <script>document.documentElement.classList.add('hd-js')</script>
 <script type="module" src="assets/site.js"></script>
 <script type="module" src="assets/v1.js"></script>
@@ -219,7 +237,7 @@
 <header class="top" v-data="{ open: false }" @keydown.escape="open = false">
   <div class="top-in">
     <a class="brand" href="./" aria-label="hivedesk home">
-      <img src="assets/art/logo.svg" width="24" height="24" alt="">
+      <img src="assets/art/logo.svg" width="28" height="28" alt="">
       <span>hivedesk</span>
     </a>
     <nav id="nav" class="nav" :class="open ? 'is-open' : ''" aria-label="Main">
@@ -239,7 +257,7 @@
       <div class="lang" v-data="{ }" v-click-outside="LANGSEL.close(false)">
         <span class="tooltip tooltip-bottom" data-tip="Language">
           <button id="lang-btn" class="lang-btn" type="button" aria-label="Language: English" aria-haspopup="listbox" aria-controls="lang-list" :aria-expanded="LANGSEL.open ? 'true' : 'false'" @click="LANGSEL.toggle()" @keydown="LANGSEL.btnKey($event)">
-            <svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-globe"/></svg><span class="lang-cur" data-lang-label translate="no">English</span><svg class="i chev" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+            <svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-globe"/></svg><span class="lang-cur" data-lang-label translate="no">English</span><svg class="i chev" aria-hidden="true"><use href="assets/icons.svg#i-chev"/></svg>
           </button>
         </span>
         <ul id="lang-list" class="menu lang-menu" role="listbox" tabindex="-1" aria-label="Language" style="display:none" v-show="LANGSEL.open" v-transition="pop" :aria-activedescendant="'lang-opt-' + LANGSEL.active" @keydown="LANGSEL.key($event)">
@@ -249,21 +267,8 @@
         </ul>
       </div>
       <span class="tooltip tooltip-bottom" data-tip="Theme">
-        <button class="icon-btn" type="button" popovertarget="theme-pop" aria-label="Theme"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-design"/></svg></button>
+        <button class="icon-btn theme-btn" type="button" aria-label="Dark theme" aria-pressed="false" data-theme-toggle><svg class="i t-sun" aria-hidden="true"><use href="assets/icons.svg#i-sun"/></svg><svg class="i t-moon" aria-hidden="true"><use href="assets/icons.svg#i-moon"/></svg></button>
       </span>
-      <div id="theme-pop" popover class="popover popover-end theme-pop">
-        <p class="popover-title">Themes from the app</p>
-        <div class="segmented theme-seg" role="radiogroup" aria-label="Theme" data-theme-seg translate="no">
-            <label class="segmented-item"><input type="radio" name="site-theme" value="mel" checked><i class="sw" style="--a:#FFB531;--b:#0E0D0B" aria-hidden="true"></i>Mel</label>
-            <label class="segmented-item"><input type="radio" name="site-theme" value="meia-noite"><i class="sw" style="--a:#8FA8FF;--b:#0A0D14" aria-hidden="true"></i>Meia-noite</label>
-            <label class="segmented-item"><input type="radio" name="site-theme" value="floresta"><i class="sw" style="--a:#8BCF7A;--b:#0C120E" aria-hidden="true"></i>Floresta</label>
-            <label class="segmented-item"><input type="radio" name="site-theme" value="neon"><i class="sw" style="--a:#FF3DC8;--b:#07060D" aria-hidden="true"></i>Neon</label>
-            <label class="segmented-item"><input type="radio" name="site-theme" value="pixel"><i class="sw" style="--a:#FFCC00;--b:#1B1B2F" aria-hidden="true"></i>Pixel</label>
-            <label class="segmented-item"><input type="radio" name="site-theme" value="alto-contraste"><i class="sw" style="--a:#FFD400;--b:#000000" aria-hidden="true"></i>Alto contraste</label>
-            <label class="segmented-item"><input type="radio" name="site-theme" value="colmeia-clara"><i class="sw" style="--a:#BD7F0A;--b:#F6F1E7" aria-hidden="true"></i>Colmeia Clara</label>
-            <label class="segmented-item"><input type="radio" name="site-theme" value="papel"><i class="sw" style="--a:#9A5B00;--b:#EFE6D2" aria-hidden="true"></i>Papel</label>
-        </div>
-      </div>
       <span class="tooltip tooltip-bottom" data-tip="Source on GitHub">
         <a class="icon-btn" href="https://github.com/kwy404/hivedesk" rel="noopener" aria-label="hivedesk on GitHub"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-github"/></svg></a>
       </span>
@@ -278,45 +283,231 @@
 <main id="main">
 
 <!-- ================= HERO ================= -->
-<section class="hd-hero v1-hero" aria-labelledby="hero-h">
-  <div class="hero-bg" aria-hidden="true"><div class="grid-bg"></div></div>
+<section class="hd-hero" aria-labelledby="hero-h">
   <div class="wrap hero-in">
-    <a class="eyebrow" href="#how"><span class="eb-tag">1.0</span><span>Agents, GPUs and screens, shared peer to peer</span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg></a>
-    <h1 id="hero-h" class="display display-caps" aria-label="Your agents. Your machines. Your city." data-i18n-h1>
-      <span class="w" style="--i:0" aria-hidden="true">Your</span> <span class="w" style="--i:1" aria-hidden="true">agents.</span><br>
-      <span class="w" style="--i:2" aria-hidden="true">Your</span> <span class="w" style="--i:3" aria-hidden="true">machines.</span><br>
-      <span class="w hl" style="--i:4" aria-hidden="true">Your</span> <span class="w hl" style="--i:5" aria-hidden="true">city.</span>
-    </h1>
-    <p class="lede">A peer-to-peer workspace where AI agents collaborate across your computers.</p>
-    <div class="cta-row">
-      <a class="b b-honey b-lg" href="#download"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-city"/></svg><span>Build your City</span></a>
-      <a class="b b-ghost b-lg" href="#how"><span>See how it works</span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg></a>
+    <div class="hero-copy">
+      <a class="eyebrow" href="#how"><span class="eb-tag">1.0</span><span>Agents, GPUs and screens, shared peer to peer</span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg></a>
+      <h1 id="hero-h" class="display display-caps" aria-label="Your agents. Your machines. Your city." data-i18n-h1>
+        <span class="w" style="--i:0" aria-hidden="true">Your</span> <span class="w" style="--i:1" aria-hidden="true">agents.</span><br>
+        <span class="w" style="--i:2" aria-hidden="true">Your</span> <span class="w" style="--i:3" aria-hidden="true">machines.</span><br>
+        <span class="w hl" style="--i:4" aria-hidden="true">Your</span> <span class="w hl" style="--i:5" aria-hidden="true">city.</span>
+      </h1>
+      <p class="lede">A peer-to-peer workspace where AI agents collaborate across your computers.</p>
+      <div class="cta-row">
+        <a class="b b-honey b-lg" href="#download"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-city"/></svg><span>Build your City</span></a>
+        <a class="b b-ghost b-lg" href="#how"><span>See how it works</span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg></a>
+      </div>
+      <p class="hero-rec"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-star"/></svg><span><b>The desktop app is the full experience:</b> models on your GPU, lending from the tray and remote control. <a href="#compare">What works in a browser tab</a></span></p>
     </div>
-    <p class="hero-rec"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-star"/></svg><span><b>The desktop app is the full experience:</b> models on your GPU, lending from the tray and remote control. <a href="#compare">What works in a browser tab</a></span></p>
-  </div>
-
-  <figure class="hero-art" data-anim>
-    <img class="ha-img" src="assets/art/1.0/hero.svg" width="1220" height="640" fetchpriority="high" decoding="async" alt="Your PC and a friend's PC as two buildings on floating islands of your City, joined by a bridge that carries encrypted tasks, with the friend's GPU lending turns.">
-    <figcaption class="ha-labels">
+    <figure class="hero-art" data-anim role="img" aria-label="Your PC and a friend's PC as two buildings on floating islands of your City, joined by a bridge that carries encrypted tasks, with the friend's GPU lending turns.">
+      <svg class="ax" viewBox="0 0 720 640" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ax-sun" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color:var(--ax-sun-a)"/>
+            <stop offset=".55" style="stop-color:var(--ax-sun-b)"/>
+            <stop offset="1" style="stop-color:var(--ax-sun-c)"/>
+          </linearGradient>
+          <mask id="ax-bands" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="640">
+            <rect width="720" height="640" fill="#fff"/>
+            <rect x="0" y="250" width="720" height="5" fill="#000"/>
+            <rect x="0" y="274" width="720" height="8" fill="#000"/>
+            <rect x="0" y="300" width="720" height="11" fill="#000"/>
+            <rect x="0" y="328" width="720" height="14" fill="#000"/>
+            <rect x="0" y="357" width="720" height="18" fill="#000"/>
+          </mask>
+          <pattern id="ax-stip" width="6" height="6" patternUnits="userSpaceOnUse">
+            <circle cx="1.5" cy="1.5" r=".9" style="fill:var(--ax-stip)"/>
+            <circle cx="4.5" cy="4.5" r=".6" style="fill:var(--ax-stip)"/>
+          </pattern>
+          <linearGradient id="ax-glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color:var(--ax-glass-a)"/>
+            <stop offset="1" style="stop-color:var(--ax-glass-b)"/>
+          </linearGradient>
+          <linearGradient id="ax-glass-side" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color:var(--ax-glass-c)"/>
+            <stop offset="1" style="stop-color:var(--ax-glass-d)"/>
+          </linearGradient>
+          <linearGradient id="ax-rock" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" style="stop-color:var(--ax-rock-a)"/>
+            <stop offset="1" style="stop-color:var(--ax-rock-b)"/>
+          </linearGradient>
+          <radialGradient id="ax-core" cx=".5" cy=".5" r=".5">
+            <stop offset="0" style="stop-color:var(--ax-core-a)"/>
+            <stop offset=".6" style="stop-color:var(--ax-core-b)"/>
+            <stop offset="1" style="stop-color:var(--ax-core-b);stop-opacity:0"/>
+          </radialGradient>
+          <g id="ax-glider">
+            <path d="M-11 -3 L-2 -11 L3 -11 L-3 -3 Z" class="ax-wing"/>
+            <path d="M-11 3 L-2 11 L3 11 L-3 3 Z" class="ax-wing"/>
+            <path d="M-7 -6.5 L0 -6.5 M-8 -4.5 L-1 -4.5" class="ax-wing-l"/>
+            <ellipse rx="8" ry="4.2" class="ax-bee"/>
+            <path d="M-3 -4 V4 M1 -4.1 V4.1" class="ax-bee-s"/>
+            <circle cx="7" cy="0" r="2.6" class="ax-bee-h"/>
+          </g>
+        </defs>
+      
+        <!-- the banded sun (a moon at night) -->
+        <g class="ax-sky">
+          <circle cx="452" cy="250" r="176" fill="url(#ax-sun)" mask="url(#ax-bands)"/>
+          <circle cx="452" cy="250" r="176" fill="url(#ax-stip)" mask="url(#ax-bands)" opacity=".55"/>
+          <circle cx="452" cy="250" r="176" class="ax-sun-rim" mask="url(#ax-bands)"/>
+        </g>
+      
+        <!-- long paperback clouds -->
+        <g class="ax-clouds">
+          <rect x="18" y="118" width="210" height="18" rx="9"/>
+          <rect x="70" y="146" width="132" height="12" rx="6"/>
+          <rect x="520" y="420" width="190" height="16" rx="8"/>
+          <rect x="566" y="444" width="110" height="10" rx="5"/>
+          <rect x="300" y="72" width="120" height="10" rx="5"/>
+        </g>
+      
+        <!-- night stars (shown in the dark theme) -->
+        <g class="ax-stars">
+          <circle cx="40" cy="60" r="1.6"/><circle cx="150" cy="30" r="1.2"/><circle cx="260" cy="96" r="1.4"/><circle cx="330" cy="40" r="1"/>
+          <circle cx="640" cy="40" r="1.6"/><circle cx="690" cy="120" r="1.1"/><circle cx="596" cy="70" r="1"/><circle cx="96" cy="180" r="1.2"/>
+          <path d="M210 52 l 2 5 l 5 2 l -5 2 l -2 5 l -2 -5 l -5 -2 l 5 -2 Z"/><path d="M670 200 l 1.6 4 l 4 1.6 l -4 1.6 l -1.6 4 l -1.6 -4 l -4 -1.6 l 4 -1.6 Z"/>
+        </g>
+        <!-- a far island, for depth -->
+        <g class="ax-far">
+          <path class="ax-far-u" d="M22 292 Q 70 302 124 290 L 112 304 Q 92 316 84 340 Q 70 318 48 308 Z"/>
+          <path class="ax-far-g" d="M20 288 Q 30 276 70 274 Q 112 274 126 288 Q 70 302 20 288 Z"/>
+          <path class="ax-far-t" d="M62 214 L 70 210 L 86 210 L 94 214 L 94 280 L 86 284 L 70 284 L 62 280 Z"/>
+          <path class="ax-far-d" d="M64 213 Q 78 190 92 213 Z"/>
+          <path class="ax-far-w" d="M70 226 h 6 v 8 h -6 Z M 80 246 h 6 v 8 h -6 Z M 70 262 h 6 v 8 h -6 Z"/>
+        </g>
+      
+        <!-- the task cable between the two towers -->
+        <path id="ax-cable" class="ax-cable" d="M232 152 Q 392 262 556 112"/>
+        <path class="ax-cable-flow" d="M232 152 Q 392 262 556 112"/>
+      
+        <!-- ISLAND A: your PC -->
+        <g class="ax-isle ax-isle-a">
+          <path class="ax-under" d="M58 440 Q 214 470 380 438 L 362 470 Q 316 500 292 540 Q 262 560 248 610 Q 226 572 196 556 Q 150 520 120 498 Q 84 478 58 440 Z"/>
+          <path d="M58 440 Q 214 470 380 438 L 362 470 Q 316 500 292 540 Q 262 560 248 610 Q 226 572 196 556 Q 150 520 120 498 Q 84 478 58 440 Z" fill="url(#ax-stip)" opacity=".7"/>
+          <path class="ax-facet" d="M150 470 L 196 556 M 250 476 L 248 610 M 320 468 L 292 540"/>
+          <path class="ax-root" d="M150 506 q -6 30 4 52 M 214 520 q 4 34 -6 64 M 300 520 q 8 22 2 46"/>
+          <path class="ax-soil" d="M54 426 Q 214 458 384 424 L 380 440 Q 214 474 58 442 Z"/>
+          <path class="ax-grass" d="M54 426 Q 66 404 120 398 Q 214 388 316 396 Q 372 402 384 424 Q 214 458 54 426 Z"/>
+          <!-- hex paving -->
+          <path class="ax-pave" d="M168 420 l 12 -6 l 12 6 l -12 6 Z M 194 424 l 12 -6 l 12 6 l -12 6 Z M 220 422 l 12 -6 l 12 6 l -12 6 Z M 181 431 l 12 -6 l 12 6 l -12 6 Z M 207 432 l 12 -6 l 12 6 l -12 6 Z"/>
+          <!-- trees -->
+          <g class="ax-tree"><path d="M96 418 V 402"/><circle cx="96" cy="394" r="12"/><circle cx="104" cy="400" r="8" class="ax-tree-l"/></g>
+          <g class="ax-tree"><path d="M352 414 V 398"/><circle cx="352" cy="388" r="14"/><circle cx="342" cy="394" r="8" class="ax-tree-l"/></g>
+          <g class="ax-tree"><path d="M128 428 V 416"/><circle cx="128" cy="410" r="8"/></g>
+          <!-- solar panels -->
+          <g class="ax-panel"><path d="M262 418 l 26 -10 l 18 6 l -26 10 Z"/><path d="M270 415 l 26 -10 M 278 418 l 26 -10" class="ax-panel-l"/></g>
+      
+          <!-- the main glasshouse tower -->
+          <g class="ax-tower">
+            <path class="ax-side-l" d="M174 170 L 197 184 L 197 408 L 174 394 Z"/>
+            <path class="ax-front" d="M197 184 L 243 184 L 243 408 L 197 408 Z"/>
+            <path class="ax-side-r" d="M243 184 L 266 170 L 266 394 L 243 408 Z"/>
+            <path class="ax-mull" d="M174 202 L 197 216 L 243 216 L 266 202 M 174 234 L 197 248 L 243 248 L 266 234 M 174 266 L 197 280 L 243 280 L 266 266 M 174 298 L 197 312 L 243 312 L 266 298 M 174 330 L 197 344 L 243 344 L 266 330 M 174 362 L 197 376 L 243 376 L 266 362 M 220 184 V 408"/>
+            <g class="ax-win">
+              <rect x="200" y="220" width="18" height="24"/><rect x="222" y="252" width="18" height="24" class="w2"/>
+              <rect x="200" y="284" width="18" height="24" class="w3"/><rect x="222" y="316" width="18" height="24"/>
+              <rect x="200" y="348" width="18" height="24" class="w2"/><rect x="222" y="380" width="18" height="24" class="w4"/>
+              <path d="M177 240 l 17 10 v 22 l -17 -10 Z" class="w3"/><path d="M246 314 l 17 -10 v 22 l -17 10 Z" class="w4"/>
+            </g>
+            <path class="ax-top" d="M174 170 L 197 156 L 243 156 L 266 170 L 243 184 L 197 184 Z"/>
+            <!-- honeycomb dome -->
+            <path class="ax-dome" d="M180 168 Q 182 112 220 104 Q 258 112 260 168 Q 220 182 180 168 Z"/>
+            <path class="ax-dome-l" d="M192 128 L 248 128 M 184 148 L 256 148 M 205 112 L 200 170 M 220 104 V 176 M 235 112 L 240 170"/>
+            <path class="ax-mast" d="M220 104 V 82"/><circle cx="220" cy="80" r="4" class="ax-beacon"/>
+            <!-- the label plate -->
+            <rect x="190" y="190" width="60" height="16" rx="3" class="ax-plate"/>
+            <text x="220" y="202" class="ax-plate-t">YOU</text>
+          </g>
+          <!-- a small glasshouse -->
+          <g class="ax-tower ax-small">
+            <path class="ax-side-l" d="M296 334 L 310 342 L 310 418 L 296 410 Z"/>
+            <path class="ax-front" d="M310 342 L 338 342 L 338 418 L 310 418 Z"/>
+            <path class="ax-side-r" d="M338 342 L 352 334 L 352 410 L 338 418 Z"/>
+            <path class="ax-mull" d="M296 360 L 310 368 L 338 368 L 352 360 M 296 386 L 310 394 L 338 394 L 352 386 M 324 342 V 418"/>
+            <g class="ax-win"><rect x="313" y="372" width="9" height="18" class="w4"/><rect x="327" y="348" width="9" height="16"/></g>
+            <path class="ax-top" d="M296 334 L 310 326 L 338 326 L 352 334 L 338 342 L 310 342 Z"/>
+            <path class="ax-dome" d="M300 333 Q 324 300 348 333 Q 324 342 300 333 Z"/>
+          </g>
+        </g>
+      
+        <!-- ISLAND B: a friend's PC with a GPU -->
+        <g class="ax-isle ax-isle-b">
+          <path class="ax-under" d="M452 352 Q 560 372 676 350 L 662 376 Q 620 400 606 430 Q 588 448 578 490 Q 560 456 536 440 Q 498 412 470 384 Q 456 370 452 352 Z"/>
+          <path d="M452 352 Q 560 372 676 350 L 662 376 Q 620 400 606 430 Q 588 448 578 490 Q 560 456 536 440 Q 498 412 470 384 Q 456 370 452 352 Z" fill="url(#ax-stip)" opacity=".7"/>
+          <path class="ax-facet" d="M520 372 L 536 440 M 600 370 L 578 490"/>
+          <path class="ax-root" d="M512 400 q -4 24 4 40 M 626 392 q 6 20 0 38"/>
+          <path class="ax-soil" d="M448 340 Q 560 364 680 338 L 676 352 Q 560 378 452 354 Z"/>
+          <path class="ax-grass" d="M448 340 Q 460 322 506 318 Q 570 312 636 318 Q 672 324 680 338 Q 560 364 448 340 Z"/>
+          <g class="ax-tree"><path d="M652 334 V 320"/><circle cx="652" cy="312" r="11"/><circle cx="644" cy="318" r="7" class="ax-tree-l"/></g>
+          <g class="ax-tree"><path d="M472 336 V 324"/><circle cx="472" cy="318" r="8"/></g>
+          <g class="ax-tower">
+            <path class="ax-side-l" d="M516 138 L 536 150 L 536 334 L 516 322 Z"/>
+            <path class="ax-front" d="M536 150 L 576 150 L 576 334 L 536 334 Z"/>
+            <path class="ax-side-r" d="M576 150 L 596 138 L 596 322 L 576 334 Z"/>
+            <path class="ax-mull" d="M516 166 L 536 178 L 576 178 L 596 166 M 516 196 L 536 208 L 576 208 L 596 196 M 516 286 L 536 298 L 576 298 L 596 286 M 556 150 V 216 M 556 290 V 334"/>
+            <!-- the GPU core, glowing in the middle floors -->
+            <rect x="536" y="214" width="40" height="72" class="ax-gpu-bay"/>
+            <circle cx="556" cy="250" r="44" fill="url(#ax-core)" class="ax-glow"/>
+            <path class="ax-gpu" d="M556 230 L 573 240 L 573 260 L 556 270 L 539 260 L 539 240 Z"/>
+            <path class="ax-gpu-l" d="M548 244 h 16 M 548 250 h 16 M 548 256 h 16"/>
+            <g class="ax-win"><rect x="539" y="182" width="14" height="22" class="w3"/><rect x="559" y="302" width="14" height="24" class="w2"/><rect x="539" y="302" width="14" height="24"/></g>
+            <path class="ax-top" d="M516 138 L 536 126 L 576 126 L 596 138 L 576 150 L 536 150 Z"/>
+            <path class="ax-dome" d="M522 136 Q 524 92 556 86 Q 588 92 590 136 Q 556 148 522 136 Z"/>
+            <path class="ax-dome-l" d="M530 104 L 582 104 M 524 120 L 588 120 M 556 86 V 144"/>
+            <path class="ax-mast" d="M556 86 V 70"/><circle cx="556" cy="68" r="3.5" class="ax-beacon b2"/>
+            <rect x="526" y="156" width="60" height="16" rx="3" class="ax-plate"/>
+            <text x="556" y="168" class="ax-plate-t">ANA</text>
+          </g>
+        </g>
+      
+        <!-- gliders on the cable, and loose bees -->
+        <g class="ax-ride"><use href="#ax-glider"/></g>
+        <g class="ax-ride r2"><use href="#ax-glider"/></g>
+        <g class="ax-ride r3"><use href="#ax-glider"/></g>
+        <g class="ax-free" transform="translate(120 250) rotate(-12)"><use href="#ax-glider"/></g>
+        <g class="ax-free f2" transform="translate(640 230) rotate(8) scale(.8)"><use href="#ax-glider"/></g>
+      
+        <!-- pollen hex cells -->
+        <g class="ax-pollen">
+          <path d="M300 300 l 6 -3.5 l 6 3.5 v 7 l -6 3.5 l -6 -3.5 Z"/>
+          <path class="p2" d="M420 330 l 5 -3 l 5 3 v 6 l -5 3 l -5 -3 Z"/>
+          <path class="p3" d="M640 270 l 4 -2.4 l 4 2.4 v 4.8 l -4 2.4 l -4 -2.4 Z"/>
+          <path class="p2" d="M86 200 l 4 -2.4 l 4 2.4 v 4.8 l -4 2.4 l -4 -2.4 Z"/>
+          <path d="M470 470 l 5 -3 l 5 3 v 6 l -5 3 l -5 -3 Z"/>
+        </g>
+      </svg>
+      <figcaption class="ha-labels" aria-hidden="true">
       <span class="ha-l l-a"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-screen"/></svg>Your PC</span>
       <span class="ha-l l-p"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg>Encrypted P2P</span>
       <span class="ha-l l-b"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-gpu"/></svg>Friend's PC with a GPU</span>
       <span class="ha-l l-c"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-city"/></svg>Your City</span>
     </figcaption>
-  </figure>
+    </figure>
+  </div>
 </section>
 
 <!-- ================= FILM ================= -->
-<section id="film" class="sec film" aria-labelledby="film-h">
+<section id="film" class="sec film is-paused" aria-labelledby="film-h">
   <div class="wrap">
     <header class="head head-center reveal">
       <h2 id="film-h" class="h2">The 1.0 film</h2>
       <p class="head-sub">Everything in 1.0 in under four minutes, recorded from the real app. The on-screen text is in Portuguese.</p>
     </header>
-    <div class="film-frame reveal">
-      <video width="1280" height="720" poster="media/hivedesk-1.0-poster.webp" controls preload="none" playsinline aria-label="Watch the hivedesk 1.0 launch film">
+    <div class="film-frame reveal" data-film>
+      <video width="1280" height="720" poster="media/hivedesk-1.0-poster.webp" preload="none" playsinline aria-label="Watch the hivedesk 1.0 launch film">
         <source src="media/hivedesk-1.0.mp4" type="video/mp4">
       </video>
+      <button type="button" class="film-play" data-film-play aria-label="Watch the hivedesk 1.0 launch film"><span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-play"/></svg>3:50</span></button>
+      <div class="film-bar" role="group" aria-label="Film">
+        <button type="button" class="fb-play" data-fb="play" aria-label="Play"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-play"/></svg></button>
+        <button type="button" class="fb-pause" data-fb="pause" aria-label="Pause"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-pause"/></svg></button>
+        <div class="hx-slider" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="230" aria-valuenow="0" aria-valuetext="0:00" data-fb-seek><span class="hx-fill"></span><span class="hx-thumb"></span></div>
+        <span class="film-time" data-fb-time translate="no">0:00 / 3:50</span>
+        <button type="button" class="fb-mute" data-fb="mute" aria-label="Mute"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-volume"/></svg></button>
+        <button type="button" class="fb-unmute" data-fb="unmute" aria-label="Unmute"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-mute"/></svg></button>
+        <button type="button" data-fb="full" aria-label="Full screen"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-expand"/></svg></button>
+      </div>
     </div>
   </div>
 </section>
@@ -416,10 +607,10 @@
             <div class="inv-v" data-v="4">
               <p class="inv-lbl">What Ana may do</p>
               <ul class="perm">
-                <li><label><input type="checkbox" checked data-perm="view"><span>See the City</span></label></li>
-                <li><label><input type="checkbox" data-perm="member"><span>Bring a building and agents</span></label></li>
-                <li><label><input type="checkbox" data-perm="gpu"><span>Use my GPU for jobs</span></label></li>
-                <li><label><input type="checkbox" data-perm="read"><span>Read the workspace</span></label></li>
+                <li><button type="button" class="hx-check" role="checkbox" data-perm="view" aria-checked="true" :aria-checked="HDC.perm.view ? 'true' : 'false'" @click="HDC.toggle('view')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>See the City</span></button></li>
+                <li><button type="button" class="hx-check" role="checkbox" data-perm="member" aria-checked="false" :aria-checked="HDC.perm.member ? 'true' : 'false'" @click="HDC.toggle('member')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>Bring a building and agents</span></button></li>
+                <li><button type="button" class="hx-check" role="checkbox" data-perm="gpu" aria-checked="false" :aria-checked="HDC.perm.gpu ? 'true' : 'false'" @click="HDC.toggle('gpu')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>Use my GPU for jobs</span></button></li>
+                <li><button type="button" class="hx-check" role="checkbox" data-perm="read" aria-checked="false" :aria-checked="HDC.perm.read ? 'true' : 'false'" @click="HDC.toggle('read')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>Read the workspace</span></button></li>
               </ul>
             </div>
             <div class="inv-v" data-v="5"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg>Ana joined your City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
@@ -436,10 +627,12 @@
           </div>
         </article>
         <div class="inv-city" aria-hidden="true">
-          <svg viewBox="0 0 360 150">
-            <path d="M40 104 L180 52 L320 104 L180 156 Z" fill="#121418" stroke="#FFFFFF" stroke-opacity=".1"/>
-            <g><path d="M140 52 L170 67 L140 82 L110 67 Z" fill="#3A3D44"/><path d="M110 67 L140 82 L140 122 L110 107 Z" fill="#17191D"/><path d="M140 82 L170 67 L170 107 L140 122 Z" fill="#1E2126"/><path d="M110 67 L140 82 L170 67" fill="none" stroke="#E3A447" stroke-opacity=".7"/></g>
-            <g class="inv-rise"><path d="M226 48 L254 62 L226 76 L198 62 Z" fill="#2A313B"/><path d="M198 62 L226 76 L226 124 L198 110 Z" fill="#17202A"/><path d="M226 76 L254 62 L254 110 L226 124 Z" fill="#1E2C3A"/></g>
+          <svg viewBox="0 0 380 170" focusable="false">
+            <path class="ax-cable" d="M128 48 Q 190 92 252 40"/>
+            <g><path class="ic-under" d="M40 128 Q 120 140 196 126 L 180 146 Q 140 160 120 168 Q 90 152 60 142 Z"/><path class="ic-base" d="M36 122 Q 60 108 116 106 Q 180 108 200 122 Q 120 140 36 122 Z"/>
+              <path class="ic-glass-2" d="M104 58 L 114 64 L 114 120 L 104 114 Z"/><path class="ic-glass" d="M114 64 L 142 64 L 142 120 L 114 120 Z"/><path class="ic-glass-2" d="M142 64 L 152 58 L 152 114 L 142 120 Z"/><path class="ic-top" d="M104 58 L 114 52 L 142 52 L 152 58 L 142 64 L 114 64 Z"/><rect class="ic-win" x="118" y="74" width="9" height="12"/><rect class="ic-win" x="129" y="96" width="9" height="12"/></g>
+            <g class="inv-rise"><path class="ic-under" d="M200 112 Q 270 122 340 110 L 326 128 Q 290 140 274 152 Q 248 136 222 126 Z"/><path class="ic-base" d="M196 106 Q 220 92 268 90 Q 324 92 344 106 Q 270 124 196 106 Z"/>
+              <path class="ic-glass-2" d="M232 46 L 244 52 L 244 104 L 232 98 Z"/><path class="ic-glass" d="M244 52 L 276 52 L 276 104 L 244 104 Z"/><path class="ic-glass-2" d="M276 52 L 288 46 L 288 98 L 276 104 Z"/><path class="ic-top" d="M232 46 L 244 40 L 276 40 L 288 46 L 276 52 L 244 52 Z"/><rect class="ic-win" x="249" y="60" width="9" height="12"/><rect class="ic-win" x="262" y="82" width="9" height="12"/></g>
           </svg>
         </div>
       </div>
@@ -459,11 +652,13 @@
 
     <div class="demo bor reveal" data-borrow>
       <div class="demo-bar">
-        <div class="seg-row" role="radiogroup" aria-label="Model the task needs">
-          <span class="seg-lbl">The task needs</span>
-          <label class="seg-opt"><input type="radio" name="bor-model" value="3" checked><span>3B model</span></label>
-          <label class="seg-opt"><input type="radio" name="bor-model" value="7"><span>7B model</span></label>
-          <label class="seg-opt"><input type="radio" name="bor-model" value="14"><span>14B model</span></label>
+        <div class="seg-row">
+          <span class="seg-lbl" aria-hidden="true">The task needs</span>
+          <div class="hx-seg" role="radiogroup" aria-label="Model the task needs" @keydown="HDC.segKey($event)">
+            <button type="button" role="radio" data-model="3" aria-checked="true" tabindex="0" :aria-checked="HDC.model === 3 ? 'true' : 'false'" :tabindex="HDC.model === 3 ? 0 : -1" @click="HDC.setModel(3)" data-replay><span>3B model</span></button>
+            <button type="button" role="radio" data-model="7" aria-checked="false" tabindex="-1" :aria-checked="HDC.model === 7 ? 'true' : 'false'" :tabindex="HDC.model === 7 ? 0 : -1" @click="HDC.setModel(7)" data-replay><span>7B model</span></button>
+            <button type="button" role="radio" data-model="14" aria-checked="false" tabindex="-1" :aria-checked="HDC.model === 14 ? 'true' : 'false'" :tabindex="HDC.model === 14 ? 0 : -1" @click="HDC.setModel(14)" data-replay><span>14B model</span></button>
+          </div>
         </div>
         <div class="demo-act">
           <button type="button" class="b b-honey b-sm" data-bor-run><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-plan"/></svg>Run a task</button>
@@ -584,9 +779,9 @@
         <span class="hd-chip chip-exp">Experimental, off by default</span>
       </div>
       <div class="pool-ctl">
-        <label for="pool-n">Friends sharing a GPU</label>
-        <input id="pool-n" type="range" min="0" max="4" step="1" value="1" data-pool-n>
-        <output for="pool-n" data-pool-out translate="no">1</output>
+        <span id="pool-l">Friends sharing a GPU</span>
+        <div class="hx-slider" role="slider" tabindex="0" aria-labelledby="pool-l" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1" style="--p:.25" data-pool-n @pointerdown="HDC.poolDown($event)" @keydown="HDC.poolKey($event)"><span class="hx-fill"></span><span class="hx-thumb"></span></div>
+        <output data-pool-out translate="no" aria-hidden="true">1</output>
       </div>
       <div class="pool-bar" aria-hidden="true"><i class="pv" data-pool-vram></i><i class="pr" data-pool-ram></i><b class="pool-need"></b></div>
       <p class="pool-legend"><span class="lg lg-v">Shared GPU memory</span><span class="lg lg-r">Shared RAM</span><span class="lg lg-n">What the model needs</span></p>
@@ -602,9 +797,9 @@
     <div class="split split-rev reveal">
       <header class="head">
         <p class="kicker">Playbooks</p>
-        <h2 id="pb-h" class="h2">About 500 expert playbooks.<br><span>The closest ones, for each task.</span></h2>
+        <h2 id="pb-h" class="h2">About 670 expert playbooks.<br><span>The closest ones, for each task.</span></h2>
         <p class="head-sub">Landing pages, forms with validation, READMEs, test plans, accessible components, git messages and many more, each with steps, a quality bar, pitfalls and checks. Before a task starts, the closest playbooks are picked by keyword relevance, the role and the room, and their checks run in QA.</p>
-        <p class="pb-cats" translate="no"><span>app-types 55</span><span>practices 65</span><span>ui-components 55</span><span>web-pages 51</span><span>stacks 50</span><span>review-qa 42</span><span>design 42</span><span>data 40</span><span>roles 35</span><span>planning 32</span><span>git-docs 30</span></p>
+        <p class="pb-cats" translate="no"><span>app-types 55</span><span>practices 65</span><span>ui-components 55</span><span>web-pages 51</span><span>stacks 50</span><span>review-qa 42</span><span>design 42</span><span>data 40</span><span>roles 35</span><span>planning 32</span><span>git-docs 30</span><span>backend 25</span><span>desktop 25</span><span>devops 25</span><span>games 25</span><span>mobile 25</span><span>security 25</span><span>tools 25</span></p>
       </header>
       <div class="pb-demo" data-playbooks>
         <label class="pb-in"><span class="sr">Describe a task</span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg><input type="text" data-pb-q placeholder="Describe a task, for example a booking page" autocomplete="off" spellcheck="false"></label>
@@ -625,7 +820,41 @@
       <h2 id="sec-h" class="h2">Default deny.<br><span>Every power is named, granted, timed and logged.</span></h2>
       <p class="head-sub">The engine of the machine that owns a resource decides, not a browser tab. A guest cannot pick your model, open a shell or see a file you did not share.</p>
     </header>
-    <figure class="art-fig reveal"><img src="assets/art/1.0/security.svg" width="1500" height="640" loading="lazy" decoding="async" alt="An identity per install in a shield, every grant off by default except seeing the City, and an audit log where each line is chained to the last."></figure>
+    <figure class="art-fig reveal" role="img" aria-label="An identity per install in a shield, every grant off by default except seeing the City, and an audit log where each line is chained to the last.">
+      <svg class="sx" viewBox="0 0 1120 400" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="sx-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ax-glass-a);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--ax-glass-b);stop-opacity:.25"/></linearGradient>
+          <linearGradient id="sx-shield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ac-teal)"/><stop offset="1" style="stop-color:var(--ax-glass-d)"/></linearGradient>
+        </defs>
+        <path class="sx-arch" d="M40 384 V170 Q40 36 200 36 H920 Q1080 36 1080 170 V384 Z"/>
+        <path class="sx-mull" d="M380 52 V384 M740 52 V384 M40 172 H1080 M210 36 V60 M560 36 V60 M910 36 V60"/>
+        <rect class="sx-shelf" x="40" y="356" width="1040" height="14" rx="3"/>
+        <g class="sx-id">
+          <path class="sx-shield" d="M210 96 L292 136 V218 Q292 292 210 330 Q128 292 128 218 V136 Z"/>
+          <path class="sx-finger" d="M178 222 Q178 180 210 180 Q242 180 242 222 M190 236 Q190 196 210 196 Q230 196 230 236 M210 210 V252 M196 254 Q200 262 198 276 M224 254 Q220 266 222 280"/>
+          <circle class="sx-key" cx="210" cy="140" r="10"/>
+          <path class="sx-glint" d="M146 150 L 160 142 M 146 168 L 152 164"/>
+        </g>
+        <g class="sx-pots">
+          <g transform="translate(414 0)"><path class="sx-stem" d="M22 316 V256"/><path class="sx-leaf" d="M22 290 Q2 280 0 262 Q18 266 22 290 Z M22 276 Q42 266 46 248 Q26 252 22 276 Z"/><path class="sx-bloom" d="M22 230 l 12 7 v 14 l -12 7 l -12 -7 v -14 Z"/><path class="sx-pot sx-on" d="M2 316 H42 L36 356 H8 Z"/></g>
+          <g transform="translate(470 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
+          <g transform="translate(526 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
+          <g transform="translate(582 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
+          <g transform="translate(638 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
+          <g transform="translate(694 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
+          <g class="sx-can" transform="translate(560 120)"><path d="M-46 40 H10 V86 H-46 Z"/><path d="M10 50 L 52 26 L 56 32 L 14 62" class="sx-spout"/><path d="M-46 50 Q -70 60 -46 78" class="sx-handle"/><circle cx="56" cy="40" r="3" class="sx-drop"/><circle cx="62" cy="54" r="2.4" class="sx-drop d2"/></g>
+        </g>
+        <g class="sx-chain">
+          <g transform="translate(790 300)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
+          <g transform="translate(850 238)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
+          <g transform="translate(910 176)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
+          <g transform="translate(970 114)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
+          <g transform="translate(1030 300)" class="sx-new"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
+          <path class="sx-link" d="M812 276 L 828 262 M 872 214 L 888 200 M 932 152 L 948 138"/>
+          <path class="sx-link sx-link-new" d="M990 136 Q 1040 200 1030 274"/>
+        </g>
+      </svg>
+    </figure>
     <div class="grid-3 sec-grid reveal">
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-key"/></svg><h3>An identity per install</h3><p>An Ed25519 key, shown to people as six fingerprint words. A key that cannot be read is an error, never a silent new identity.</p></div>
       <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-words"/></svg><h3>Invites that burn</h3><p>Six words, 66 bits, one use, 10 minutes, burned by the first handshake that starts. Then check words on both screens and your Accept.</p></div>
@@ -808,6 +1037,7 @@
         <h2 id="band-h" class="h2">Your City is one command away.</h2>
         <p>Start with your own PC. Invite a friend when you are ready.</p>
       </div>
+      <img class="band-art" src="assets/art/arcology/band.svg" width="220" height="200" alt="" loading="lazy" decoding="async">
       <div class="band-act">
         <div class="pill" role="group" aria-label="Install command">
           <span class="pill-p" aria-hidden="true">$</span><code>npx hivedesk</code>
@@ -855,7 +1085,7 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <a class="brand" href="./"><img src="assets/art/logo.svg" width="24" height="24" alt=""><span>hivedesk</span></a>
+      <a class="brand" href="./"><img src="assets/art/logo.svg" width="28" height="28" alt=""><span>hivedesk</span></a>
       <p>Your agents. Your machines. Your city.</p>
       <div class="author">
         <span>Made by <b>Alexandre Kohler</b></span>
@@ -879,8 +1109,8 @@
     </div>
   </div>
   <div class="wrap foot-legal">
-    <p>MIT License. No tracking. Built with <a href="https://kwy404.github.io/monsoon/" rel="noopener">Monsoon</a>. Interactive parts built with <a href="https://kwy404.github.io/Voodoo.js/" rel="noopener">Voodoo.js</a>.</p>
-    <p class="mono" translate="no">hivedesk 1.0.1</p>
+    <p>MIT License. No tracking. Built with <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a> and <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a>.</p>
+    <p class="mono" translate="no">hivedesk 1.0.2</p>
   </div>
 </footer>
 </body>

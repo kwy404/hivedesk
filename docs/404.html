@@ -1,36 +1,43 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
-<head><script>/*cs-force*/(function(){var r=document.documentElement,q=matchMedia('(prefers-color-scheme: light)'),L={'colmeia-clara':1,papel:1};function t(){var s=r.getAttribute('data-site-theme');if(s)return L[s]?'light':'dark';var a=r.getAttribute('data-theme');if(a==='light'||a==='dark')return a;return q.matches?'light':'dark'}function p(){var c='only '+t(),m=document.querySelectorAll('meta[name=color-scheme]'),i;if(r.style.colorScheme!==c)r.style.colorScheme=c;if(!m.length&&document.head){var n=document.createElement('meta');n.name='color-scheme';document.head.appendChild(n);m=[n]}for(i=0;i<m.length;i++)if(m[i].content!==c)m[i].content=c}var z=document.createElement('style');z.textContent=':root[data-theme=light],:root.light{color-scheme:only light!important}:root[data-theme=dark],:root.dark{color-scheme:only dark!important}:root[data-site-theme=colmeia-clara],:root[data-site-theme=papel]{color-scheme:only light!important}';(document.head||r).appendChild(z);p();new MutationObserver(p).observe(r,{attributes:true,attributeFilter:['data-theme','data-site-theme','style']});if(q.addEventListener)q.addEventListener('change',p);document.addEventListener('DOMContentLoaded',p)})();</script>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<script>(function(){var r=document.documentElement,C={mel:"#0B0A09","alto-contraste":"#000000","colmeia-clara":"#F6F1E7",floresta:"#0C120E","meia-noite":"#0A0D14",neon:"#07060D",papel:"#EFE6D2",pixel:"#1B1B2F"},t=null;try{t=localStorage.getItem("hivedesk.site.theme")}catch(e){}if(!t||!C[t])t=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches?"colmeia-clara":"mel";if(t!=="mel")r.setAttribute("data-site-theme",t);function m(){var v=C[r.getAttribute("data-site-theme")||"mel"],e=document.querySelector('meta[name="theme-color"]');if(e&&v)e.setAttribute("content",v)}document.addEventListener("DOMContentLoaded",m);new MutationObserver(m).observe(r,{attributes:true,attributeFilter:["data-site-theme"]})})();</script>
+<meta name="color-scheme" content="light dark">
+<script>/*theme*/(function(){var r=document.documentElement,q=matchMedia("(prefers-color-scheme: dark)"),s=null;try{s=localStorage.getItem("hivedesk.site.theme")}catch(e){}if(s==="colmeia-clara"||s==="papel")s="light";else if(s&&s!=="light"&&s!=="dark")s="dark";function a(t){r.setAttribute("data-theme",t);r.style.colorScheme="only "+t;var m=document.querySelectorAll("meta[name=color-scheme]"),k=document.querySelector("meta[name=theme-color]"),i;for(i=0;i<m.length;i++)m[i].content="only "+t;if(k)k.content=t==="dark"?"#0b110f":"#f6eedb"}a(s||(q.matches?"dark":"light"));document.addEventListener("DOMContentLoaded",function(){a(r.getAttribute("data-theme"))});if(!s&&q.addEventListener)q.addEventListener("change",function(e){try{if(localStorage.getItem("hivedesk.site.theme"))return}catch(x){}a(e.matches?"dark":"light")})})();</script>
 <title>Page not found: hivedesk</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0A0908">
+<meta name="theme-color" content="#f6eedb">
 <base href="/hivedesk/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..700&amp;family=Red+Hat+Mono:wght@400..700&amp;family=Unbounded:wght@500..800&amp;display=swap">
 <link rel="stylesheet" href="assets/monsoon.css">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/arcology.css">
+<script type="module" src="assets/sub.js"></script>
 </head>
 <body>
 <header class="top">
-  <div class="top-in">
-    <a class="brand" href="./" aria-label="hivedesk home"><img src="assets/art/logo.svg" width="26" height="26" alt=""><span>hivedesk</span></a>
+  <div class="top-in wrap">
+    <a class="brand" href="./" aria-label="hivedesk home"><img src="assets/art/logo.svg" width="28" height="28" alt=""><span>hivedesk</span></a>
+    <div class="top-act">
+      <button class="icon-btn theme-btn" type="button" aria-label="Dark theme" aria-pressed="false" data-theme-toggle><svg class="i t-sun" aria-hidden="true"><use href="assets/icons.svg#i-sun"/></svg><svg class="i t-moon" aria-hidden="true"><use href="assets/icons.svg#i-moon"/></svg></button>
+    </div>
   </div>
 </header>
-<main class="lendpage nf">
-  <div class="hero-sky" aria-hidden="true"></div>
-  <div class="wrap wrap-narrow">
-    <img class="lend-mel mel-dark" src="assets/art/mascot-dark.svg" width="140" height="140" alt="Mel, the bee foreman"><img class="lend-mel mel-light" src="assets/art/mascot.svg" width="140" height="140" alt="Mel, the bee foreman">
+<main class="sub">
+  <div class="sub-in">
+    <img class="sub-art" src="assets/art/arcology/lost.svg" width="320" height="240" alt="A bee glider circling over an empty floating island, with a question mark above it">
     <p class="kicker">404</p>
-    <h1>This cell of the hive is empty.</h1>
-    <p class="lend-say">The page you asked for is not here. Mel checked twice.</p>
-    <p><a href="./">Back to hivedesk</a> or <a href="./#install">read how to install it</a>.</p>
+    <h1>This island has no building on it.</h1>
+    <p class="sub-say">The page you asked for is not here. The glider looked twice.</p>
+    <p class="sub-row"><a class="b b-honey" href="./">Back to hivedesk</a><a class="b b-ghost" href="./#download">Download hivedesk</a></p>
   </div>
 </main>
 <footer class="foot foot-slim">
-  <p class="foot-legal wrap">Made by Alexandre Kohler (<a href="https://github.com/kwy404" rel="me noopener">GitHub</a> and <a href="https://www.linkedin.com/in/alexandre-silva-173687256/" rel="me noopener">LinkedIn</a>). Built with <a href="https://kwy404.github.io/monsoon/" rel="noopener">Monsoon</a>. <span>hivedesk 0.2.1</span></p>
+  <p class="foot-legal wrap"><span>Made by Alexandre Kohler (<a href="https://github.com/kwy404" rel="me noopener">GitHub</a> and <a href="https://www.linkedin.com/in/alexandre-silva-173687256/" rel="me noopener">LinkedIn</a>). Built with <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a> and <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a>.</span><span>hivedesk 1.0.2</span></p>
 </footer>
 </body>
 </html>

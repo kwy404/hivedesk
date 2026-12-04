@@ -14,6 +14,51 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LOCALE = document.documentElement.lang || 'en';
 const num = (n, d = 1) => n.toLocaleString(LOCALE, { minimumFractionDigits: d, maximumFractionDigits: d });
 
+// ---------- the demo controls ----------
+// Custom checkboxes, the radio group and the slider are Voodoo.js islands bound to this object
+// (site.js makes it reactive when Voodoo starts). The demos below register what to do on a change.
+const hooks = {};
+const HDC = {
+  perm: { view: true, member: false, gpu: false, read: false },
+  model: 3,
+  pool: 1,
+  toggle(k) { this.perm[k] = !this.perm[k]; hooks.perm?.(k); },
+  setModel(v) { this.model = v; hooks.model?.(v); },
+  segKey(e) {
+    const order = [3, 7, 14];
+    const i = order.indexOf(this.model);
+    let n = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: order.length - 1 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault();
+    n = (n + order.length) % order.length;
+    this.setModel(order[n]);
+    const g = e.target.closest('[role=radiogroup]');
+    setTimeout(() => g?.querySelector(`[data-model="${order[n]}"]`)?.focus(), 0);
+  },
+  setPool(v) { this.pool = Math.max(0, Math.min(4, Math.round(v))); hooks.pool?.(this.pool); },
+  poolKey(e) {
+    const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 2, PageDown: -2 }[e.key];
+    if (d) this.setPool(this.pool + d);
+    else if (e.key === 'Home') this.setPool(0);
+    else if (e.key === 'End') this.setPool(4);
+    else return;
+    e.preventDefault();
+  },
+  poolDown(e) {
+    const el = e.currentTarget || e.target.closest('[role=slider]');
+    const r = el.getBoundingClientRect();
+    const at = (ev) => this.setPool(((ev.clientX - r.left) / r.width) * 4);
+    el.setPointerCapture?.(e.pointerId);
+    el.focus();
+    at(e);
+    const move = (ev) => at(ev);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', () => el.removeEventListener('pointermove', move), { once: true });
+  }
+};
+window.HDC = HDC;
+const ctl = () => window.HDC;
+
 // ---------- on screen or not ----------
 const visible = new WeakMap();
 const io = new IntersectionObserver((entries) => {
@@ -42,7 +87,7 @@ if (inv) {
     $$('.demo-steps li', inv).forEach((li, i) => { li.classList.toggle('is-now', i === step); li.classList.toggle('is-done', i < step); });
     next.textContent = labels[step];
     if (step === LAST) {
-      const grants = $$('[data-perm]', inv).filter((c) => c.checked).map((c) => GRANT[c.dataset.perm]);
+      const grants = Object.keys(GRANT).filter((k) => ctl().perm[k]).map((k) => GRANT[k]);
       $('[data-inv-log]', inv).textContent = `p2p.join accepted, grants: ${grants.length ? grants.join(', ') : 'none'}`;
     }
   }
@@ -57,7 +102,12 @@ if (inv) {
   }
   next.addEventListener('click', () => { auto = false; clearTimeout(timer); go(step + 1); });
   $('[data-inv-reset]', inv).addEventListener('click', () => { auto = false; clearTimeout(timer); go(0); });
-  $$('[data-perm]', inv).forEach((c) => c.addEventListener('change', () => { auto = false; clearTimeout(timer); }));
+  hooks.perm = (k) => {
+    auto = false; clearTimeout(timer);
+    // without Voodoo yet, keep the button in step by hand
+    const b = $(`[data-perm="${k}"]`, inv);
+    if (b) b.setAttribute('aria-checked', String(!!ctl().perm[k]));
+  };
   inv.addEventListener('hd:seen', (e) => { if (e.detail && auto) tick(); });
   watch(inv);
   show();
@@ -153,7 +203,7 @@ if (bor) {
     els.reason.textContent = why;
   }
 
-  function size() { return Number($('input[name="bor-model"]:checked', bor)?.value || 3); }
+  function size() { return Number(ctl().model) || 3; }
   function stopJob(msg) {
     if (!job) return;
     clearInterval(job.iv);
@@ -204,7 +254,10 @@ if (bor) {
   els.run.addEventListener('click', run);
   els.stop.addEventListener('click', () => stopJob('revoked'));
   $$('[data-bor-reset]', bor).forEach((b) => b.addEventListener('click', () => { els.choices.hidden = true; render(decide(size())); }));
-  $$('input[name="bor-model"]', bor).forEach((r) => r.addEventListener('change', () => { if (!job) { els.choices.hidden = true; render(decide(size())); } }));
+  hooks.model = (v) => {
+    for (const b of $$('[data-model]', bor)) { const on = Number(b.dataset.model) === v; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }
+    if (!job) { els.choices.hidden = true; render(decide(size())); }
+  };
   idle();
   render(decide(3));
 }
@@ -218,7 +271,10 @@ if (pool) {
   const n = $('[data-pool-n]', pool), out = $('[data-pool-out]', pool), read = $('[data-pool-read]', pool);
   const vb = $('[data-pool-vram]', pool), rb = $('[data-pool-ram]', pool), bar = $('.pool-bar', pool);
   function update() {
-    const k = Number(n.value);
+    const k = Number(ctl().pool);
+    n.style.setProperty('--p', String(k / 4));
+    n.setAttribute('aria-valuenow', String(k));
+    n.setAttribute('aria-valuetext', String(k));
     const vram = YOU.vram + k * FRIEND, ram = YOU.ram, total = vram + ram;
     out.textContent = String(k);
     vb.style.setProperty('--w', `${(vram / SCALE) * 100}%`);
@@ -237,7 +293,7 @@ if (pool) {
       : fill(t('pool.slow', '{have} GB pooled, {need} GB needed, but only about {tps} tokens per second: too slow to unlock.'), { have: total, need: NEED, tps: num(tps) });
     read.classList.toggle('is-ok', tps >= 1);
   }
-  n.addEventListener('input', update);
+  hooks.pool = update;
   update();
 }
 

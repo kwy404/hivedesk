@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 26" width="1200" height="26" preserveAspectRatio="none">
+  <path d="M0 0 H1200 V6 Q1150 14 1100 7 Q1060 2 1020 9 Q980 16 930 8 Q880 1 840 10 Q800 18 760 8 Q720 0 680 9 Q630 19 590 8 Q550 0 510 10 Q470 18 430 8 Q390 1 350 9 Q300 17 260 8 Q220 1 180 10 Q140 18 100 8 Q60 1 30 9 Q12 13 0 8 Z" fill="#11160f"/>
+  <path d="M120 8 q4 8 0 16 M380 8 q-5 7 -2 14 M640 9 q6 6 3 15 M900 8 q-4 9 1 15 M1110 7 q5 7 2 13" fill="none" stroke="#2f7d4a" stroke-width="2" stroke-linecap="round"/>
+</svg>

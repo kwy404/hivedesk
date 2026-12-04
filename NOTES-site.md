@@ -128,3 +128,15 @@ FIRST-RUN.md is rewritten and is the source to quote. New, all shipped and teste
   ones of the Machines panel, the workbench and the remote screen should replace or join them before the release.
 - README.md and i18n/README.pt-BR.md are the 1.0 versions, with the same table near the top of Quick Start and
   `assets/illustrations/city-p2p.svg` (`city-p2p-pt.svg`) made from the hero art.
+
+## The arcology site (1.0.2)
+
+- The site is restyled as a solarpunk arcology (design note: `docs/1.0/SITE-DESIGN.md`). `docs/assets/arcology.css`
+  replaces site.css and v1.css on every page; Monsoon (`docs/assets/monsoon.css`) still gives the reset and the
+  components. Fonts: Unbounded, Golos Text and Red Hat Mono. The Inter file is gone.
+- The header has one light and dark switch (key `hivedesk.site.theme`, values `light` or `dark`; the old theme names
+  map to the nearest one). The eight site themes are gone.
+- Icons come from glyphfox: `node scripts/site-icons.mjs` rebuilds `docs/assets/icons.svg` with the same ids.
+- The demo controls (permissions, model size, pool slider) and the film player are custom accessible controls, no
+  native inputs. The lend page and 404 use `docs/assets/sub.js` for the theme switch only.
+- The lend page reads both `#w=` (Lend your PC) and `#cw=` (Code together) links.

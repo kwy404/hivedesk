@@ -46,11 +46,6 @@
    "text": "FAQ"
   },
   {
-   "id": "11f440ccdd",
-   "kind": "html",
-   "text": "Themes from the app"
-  },
-  {
    "id": "cfba9ec92e",
    "kind": "html",
    "text": "Agents, GPUs and screens, shared peer to peer"
@@ -94,6 +89,16 @@
    "id": "0b6176fa4c",
    "kind": "html",
    "text": "<c1/>Your City"
+  },
+  {
+   "id": "bf3f6d5fbd",
+   "kind": "html",
+   "text": "The 1.0 film"
+  },
+  {
+   "id": "75b9031f1b",
+   "kind": "html",
+   "text": "Everything in 1.0 in under four minutes, recorded from the real app. The on-screen text is in Portuguese."
   },
   {
    "id": "456e7dd9af",
@@ -781,9 +786,9 @@
    "text": "Playbooks"
   },
   {
-   "id": "30bea840f5",
+   "id": "54c98819f4",
    "kind": "html",
-   "text": "About 500 expert playbooks.<x1/><x2>The closest ones, for each task.</x2>"
+   "text": "About 670 expert playbooks.<x1/><x2>The closest ones, for each task.</x2>"
   },
   {
    "id": "67309bed73",
@@ -1706,9 +1711,9 @@
    "text": "More from kwy404"
   },
   {
-   "id": "3ceabd21f0",
+   "id": "0f759cd994",
    "kind": "html",
-   "text": "MIT License. No tracking. Built with <x1>Monsoon</x1>. Interactive parts built with <x2>Voodoo.js</x2>."
+   "text": "MIT License. No tracking. Built with <x1>Monsoon</x1>, <x2>Voodoo.js</x2> and <x3>glyphfox</x3>."
   },
   {
    "id": "611c60ba3f",
@@ -1761,6 +1766,11 @@
    "text": "Theme"
   },
   {
+   "id": "d51c5960ec",
+   "kind": "attr",
+   "text": "Dark theme"
+  },
+  {
    "id": "c60f2f817f",
    "kind": "attr",
    "text": "Source on GitHub"
@@ -1779,6 +1789,46 @@
    "id": "665d71faab",
    "kind": "attr",
    "text": "Your PC and a friend's PC as two buildings on floating islands of your City, joined by a bridge that carries encrypted tasks, with the friend's GPU lending turns."
+  },
+  {
+   "id": "1116d80f02",
+   "kind": "attr",
+   "text": "Watch the hivedesk 1.0 launch film"
+  },
+  {
+   "id": "b9aec11128",
+   "kind": "attr",
+   "text": "Film"
+  },
+  {
+   "id": "5d12bd5355",
+   "kind": "attr",
+   "text": "Play"
+  },
+  {
+   "id": "781961bc81",
+   "kind": "attr",
+   "text": "Pause"
+  },
+  {
+   "id": "1ad08a39c5",
+   "kind": "attr",
+   "text": "Seek"
+  },
+  {
+   "id": "0f0973483d",
+   "kind": "attr",
+   "text": "Mute"
+  },
+  {
+   "id": "7044c31040",
+   "kind": "attr",
+   "text": "Unmute"
+  },
+  {
+   "id": "d15f886d60",
+   "kind": "attr",
+   "text": "Full screen"
   },
   {
    "id": "47b73fa061",

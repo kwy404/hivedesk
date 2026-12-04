@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <defs>
+    <linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd36b"/><stop offset=".6" stop-color="#f59a2c"/><stop offset="1" stop-color="#c4466a"/></linearGradient>
+    <mask id="b"><rect width="320" height="240" fill="#fff"/><rect y="112" width="320" height="4" fill="#000"/><rect y="126" width="320" height="6" fill="#000"/><rect y="142" width="320" height="8" fill="#000"/></mask>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6c45"/><stop offset="1" stop-color="#4f3524"/></linearGradient>
+  </defs>
+  <circle cx="200" cy="112" r="76" fill="url(#s)" mask="url(#b)"/>
+  <rect x="20" y="60" width="110" height="12" rx="6" fill="#fff6e2" opacity=".9"/><rect x="200" y="196" width="100" height="10" rx="5" fill="#fff6e2" opacity=".9"/>
+  <path d="M60 176 Q 160 192 262 174 L 248 194 Q 210 210 180 236 L 146 236 Q 110 214 80 198 Z" fill="url(#r)"/>
+  <path d="M56 170 Q 80 154 160 152 Q 240 154 266 170 Q 160 190 56 170 Z" fill="#4f9a55"/>
+  <g fill="none" stroke="#8a6a2c" stroke-width="2.2" stroke-dasharray="5 5">
+    <path d="M140 166 l 20 -10 l 20 10 l -20 10 Z"/>
+  </g>
+  <path d="M160 166 V 150" stroke="#2f7d4a" stroke-width="2.5"/><path d="M160 156 q -9 -2 -11 -10 q 9 1 11 10 Z M160 152 q 9 -3 10 -11 q -9 2 -10 11 Z" fill="#2f7d4a"/>
+  <circle cx="92" cy="160" r="9" fill="#2f7d4a"/><circle cx="236" cy="158" r="11" fill="#2f7d4a"/><circle cx="228" cy="164" r="6" fill="#5fae5a"/>
+  <path d="M86 96 q 30 -40 70 -18 q 30 18 52 -6" fill="none" stroke="#6b5326" stroke-width="1.6" stroke-dasharray="2 6" stroke-linecap="round"/>
+  <g transform="translate(222 80) rotate(-20)">
+    <path d="M-11 -3 L-2 -11 L3 -11 L-3 -3 Z M-11 3 L-2 11 L3 11 L-3 3 Z" fill="#9ed7e6" stroke="#3f7f96"/>
+    <ellipse rx="8" ry="4.2" fill="#f2b33d" stroke="#2a2118" stroke-width="1.2"/><path d="M-3 -4 V4 M1 -4.1 V4.1" stroke="#2a2118" stroke-width="1.8"/><circle cx="7" r="2.6" fill="#2a2118"/>
+  </g>
+  <text x="232" y="62" font-family="Arial, sans-serif" font-weight="700" font-size="18" fill="#6a2f55">?</text>
+</svg>
