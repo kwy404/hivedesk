@@ -87,7 +87,7 @@ describe('server', () => {
   });
 
   it('runs a job over the WebSocket and broadcasts events', async () => {
-    expect(connect(`ws://127.0.0.1:${port}/ws`)).rejects.toMatchObject({ status: 401 });
+    await expect(connect(`ws://127.0.0.1:${port}/ws`)).rejects.toMatchObject({ status: 401 });
     await expect(connect(`ws://127.0.0.1:${port}/ws?t=${token}`, { headers: { Origin: 'http://evil.example' } })).rejects.toMatchObject({ status: 403 });
     const c = await connect(`ws://127.0.0.1:${port}/ws?t=${token}`, { headers: { Origin: `http://127.0.0.1:${port}` } });
     const got = frames(c);
