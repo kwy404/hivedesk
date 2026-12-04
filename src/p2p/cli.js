@@ -83,23 +83,16 @@ const lanAddress = (v) => {
   return s.includes(':') ? { host: s.slice(0, s.lastIndexOf(':')), port: Number(s.slice(s.lastIndexOf(':') + 1)) } : { host: s, port: LAN_PORT };
 };
 
-/** The person decides: the SAS words, then each capability (city.view on by default). */
-async function decide(t, request) {
-  t.out('');
-  t.out(`Join request from "${request.peer.name}"`);
-  t.out(`  their fingerprint: ${request.peer.fingerprint.words.join(' ')} (${request.peer.fingerprint.short})`);
-  t.out(`  check words:       ${request.sas.join(' ')}`);
-  const match = await t.ask('Do these check words match on their screen? Type yes or no:');
-  if (!yes(match)) return { accept: false, sasMatches: false };
-  const caps = [];
-  for (const tog of request.toggles) {
-    const def = tog.on ? 'Y/n' : 'y/N';
-    const a = await t.ask(`  allow ${tog.capability.name}${tog.capability.limits ? ' ' + JSON.stringify(tog.capability.limits) : ''} for ${tog.minutes} minutes? [${def}]`);
-    if (a ? yes(a) : tog.on) caps.push({ capability: tog.capability, minutes: tog.minutes });
-  }
-  const ok = await t.ask(`Accept "${request.peer.name}" with ${caps.length ? caps.map((c) => c.capability.name).join(', ') : 'nothing'}? [y/N]`);
-  return yes(ok) ? { accept: true, sasMatches: true, caps } : { accept: false, sasMatches: true, reason: 'refused' };
+/**
+ * What the words grant, decided when they are made: See the City, plus every --caps capability.
+ * Whoever uses the words gets exactly this at once; nobody is asked again.
+ */
+export function inviteAnswer(caps) {
+  const names = new Set(['city.view', ...caps.map((c) => c.name)]);
+  return [...names].map((name) => ({ capability: caps.find((c) => c.name === name) || { name } }));
 }
+
+const grantsLine = (names) => (names.length ? names.join(', ') : 'nothing');
 
 const NEEDS_WINDOW = 'Pairing through the public relays runs in the hivedesk window for now (the Lend screen, or "hivedesk --join <words>"). From a terminal, pair on the same network with --lan.';
 
@@ -119,20 +112,24 @@ export async function runInvite(argv, o) {
     const engine = o.engine === undefined ? await engineClient(o) : o.engine;
     if (engine) {
       const l = await engine.call('p2p.lan.listen', { host, port });
-      const inv = await engine.call('p2p.invite.create', { caps, minutes });
+      const answer = inviteAnswer(caps);
+      const inv = await engine.call('p2p.invite.create', { caps, minutes, answer });
       t.out(`Invite words: ${inv.words.join(' ')}`);
       t.out(`On the other machine: hivedesk join "${inv.words.join(' ')}" --lan ${host === '0.0.0.0' ? '<this address>' : host}:${l.port}`);
+      t.out(`Whoever uses them gets: ${grantsLine(answer.map((c) => c.capability.name))}.`);
       t.out(`The words work once and expire at ${inv.expiresAt}. Waiting...`);
       const end = Date.parse(inv.expiresAt);
       while (Date.now() < end) {
-        const { requests } = await engine.call('p2p.join.requests');
-        if (requests.length) {
-          const answer = await decide(t, requests[0]);
-          const r = await engine.call('p2p.join.answer', { requestId: requests[0].requestId, ...answer });
-          t.out(r.accepted ? 'Accepted. They are a known peer now.' : 'Refused.');
-          return r.accepted ? 0 : 1;
+        const mine = (await engine.call('p2p.invite.list')).invites.find((x) => x.id === inv.inviteId);
+        if (mine && mine.state === 'used') {
+          t.out('Joined. They are a known peer now; `hivedesk peers --revoke` takes it back.');
+          return 0;
         }
-        await new Promise((r) => setTimeout(r, 1000));
+        if (mine && mine.state === 'burned') {
+          t.out('Someone tried with the wrong words; the invite is burned. Make a new one.');
+          return 1;
+        }
+        await new Promise((r) => setTimeout(r, 500));
       }
       t.out('The invite expired.');
       return 1;
@@ -140,9 +137,11 @@ export async function runInvite(argv, o) {
     const node = new P2PNode({ home: o.home, name: a.name, ...(o.nodeOptions || {}) }).start();
     const lan = await listenLan({ host, port, onConnection: (c) => node.accept(c) });
     try {
-      const inv = await node.createInvite({ caps, minutes });
+      const answer = inviteAnswer(caps);
+      const inv = await node.createInvite({ caps, minutes, answer });
       t.out(`Invite words: ${inv.words.join(' ')}`);
       t.out(`On the other machine: hivedesk join "${inv.words.join(' ')}" --lan ${host === '0.0.0.0' ? '<this address>' : host}:${lan.port}`);
+      t.out(`Whoever uses them gets: ${grantsLine(answer.map((c) => c.capability.name))}.`);
       t.out(`Your fingerprint: ${node.identity.fingerprint.words.join(' ')}`);
       t.out(`The words work once and expire at ${inv.expiresAt}. Waiting...`);
       const outcome = await new Promise((resolve) => {
@@ -151,20 +150,18 @@ export async function runInvite(argv, o) {
           clearTimeout(timer);
           resolve('burned');
         });
-        node.once('join.request', (req) => {
+        node.once('join.decided', (d) => {
           clearTimeout(timer);
-          resolve(req);
+          resolve(d);
         });
       });
       if (outcome === 'expired' || outcome === 'burned') {
         t.out(outcome === 'expired' ? 'The invite expired.' : 'Someone tried with the wrong words; the invite is burned. Make a new one.');
         return 1;
       }
-      const answer = await decide(t, outcome);
-      const r = node.answerJoin(outcome.requestId, answer);
-      t.out(r.accepted ? 'Accepted. They are a known peer now; standing grants apply when you both run hivedesk.' : 'Refused.');
+      t.out(outcome.accepted ? `"${outcome.name}" joined with ${grantsLine(outcome.grants.map((g) => g.capability.name))}. They are a known peer now; standing grants apply when you both run hivedesk.` : 'Refused.');
       await new Promise((res) => setTimeout(res, 300));
-      return r.accepted ? 0 : 1;
+      return outcome.accepted ? 0 : 1;
     } finally {
       await lan.close();
       await node.close();
@@ -194,18 +191,14 @@ export async function runJoin(argv, o) {
     }
     const requestedCaps = capsArg(a.caps);
     const engine = o.engine === undefined ? await engineClient(o) : o.engine;
-    const show = (sas, host) => {
-      t.out(`Host: "${host.name}", fingerprint ${host.fingerprint.words.join(' ')}`);
-      t.out(`Check words: ${sas.join(' ')}`);
-      t.out('Read them to the host. They accept only if their screen shows the same words.');
-    };
+    const show = (host) => t.out(`Host: "${host.name}", fingerprint ${host.fingerprint.words.join(' ')}`);
     if (engine) {
       let s = await engine.call('p2p.join', { words, via: 'lan', address: a.lan, requestedCaps, name: a.name });
       if (s.phase === 'failed') {
         t.out(s.reason === 'words' ? 'The words did not work (wrong, used or expired).' : `Join failed: ${s.reason}`);
         return 1;
       }
-      show(s.sas, s.host);
+      show(s.host);
       while (s.phase === 'sas') {
         await new Promise((r) => setTimeout(r, 1000));
         s = await engine.call('p2p.join.status', { joinId: s.joinId });
@@ -222,7 +215,7 @@ export async function runJoin(argv, o) {
         t.out(err.code === 'words' ? 'The words did not work (wrong, used or expired).' : `Join failed: ${err.message}`);
         return 1;
       }
-      show(handle.sas, handle.host);
+      show(handle.host);
       const d = await handle.decision;
       t.out(d.accepted ? `Accepted with ${d.grants.map((g) => g.capability.name).join(', ') || 'nothing'}.` : `Not accepted: ${d.reason}.`);
       return d.accepted ? 0 : 1;

@@ -1,7 +1,8 @@
 // The pure view models of the 1.0 Lend screen and Join window, and the strings file for the merge.
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { canLend, capLine, confirmModel, joinModel, lendingModel, minutesLeft, readForm } from '../../ui/lend/p2p-model.js';
+import * as model from '../../ui/lend/p2p-model.js';
+import { canLend, capLine, joinModel, lendingModel, minutesLeft, readForm } from '../../ui/lend/p2p-model.js';
 import { P2P_EN, lineText, tx } from '../../ui/lend/p2p-text.js';
 import { lendCaps } from '../../src/lend/share.js';
 
@@ -30,17 +31,19 @@ describe('Lend view models', () => {
     ]);
   });
 
-  it('builds the confirm card, the lending rows and the join phases', () => {
+  it('builds the lending rows and the join phases, with no confirm card and no words to compare', () => {
     const now = Date.parse('2026-10-17T12:00:00Z');
-    const req = { requestId: 'jr_1', peer: { name: 'Ben', fingerprint: { words: ['a', 'b', 'c', 'd', 'e', 'f'] }, knownBefore: false }, sas: ['one', 'two', 'three', 'four', 'five', 'six'], expiresAt: '2026-10-17T12:05:00Z' };
-    const m = confirmModel(req, [{ name: 'compute.gpu', limits: { maxVramBytes: 4 * GB } }], now);
-    expect(m).toMatchObject({ name: 'Ben', sas: req.sas, expiresIn: 5 });
-    expect(lineText(m.lines[0])).toBe('GPU: up to 4 GB of VRAM');
+    expect(model.confirmModel).toBeUndefined();
+    expect(Object.keys(P2P_EN).filter((k) => /sas|match|request|decideIn|waiting/i.test(k))).toEqual([]);
+    expect(lineText(capLine({ name: 'compute.gpu', limits: { maxVramBytes: 4 * GB } }))).toBe('GPU: up to 4 GB of VRAM');
+    const host = { name: 'Rita', fingerprint: { words: ['a', 'b'] } };
+    expect(joinModel({ phase: 'sas', sas: ['x'], host })).toEqual({ phase: 'sas', hostName: 'Rita', hostFingerprint: ['a', 'b'] });
+    expect(joinModel({ phase: 'accepted', grants: [] }, host)).toMatchObject({ phase: 'accepted', hostName: 'Rita' });
     const rows = lendingModel([{ peerId: 'p', name: 'Ben', online: true, fingerprint: ['a'], grants: [{ id: 'gr_1', capability: { name: 'compute.ram', limits: { maxBytes: GB } }, expiresAt: '2026-10-17T13:00:00Z' }] }], now);
     expect(rows[0].lines[0]).toMatchObject({ grantId: 'gr_1', left: 60 });
     expect(minutesLeft(null)).toBeNull();
     expect(joinModel({ phase: 'failed', reason: 'weird' }).reasonKey).toBe('lend.p2p.join.failed.words');
-    expect(joinModel({ phase: 'refused', reason: 'sas_mismatch', sas: ['x'] })).toMatchObject({ reason: 'sas_mismatch', sas: ['x'] });
+    expect(joinModel({ phase: 'refused', reason: 'blocked' })).toMatchObject({ reason: 'blocked' });
     expect(joinModel({ phase: 'accepted', grants: [{ capability: { name: 'city.view' } }] }).lines[0].key).toBe('lend.p2p.cap.cityView');
   });
 

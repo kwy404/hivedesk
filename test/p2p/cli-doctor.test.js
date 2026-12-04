@@ -32,10 +32,10 @@ function term(answers = []) {
 }
 
 describe('hivedesk invite, join and peers over the LAN', () => {
-  it('headless: invite prints the words, join shows the same check words, the host accepts in the terminal', async () => {
+  it('headless: invite prints the words and what they grant, join is in at once, nobody answers anything', async () => {
     const hostHome = tempHome('host');
     const guestHome = tempHome('guest');
-    const host = term(['yes', 'y', 'y', '', 'y']);
+    const host = term();
     const inviting = runInvite(['--lan', '127.0.0.1:0', '--caps', 'compute.inference,compute.gpu', '--name', 'Rita'], { home: hostHome, ...host, engine: null, nodeOptions: FAST });
     await until(() => /hivedesk join "([a-z ]+)" --lan 127\.0\.0\.1:(\d+)/.test(host.text));
     const [, words, port] = /hivedesk join "([a-z ]+)" --lan 127\.0\.0\.1:(\d+)/.exec(host.text);
@@ -43,9 +43,9 @@ describe('hivedesk invite, join and peers over the LAN', () => {
     const code = await runJoin([words, '--lan', `127.0.0.1:${port}`, '--caps', 'compute.inference', '--name', 'Ben'], { home: guestHome, ...guest, engine: null, nodeOptions: FAST });
     expect(await inviting).toBe(0);
     expect(code).toBe(0);
-    const hostSas = /check words:\s+([a-z ]+)/.exec(host.text)[1].trim();
-    const guestSas = /Check words: ([a-z ]+)/.exec(guest.text)[1].trim();
-    expect(guestSas).toBe(hostSas);
+    expect(host.text).toMatch(/Whoever uses them gets: city\.view, compute\.inference, compute\.gpu\./);
+    expect(host.text).toMatch(/"Ben" joined with/);
+    expect(host.text + guest.text).not.toMatch(/check words|match|yes or no|\[y\/N\]/i);
     expect(guest.text).toMatch(/Accepted with city\.view, compute\.inference, compute\.gpu|Accepted with compute\.inference, compute\.gpu, city\.view/);
 
     const list = term();
@@ -63,15 +63,20 @@ describe('hivedesk invite, join and peers over the LAN', () => {
     expect(new AuditLog({ dir: path.join(hostHome, 'audit') }).verify().ok).toBe(true);
   });
 
-  it('the check words that do not match end in a refusal', async () => {
-    const host = term(['no']);
+  it('wrong words get nobody in, and the right words still work', async () => {
+    const host = term();
     const inviting = runInvite(['--lan', '127.0.0.1:0'], { home: tempHome('h'), ...host, engine: null, nodeOptions: FAST });
     await until(() => /--lan 127\.0\.0\.1:(\d+)/.test(host.text));
     const [, words, port] = /hivedesk join "([a-z ]+)" --lan 127\.0\.0\.1:(\d+)/.exec(host.text);
+    const wrong = words.split(' ').reverse().join(' ');
     const guest = term();
-    expect(await runJoin([words, '--lan', `127.0.0.1:${port}`], { home: tempHome('g'), ...guest, engine: null, nodeOptions: FAST })).toBe(1);
-    expect(await inviting).toBe(1);
-    expect(guest.text).toMatch(/Not accepted: sas_mismatch/);
+    expect(await runJoin([wrong, '--lan', `127.0.0.1:${port}`], { home: tempHome('g'), ...guest, engine: null, nodeOptions: FAST })).toBe(1);
+    expect(guest.text).toMatch(/The words did not work/);
+    expect(host.text).not.toMatch(/joined/);
+    const friend = term();
+    expect(await runJoin([words, '--lan', `127.0.0.1:${port}`, '--name', 'Ana'], { home: tempHome('g2'), ...friend, engine: null, nodeOptions: FAST })).toBe(0);
+    expect(await inviting).toBe(0);
+    expect(host.text).toMatch(/"Ana" joined with city\.view\./);
   });
 
   it('says that relay pairing needs the window, and refuses unknown capabilities', async () => {
@@ -97,7 +102,7 @@ describe('hivedesk invite, join and peers over the LAN', () => {
       const engine = await engineClient({ home, port: server.port });
       expect(engine).not.toBeNull();
       expect(await engineClient({ home: tempHome('none'), port: server.port })).toBeNull();
-      const host = term(['yes', 'y', '', 'y']);
+      const host = term();
       const inviting = runInvite(['--lan', '127.0.0.1:0', '--caps', 'compute.cpu'], { home, ...host, engine });
       await until(() => /--lan 127\.0\.0\.1:(\d+)/.test(host.text));
       const [, words, port] = /hivedesk join "([a-z ]+)" --lan 127\.0\.0\.1:(\d+)/.exec(host.text);

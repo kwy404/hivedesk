@@ -4,7 +4,7 @@
 //   2. The borrower (another hivedesk, its own home) opens the Join window with the words in the
 //      address: the window meets the lender's window on the public MQTT relays, opens a WebRTC
 //      data channel, and both engines run the handshake through it.
-//   3. Both screens show the same six check words; the lender clicks "They match".
+//   3. Nothing to confirm: no check words, no Accept. The borrower is in with what the form chose.
 //   4. The borrower sees the grants; the lender's "Lending now" lists the borrower.
 //   5. Stop lending revokes every compute grant in both engines.
 // Needs network access to the public brokers and STUN. Screenshots go to HIVEDESK_SHOTS (or the
@@ -84,7 +84,23 @@ async function main() {
     const ctxB = await browser.newContext({ viewport: { width: 1100, height: 900 } });
     const pl = await ctxL.newPage();
     const pb = await ctxB.newPage();
-    for (const [p, n] of [[pl, 'lender'], [pb, 'borrower']]) p.on('console', (m) => m.type() === 'error' && console.log(`  [${n}] ${m.text()}`));
+    const consoleErrors = [];
+    for (const [p, n] of [[pl, 'lender'], [pb, 'borrower']]) {
+      p.on('console', (m) => {
+        if (m.type() !== 'error') return;
+        consoleErrors.push(`${n}: ${m.text()}`);
+        console.log(`  [${n}] ${m.text()}`);
+      });
+      p.on('pageerror', (e) => consoleErrors.push(`${n}: ${e.message}`));
+      // Every phase the screen goes through, to prove that none of them is a confirm step.
+      await p.addInitScript(() => {
+        window.__phases = [];
+        const seen = () => document.querySelectorAll('[data-phase]').forEach((el) => {
+          if (window.__phases.at(-1) !== el.dataset.phase) window.__phases.push(el.dataset.phase);
+        });
+        new MutationObserver(seen).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-phase'] });
+      });
+    }
 
     await pl.goto(`http://127.0.0.1:${lender.port}/lend/?t=${lender.token}`);
     await pl.waitForSelector('[data-act="offer"]', { timeout: 20000 });
@@ -97,18 +113,18 @@ async function main() {
     step(`six words: ${words.length}`);
 
     await pb.goto(`http://127.0.0.1:${borrower.port}/lend/?t=${borrower.token}#w=${words.join('-')}`);
-    await pl.waitForSelector('[data-act="match"]', { timeout: 90000 });
-    const sasL = await pl.getAttribute('.lend-confirm .lend-words', 'data-words');
-    await pb.waitForSelector('.lend-p2p-join .lend-words', { timeout: 30000 });
-    const sasB = await pb.getAttribute('.lend-p2p-join .lend-words', 'data-words');
-    await pl.screenshot({ path: join(shots, 'p2p-lend-confirm.png'), fullPage: true });
-    await pb.screenshot({ path: join(shots, 'p2p-join-sas.png'), fullPage: true });
-    if (!sasL || sasL !== sasB) throw new Error(`check words differ: ${sasL} / ${sasB}`);
-    step('both screens show the same six check words');
-
-    await pl.click('[data-act="match"]');
-    await pb.waitForSelector('[data-phase="accepted"]', { timeout: 30000 });
+    await pb.waitForSelector('[data-phase="accepted"]', { timeout: 90000 });
     await pl.waitForSelector('.lend-peer .lend-dot.is-on', { timeout: 30000 });
+    const phasesL = await pl.evaluate(() => window.__phases);
+    const phasesB = await pb.evaluate(() => window.__phases);
+    if (phasesL.some((p) => /confirm|mismatch/.test(p)) || phasesB.some((p) => /confirm|sas|refused/.test(p) && p !== 'sas')) throw new Error(`a confirm step showed up: ${phasesL.join(' > ')} / ${phasesB.join(' > ')}`);
+    const asked = await pl.locator('[data-act="match"], [data-act="nomatch"], .lend-confirm, .is-confirm').count() + await pb.locator('.is-confirm').count();
+    if (asked) throw new Error('check words or an Accept button are on screen');
+    step(`in with the words alone, nothing to confirm (lender: ${phasesL.join(' > ')}; borrower: ${phasesB.join(' > ')})`);
+    const grants = await pb.locator('.lend-caps li').allTextContents();
+    if (!grants.length) throw new Error('the borrower sees no grants');
+    step(`the borrower sees what the form lends: ${grants.join('; ')}`);
+    if (!(await pl.locator('.lend-ok').count())) throw new Error('the lender form does not say who joined');
     await pl.screenshot({ path: join(shots, 'p2p-lend-now.png'), fullPage: true });
     await pb.screenshot({ path: join(shots, 'p2p-join-accepted.png'), fullPage: true });
     step('accepted: the lender lists the borrower online with its grants');
@@ -116,6 +132,8 @@ async function main() {
     await pl.click('[data-act="stop"]');
     await pl.waitForFunction(() => !document.querySelector('.lend-peer'), null, { timeout: 15000 });
     step('Stop lending revoked every compute grant');
+    if (consoleErrors.length) throw new Error(`console errors: ${consoleErrors.join(' | ')}`);
+    step('no console errors in either context');
     console.log(`screenshots in ${shots}`);
   } finally {
     await browser.close();

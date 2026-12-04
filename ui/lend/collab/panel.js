@@ -22,10 +22,6 @@ export const T = {
   get you() { return tc('you'); },
   get waiting() { return tc('waiting'); },
   get inviteHelp() { return tc('inviteHelp'); },
-  get confirmTitle() { return tc('confirmTitle'); },
-  get confirmHelp() { return tc('confirmHelp'); },
-  get match() { return tc('match'); },
-  get noMatch() { return tc('noMatch'); },
   get joinTitle() { return tc('joinTitle'); },
   get join() { return tc('join'); },
   get joinHelp() { return tc('joinHelp'); },
@@ -40,7 +36,6 @@ export const T = {
   get lentBrain() { return tc('lentBrain'); },
   get expired() { return tc('expired'); },
   get failed() { return tc('failed'); },
-  get mismatch() { return tc('mismatch'); },
   get copyLink() { return tc('copyLink'); },
   get guestTag() { return tc('guestTag'); },
   get sharingTag() { return tc('sharingTag'); },
@@ -113,7 +108,7 @@ export function mountCollab(root, { initial = '' } = {}) {
   root.classList.add('collab-panel', 'lend-join');
   const offs = [];
   const on = (type, fn) => offs.push(collab.on(type, fn));
-  let guestState = { phase: 'form', confirm: null, peer: null, error: '' };
+  let guestState = { phase: 'form', peer: null, error: '' };
 
   const render = () => {
     root.dataset.mode = collab.mode;
@@ -134,9 +129,10 @@ export function mountCollab(root, { initial = '' } = {}) {
       guestState = { phase: 'knocking', words };
       renderGuestProgress();
       try {
-        const { confirm, peer } = await collab.join(words);
-        guestState = { phase: 'confirm', confirm, peer };
-        renderGuestProgress();
+        const { peer } = await collab.join(words);
+        // The host's welcome follows on its own; guestJoined() takes over then.
+        guestState = { phase: 'opening', peer };
+        if (collab.mode !== 'guest') renderGuestProgress();
       } catch (e) {
         guestState = { phase: 'form', error: e.message };
         render();
@@ -153,12 +149,7 @@ export function mountCollab(root, { initial = '' } = {}) {
   function renderGuestProgress() {
     const box = h('section', { class: 'lend-card', dataset: { phase: guestState.phase } });
     if (guestState.phase === 'knocking') box.append(wordGrid(guestState.words), h('p', { class: 'lend-status', text: T.knocking }));
-    if (guestState.phase === 'confirm') {
-      const wait = h('p', { class: 'lend-muted', text: T.waitWelcome, hidden: true });
-      const yes = h('button', { class: 'lend-btn is-primary', type: 'button', text: T.match, dataset: { act: 'confirm' }, on: { click: () => { collab.confirmHost(guestState.peer, true); yes.disabled = true; wait.hidden = false; } } });
-      const no = h('button', { class: 'lend-btn', type: 'button', text: T.noMatch, on: { click: () => { collab.confirmHost(guestState.peer, false); guestState = { phase: 'form', error: T.mismatch }; render(); } } });
-      box.append(h('h3', { text: T.confirmTitle }), h('p', { text: T.confirmHelp }), wordGrid(guestState.confirm, 'is-confirm'), h('div', { class: 'lend-row' }, yes, no), wait);
-    }
+    if (guestState.phase === 'opening') box.append(h('p', { class: 'lend-status', text: T.waitWelcome }));
     clear(root).append(h('header', { class: 'lend-head is-small' }, h('div', null, h('h2', { text: T.joinTitle }))), box);
     root.dataset.phase = guestState.phase;
   }
@@ -184,11 +175,8 @@ export function mountCollab(root, { initial = '' } = {}) {
       const link = collabLink(entry.words);
       const copyBtn = h('button', { class: 'lend-btn', type: 'button', text: T.copyLink, on: { click: () => copyText(link, copyBtn) } });
       card.append(h('div', { class: 'lend-share' }, h('div', { class: 'lend-share-words' }, wordGrid(entry.words, 'is-big collab-invite-words'), h('p', { class: 'lend-muted', text: T.inviteHelp }), h('div', { class: 'lend-row' }, copyBtn), h('input', { class: 'lend-link', value: link, readOnly: true }), h('p', { class: 'lend-status', text: T.waiting })), qrNode(link, T.title)));
-    } else if (entry.state === 'confirm') {
-      card.append(h('h3', { text: T.confirmTitle }), h('p', { text: T.confirmHelp }), wordGrid(entry.confirm, 'is-confirm'),
-        h('div', { class: 'lend-row' }, h('button', { class: 'lend-btn is-primary', type: 'button', text: T.match, dataset: { act: 'confirm-guest' }, on: { click: () => collab.confirmGuest(entry, true) } }), h('button', { class: 'lend-btn', type: 'button', text: T.noMatch, on: { click: () => collab.confirmGuest(entry, false) } })));
-    } else if (entry.state === 'expired' || entry.state === 'failed' || entry.state === 'mismatch') {
-      card.append(h('p', { class: 'lend-error', text: entry.state === 'expired' ? T.expired : entry.state === 'mismatch' ? T.mismatch : T.failed }));
+    } else if (entry.state === 'expired' || entry.state === 'failed') {
+      card.append(h('p', { class: 'lend-error', text: entry.state === 'expired' ? T.expired : T.failed }));
     } else return null;
     return card;
   }

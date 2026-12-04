@@ -1,6 +1,6 @@
 // The host's side: the "Use a friend's PC" window. Six word boxes (a whole phrase or the share
-// link pasted into one box fills all six), an optional QR scan, then the confirmation words,
-// then the friend's model joins the turn scheduler as one more brain.
+// link pasted into one box fills all six) or an optional QR scan; once the link opens, the
+// friend's model joins the turn scheduler as one more brain. Nothing to confirm in between.
 // Every text follows a live language switch (liveScope in view.js); unmount() unsubscribes.
 
 import { LendJoin } from './core/session.js';
@@ -19,7 +19,7 @@ import { runP2PJoin } from './p2p-screen.js';
  */
 export function mountJoinWindow(root, { hive, options = {}, initial = '', label = 'host' } = {}) {
   root.classList.add('lend-join');
-  const state = { phase: 'idle', join: null, peer: null, bridge: null, confirm: null };
+  const state = { phase: 'idle', join: null, peer: null, bridge: null };
   const live = liveScope(root);
   const api = { state, connect, root, fill, unmount };
   let inputs = [];
@@ -130,7 +130,7 @@ export function mountJoinWindow(root, { hive, options = {}, initial = '', label 
 
   async function connect(words) {
     state.join?.stop();
-    // A 1.0 engine joins through its control plane: identities, SAS words, the host's Accept.
+    // A 1.0 engine joins through its control plane: identities and the grants the friend chose.
     if (state.p2p === undefined) state.p2p = await hive.command('lend.status').then((s) => !!s?.p2p && !options.legacy, () => false);
     if (state.p2p) {
       state.phase = 'p2p';
@@ -144,7 +144,7 @@ export function mountJoinWindow(root, { hive, options = {}, initial = '', label 
     state.join = join;
     join.on('timeout', () => state.join === join && !state.peer && ended(() => T.joinTimeout));
     join.on('failed', (reason) => state.join === join && ended(() => failText(reason)));
-    join.on('connected', (peer, cw) => state.join === join && connected(peer, cw));
+    join.on('connected', (peer) => state.join === join && connected(peer));
     try {
       await join.start(words);
     } catch (err) {
@@ -152,9 +152,8 @@ export function mountJoinWindow(root, { hive, options = {}, initial = '', label 
     }
   }
 
-  function connected(peer, confirmWords) {
+  function connected(peer) {
     state.peer = peer;
-    state.confirm = confirmWords;
     const bridge = new HostBridge({ hive, peer, label });
     state.bridge = bridge;
     const log = requestLog({ title: () => T.borrowLog, empty: () => T.logEmpty });
@@ -162,20 +161,8 @@ export function mountJoinWindow(root, { hive, options = {}, initial = '', label 
     bridge.on('log', (e) => log.add({ ...e, status: e.kind }));
     bridge.on('detached', (why) => ended(() => T.borrowEnded(coreText(why))));
     bridge.on('attached', () => borrowing(bridge, log));
-    const wait = live.text('p', { class: 'lend-muted', hidden: true }, () => T.confirmWaitFriend);
-    const yes = button(
-      'lend-btn is-primary',
-      'tip.lend.confirmYes',
-      () => T.confirmYes,
-      () => {
-        peer.confirmLocal();
-        yes.disabled = no.disabled = true;
-        if (!peer.ready) wait.hidden = false;
-      },
-      { dataset: { act: 'confirm' } },
-    );
-    const no = button('lend-btn', 'tip.lend.confirmNo', () => T.confirmNo, () => (bridge.stop('The confirmation words did not match'), ended(() => T.confirmMismatch)));
-    set('confirm', h('section', { class: 'lend-card' }, live.text('h3', null, () => T.confirmTitle), live.text('p', null, () => T.confirmHelp), wordGrid(confirmWords, 'is-confirm'), h('div', { class: 'lend-row' }, yes, no), wait));
+    // The friend's hello comes first on the channel; the brain is attached a moment later.
+    if (state.phase !== 'borrowing') set('opening', h('section', { class: 'lend-card' }, live.text('p', { class: 'lend-status' }, () => T.joinOpening)));
   }
 
   function borrowing(bridge, log) {

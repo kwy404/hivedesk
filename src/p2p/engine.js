@@ -141,7 +141,7 @@ export function attachP2P(ctx) {
       return { ...n.info(), lan: lan ? { port: lan.port, host: lan.host } : null };
     },
     'p2p.invite.create': async (d) => {
-      const inv = await getNode().createInvite({ caps: d.caps, minutes: d.minutes, origin: USER });
+      const inv = await getNode().createInvite({ caps: d.caps, minutes: d.minutes, origin: USER, answer: Array.isArray(d.answer) ? d.answer : undefined });
       return inv;
     },
     'p2p.invite.cancel': (d) => ({ cancelled: getNode().cancelInvite(String(d.inviteId || '')) }),

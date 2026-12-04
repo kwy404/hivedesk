@@ -1,7 +1,7 @@
 // Code together frames on the data channel between the host and one guest.
 //
 //   hello     both   { t, v, role: 'host' | 'guest', name, color }
-//   confirm   both   { t }                         the confirmation words match on this side
+//   confirm   both   { t }                         sent once after the hello, for apps before 1.1 (ignored)
 //   welcome   host   { t, you: { id, role }, hello }  hello is the host engine's hello frame
 //   engine    host   { t, frame }                  an engine event or live frame, relayed
 //   peers     host   { t, peers: [{ id, name, color, role, file? }] }

@@ -14,8 +14,9 @@
 // It also loads Code together (src/collab/), which adds files.write for the Code editor.
 // 1.0: it attaches the P2P control plane (src/p2p/engine.js, the p2p.* commands) and adds the
 // grant based lending of src/lend/share.js:
-//   lend.offer   an invite that offers the compute capabilities of the Lend form
-//   lend.accept  accept a join request with the form's capabilities (needs sasMatches: true)
+//   lend.offer   an invite that offers the compute capabilities of the Lend form and grants
+//                them to whoever uses the words, at once (the form is the lender's decision)
+//   lend.accept  accept a join request with the form's capabilities (invites made before 1.1)
 //   lend.revoke  revoke every compute grant of one peer
 //   lend.stop    also revokes every compute grant of every peer (the real Stop)
 // On the host nothing is needed here: the remote brain rides the engine's brain.attach,
@@ -147,7 +148,7 @@ export default function register(ctx) {
   server?.command?.('lend.offer', async (data) => {
     const caps = lendCaps(data?.form);
     if (!caps.length) throw Object.assign(new Error('Turn on the GPU or the CPU to lend'), { code: 'bad_request' });
-    const invite = await p2p.node().createInvite({ caps, minutes: data?.minutes });
+    const invite = await p2p.node().createInvite({ caps, minutes: data?.minutes, answer: lendAnswer(data?.form) });
     return { ...invite, form: readLendForm(data?.form) };
   });
   server?.command?.('lend.accept', (data) => {

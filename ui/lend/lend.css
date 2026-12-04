@@ -92,7 +92,6 @@ body.lend-page {
 }
 .lend-words b { font-weight: 600; overflow-wrap: anywhere; }
 .lend-words.is-big b { font-size: 20px; letter-spacing: 0.01em; }
-.lend-words.is-confirm li { border-color: rgba(242, 169, 59, 0.45); }
 .lend-n { color: var(--lend-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 
 .lend-qr {
@@ -254,7 +253,6 @@ body.lend-page .hd-tip .kbd { font: 11px/1.4 ui-monospace, monospace; padding: 0
 .lend-num { width: 84px; background: var(--lend-panel-2); color: var(--lend-text); border: 1px solid var(--lend-line); border-radius: 8px; padding: 6px 8px; font: inherit; }
 .lend-select { background: var(--lend-panel-2); color: var(--lend-text); border: 1px solid var(--lend-line); border-radius: 8px; padding: 6px 8px; font: inherit; }
 .lend-caps { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
-.lend-sas-q { font-size: 20px; font-weight: 700; color: var(--lend-honey); }
 .lend-now { gap: 10px; }
 .lend-peer { border-top: 1px solid var(--lend-line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .lend-peer .lend-live-head { display: flex; gap: 10px; align-items: center; }

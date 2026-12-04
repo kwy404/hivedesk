@@ -1,6 +1,6 @@
 // The friend's side: the Lend screen shown by `npx hivedesk --lend`.
-// Six words, a QR code and a share link; then the confirmation words; then a live log of every
-// request with a Stop lending button that works at any moment.
+// Six words, a QR code and a share link; once the friend pastes them, a live log of every
+// request with a Stop lending button that works at any moment. Nothing to confirm in between.
 // Every text follows a live language switch (liveScope in view.js); unmount() unsubscribes.
 
 import { LendOffer } from './core/session.js';
@@ -16,12 +16,12 @@ import { mountP2PLend } from './p2p-screen.js';
  * hive: a connected HiveSocket (or anything with command, notify, on, hello).
  * options: passed to LendOffer (brokers, iceServers, iterations, ...), plus linkBase.
  * A 1.0 engine (lend.status has p2p) gets the grant based screen of p2p-screen.js: identities,
- * the SAS check, per resource limits and real revokes. options.legacy keeps the 0.2 screen for a
+ * per resource limits chosen before the words are made, and real revokes. options.legacy keeps the 0.2 screen for a
  * friend who still runs 0.2.
  */
 export function mountLendScreen(root, { hive, options = {}, linkBase } = {}) {
   root.classList.add('lend-screen');
-  const state = { phase: 'idle', words: null, confirm: null, bridge: null, offer: null, peer: null, chatCommand: 'lend.chat' };
+  const state = { phase: 'idle', words: null, bridge: null, offer: null, peer: null, chatCommand: 'lend.chat' };
   const live = liveScope(root);
   const api = { state, start, stop, unmount, root };
   const model = () => hive.hello?.state?.brain?.model || hive.hello?.state?.settings?.brain?.model || '';
@@ -64,7 +64,7 @@ export function mountLendScreen(root, { hive, options = {}, linkBase } = {}) {
     });
     offer.on('expired', () => state.phase === 'share' && set('expired', h('section', { class: 'lend-card' }, live.text('p', null, () => T.lendExpired), newWordsButton())));
     offer.on('failed', (reason) => state.offer === offer && showFail(reason));
-    offer.on('connected', (peer, words) => state.offer === offer && connected(peer, words));
+    offer.on('connected', (peer) => state.offer === offer && connected(peer));
     let words;
     try {
       words = await offer.start();
@@ -114,41 +114,24 @@ export function mountLendScreen(root, { hive, options = {}, linkBase } = {}) {
     set('failed', h('section', { class: 'lend-card' }, live.text('p', { class: 'lend-error' }, () => failText(reason)), newWordsButton()));
   }
 
-  function connected(peer, confirmWords) {
+  /** The friend used the words: lending starts right away, with the indicator and Stop lending. */
+  function connected(peer) {
     state.peer = peer;
-    state.confirm = confirmWords;
     const bridge = new LenderBridge({ hive, peer, info: { label: hive.hello?.label || 'friend', model: model() || undefined }, chatCommand: state.chatCommand });
     state.bridge = bridge;
     const log = requestLog({ title: () => T.logTitle, empty: () => T.logEmpty, withPreview: true });
     live.add(log.relabel, log.el);
     bridge.on('log', (e) => log.add(e));
     bridge.on('stopped', (reason) => stopped(reason));
-    const wait = live.text('p', { class: 'lend-muted', hidden: true }, () => T.confirmWaitFriend);
-    const yes = button(
-      'lend-btn is-primary',
-      'tip.lend.confirmYes',
-      () => T.confirmYes,
-      () => {
-        peer.confirmLocal();
-        yes.disabled = no.disabled = true;
-        if (!peer.ready) wait.hidden = false;
-      },
-      { dataset: { act: 'confirm' } },
-    );
-    const no = button('lend-btn', 'tip.lend.confirmNo', () => T.confirmNo, () => mismatch());
-    set('confirm', h('section', { class: 'lend-card' }, live.text('h2', null, () => T.confirmTitle), live.text('p', null, () => T.confirmHelp), wordGrid(confirmWords, 'is-confirm'), h('div', { class: 'lend-row' }, yes, no), wait));
-    peer.on('ready', () => lending(bridge, log));
-    if (peer.ready) lending(bridge, log);
+    lending(bridge, log);
+    peer.on('ready', () => state.phase === 'lending' && relabel());
   }
 
-  function mismatch() {
-    state.bridge?.stop('The confirmation words did not match');
-    set('mismatch', h('section', { class: 'lend-card' }, live.text('p', { class: 'lend-error' }, () => T.confirmMismatch), newWordsButton()));
-  }
+  let relabel = () => {};
 
   function lending(bridge, log) {
     if (state.phase === 'lending') return;
-    const label = bridge.peer.remoteHello?.label;
+    const label = () => bridge.peer.remoteHello?.label;
     const counters = h('p', { class: 'lend-counters' });
     const refresh = () => {
       const used = bridge.limiter.usage().requests;
@@ -157,6 +140,8 @@ export function mountLendScreen(root, { hive, options = {}, linkBase } = {}) {
     };
     bridge.on('log', refresh);
     const m = model();
+    const title = live.text('h2', null, () => T.lendingTo(label() || T.yourFriend));
+    relabel = () => (title.textContent = T.lendingTo(label() || T.yourFriend));
     set(
       'lending',
       h(
@@ -166,7 +151,7 @@ export function mountLendScreen(root, { hive, options = {}, linkBase } = {}) {
           'div',
           { class: 'lend-live-head' },
           h('span', { class: 'lend-dot is-on', attrs: { 'aria-hidden': 'true' } }),
-          live.text('h2', null, () => T.lendingTo(label || T.yourFriend)),
+          title,
           button('lend-btn is-danger', 'tip.lend.stop', () => T.stopLending, () => stop(), { dataset: { act: 'stop' } }),
         ),
         live.text('p', { class: 'lend-muted' }, () => (m ? T.lendingModel(m) : T.lendingNoModel)),

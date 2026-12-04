@@ -42,8 +42,6 @@ function connect(host, name) {
   const guestPeer = new LendPeer(b, opts);
   const guest = new CollabGuest({ peer: guestPeer, name, color: '#123456' });
   const record = host.addGuest(hostPeer);
-  hostPeer.confirmLocal();
-  guestPeer.confirmLocal();
   return { guest, record };
 }
 

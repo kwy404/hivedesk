@@ -3,7 +3,7 @@ import { LendPeer } from '../../ui/lend/core/session.js';
 import { HostBridge, LenderBridge } from '../../ui/lend/core/bridge.js';
 import { FakeHive, linkPair, tick, until } from './helpers.js';
 
-function setup({ chat, rate, confirm = true } = {}) {
+function setup({ chat, rate } = {}) {
   const [hostLink, friendLink] = linkPair();
   const hostPeer = new LendPeer(hostLink);
   const friendPeer = new LendPeer(friendLink);
@@ -24,17 +24,13 @@ function setup({ chat, rate, confirm = true } = {}) {
   });
   const lender = new LenderBridge({ hive: friendHive, peer: friendPeer, info: { label: 'Ana', model: 'qwen-3b' }, rate });
   const host = new HostBridge({ hive: hostHive, peer: hostPeer, label: 'Bo' });
-  if (confirm) {
-    hostPeer.confirmLocal();
-    friendPeer.confirmLocal();
-  }
   return { hostPeer, friendPeer, hostHive, friendHive, lender, host, brainChat, cancels };
 }
 
 const request = (hive, requestId, content = 'hello', options = {}) => hive.emit('brain.request', { kind: 'brain.request', brainId: 'b_remote_1', requestId, messages: [{ role: 'user', content }], options });
 
 describe('lend bridges', () => {
-  it('attaches the friend as a remote brain after both confirmations and answers a turn', async () => {
+  it('attaches the friend as a remote brain as soon as the link opens, with nobody confirming anything, and answers a turn', async () => {
     const s = setup();
     await until(() => s.host.brainId);
     expect(s.hostHive.callsOf('brain.attach')[0]).toEqual({ label: 'Ana (lent PC)', model: 'qwen-3b', ctx: undefined });
@@ -54,19 +50,42 @@ describe('lend bridges', () => {
     expect(s.brainChat).toHaveLength(0);
   });
 
-  it('sends nothing to the brain before the confirmation words are checked', async () => {
-    const s = setup({ confirm: false });
-    await tick(10);
-    expect(s.host.brainId).toBeNull();
-    s.hostPeer.link.send(JSON.stringify({ t: 'req', id: 'r_1', messages: [{ role: 'user', content: 'sneaky' }], options: {} }));
-    await tick(10);
-    expect(s.brainChat).toHaveLength(0);
-    expect(s.hostHive.callsOf('brain.attach')).toHaveLength(0);
-    s.hostPeer.confirmLocal();
-    await tick(10);
-    expect(s.host.brainId).toBeNull();
-    s.friendPeer.confirmLocal();
+  it('has no confirmation step: no confirmLocal, ready once the hellos crossed', async () => {
+    const s = setup();
+    expect(s.hostPeer.confirmLocal).toBeUndefined();
+    expect(s.friendPeer.confirmLocal).toBeUndefined();
+    await until(() => s.hostPeer.ready && s.friendPeer.ready);
     await until(() => s.host.brainId);
+    // Each side still sends one confirm frame for apps before 1.1, and it is ignored here.
+    expect(s.hostPeer.link.sent.map((t) => JSON.parse(t).t)).toEqual(['hello', 'confirm']);
+  });
+
+  it('refuses a request that arrives before the hello', async () => {
+    const [a, b] = linkPair();
+    const peer = new LendPeer(a);
+    const rejected = [];
+    const frames = [];
+    peer.on('rejected', (e) => rejected.push(e.code));
+    peer.on('frame', (f) => frames.push(f.t));
+    b.send(JSON.stringify({ t: 'req', id: 'r_1', messages: [{ role: 'user', content: 'sneaky' }], options: {} }));
+    await tick(10);
+    expect(rejected).toEqual(['no_hello']);
+    expect(frames).toEqual([]);
+    expect(peer.ready).toBe(false);
+  });
+
+  it('still works with a friend on 1.0 that waits for a confirm frame', async () => {
+    const [a, b] = linkPair();
+    const peer = new LendPeer(a);
+    const got = [];
+    b.onmessage = (t) => got.push(JSON.parse(t).t);
+    let ready = 0;
+    peer.on('ready', () => ready++);
+    b.send(JSON.stringify({ t: 'hello', v: 1, role: 'lender', label: 'Old' }));
+    b.send(JSON.stringify({ t: 'confirm' }));
+    await tick(10);
+    expect(ready).toBe(1);
+    expect(got).toEqual(['confirm']);
   });
 
   it('refuses a prompt above the size cap on the host, without sending it', async () => {

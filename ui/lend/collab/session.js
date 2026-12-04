@@ -58,7 +58,7 @@ export class CollabHost extends Emitter {
     return [pub(this.me), ...[...this.guests.values()].filter((g) => g.welcomed).map(pub)];
   }
 
-  /** Adds a guest connected over a confirmed (or soon confirmed) peer. Returns the guest record. */
+  /** Adds a guest connected over a peer; the welcome goes out once its hello arrives. Returns the guest record. */
   addGuest(peer, { role = 'viewer' } = {}) {
     const g = { id: `g${++this.nextGuest}`, name: 'Guest', color: '#7fc98f', role, peer, file: null, sel: [], welcomed: false, queue: [], docs: new Set() };
     this.guests.set(g.id, g);

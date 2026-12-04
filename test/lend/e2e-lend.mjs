@@ -4,7 +4,8 @@
 //   2. The host (another hivedesk, no model) opens the "Use a friend's PC" window and pastes the
 //      whole phrase into the first box: the paste spread fills the six boxes and connects over
 //      the public MQTT relays and WebRTC.
-//   3. Both sides show the same six confirmation words; both confirm.
+//   3. Nothing to confirm: the friend's screen goes straight to Lending now (with Stop lending)
+//      and the host's to borrowing. No side ever shows a confirm step.
 //   4. The host's crew gets a job. Its model turn goes to the friend's brain: the host logs a
 //      turn on the remote brain, the friend's live log shows the request answered.
 //   5. The friend stops lending: the host's remote brain is detached.
@@ -124,11 +125,26 @@ async function main() {
   const [ctxF, ctxH] = await Promise.all([launch('friend'), launch('host')]);
   const pf = ctxF.pages()[0] || (await ctxF.newPage());
   const ph = ctxH.pages()[0] || (await ctxH.newPage());
+  const consoleErrors = [];
   for (const [p, n] of [
     [pf, 'friend'],
     [ph, 'host'],
-  ])
-    p.on('pageerror', (e) => console.log(`[${n} page error] ${e.message}`));
+  ]) {
+    p.on('pageerror', (e) => {
+      consoleErrors.push(`${n}: ${e.message}`);
+      console.log(`[${n} page error] ${e.message}`);
+    });
+    p.on('console', (m) => m.type() === 'error' && consoleErrors.push(`${n}: ${m.text()}`));
+    // Every phase each screen goes through, to prove that none of them is a confirm step.
+    await p.addInitScript(() => {
+      window.__phases = [];
+      const seen = () => document.querySelectorAll('[data-phase]').forEach((el) => {
+        const ph = el.dataset.phase;
+        if (window.__phases.at(-1) !== ph) window.__phases.push(ph);
+      });
+      new MutationObserver(seen).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-phase'] });
+    });
+  }
 
   // HIVEDESK_E2E_SHOTS=<folder> keeps a screenshot of both screens at each step.
   const shotDir = process.env.HIVEDESK_E2E_SHOTS;
@@ -160,17 +176,15 @@ async function main() {
   const spreadOk = await ph.evaluate(() => window.hivedeskJoin.state.phase !== 'form' || [...document.querySelectorAll('.lend-box')].every((b) => b.value));
   check('a pasted phrase fills the six boxes and connects', spreadOk);
 
-  // 3. Confirmation words.
-  await Promise.all([pf.locator('[data-phase="confirm"]').waitFor({ timeout: 90000 }), ph.locator('[data-phase="confirm"]').waitFor({ timeout: 90000 })]);
-  const cf = await pf.getAttribute('.lend-words.is-confirm', 'data-words');
-  const ch = await ph.getAttribute('.lend-words.is-confirm', 'data-words');
-  check('both sides show the same confirmation words', cf === ch && cf.split(' ').length === 6, cf);
-  check('the confirmation words differ from the pairing words', cf !== words.join(' '));
-  await shots('confirm');
-  await pf.click('[data-act="confirm"]');
-  await ph.click('[data-act="confirm"]');
-  await pf.locator('.lend-screen[data-phase="lending"]').waitFor({ timeout: 20000 });
-  await ph.locator('.lend-join[data-phase="borrowing"]').waitFor({ timeout: 20000 });
+  // 3. Nothing to confirm: both sides go straight on once the link opens.
+  await pf.locator('.lend-screen[data-phase="lending"]').waitFor({ timeout: 90000 });
+  await ph.locator('.lend-join[data-phase="borrowing"]').waitFor({ timeout: 90000 });
+  const phasesF = await pf.evaluate(() => window.__phases);
+  const phasesH = await ph.evaluate(() => window.__phases);
+  check('the friend went from the words to lending with nothing to confirm', !phasesF.some((p) => /confirm|mismatch/.test(p)), phasesF.join(' > '));
+  check('the host went from the words to borrowing with nothing to confirm', !phasesH.some((p) => /confirm|mismatch/.test(p)), phasesH.join(' > '));
+  check('no confirm words or buttons anywhere', (await pf.locator('.is-confirm, [data-act="confirm"]').count()) + (await ph.locator('.is-confirm, [data-act="confirm"]').count()) === 0);
+  check('the friend sees the lending indicator and a Stop lending button', (await pf.locator('.lend-live .lend-dot.is-on').count()) === 1 && (await pf.locator('[data-act="stop"]').count()) === 1);
   const attached = await waitFor(async () => (await events(host)).find((e) => e.type === 'brain.attached' && e.data.kind === 'remote'), 10000, 'brain.attached');
   check('the host attached the friend as a remote brain', !!attached, attached.data.label);
 
@@ -199,6 +213,7 @@ async function main() {
   check('the friend server refuses after stop', refused.ok === false, refused.error?.code);
 
   await shots('stopped');
+  check('no console errors on either side', consoleErrors.length === 0, consoleErrors.join(' | '));
   await Promise.race([Promise.all([ctxF.close(), ctxH.close()]), new Promise((r) => setTimeout(r, 10000))]);
 }
 

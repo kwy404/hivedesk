@@ -1,13 +1,13 @@
 // The 1.0 Lend screen and Join window, on the engine's control plane (src/p2p/, src/lend/share.js):
 //   lender:   the form (GPU, CPU, RAM, storage, each with its limit) -> lend.offer -> six words
-//             -> the window meets the friend on the relays (PipeOffer) -> the engine's join
-//             request -> the SAS words with "Do these words match on their screen?" -> lend.accept
-//             -> Lending now, with Revoke per person and Stop lending (real revokes)
-//   borrower: six words -> p2p.join -> PipeJoin -> the SAS words to read out -> accepted or not
+//             -> the window meets the friend on the relays (PipeOffer) -> the engine lets the
+//             friend in with exactly what the form chose -> Lending now, with Revoke per person
+//             and Stop lending (real revokes). Nobody is asked anything after the words.
+//   borrower: six words -> p2p.join -> PipeJoin -> connected, with the list of what is lent
 // The window never holds a key; it renders what the engine reports and asks.
 
 import { PipeJoin, PipeOffer } from './core/p2p-pipe.js';
-import { BORROW_REQUEST, DEFAULT_FORM, MINUTE_CHOICES, canLend, capLine, confirmModel, joinModel, lendingModel, readForm } from './p2p-model.js';
+import { BORROW_REQUEST, DEFAULT_FORM, MINUTE_CHOICES, canLend, capLine, joinModel, lendingModel, readForm } from './p2p-model.js';
 import { lineText, loadI18n, tx } from './p2p-text.js';
 import { clear, copyText, h, wordGrid } from './view.js';
 
@@ -22,7 +22,7 @@ export async function mountP2PLend(root, { hive, options = {} } = {}) {
   root.classList.add('lend-screen', 'is-p2p');
   // offer: the invite waiting on the relays; links: offers whose data channel carries a session
   // (they stay open after the words are used, until the session ends or the screen goes away).
-  const state = { phase: 'form', form: readForm(DEFAULT_FORM), offer: null, links: [], invite: null, request: null };
+  const state = { phase: 'form', form: readForm(DEFAULT_FORM), offer: null, links: [], invite: null, joined: null };
   const dropOffer = () => {
     const o = state.offer;
     state.offer = null;
@@ -69,7 +69,7 @@ export async function mountP2PLend(root, { hive, options = {} } = {}) {
   offs.push(hive.on('live:p2p.peers', () => refreshLending()));
 
   // ---- 1. the form ----
-  function showForm(message) {
+  function showForm(message, joined) {
     dropOffer();
     const f = state.form;
     const gpuOn = check(f.gpu.on);
@@ -106,6 +106,7 @@ export async function mountP2PLend(root, { hive, options = {} } = {}) {
       h('fieldset', { class: 'lend-part' }, h('legend', null, h('label', null, ramOn, h('span', { text: tx('lend.p2p.ram') }))), field(tx('lend.p2p.ramGB'), ram)),
       h('fieldset', { class: 'lend-part' }, h('legend', null, h('label', null, stOn, h('span', { text: tx('lend.p2p.storage') }))), field(tx('lend.p2p.storageGB'), st), h('label', { class: 'lend-field' }, dl, h('span', { text: tx('lend.p2p.modelDownload') }))),
       field(tx('lend.p2p.minutes'), minutes),
+      joined ? h('p', { class: 'lend-ok', text: tx('lend.p2p.joined', { name: joined }) }) : '',
       note,
       h('div', { class: 'lend-row' }, go)));
   }
@@ -145,34 +146,12 @@ export async function mountP2PLend(root, { hive, options = {} } = {}) {
     po.start().catch((err) => showForm(err.message));
   }
 
-  // ---- 3. the join request: SAS words, then the person decides ----
-  offs.push(hive.on('live:p2p.join.request', (req) => {
-    state.request = req;
-    const m = confirmModel(req, state.invite?.offeredCaps || []);
-    const answer = (sasMatches) => async () => {
-      try {
-        if (sasMatches) await hive.command('lend.accept', { requestId: m.requestId, form: state.form, sasMatches: true });
-        else await hive.command('p2p.join.answer', { requestId: m.requestId, accept: false, sasMatches: false });
-      } catch (err) {
-        return showForm(err.message);
-      }
-      if (!sasMatches) {
-        state.offer?.stop();
-        state.offer = null;
-      }
-      if (sasMatches) showForm();
-      else set('mismatch', h('section', { class: 'lend-card' }, h('p', { class: 'lend-error', text: tx('lend.p2p.mismatch') }), btn('lend-btn is-primary', tx('lend.p2p.makeWords'), () => showForm())));
-      refreshLending();
-    };
-    set('confirm', h('section', { class: 'lend-card lend-confirm' },
-      h('h2', { text: tx(m.knownBefore ? 'lend.p2p.requestKnown' : 'lend.p2p.request', { name: m.name }) }),
-      h('p', { class: 'lend-muted', text: tx('lend.p2p.theirFingerprint', { words: m.fingerprint.join(' ') }) }),
-      h('p', { class: 'lend-sas-q', text: tx('lend.p2p.sasQuestion') }),
-      wordGrid(m.sas, 'is-big is-confirm'),
-      h('p', { class: 'lend-muted', text: tx('lend.p2p.sasHelp') }),
-      h('ul', { class: 'lend-caps' }, m.lines.map((l) => h('li', { text: lineText(l) }))),
-      m.expiresIn !== null ? h('p', { class: 'lend-muted', text: tx('lend.p2p.decideIn', { n: m.expiresIn }) }) : '',
-      h('div', { class: 'lend-row' }, btn('lend-btn is-primary', tx('lend.p2p.match'), answer(true), { dataset: { act: 'match' } }), btn('lend-btn', tx('lend.p2p.noMatch'), answer(false), { dataset: { act: 'nomatch' } }))));
+  // ---- 3. the friend used the words: the engine let them in with the form's grants ----
+  offs.push(hive.on('live:p2p.join.decided', (d) => {
+    if (!d?.accepted || !d.auto || state.phase !== 'share') return;
+    state.joined = d.name || '';
+    showForm('', state.joined);
+    refreshLending();
   }));
   offs.push(hive.on('live:p2p.invite.burned', () => state.phase === 'share' && set('burned', h('section', { class: 'lend-card' }, h('p', { class: 'lend-error', text: tx('lend.p2p.burned') }), btn('lend-btn is-primary', tx('lend.p2p.makeWords'), () => showForm())))));
 
@@ -206,16 +185,15 @@ export async function runP2PJoin(root, { hive, words, options = {} }) {
     return { failed: err.message, stop: () => {} };
   }
   const pj = new PipeJoin({ hive, rendezvous: join.rendezvous, joinId: join.joinId, options });
+  let host = null;
   const render = (u) => {
-    const m = joinModel(u);
+    if (u.host) host = u.host;
+    const m = joinModel(u, host);
     clear(box);
-    if (m.phase === 'handshake') box.append(h('p', { class: 'lend-status', text: tx('lend.p2p.join.handshake') }));
-    if (m.sas) {
-      box.append(h('p', { text: tx('lend.p2p.join.sas') }), wordGrid(m.sas, 'is-big is-confirm'), h('p', { class: 'lend-muted', text: tx('lend.p2p.join.hostFingerprint', { words: (m.hostFingerprint || []).join(' ') }) }));
-      if (m.phase === 'sas') box.append(h('p', { class: 'lend-muted', text: tx('lend.p2p.join.waiting') }));
-    }
-    if (m.phase === 'accepted') box.append(h('p', { class: 'lend-ok', text: tx('lend.p2p.join.accepted') }), h('ul', { class: 'lend-caps' }, m.lines.map((l) => h('li', { text: lineText(l) }))));
-    if (m.phase === 'refused') box.append(h('p', { class: 'lend-error', text: tx(m.reason === 'sas_mismatch' ? 'lend.p2p.join.refusedMismatch' : 'lend.p2p.join.refused') }));
+    if (m.phase === 'handshake' || m.phase === 'sas') box.append(h('p', { class: 'lend-status', text: tx('lend.p2p.join.handshake') }));
+    if (m.phase === 'accepted') box.append(h('p', { class: 'lend-ok', text: tx('lend.p2p.join.accepted', { name: m.hostName || '' }) }), h('ul', { class: 'lend-caps' }, m.lines.map((l) => h('li', { text: lineText(l) }))));
+    if (m.hostFingerprint && m.phase === 'accepted') box.append(h('p', { class: 'lend-muted', text: tx('lend.p2p.join.hostFingerprint', { words: m.hostFingerprint.join(' ') }) }));
+    if (m.phase === 'refused') box.append(h('p', { class: 'lend-error', text: tx('lend.p2p.join.refused') }));
     if (m.phase === 'failed') box.append(h('p', { class: 'lend-error', text: tx(m.reasonKey) }));
     root.dataset.phase = m.phase;
     if (m.phase === 'failed' || m.phase === 'refused') pj.stop();

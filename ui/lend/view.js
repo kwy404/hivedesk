@@ -185,7 +185,7 @@ const CORE = {
   'Frames are text': 'lend.core.notText',
   'A frame is not valid JSON': 'lend.core.badJson',
   'The friend could not answer': 'lend.core.noAnswer',
-  'A frame arrived before the confirmation words were checked': 'lend.core.notConfirmed',
+  'A frame arrived before the hello': 'lend.core.noHello',
   'The connection is closed': 'lend.core.closed',
   'link is not open': 'lend.core.closed',
   'Lending is stopped': 'lend.core.lendingStopped',

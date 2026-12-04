@@ -2,7 +2,7 @@
 // the friend (who lends one). Only model prompts and completions travel, nothing else:
 //
 //   hello   both    { t, v, role: 'lender' | 'host', label, model?, ctx?, limits? }
-//   confirm both    { t }                     the person on this side said the confirmation words match
+//   confirm both    { t }                     sent once after the hello, for apps before 1.1 (ignored)
 //   req     host    { t, id, messages, options: { schema?, maxTokens?, temperature? } }
 //   tok     lender  { t, id, text }           optional streamed text for a pending req
 //   res     lender  { t, id, ok: true, result } or { t, id, ok: false, error: { code, message } }

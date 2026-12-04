@@ -174,7 +174,7 @@ describe('browser-pipe between two engines', () => {
     expect((await hw.command('p2p.invite.list')).invites[0].state).toBe('burned');
   });
 
-  it('the Lend screen commands make compute grants from the form and Stop lending revokes them', async () => {
+  it('the Lend form decides up front: whoever uses the words is in at once, and Stop lending revokes it', async () => {
     const host = await engine('rita', { lendPlugin: true });
     const guest = await engine('ben');
     const hw = await windowOf(host);
@@ -187,10 +187,13 @@ describe('browser-pipe between two engines', () => {
     const r = relay(hw, gw);
     r.setA((await hw.command('p2p.pipe.open', {})).pipeId);
     r.setB((await gw.command('p2p.pipe.open', { joinId: join.joinId })).pipeId);
-    await until(() => hw.liveOf('p2p.join.request').length);
-    const request = hw.liveOf('p2p.join.request')[0];
-    await expect(hw.command('lend.accept', { requestId: request.requestId, form })).rejects.toMatchObject({ code: 'sas_unconfirmed' });
-    await hw.command('lend.accept', { requestId: request.requestId, form, sasMatches: true });
+    expect(offer.autoAccept).toBe(true);
+    // No Accept step: the guest is in with the form's grants, and nobody was asked anything.
+    await until(() => gw.liveOf('p2p.join.update').some((u) => u.phase === 'accepted'), 5000);
+    expect(hw.liveOf('p2p.join.request')).toEqual([]);
+    expect((await hw.command('p2p.join.requests')).requests).toEqual([]);
+    const decided = hw.liveOf('p2p.join.decided')[0];
+    expect(decided).toMatchObject({ accepted: true, auto: true, name: 'ben' });
     const lending = (await hw.command('lend.grants')).lending;
     expect(lending).toHaveLength(1);
     const byName = Object.fromEntries(lending[0].grants.map((g) => [g.capability.name, g]));

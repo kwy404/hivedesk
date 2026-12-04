@@ -1,20 +1,19 @@
 // Pairing for Lend your PC, built from the howlden and filefinch pieces (MIT, Alexandre Kohler):
-// the six word rendezvous on public MQTT brokers (pairing.js), one WebRTC link (rtc.js) and the
-// confirmation words from both DTLS fingerprints (words.js confirmWords).
+// the six word rendezvous on public MQTT brokers (pairing.js) and one WebRTC link (rtc.js).
 //
 //   friend (lends):  LendOffer   shows the words, sends the WebRTC offer to the first device
 //                                that knocks, applies its answer
 //   host (borrows):  LendJoin    knocks with the words, answers the offer
 //
-// When the data channel opens both sides compute the same six confirmation words. A device that
-// learned the words over someone's shoulder has its own certificate, so its words differ. Nothing
-// but the hello frame travels until the person on each side confirms the words match.
+// The six words are the whole pairing: they derive the relay topic and the key that seals the
+// WebRTC offer and answer, they work once and expire after ten minutes. Whoever answers the
+// sealed offer holds the words, so the link is ready as soon as the data channel opens; there is
+// no second step. The channel itself is DTLS encrypted end to end.
 
 import { Emitter } from './emitter.js';
 import { CodeCreator, CodeJoiner } from './pairing.js';
 import { RtcLink } from './rtc.js';
 import { randomId } from './bytes.js';
-import { confirmWords } from './words.js';
 import { FrameError, decodeFrame, encodeFrame, LIMITS } from './frames.js';
 
 /** The lend frames (frames.js). Code together passes its own codec with the same shape. */
@@ -25,22 +24,20 @@ export const CHUNK_CHARS = 60000;
 const MAX_PARTS = 200;
 
 /**
- * One open connection after pairing: sends and receives checked frames, tracks the two
- * confirmations. Works over anything with send(text), onmessage, onclose and close(), so tests
- * run it over an in-memory pair. Long frames are split into parts and joined again.
- *   events: 'frame' (frame), 'ready' (both sides confirmed), 'rejected' (error), 'close' (reason)
+ * One open connection after pairing: sends and receives checked frames. Works over anything with
+ * send(text), onmessage, onclose and close(), so tests run it over an in-memory pair. Long frames
+ * are split into parts and joined again. Both sides send a hello frame first; the peer is ready
+ * once the other side's hello arrived, with nothing for anyone to confirm.
+ *   events: 'frame' (frame), 'ready' (the other hello arrived), 'rejected' (error), 'close' (reason)
  */
 export class LendPeer extends Emitter {
-  constructor(link, { confirm = [], limits = LIMITS, codec = LEND_CODEC } = {}) {
+  constructor(link, { limits = LIMITS, codec = LEND_CODEC } = {}) {
     super();
     this.link = link;
     this.limits = limits;
     this.codec = codec;
     this.parts = new Map(); // id -> { n, got: string[], count }
     this.nextPart = 0;
-    this.confirm = confirm;
-    this.localConfirmed = false;
-    this.remoteConfirmed = false;
     this.remoteHello = null;
     this.closed = false;
     link.onmessage = (text) => this._receive(text);
@@ -48,7 +45,7 @@ export class LendPeer extends Emitter {
   }
 
   get ready() {
-    return this.localConfirmed && this.remoteConfirmed && !this.closed;
+    return !!this.remoteHello && !this.closed;
   }
 
   /** Joins a frame sent in parts. Returns the whole text, or null while parts are missing. */
@@ -90,21 +87,30 @@ export class LendPeer extends Emitter {
       this.emit('rejected', err instanceof FrameError ? err : new FrameError('bad_frame', String(err?.message || err)));
       return;
     }
-    if (frame.t === 'hello') this.remoteHello = frame;
-    if (frame.t === 'confirm') {
-      const was = this.ready;
-      this.remoteConfirmed = true;
-      if (!was && this.ready) this.emit('ready');
+    // Sent by apps before 1.1 after their person clicked; nothing waits for it any more.
+    if (frame.t === 'confirm') return;
+    if (frame.t === 'hello') {
+      const first = !this.remoteHello;
+      this.remoteHello = frame;
+      this.emit('frame', frame);
+      if (!first || this.closed) return;
+      // An app before 1.1 still waits for this frame before it serves anything.
+      try {
+        this.send({ t: 'confirm' });
+      } catch {
+        // the link may already be gone
+      }
+      this.emit('ready');
+      return;
+    }
+    // Requests and answers come after the hello, which travels first on the same ordered channel.
+    if (!this.remoteHello) {
+      this.emit('rejected', new FrameError('no_hello', 'A frame arrived before the hello'));
       return;
     }
     if (frame.t === 'stop') {
       this.emit('frame', frame);
       this._closed(`stopped by the other side: ${frame.reason}`);
-      return;
-    }
-    // Requests and answers only flow once both people confirmed the words.
-    if (frame.t !== 'hello' && !this.ready) {
-      this.emit('rejected', new FrameError('not_confirmed', 'A frame arrived before the confirmation words were checked'));
       return;
     }
     this.emit('frame', frame);
@@ -122,15 +128,6 @@ export class LendPeer extends Emitter {
     if (n > MAX_PARTS) throw new FrameError('too_big', 'This frame is too large to send');
     const id = `p${++this.nextPart}`;
     for (let i = 0; i < n; i++) this.link.send(JSON.stringify({ t: '~', id, i, n, s: text.slice(i * CHUNK_CHARS, (i + 1) * CHUNK_CHARS) }));
-  }
-
-  /** The person on this side checked the confirmation words. */
-  confirmLocal() {
-    if (this.localConfirmed || this.closed) return;
-    const was = this.ready;
-    this.localConfirmed = true;
-    this.send({ t: 'confirm' });
-    if (!was && this.ready) this.emit('ready');
   }
 
   /** Ends lending: tells the other side, then closes. */
@@ -160,7 +157,7 @@ const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !=
 
 /**
  * The friend's side. start() resolves with the six words to show.
- *   events: 'status' (relay status), 'connected' (LendPeer, confirmation words), 'failed' (reason), 'expired'
+ *   events: 'status' (relay status), 'connected' (LendPeer), 'failed' (reason), 'expired'
  */
 export class LendOffer extends Emitter {
   constructor(options = {}) {
@@ -195,10 +192,8 @@ export class LendOffer extends Emitter {
 
   _open() {
     this.creator.stop();
-    const [a, b] = this.link.fingerprints();
-    const words = confirmWords(a, b, this.nonce);
-    const peer = new LendPeer(this.link, { confirm: words, limits: this.options.limits, codec: this.options.codec });
-    this.emit('connected', peer, words);
+    const peer = new LendPeer(this.link, { limits: this.options.limits, codec: this.options.codec });
+    this.emit('connected', peer);
   }
 
   stop() {
@@ -209,7 +204,7 @@ export class LendOffer extends Emitter {
 
 /**
  * The host's side. start(words) knocks until the friend's offer arrives.
- *   events: 'status', 'connected' (LendPeer, confirmation words), 'failed' (reason), 'timeout'
+ *   events: 'status', 'connected' (LendPeer), 'failed' (reason), 'timeout'
  */
 export class LendJoin extends Emitter {
   constructor(options = {}) {
@@ -241,10 +236,8 @@ export class LendJoin extends Emitter {
 
   _open() {
     this.joiner.stop();
-    const [a, b] = this.link.fingerprints();
-    const words = confirmWords(a, b, this.nonce);
-    const peer = new LendPeer(this.link, { confirm: words, limits: this.options.limits, codec: this.options.codec });
-    this.emit('connected', peer, words);
+    const peer = new LendPeer(this.link, { limits: this.options.limits, codec: this.options.codec });
+    this.emit('connected', peer);
   }
 
   stop() {

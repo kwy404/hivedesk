@@ -60,19 +60,6 @@ export function minutesLeft(iso, now = Date.now()) {
   return Math.max(0, Math.ceil((Date.parse(iso) - now) / 60_000));
 }
 
-/** The confirm card for a join request (p2p.join.request live frame). */
-export function confirmModel(request, offeredCaps = [], now = Date.now()) {
-  return {
-    requestId: request.requestId,
-    name: request.peer.name,
-    fingerprint: request.peer.fingerprint.words,
-    knownBefore: !!request.peer.knownBefore,
-    sas: request.sas,
-    lines: offeredCaps.map(capLine),
-    expiresIn: minutesLeft(request.expiresAt, now),
-  };
-}
-
 /** Rows for "Lending now" from lend.grants. */
 export function lendingModel(lending = [], now = Date.now()) {
   return lending.map((p) => ({
@@ -84,14 +71,16 @@ export function lendingModel(lending = [], now = Date.now()) {
   }));
 }
 
-/** The Join window state from p2p.join.update frames (the last one wins). */
-export function joinModel(update) {
+/**
+ * The Join window state from p2p.join.update frames (the last one wins). The engine still
+ * reports the handshake's short words; they are not shown, since nobody has to compare them.
+ */
+export function joinModel(update, host = update?.host) {
   if (!update) return { phase: 'idle' };
   const out = { phase: update.phase };
-  if (update.sas) {
-    out.sas = update.sas;
-    out.hostName = update.host?.name;
-    out.hostFingerprint = update.host?.fingerprint?.words;
+  if (host) {
+    out.hostName = host.name;
+    out.hostFingerprint = host.fingerprint?.words;
   }
   if (update.phase === 'accepted') out.lines = (update.grants || []).map((g) => capLine(g.capability));
   if (update.phase === 'failed') out.reasonKey = `lend.p2p.join.failed.${['words', 'timeout', 'refused'].includes(update.reason) ? update.reason : 'words'}`;

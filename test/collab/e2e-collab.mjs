@@ -2,7 +2,7 @@
 // Edge contexts (each with a fresh --user-data-dir).
 //   1. The host opens Code together and shares the session: six words, a QR code and a link.
 //   2. The guest pastes the whole phrase into the first box: the boxes fill and it connects over
-//      the public MQTT relays and WebRTC. Both sides see the same confirmation words.
+//      the public MQTT relays and WebRTC. Nothing to confirm: the guest is in right away.
 //   3. The guest's desktop now shows the host's session. As a viewer it cannot ask the crew.
 //   4. The host makes the guest a collaborator. Both open index.html in the Code window and type
 //      at the same time. The text converges, the host sees the guest's cursor, and the save lands
@@ -117,16 +117,12 @@ async function main() {
     dt.setData('text/plain', text);
     document.getElementById('collab-w0').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   }, `Join me: ${words.join(' ')}`);
-  await Promise.all([pg.locator('.collab-panel[data-phase="confirm"]').waitFor({ timeout: 90000 }), ph.locator('[data-act="confirm-guest"]').waitFor({ timeout: 90000 })]);
-  const cg = await pg.getAttribute('.lend-words.is-confirm', 'data-words');
-  const chost = await ph.getAttribute('.collab-invite .lend-words.is-confirm', 'data-words');
-  check('a pasted phrase fills the boxes, and both sides show the same confirmation words', cg === chost && cg.split(' ').length === 6, cg);
-  await shots('confirm');
-  await pg.click('[data-act="confirm"]');
-  await ph.click('[data-act="confirm-guest"]');
+  // Nothing to confirm on either side: the guest is welcomed as soon as the link opens.
+  await pg.waitForFunction(() => window.hivedeskCollab?.mode === 'guest', null, { timeout: 90000 });
+  const asked = (await pg.locator('.is-confirm, [data-act="confirm"]').count()) + (await ph.locator('.is-confirm, [data-act="confirm-guest"]').count());
+  check('a pasted phrase fills the boxes and the guest is in with nothing to confirm', asked === 0);
 
   // 3. The guest renders the host's session.
-  await pg.waitForFunction(() => window.hivedeskCollab?.mode === 'guest', null, { timeout: 30000 });
   await pg.waitForFunction(() => window.hivedesk.state().files?.['index.html'], null, { timeout: 30000 });
   check('the guest desktop shows the host session', true, 'index.html of the host is in the guest store');
   const refused = await pg.evaluate(() => window.hivedesk.command('job.create', { request: 'x' }).then(() => 'ran', (e) => e.code));

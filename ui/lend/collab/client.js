@@ -3,8 +3,8 @@
 //   solo   no session; documents load from and save to this PC's engine
 //   host   this desktop shares its session; guests join with six words
 //   guest  this desktop shows a host's session (ui/js/net.js useRemote)
-// Pairing is the Lend your PC pairing (six words, QR code or link, confirmation words from both
-// DTLS fingerprints) with the collab frames.
+// Pairing is the Lend your PC pairing (six words, QR code or link; whoever uses the words is in,
+// with nothing to confirm) with the collab frames.
 
 import { Emitter } from '../core/emitter.js';
 import { LendJoin, LendOffer } from '../core/session.js';
@@ -71,7 +71,6 @@ class LendOverCollab extends Emitter {
     if (this.closed) throw new Error('closed');
     this.sendLend(normalizeFrame(f));
   }
-  confirmLocal() {}
   stop(reason = 'stopped') {
     if (this.closed) return;
     try {
@@ -94,7 +93,7 @@ class Collab extends Emitter {
     this.mode = 'solo';
     this.host = null;
     this.guest = null;
-    this.pending = []; // host: guests waiting for the confirmation words
+    this.pending = []; // host: the invites made (waiting, joined, closed, expired or failed)
     this.profile = loadProfile();
     this.solo = null;
     this.lends = new Map(); // guest id -> { peer, bridge } on the host
@@ -206,12 +205,11 @@ class Collab extends Emitter {
   async invite() {
     const host = this.startHosting();
     const offer = new LendOffer(PAIR());
-    const entry = { offer, words: null, confirm: null, peer: null, record: null, state: 'waiting' };
+    const entry = { offer, words: null, peer: null, record: null, state: 'waiting' };
     this.pending.push(entry);
-    offer.on('connected', (peer, words) => {
+    offer.on('connected', (peer) => {
       entry.peer = peer;
-      entry.confirm = words;
-      entry.state = 'confirm';
+      entry.state = 'opening';
       entry.record = host.addGuest(peer);
       peer.on('close', () => {
         entry.state = 'closed';
@@ -235,17 +233,6 @@ class Collab extends Emitter {
     entry.words = await offer.start();
     this.emit('invites');
     return entry;
-  }
-
-  /** The host checked the confirmation words of a waiting guest. */
-  confirmGuest(entry, ok) {
-    if (!entry.peer) return;
-    if (ok) entry.peer.confirmLocal();
-    else {
-      entry.peer.stop('The confirmation words did not match');
-      entry.state = 'mismatch';
-    }
-    this.emit('invites');
   }
 
   stopHosting(reason) {
@@ -294,7 +281,7 @@ class Collab extends Emitter {
 
   /* ---------- guest ---------- */
 
-  /** Knocks with six words. Resolves once the WebRTC link is open with { guest, confirm }. */
+  /** Knocks with six words. Resolves once the WebRTC link is open with { guest, peer }. */
   join(words) {
     if (this.mode === 'host') throw new Error('Stop sharing your session first');
     this.leave();
@@ -303,7 +290,7 @@ class Collab extends Emitter {
       this.joining = join;
       join.on('timeout', () => reject(Object.assign(new Error('The host did not answer. Check the words and that the host still shows them.'), { code: 'timeout' })));
       join.on('failed', (reason) => reject(Object.assign(new Error(String(reason)), { code: 'failed' })));
-      join.on('connected', (peer, confirm) => {
+      join.on('connected', (peer) => {
         const guest = new CollabGuest({ peer, name: this.profile.name || 'Guest', color: this.profile.color });
         this.guest = guest;
         guest.on('welcome', () => this._welcomed());
@@ -312,15 +299,10 @@ class Collab extends Emitter {
         guest.on('presence', (p) => this.emit('presence', p));
         guest.on('lend', (raw) => this.lender?.peer.receive(raw));
         guest.on('closed', (reason) => this._guestClosed(reason));
-        resolve({ guest, confirm, peer });
+        resolve({ guest, peer });
       });
       join.start(words).catch(reject);
     });
-  }
-
-  confirmHost(peer, ok) {
-    if (ok) peer.confirmLocal();
-    else peer.stop('The confirmation words did not match');
   }
 
   async _welcomed() {

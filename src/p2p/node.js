@@ -137,12 +137,18 @@ export class P2PNode extends EventEmitter {
 
   // ------------------------------------------------------------------ invites (host)
 
-  /** A new invite. Returns { inviteId, words, expiresAt, offeredCaps, rendezvous: { topic, seal } }. */
-  async createInvite({ caps = [], minutes, origin = USER } = {}) {
+  /**
+   * A new invite. Returns { inviteId, words, expiresAt, offeredCaps, autoAccept, rendezvous: { topic, seal } }.
+   * answer: the grants the person chose up front ([{ capability, minutes?, scope? }], as in
+   * answerJoin). With it, whoever completes the handshake with these words is let in at once with
+   * exactly those grants: the words are the decision, so nobody is asked again.
+   */
+  async createInvite({ caps = [], minutes, origin = USER, answer } = {}) {
     if (origin.kind !== 'user') throw new CapError('forbidden', 'only a person makes an invite');
     const inv = await this.invites.create({ minutes, offeredCaps: caps });
-    this._audit({ type: 'invite.created', inviteId: inv.id, expiresAt: new Date(inv.expiresAt).toISOString(), offered: inv.offeredCaps.map((c) => c.name) });
-    return { inviteId: inv.id, words: [...inv.words], expiresAt: new Date(inv.expiresAt).toISOString(), offeredCaps: inv.offeredCaps, rendezvous: { topic: inv.topic, seal: b64u(inv.seal) } };
+    if (Array.isArray(answer)) inv.answer = answer.slice(0, 16);
+    this._audit({ type: 'invite.created', inviteId: inv.id, expiresAt: new Date(inv.expiresAt).toISOString(), offered: inv.offeredCaps.map((c) => c.name), ...(inv.answer ? { autoAccept: true } : {}) });
+    return { inviteId: inv.id, words: [...inv.words], expiresAt: new Date(inv.expiresAt).toISOString(), offeredCaps: inv.offeredCaps, autoAccept: !!inv.answer, rendezvous: { topic: inv.topic, seal: b64u(inv.seal) } };
   }
 
   cancelInvite(inviteId) {
@@ -219,9 +225,14 @@ export class P2PNode extends EventEmitter {
       createdAt: this.now(),
       expiresAt: this.now() + this.decisionMs,
     };
-    this.joinRequests.set(request.id, request);
     const audit = this._audit({ type: 'join.requested', requestId: request.id, peerId: r.guest.peerId, name: r.name, requested: r.requestedCaps.map((c) => c.name) });
     request.auditHash = audit.hash;
+    if (inv.answer) {
+      // The person chose the grants when making the words: the guest is in now.
+      this._decide(request, rec, { accept: true, caps: inv.answer }, USER, { auto: true });
+      return rec.session;
+    }
+    this.joinRequests.set(request.id, request);
     this.emit('join.request', this.joinDialog(request));
     return rec.session;
   }
@@ -372,12 +383,18 @@ export class P2PNode extends EventEmitter {
     const rec = this.sessions.get(req.sessionId);
     if (accept && sasMatches !== true) throw new CapError('sas_unconfirmed', 'compare the six words with the other screen first');
     this.joinRequests.delete(requestId);
+    return this._decide(req, rec, { accept, caps, reason: sasMatches === false ? 'sas_mismatch' : reason }, origin);
+  }
+
+  /** Lets a join request in with caps, or refuses it. auto: decided by an invite made with an answer. */
+  _decide(req, rec, { accept, caps = [], reason }, origin, { auto = false } = {}) {
+    const requestId = req.id;
     if (!rec || rec.session.state !== 'open') {
       this._audit({ type: 'join.lost', requestId, peerId: req.peer.peerId });
       throw new CapError('not_found', 'the guest is gone');
     }
     if (!accept) {
-      const why = sasMatches === false ? 'sas_mismatch' : (typeof reason === 'string' ? reason.slice(0, 120) : 'refused');
+      const why = typeof reason === 'string' ? reason.slice(0, 120) : 'refused';
       rec.session.send('join.refuse', { reason: why });
       this._audit({ type: 'join.refused', requestId, peerId: req.peer.peerId, reason: why });
       this.emit('join.decided', { requestId, peerId: req.peer.peerId, accepted: false, reason: why });
@@ -393,11 +410,11 @@ export class P2PNode extends EventEmitter {
       this._storeGrant(g, rec);
       grants.push(g);
     }
-    const audit = this._audit({ type: 'join.accepted', requestId, peerId: req.peer.peerId, sas: true, grants: grants.map((g) => ({ id: g.id, name: g.capability.name, expiresAt: g.expiresAt, scope: g.scope })) });
+    const audit = this._audit({ type: 'join.accepted', requestId, peerId: req.peer.peerId, ...(auto ? { auto: true } : { sas: true }), grants: grants.map((g) => ({ id: g.id, name: g.capability.name, expiresAt: g.expiresAt, scope: g.scope })) });
     rec.session.send('join.accept', { grants: grants.map(grantForWire), cityId: this.opts.cityId, machineId: this.opts.machineId });
     rec.session.send('audit.ref', { entryHash: audit.hash, type: 'join.accepted' });
     this._online(rec);
-    this.emit('join.decided', { requestId, peerId: req.peer.peerId, accepted: true, grants: grants.map(grantForWire) });
+    this.emit('join.decided', { requestId, peerId: req.peer.peerId, name: req.name, accepted: true, auto, grants: grants.map(grantForWire) });
     for (const g of grants) this.emit('grant.created', grantForWire(g));
     return { accepted: true, grants: grants.map(grantForWire) };
   }
