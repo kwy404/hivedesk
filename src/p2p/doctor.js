@@ -121,7 +121,10 @@ export function probeBroker(url, { timeoutMs = 4000, tlsOptions = {} } = {}) {
       socket.destroy();
       resolve({ url, ok, ms: Date.now() - started, detail });
     };
-    const socket = tls.connect({ host: u.hostname, port: Number(u.port) || 443, servername: u.hostname, ...tlsOptions }, () => {
+    // SNI takes a host name only: an IP address as the server name is deprecated (DEP0123) and ignored.
+    const host = u.hostname.replace(/^\[|\]$/g, '');
+    const sni = net.isIP(host) ? {} : { servername: host };
+    const socket = tls.connect({ host, port: Number(u.port) || 443, ...sni, ...tlsOptions }, () => {
       const key = crypto.randomBytes(16).toString('base64');
       socket.write(`GET ${u.pathname || '/'} HTTP/1.1\r\nHost: ${u.host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: ${key}\r\nSec-WebSocket-Version: 13\r\nSec-WebSocket-Protocol: mqtt\r\n\r\n`);
     });
