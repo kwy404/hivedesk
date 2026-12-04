@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stampImports } from './asset-version.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const VENDOR = path.join(ROOT, 'docs', 'remote', 'js', 'vendor');
@@ -22,7 +23,8 @@ export const target = (rel) => path.join(VENDOR, rel.startsWith('../') ? rel.sli
 const source = (rel) => path.join(ROOT, 'ui', rel);
 const shown = (rel) => (rel.startsWith('../') ? rel.slice(3) : `ui/${rel}`);
 
-export const expected = (rel) => HEADER.replace('{file}', shown(rel)) + fs.readFileSync(source(rel), 'utf8');
+// The copies carry the site's asset version on their relative imports (scripts/stamp-site.mjs).
+export const expected = (rel) => HEADER.replace('{file}', shown(rel)) + stampImports(fs.readFileSync(source(rel), 'utf8'));
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check');

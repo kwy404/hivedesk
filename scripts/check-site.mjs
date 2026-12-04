@@ -2,10 +2,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, rel } from './files.mjs';
+import { stale } from './stamp-site.mjs';
 
 const DOCS = path.join(ROOT, 'docs');
 const ALLOWED = [/^https:\/\/cdn\.jsdelivr\.net\/npm\//, /^https:\/\/fonts\.googleapis\.com\//, /^https:\/\/fonts\.gstatic\.com\//];
 const problems = [];
+// Pages and modules ask for their files with ?v=<asset version>; the stamps must be current.
+for (const [file] of stale()) problems.push(`${rel(file)}: asset version stamp is out of date, run node scripts/stamp-site.mjs`);
 
 if (!fs.existsSync(path.join(DOCS, 'index.html'))) {
   console.error('site: docs/index.html is missing');

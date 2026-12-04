@@ -4,14 +4,14 @@
 // runs the handshake. After the Accept on the computer it shows what the grants allow. Every command
 // is checked again on the computer; this page only renders and asks.
 
-import { h, icon, mark, clear } from './dom.js';
-import { t, init as initI18n, setLocale, LOCALES, locale, ago, clock } from './i18n.js';
-import * as store from './store.js';
-import { readInviteHash, deriveInvite, homeTopic, homeSeal } from './vendor/phone/core/invite.js';
-import { PhoneClient } from './vendor/phone/core/client.js';
-import { cleanName } from './vendor/phone/core/handshake.js';
-import { dial, rendezvousOf } from './vendor/phone/core/connect.js';
-import { mdStrip, mdLine } from './vendor/js/md.js';
+import { h, icon, mark, clear } from './dom.js?v=b6c853c384';
+import { t, init as initI18n, setLocale, LOCALES, locale, ago, clock } from './i18n.js?v=b6c853c384';
+import * as store from './store.js?v=b6c853c384';
+import { readInviteHash, deriveInvite, homeTopic, homeSeal } from './vendor/phone/core/invite.js?v=b6c853c384';
+import { PhoneClient } from './vendor/phone/core/client.js?v=b6c853c384';
+import { cleanName } from './vendor/phone/core/handshake.js?v=b6c853c384';
+import { dial, rendezvousOf } from './vendor/phone/core/connect.js?v=b6c853c384';
+import { mdStrip, mdLine } from './vendor/js/md.js?v=b6c853c384';
 
 if (window.top !== window.self) throw new Error('hivedesk remote does not run inside a frame');
 
@@ -514,7 +514,7 @@ function approvalCard(a) {
 function viewRemote() {
   if (!has('phone.remote')) return locked(t('locked.remote'));
   const ask = (control) => async () => {
-    const { openViewer } = await import('./viewer.js');
+    const { openViewer } = await import('./viewer.js?v=b6c853c384');
     S.viewer = openViewer({ client: S.client, control, t, toast, onClose: () => { S.viewer = null; } });
   };
   return h('section', { class: 'card rd-hero' },

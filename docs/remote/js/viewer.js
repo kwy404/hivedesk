@@ -8,9 +8,9 @@
 //                  two finger drag scrolls
 //   both:          pinch to zoom, two fingers pan when zoomed, double tap resets the zoom
 
-import { h, icon } from './dom.js';
-import { MediaLink } from './vendor/remote/media.js';
-import { normalizePoint, InputBatcher, HeldInput } from './vendor/remote/pointer.js';
+import { h, icon } from './dom.js?v=b6c853c384';
+import { MediaLink } from './vendor/remote/media.js?v=b6c853c384';
+import { normalizePoint, InputBatcher, HeldInput } from './vendor/remote/pointer.js?v=b6c853c384';
 
 const LONG_MS = 550;
 const TAP_MS = 260;

@@ -1,7 +1,11 @@
 // The offline shell of hivedesk remote: every file of the page is cached at install, so the page
 // opens without a network and says what it needs. It caches only this folder's own files (no data:
 // the phone talks to its computer over WebRTC, which a service worker never sees).
-const VERSION = 'hivedesk-remote-1.0.0-2';
+// ASSET_VERSION is stamped by scripts/stamp-site.mjs. The page asks for its scripts and styles with
+// ?v=ASSET_VERSION, so the cache name and the precached URLs change with them.
+const ASSET_VERSION = 'b6c853c384';
+const VERSION = `hivedesk-remote-1.0.0-${ASSET_VERSION}`;
+const versioned = (path) => (/\.(js|css)$/.test(path) ? `${path}?v=${ASSET_VERSION}` : path);
 const SHELL = [
   './', 'index.html', 'app.css', 'viewer.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png',
   'js/app.js', 'js/dom.js', 'js/i18n.js', 'js/store.js', 'js/viewer.js',
@@ -16,7 +20,7 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL.map(versioned))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -39,11 +43,18 @@ self.addEventListener('fetch', (e) => {
         return (await cache.match('index.html')) || Response.error();
       }
     }
-    const hit = await cache.match(e.request, { ignoreSearch: true });
+    // The exact URL first, so a script asked for with a new ?v= is never answered with an old copy.
+    const hit = await cache.match(e.request);
     if (hit) return hit;
-    const res = await fetch(e.request);
-    if (res.ok && url.pathname.includes('/remote/')) cache.put(e.request, res.clone());
-    return res;
+    try {
+      const res = await fetch(e.request);
+      if (res.ok && url.pathname.includes('/remote/')) cache.put(e.request, res.clone());
+      return res;
+    } catch (err) {
+      const old = await cache.match(e.request, { ignoreSearch: true });
+      if (old) return old;
+      throw err;
+    }
   })());
 });
 

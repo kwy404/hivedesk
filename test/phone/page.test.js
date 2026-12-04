@@ -58,8 +58,8 @@ describe('phone page files', () => {
     const size = js.reduce((n, f) => n + zlib.gzipSync(fs.readFileSync(path.join(PAGE, f)), { level: 9 }).length, 0);
     expect(size).toBeLessThan(100 * 1024);
     // the viewer is only reached through a dynamic import
-    expect(read('js/app.js')).toMatch(/import\('\.\/viewer\.js'\)/);
-    expect(read('js/app.js')).not.toMatch(/from '\.\/viewer\.js'/);
+    expect(read('js/app.js')).toMatch(/import\('\.\/viewer\.js(\?v=[0-9a-f]{10})?'\)/);
+    expect(read('js/app.js')).not.toMatch(/from '\.\/viewer\.js/);
   });
 
   it('the offline shell caches every file of the page, and the manifest makes it installable', () => {
