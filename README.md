@@ -270,7 +270,7 @@ npm run lint && npm run rules && npm run site         # the checks
 python docs/_i18n/check.py                            # the site in 10 languages
 ```
 
-Ownership, contracts and the test plan are in [docs/1.0/PLAN.md](docs/1.0/PLAN.md); [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
+What each part does and its contracts are in [docs/1.0/protocol/](docs/1.0/protocol/); [CONTRIBUTING.md](CONTRIBUTING.md) has the rest.
 </details>
 
 <a id="honest-limits"></a>
@@ -291,6 +291,10 @@ Ownership, contracts and the test plan are in [docs/1.0/PLAN.md](docs/1.0/PLAN.m
 <details><summary><b>Do I need the desktop app?</b></summary>No. <code>npx hivedesk</code> runs the same engine; the <a href="#desktop-app-or-browser">table above</a> lists every difference.</details>
 <details><summary><b>Can someone take over my screen?</b></summary>Not without your click: off by default, view only by default, every grant expires, a locked screen takes no input, and one hotkey or Stop ends it all.</details>
 <details><summary><b>How do I remove it?</b></summary>Delete <code>~/.hivedesk/</code> (identity, known peers, runtime, models, settings) and the <code>.hivedesk/</code> folder in your project; if you installed it with npm, run <code>npm rm -g hivedesk</code>.</details>
+
+## Website
+
+[kwy404.github.io/hivedesk](https://kwy404.github.io/hivedesk/) is a static page in `docs/`, in 10 languages, with a light and a dark theme. Built with [Monsoon](https://github.com/kwy404/monsoon), [Voodoo.js](https://github.com/kwy404/Voodoo.js) and [glyphfox](https://github.com/kwy404/glyphfox). `python docs/_i18n/build.py` writes the language pages and `python docs/_i18n/check.py` fails on any missing translation; the art direction is in [docs/1.0/SITE-DESIGN.md](docs/1.0/SITE-DESIGN.md).
 
 ## Docs
 

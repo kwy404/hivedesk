@@ -271,7 +271,7 @@ npm run lint && npm run rules && npm run site         # as verificações
 python docs/_i18n/check.py                            # o site em 10 idiomas
 ```
 
-Responsabilidades, contratos e o plano de testes estão em [docs/1.0/PLAN.md](../docs/1.0/PLAN.md); o [CONTRIBUTING.md](../CONTRIBUTING.md) tem o resto (em inglês).
+O que cada parte faz e seus contratos estão em [docs/1.0/protocol/](../docs/1.0/protocol/) (em inglês); o [CONTRIBUTING.md](../CONTRIBUTING.md) tem o resto (em inglês).
 </details>
 
 <a id="limites"></a>
@@ -292,6 +292,10 @@ Responsabilidades, contratos e o plano de testes estão em [docs/1.0/PLAN.md](..
 <details><summary><b>Preciso do app de desktop?</b></summary>Não. O <code>npx hivedesk</code> roda o mesmo motor; a <a href="#app-ou-navegador">tabela acima</a> mostra todas as diferenças.</details>
 <details><summary><b>Alguém pode tomar conta da minha tela?</b></summary>Não sem o seu clique: desligado por padrão, só visualização por padrão, toda permissão expira, uma tela bloqueada não recebe entrada, e um atalho ou o botão Parar encerra tudo.</details>
 <details><summary><b>Como removo?</b></summary>Apague <code>~/.hivedesk/</code> (identidade, amigos conhecidos, runtime, modelos e ajustes) e a pasta <code>.hivedesk/</code> do seu projeto; se instalou pelo npm, rode também <code>npm rm -g hivedesk</code>.</details>
+
+## Site
+
+[kwy404.github.io/hivedesk](https://kwy404.github.io/hivedesk/pt-BR/) é uma página estática em `docs/`, em 10 idiomas, com tema claro e escuro. Feito com [Monsoon](https://github.com/kwy404/monsoon), [Voodoo.js](https://github.com/kwy404/Voodoo.js) e [glyphfox](https://github.com/kwy404/glyphfox). `python docs/_i18n/build.py` gera as páginas de cada idioma e `python docs/_i18n/check.py` falha se faltar alguma tradução; a direção de arte está em [docs/1.0/SITE-DESIGN.md](../docs/1.0/SITE-DESIGN.md) (em inglês).
 
 ## Documentação
 
