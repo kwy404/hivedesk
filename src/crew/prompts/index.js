@@ -1,12 +1,12 @@
 // Prompt assembly: every worker call is built from tagged sections (role, objective, context, tools, rules,
 // process, output), measured, and trimmed by priority so it never overflows the model's context window.
 // Templates are versioned: change PROMPT_VERSION when a template changes, and update the golden snapshots.
-import { TOOLS } from '../../tools/index.js';
+import { TOOLS, toolsOf } from '../../tools/index.js';
 import { ROLES, HIRED_ROLE } from './roles.js';
 import { playbookSection } from '../library/index.js';
 import { playbooksOf } from '../library/hook.js';
 
-export const PROMPT_VERSION = '2026-10-17.1';
+export const PROMPT_VERSION = '2026-12-11.1';
 
 /** About 3.5 characters per token for English, code and JSON with the Qwen and most cloud tokenizers. */
 export function estimateTokens(text) {
@@ -33,6 +33,18 @@ export const FAMILY = {
   cloud: { contextTokens: 32000, replyTokens: 4096, examples: 2 }
 };
 
+/**
+ * The reply budget of a worker turn: 1500 tokens on a 4096 context (a long file then goes in parts with
+ * append_file), 45 percent of a larger context (up to 8192), 4096 for cloud models.
+ */
+export function replyTokensFor(family = 'small', contextTokens) {
+  if (family === 'cloud') return 4096;
+  const fam = FAMILY[family] || FAMILY.small;
+  const ctx = contextTokens || fam.contextTokens;
+  if (ctx >= 8192) return Math.min(8192, Math.floor(ctx * 0.45));
+  return fam.replyTokens;
+}
+
 export const RULES = [
   'Read a file with read_file before you change it.',
   'Change existing files with small edit_file patches (exact search text, new text); use write_file for new files.',
@@ -42,6 +54,28 @@ export const RULES = [
   'Relative paths only (index.html, css/style.css). Nothing outside the workspace, no network.',
   'If you are blocked or something is unclear, say so with say instead of guessing.',
   'One action per turn. Do not repeat an action that already worked.'
+];
+
+/** The rules when the crew has the developer terminal (a permission mode is set, src/tools/approvals.js). */
+export const DEV_RULES = [
+  'Read a file with read_file before you change it.',
+  'Change existing files with small edit_file patches (exact search text, new text); use write_file for new files. Write a long file in parts: write_file with the first part, then append_file with the rest.',
+  'Write real, complete code and real content for the subject: no placeholders, no TODO comments, no lorem ipsum, never a hello world or an empty skeleton.',
+  'Keep the style that is already there (names, indentation, colors).',
+  'Accessible and responsive by default: lang, title, viewport, alt text, labels, contrast, layouts that work at 375 px.',
+  'Paths are relative to the project folder (index.html, src/App.jsx). Stay inside it.',
+  'Use the terminal: run installs dependencies, builds and tests (npm install, npm run build, npm test); start_server starts a dev server. When a command fails, read the error, fix the files and run it again until it passes.',
+  'Make sensible assumptions and keep going; mention them in the done summary. Ask with say only when you truly cannot continue.',
+  'One action per turn. Do not repeat an action that already worked.'
+];
+
+/** Stack and design defaults for web work with the developer terminal. */
+export const STACK = [
+  'Pick the stack from the request:',
+  '- A page or a small site (landing page, portfolio, menu, event page): index.html with Tailwind CSS from the Play CDN: <script src="https://cdn.tailwindcss.com"></script> in <head>, then utility classes in the markup (class="bg-slate-900 text-white px-6 py-4"). Brand colors go in <script>tailwind.config = { theme: { extend: { colors: { brand: "#0f766e" } } } }</script> right after it. Behavior in script.js, extra CSS in styles.css. No build needed: the preview shows it at once.',
+  '- An app with state, several views or many components (dashboard, to-do app with filters, shop, editor): React + Vite + Tailwind CSS. package.json with "type": "module", scripts {"dev": "vite", "build": "vite build", "preview": "vite preview"}, dependencies react and react-dom, devDependencies vite, @vitejs/plugin-react, tailwindcss and @tailwindcss/vite; vite.config.js with plugins: [react(), tailwindcss()]; index.html with <div id="root"></div> and <script type="module" src="/src/main.jsx"></script>; src/main.jsx, src/App.jsx and components in src/components/; src/index.css starting with @import "tailwindcss"; imported in main.jsx. Then run "npm install" and "npm run build", fix every error, and start the dev server with start_server "npm run dev".',
+  '- Next.js only when the user asks for it. Plain HTML, CSS and JavaScript (no Tailwind) only when the user asks for no framework.',
+  'Design: a clear hierarchy (one h1, sections with headings), a modern system font stack, generous spacing, one accent color, text contrast of at least 4.5 to 1, responsive from 375 px up, hover and visible focus states, real copy written for the subject.'
 ];
 
 export const PROCESS = [
@@ -55,7 +89,7 @@ const EXAMPLES = {
   write_file: '{"thought": "index.html does not exist yet; write it complete.", "tool": "write_file", "args": {"path": "index.html", "content": "<!doctype html>\\n<html lang=\\"en\\">..."}}',
   edit_file: '{"thought": "the title is wrong; patch only that line.", "tool": "edit_file", "args": {"path": "index.html", "search": "<title>Page</title>", "replace": "<title>Bean There</title>"}}',
   read_file: '{"thought": "read it before changing it.", "tool": "read_file", "args": {"path": "style.css"}}',
-  run: '{"thought": "check the logic.", "tool": "run", "args": {"command": "node test.mjs"}}',
+  run: '{"thought": "install and build to find errors.", "tool": "run", "args": {"command": "npm install && npm run build"}}',
   check: '{"thought": "verify the page.", "tool": "check", "args": {}}',
   list_files: '{"thought": "see what exists.", "tool": "list_files", "args": {}}',
   delete_file: '{"thought": "the old file is not used anymore.", "tool": "delete_file", "args": {"path": "old.css"}}',
@@ -75,7 +109,7 @@ export function roleSection(worker) {
 
 export function toolsSection(worker, task, family) {
   const lines = [];
-  for (const name of worker.tools) {
+  for (const name of toolsOf(worker)) {
     const t = TOOLS[name];
     if (!t) continue;
     lines.push(`- ${name} {${Object.keys(t.parameters.properties).join(', ')}}: ${t.description}`);
@@ -85,7 +119,7 @@ export function toolsSection(worker, task, family) {
   if (task.kind === 'qa') lines.push('- report {passed, findings}: finish the review. Each finding: {severity: "high" | "medium" | "low", file, problem, fix}. passed is true only when no high or medium finding is left.');
   else lines.push('- done {summary}: finish, after the self check.');
   const n = FAMILY[family]?.examples ?? 1;
-  const ex = (task.kind === 'qa' ? ['read_file', 'check'] : ['write_file', 'edit_file']).filter((x) => worker.tools.includes(x) && EXAMPLES[x]).slice(0, n);
+  const ex = (task.kind === 'qa' ? ['read_file', 'check'] : ['write_file', 'edit_file']).filter((x) => toolsOf(worker).includes(x) && EXAMPLES[x]).slice(0, n);
   if (ex.length) lines.push('', 'Example calls:', ...ex.map((x) => EXAMPLES[x]));
   return tag('tools', lines.join('\n'));
 }
@@ -176,7 +210,11 @@ export function assembleTaskPrompt(input) {
   const { worker, task, job, family = 'small', files = [], readFile = () => '', recent = [], memories = [], previous = [], scratchpad = [], userNotes = [], plan = '', extra = '' } = input;
   const fam = FAMILY[family] || FAMILY.small;
   const limit = (input.contextTokens || fam.contextTokens) - (input.replyTokens || fam.replyTokens) - 300;
-  const system = [roleSection(worker), toolsSection(worker, task, family), tag('rules', RULES.map((r) => `- ${r}`).join('\n')), tag('process', PROCESS.map((p, i) => `${i + 1}. ${p}`).join('\n')), outputSection(task)].join('\n\n');
+  // With the developer terminal: the dev rules, and the stack and design defaults for web work.
+  const dev = !!input.dev;
+  const web = !input.domain || ['web', 'game'].includes(input.domain);
+  const stack = dev && web && task.kind !== 'qa' ? tag('stack', STACK.join('\n')) : '';
+  const system = [roleSection(worker), toolsSection(worker, task, family), tag('rules', (dev ? DEV_RULES : RULES).map((r) => `- ${r}`).join('\n')), stack, tag('process', PROCESS.map((p, i) => `${i + 1}. ${p}`).join('\n')), outputSection(task)].filter(Boolean).join('\n\n');
 
   const criteria = job.acceptance?.length ? job.acceptance : [];
   const objective = tag('objective', [

@@ -6,7 +6,7 @@ const list = (description, maxItems = 8, minItems = 0) => ({ type: 'array', ...(
 export const BRIEF_SCHEMA = S({
   goal: { type: 'string', description: 'one sentence: what the user wants and why' },
   build: list('files and features to build, one per item', 8, 1),
-  constraints: list('stack, no network, style, sizes', 6),
+  constraints: list('stack, style, sizes, language', 6),
   acceptance: list('a checklist: each item can be checked by reading or running the files', 8, 2),
   questions: { type: 'array', maxItems: 3, items: S({ question: { type: 'string' }, options: { type: 'array', maxItems: 4, items: { type: 'string' } }, answer: { type: 'string', description: 'the default, one of the options' } }) }
 });
@@ -27,15 +27,15 @@ export function briefMessages(request, files = []) {
         'Rewrite the user request into a clear brief for the crew. Keep the user intent; do not add big features.',
         '- goal: one sentence.',
         '- build: the files and features, concrete (for example "index.html: hero, menu, opening hours").',
-        '- constraints: plain HTML, CSS and JavaScript unless the user asked for something else; no network access; no build step; keep it small.',
-        '- acceptance: 3 to 6 checks that can be verified by reading or running the files.',
-        '- questions: at most 3 things the request leaves open, each with 2 to 4 short options and the default you will use (one of the options).',
+        '- constraints: the stack. Default for a page or a small site: HTML with Tailwind CSS from the Play CDN. Default for an app with state or many views: React + Vite + Tailwind CSS, built with npm. Next.js only when asked; plain CSS only when the user asks for no framework. Responsive, accessible, a polished modern design.',
+        '- acceptance: 3 to 6 checks that can be verified by reading or running the files (for a built project, one of them is that npm run build passes).',
+        '- questions: at most 3 assumptions you make where the request leaves something open, each with 2 to 4 short options and the default you will use (one of the options). The crew goes on with the defaults; do not ask what has a sensible default.',
         'Only plan files the crew writes itself: no photos, fonts or other pages that are not in the build list. Links on a one page site go to sections of the same page (#about), never to pages that do not exist.',
         'Write every field in the language of the request, and say in constraints that the visible text is in that language too.',
         ...(vague ? [
-          'The request is short and vague. Expand it into a concrete small project: pick a sensible default app type',
-          '(for example a to-do list for "an app", a one page site for "a site"), list its features, and ask exactly 3',
-          'multiple choice questions: the type of app, the visual style, and where the data is saved (for example',
+          'The request is short and vague. Expand it into a concrete, complete project: pick a sensible default app type',
+          '(for example a to-do list for "an app", a one page site for "a site"), list its real features, and note at most 3',
+          'assumptions as questions: the type of app, the visual style, and where the data is saved (for example',
           '"only in this browser (localStorage)", "a JSON file", "nowhere"), each with the default already chosen.'
         ] : []),
         'Answer with one JSON object.'
@@ -171,7 +171,7 @@ export function fallbackPrompt({ request, brief, report }) {
   const improvedPrompt = [
     brief || `Goal: ${request}`,
     files.length ? `\nFiles to create: ${files.join(', ')}.` : '',
-    '\nWrite complete files, no placeholders. Plain HTML, CSS and JavaScript, no network, no build step.'
+    '\nWrite complete files with real content, no placeholders. A page uses Tailwind CSS from the Play CDN; an app uses React + Vite + Tailwind CSS and must pass npm run build.'
   ].join('');
   const nextPrompts = [
     files.some((f) => /\.css$/.test(f)) ? 'Add a dark mode that follows the system setting.' : 'Add simple, clean styles in style.css.',

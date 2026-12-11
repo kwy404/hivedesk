@@ -13,6 +13,7 @@ import { marks } from './replay/index.js';
 import { createRouter, CommandError } from './core/router.js';
 import { USER } from './core/origin.js';
 import { guestOf, checkGuest } from './collab/policy.js';
+import { createPreviewServer, previewType } from './tools/preview.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PACKAGE_ROOT = path.resolve(HERE, '..');
@@ -81,7 +82,9 @@ export function createServer(opts) {
   let port = 0;
   let clientSeq = 0;
 
-  const meta = () => ({ protocol: PROTOCOL, version, demo: !!opts.demo, lend: !!opts.lend, ...(opts.city ? { city: 1 } : {}) });
+  // The live preview on its own origin (src/tools/preview.js): another 127.0.0.1 port, started next to this one.
+  const preview = opts.previewServer === false ? null : createPreviewServer({ workspace: () => toolbox.ws.root, host, devServer: () => toolbox.processes?.server?.()?.url || null });
+  const meta = () => ({ protocol: PROTOCOL, version, demo: !!opts.demo, lend: !!opts.lend, ...(opts.city ? { city: 1 } : {}), ...(preview?.port ? { previewOrigin: preview.origin() } : {}) });
 
   function allowedHost(req) {
     const h = String(req.headers.host || '');
@@ -335,6 +338,8 @@ export function createServer(opts) {
     return {};
   });
   command('doctor', async () => (opts.doctor ? opts.doctor() : { ok: true, checks: [] }));
+  // Where the desktop shows the live preview: its own origin, the folder at its root, a missing build, a dev server.
+  command('preview.info', () => (preview?.port ? preview.info() : { origin: null, url: port ? `http://127.0.0.1:${port}/preview/` : null, root: '', project: '', needsBuild: false, devServer: toolbox.processes?.server?.()?.url || null }));
 
   // ---- REST ----
   function route(method, p, handler) {
@@ -393,7 +398,10 @@ export function createServer(opts) {
         let abs;
         try { abs = rel ? toolbox.ws.resolve(decodeURIComponent(rel)) : toolbox.ws.root; } catch { return sendError(res, 403, 'forbidden', 'path not allowed'); }
         const csp = { 'content-security-policy': "sandbox allow-scripts allow-forms allow-popups allow-modals; connect-src 'none'" };
-        if (serveFile(res, abs, csp)) return;
+        // The preview's own content types (.jsx, .avif, .wasm, ...): with nosniff a wrong type does not load.
+        let isDir = false;
+        try { isDir = fs.statSync(abs).isDirectory(); } catch { /* missing: 404 below */ }
+        if (serveFile(res, abs, { ...csp, 'content-type': previewType(isDir ? 'index.html' : abs) })) return;
         return send(res, 404, '<!doctype html><title>Nothing here yet</title><p style="font-family:system-ui">Nothing here yet. The crew has not written this file.</p>', { 'content-type': 'text/html; charset=utf-8', ...csp });
       }
       // The installable app shell (manifest, service worker, offline page, icons) holds no data: no token needed.
@@ -508,14 +516,18 @@ export function createServer(opts) {
     clients,
     get port() { return port; },
     get url() { return `http://127.0.0.1:${port}/?t=${token}`; },
-    previewUrl: () => (port ? `http://127.0.0.1:${port}/preview/` : null),
+    previewUrl: () => (preview?.port ? preview.url() : port ? `http://127.0.0.1:${port}/preview/` : null),
+    /** The preview server (src/tools/preview.js), or null. */
+    preview,
     listen(p = opts.port || 0) {
       return new Promise((resolve, reject) => {
         server.once('error', reject);
         server.listen(p, host, () => {
           server.off('error', reject);
           port = server.address().port;
-          resolve(port);
+          // The preview starts next to the engine; without it the /preview/ route still serves the workspace.
+          if (!preview) return resolve(port);
+          preview.listen(0).then(() => resolve(port), () => resolve(port));
         });
       });
     },
@@ -529,6 +541,7 @@ export function createServer(opts) {
       server.closeAllConnections?.();
       for (const c of clients) c.conn.socket.destroy();
       await closed;
+      await preview?.close();
     },
     http: server
   };

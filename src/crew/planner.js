@@ -32,7 +32,14 @@ export function planSchema(assignees) {
   };
 }
 
-export function planMessages({ request, crew, playbook, files, notes }) {
+/** Planner rules for web work with the developer terminal (src/tools/approvals.js permission modes). */
+export const DEV_PLAN_RULES = [
+  '- Pick a modern stack: a page or a small site is index.html with Tailwind CSS from the Play CDN plus script.js; an app with state or many views is React + Vite + Tailwind CSS (package.json, vite.config.js, index.html, src/main.jsx, src/App.jsx, src/components/..., src/index.css). Next.js only when the request asks for it.',
+  '- For a project with package.json, the task that writes it also runs npm install and npm run build in the terminal and fixes every error.',
+  '- Every task builds real features of the request with real content: never a placeholder, a hello world or an empty skeleton.'
+];
+
+export function planMessages({ request, crew, playbook, files, notes, dev = false }) {
   const workers = crew.filter((w) => w.id !== 'mel');
   const roster = workers.map((w) => `- ${w.id}: ${w.role}`).join('\n');
   const system = [
@@ -45,6 +52,7 @@ export function planMessages({ request, crew, playbook, files, notes }) {
     '- Use relative file names (index.html, style.css, app.js, or the files of the skeleton named in the notes).',
     '- dependsOn lists the numbers of earlier tasks that must finish first (tasks are numbered from 1).',
     '- End with one qa task that checks the work.',
+    ...(dev ? DEV_PLAN_RULES : []),
     '- Only use these workers:',
     roster,
     '',
@@ -158,14 +166,14 @@ export function chainBuild(tasks) {
   });
 }
 
-export async function makePlan({ scheduler, request, crew, playbook, files, notes, jobId, signal, merge = false, domain }) {
+export async function makePlan({ scheduler, request, crew, playbook, files, notes, jobId, signal, merge = false, domain, dev = false }) {
   const ids = crew.map((w) => w.id);
   const prefer = DOMAINS[domain]?.specialist || undefined;
   const assignees = ids.filter((id) => id !== 'mel');
   try {
     const result = await scheduler.turn({
       workerId: 'mel', jobId, signal,
-      messages: planMessages({ request, crew, playbook, files, notes }),
+      messages: planMessages({ request, crew, playbook, files, notes, dev: dev && (!domain || ['web', 'game'].includes(domain)) }),
       options: { schema: planSchema(assignees), maxTokens: 1200, temperature: 0.2 }
     });
     let tasks = normalizePlan(result.json, ids, request, prefer);
@@ -177,8 +185,13 @@ export async function makePlan({ scheduler, request, crew, playbook, files, note
   } catch (err) {
     if (signal?.aborted) throw err;
     if (playbook) {
-      return { tasks: normalizePlan({ tasks: playbook.tasks.map((t) => ({ ...t, dependsOn: (t.dependsOn || []).map((d) => d + 1) })) }, ids, request, prefer), summary: `Using the playbook "${playbook.title}".`, source: 'playbook', error: String(err.message) };
+      return { tasks: normalizePlan({ tasks: playbook.tasks.map((t) => ({ ...t, dependsOn: (t.dependsOn || []).map((d) => d + 1) })) }, ids, request, prefer), summary: `Using the playbook "${playbook.title}".`, source: 'playbook', error: String(err.message), errorInfo: errorInfo(err) };
     }
-    return { tasks: defaultPlan(request, ids, prefer), summary: 'I could not plan this in detail, so Dev builds it and QA checks it.', source: 'fallback', error: String(err.message) };
+    return { tasks: defaultPlan(request, ids, prefer), summary: 'I could not plan this in detail, so Dev builds it and QA checks it.', source: 'fallback', error: String(err.message), errorInfo: errorInfo(err) };
   }
+}
+
+/** What the engine needs to say a planner failure in plain words. */
+function errorInfo(err) {
+  return { message: String(err?.message || err), ...(err?.code ? { code: err.code } : {}), ...(err?.truncated ? { truncated: true } : {}) };
 }

@@ -11,6 +11,7 @@ import { wantsSkeleton, seedSkeleton } from './skeletons.js';
 import { auditProject } from './security/scan.js';
 import { proposeFixes, redact } from './security/fixes.js';
 import { tr } from './text.js';
+import { devText } from '../dev/text.js';
 import { SPECIALISTS } from '../workers.js';
 import { modelFamily } from '../prompts/index.js';
 import { languageName } from '../say.js';
@@ -122,6 +123,18 @@ async function ask(hive, job, run, cls) {
   const memories = run.memories || [];
   let card = buildQuestions({ text: job.request, cls, lang, memories });
   if (!card?.questions.length) return { cls, card };
+  // Full autonomy (src/tools/approvals.js): no card to answer. The recommended options are taken, said in
+  // one line, and the job goes on; the user can still change any of it in the chat.
+  if (typeof hive.autonomous === 'function' && hive.autonomous()) {
+    if (validateCard(card, job.request).length) return { cls, card: null };
+    const answers = decideForMe(card);
+    const summary = decisionsLine(card, answers);
+    hive.bus.emit('crew.answered', { id: `q_${job.id.slice(2)}_${++questionSeq}`, answers, decided: true, by: 'auto', summary }, { jobId: job.id });
+    hive.chat('mel', devText(lang, 'dev.say.assumedCard', { summary }, `I assumed: ${summary}. Tell me in the chat if you want something else.`), undefined, 'general', job.id, { i18n: { key: 'dev.say.assumedCard', params: { summary } } });
+    job.decisions = decisionsText(card, answers);
+    const chosen = domainFromAnswers(card, answers);
+    return { cls: chosen ? { ...cls, domain: chosen, confidence: 'high', source: 'answer', words: [], files: [] } : cls, card, answers };
+  }
   // A bigger model rewords the curated questions for this request; the guards keep the rules.
   if (hive.scheduler.hasBrain && modelFamily(hive.state.brain) !== 'small') {
     try {

@@ -23,6 +23,11 @@ export function ramNeeded(fileBytes, gpu) {
   return gpu ? 2.5e9 : Math.max(4e9, fileBytes + 1.5e9);
 }
 
+/** The reply limit when the caller gives none: half the context, between 1024 and 8192 tokens. */
+export function defaultMaxTokens(contextSize = 4096) {
+  return Math.max(1024, Math.min(8192, Math.floor((contextSize || 4096) / 2)));
+}
+
 export class MemoryError extends Error {
   constructor(message, hint) {
     super(message);
@@ -124,9 +129,12 @@ export async function createLocalBrain(opts) {
       const chat = new LlamaChat({ contextSequence: sequence, autoDisposeSequence: false });
       try {
         const grammar = options.schema ? await grammarFor(options.schema) : undefined;
+        // The reply budget: what the caller asked for, else half the context (a whole file fits; 1024 tokens
+        // used to cut a page or a component in the middle).
+        const maxTokens = options.maxTokens ?? defaultMaxTokens(context.contextSize || ctxSize);
         const res = await chat.generateResponse(toHistory(messages), {
           grammar,
-          maxTokens: options.maxTokens ?? 1024,
+          maxTokens,
           temperature: options.temperature ?? 0.2,
           signal: options.signal,
           stopOnAbortSignal: false,
@@ -144,10 +152,14 @@ export async function createLocalBrain(opts) {
         if (options.schema) {
           let json;
           try { json = grammar.parse(text); } catch { json = extractJson(text); }
-          const errors = json === undefined ? ['not JSON (the answer was cut by maxTokens?)'] : validate(options.schema, json);
+          const cut = out.completionTokens >= maxTokens || res.metadata?.stopReason === 'maxTokens';
+          const errors = json === undefined ? [cut ? `the answer was cut off at the reply limit of ${maxTokens} tokens` : 'not JSON'] : validate(options.schema, json);
           if (errors.length) {
             const err = new Error(`the model answer did not match the schema: ${errors[0]}`);
             err.code = 'invalid_json';
+            // The text so far: the worker saves a file that was cut off and lets the model continue it.
+            err.text = text;
+            if (cut || json === undefined) err.truncated = true;
             throw err;
           }
           out.json = json;

@@ -11,11 +11,11 @@ exports[`prompt assembly > golden: QA reviews against the criteria (cloud) 1`] =
       "objective": 65,
       "related": 43,
       "review": 11,
-      "system": 783,
+      "system": 857,
     },
     "trimmed": [],
-    "used": 977,
-    "version": "2026-10-17.1",
+    "used": 1051,
+    "version": "2026-12-11.1",
   },
   "system": "<role>
 You are QA, a strict and fair reviewer. You check the work against the acceptance criteria and the checks.
@@ -36,9 +36,11 @@ Quality bar:
 <tools>
 - list_files {}: List the files in the workspace.
 - read_file {path}: Read a text file of the workspace.
-- run {command}: Run "node <file>", "npm test" or "npm run <script>" in the workspace.
+- run {command}: Run a command in the project folder and read its output (npm install, npm run build, npm test, npx, node, python, git; chain steps with &&).
 - check {}: Run static checks on the workspace: HTML structure, links, JS syntax, CSS, JSON.
 - preview {}: Get the local URL where the workspace is served as a site.
+- start_server {command}: Start a long running command in the background (a dev server: npm run dev); returns its local URL.
+- stop_server {id}: Stop a background command started before.
 - note {text}: write a short decision in your scratchpad.
 - say {text}: post a short message to the crew chat (also to ask when blocked).
 - report {passed, findings}: finish the review. Each finding: {severity: "high" | "medium" | "low", file, problem, fix}. passed is true only when no high or medium finding is left.
@@ -118,7 +120,7 @@ README.md (13 B)
 </context>
 
 What is your first action?",
-  "version": "2026-10-17.1",
+  "version": "2026-12-11.1",
 }
 `;
 
@@ -136,7 +138,7 @@ exports[`prompt assembly > golden: a hired worker writes docs 1`] = `
     },
     "trimmed": [],
     "used": 768,
-    "version": "2026-10-17.1",
+    "version": "2026-12-11.1",
   },
   "system": "<role>
 You are Ana, you write meta descriptions.
@@ -221,7 +223,7 @@ README.md (13 B)
 </context>
 
 What is your first action?",
-  "version": "2026-10-17.1",
+  "version": "2026-12-11.1",
 }
 `;
 
@@ -235,24 +237,24 @@ exports[`prompt assembly > golden: designer styles an existing page 1`] = `
       "map": 23,
       "objective": 73,
       "related": 29,
-      "system": 762,
+      "system": 830,
     },
     "trimmed": [],
-    "used": 957,
-    "version": "2026-10-17.1",
+    "used": 1025,
+    "version": "2026-12-11.1",
   },
   "system": "<role>
-You are Designer. You write the CSS and the visual structure: spacing, type, color and layout.
+You are Designer. You write the visual structure and the styles: spacing, type, color and layout, with Tailwind CSS utility classes when the project uses Tailwind, else CSS.
 
 Your goals:
-- Clean, modern styles with good spacing and readable type.
+- Clean, modern, polished styles with good spacing and readable type.
 - Colors with enough contrast (at least 4.5 to 1 for text).
 - A layout that works from 375 px phones to desktops.
 
 Never:
 - Change the meaning of the content.
-- Load fonts or images from the network.
-- Use inline styles when a stylesheet exists.
+- Load fonts from the network unless the user asked for a font.
+- Mix a second styling approach into a project that already has one.
 
 Quality bar:
 - Focus states are visible; nothing overflows at 375 px.
@@ -265,6 +267,7 @@ Quality bar:
 - edit_file {path, search, replace}: Replace one exact piece of text in a file with new text.
 - check {}: Run static checks on the workspace: HTML structure, links, JS syntax, CSS, JSON.
 - preview {}: Get the local URL where the workspace is served as a site.
+- append_file {path, content}: Add text to the end of a file (to continue a long file that was cut off).
 - note {text}: write a short decision in your scratchpad.
 - say {text}: post a short message to the crew chat (also to ask when blocked).
 - done {summary}: finish, after the self check.
@@ -342,7 +345,7 @@ README.md (13 B)
 </context>
 
 What is your first action?",
-  "version": "2026-10-17.1",
+  "version": "2026-12-11.1",
 }
 `;
 
@@ -354,28 +357,28 @@ exports[`prompt assembly > golden: dev builds a page (small local model) 1`] = `
     "sections": {
       "map": 11,
       "objective": 73,
-      "system": 840,
+      "system": 990,
     },
     "trimmed": [],
-    "used": 924,
-    "version": "2026-10-17.1",
+    "used": 1074,
+    "version": "2026-12-11.1",
   },
   "system": "<role>
-You are Dev, a careful web developer. You write and fix HTML, JavaScript and JSON in the workspace.
+You are Dev, a senior full stack developer. You write and fix real projects in the workspace: HTML, CSS, JavaScript, React with Vite, Tailwind CSS, Node and JSON.
 
 Your goals:
-- Write complete, working files for your task.
-- Keep code small and readable.
-- Write a small test (test.mjs with node:assert) when there is logic to check.
+- Write complete, working files for your task: every feature of the request, real content, not a demo.
+- Keep code readable and split into sensible files and components.
+- When the project has a package.json, install, build and test it with the run tool and fix what fails.
 
 Never:
 - Leave placeholders, TODO comments or fake data that says "lorem ipsum".
+- Stop at a hello world or a skeleton.
 - Rewrite a whole existing file when a small patch is enough.
-- Touch files outside your task without a reason.
 
 Quality bar:
 - Valid HTML with lang, title and viewport; labels on inputs; alt text on images.
-- No errors in the browser console; node --check passes on every script.
+- No errors in the browser console; the build and the tests pass.
 </role>
 
 <tools>
@@ -384,9 +387,12 @@ Quality bar:
 - write_file {path, content}: Create or replace a whole file.
 - edit_file {path, search, replace}: Replace one exact piece of text in a file with new text.
 - delete_file {path}: Delete a file.
-- run {command}: Run "node <file>", "npm test" or "npm run <script>" in the workspace.
+- run {command}: Run a command in the project folder and read its output (npm install, npm run build, npm test, npx, node, python, git; chain steps with &&).
 - check {}: Run static checks on the workspace: HTML structure, links, JS syntax, CSS, JSON.
 - preview {}: Get the local URL where the workspace is served as a site.
+- append_file {path, content}: Add text to the end of a file (to continue a long file that was cut off).
+- start_server {command}: Start a long running command in the background (a dev server: npm run dev); returns its local URL.
+- stop_server {id}: Stop a background command started before.
 - note {text}: write a short decision in your scratchpad.
 - say {text}: post a short message to the crew chat (also to ask when blocked).
 - done {summary}: finish, after the self check.
@@ -440,7 +446,7 @@ Project map:
 </context>
 
 What is your first action?",
-  "version": "2026-10-17.1",
+  "version": "2026-12-11.1",
 }
 `;
 
@@ -455,28 +461,28 @@ exports[`prompt assembly > golden: dev fixes QA findings (local 7B) 1`] = `
       "memories": 16,
       "objective": 82,
       "related": 43,
-      "system": 840,
+      "system": 990,
     },
     "trimmed": [],
-    "used": 1056,
-    "version": "2026-10-17.1",
+    "used": 1206,
+    "version": "2026-12-11.1",
   },
   "system": "<role>
-You are Dev, a careful web developer. You write and fix HTML, JavaScript and JSON in the workspace.
+You are Dev, a senior full stack developer. You write and fix real projects in the workspace: HTML, CSS, JavaScript, React with Vite, Tailwind CSS, Node and JSON.
 
 Your goals:
-- Write complete, working files for your task.
-- Keep code small and readable.
-- Write a small test (test.mjs with node:assert) when there is logic to check.
+- Write complete, working files for your task: every feature of the request, real content, not a demo.
+- Keep code readable and split into sensible files and components.
+- When the project has a package.json, install, build and test it with the run tool and fix what fails.
 
 Never:
 - Leave placeholders, TODO comments or fake data that says "lorem ipsum".
+- Stop at a hello world or a skeleton.
 - Rewrite a whole existing file when a small patch is enough.
-- Touch files outside your task without a reason.
 
 Quality bar:
 - Valid HTML with lang, title and viewport; labels on inputs; alt text on images.
-- No errors in the browser console; node --check passes on every script.
+- No errors in the browser console; the build and the tests pass.
 </role>
 
 <tools>
@@ -485,9 +491,12 @@ Quality bar:
 - write_file {path, content}: Create or replace a whole file.
 - edit_file {path, search, replace}: Replace one exact piece of text in a file with new text.
 - delete_file {path}: Delete a file.
-- run {command}: Run "node <file>", "npm test" or "npm run <script>" in the workspace.
+- run {command}: Run a command in the project folder and read its output (npm install, npm run build, npm test, npx, node, python, git; chain steps with &&).
 - check {}: Run static checks on the workspace: HTML structure, links, JS syntax, CSS, JSON.
 - preview {}: Get the local URL where the workspace is served as a site.
+- append_file {path, content}: Add text to the end of a file (to continue a long file that was cut off).
+- start_server {command}: Start a long running command in the background (a dev server: npm run dev); returns its local URL.
+- stop_server {id}: Stop a background command started before.
 - note {text}: write a short decision in your scratchpad.
 - say {text}: post a short message to the crew chat (also to ask when blocked).
 - done {summary}: finish, after the self check.
@@ -568,6 +577,6 @@ README.md (13 B)
 </context>
 
 What is your first action?",
-  "version": "2026-10-17.1",
+  "version": "2026-12-11.1",
 }
 `;

@@ -753,14 +753,26 @@ export class BrainManager {
 }
 
 /**
- * Context size for the local model: 4096 tokens, or 8192 on a GPU with 8 GB of VRAM or more.
- * On a 6 GB card a 7B model only fits fully on the GPU with 4096 (with 8192 some layers stay on the CPU and
- * generation drops from about 11 to under 2 tokens per second, measured on a GTX 1060 6GB), and a small
- * context keeps the RAM use low on the CPU.
+ * Context size for the local model. A whole source file (a page with its styles, a React component) does
+ * not fit next to the prompt in 4096 tokens, so the context grows when the memory allows it:
+ *   GPU: 16384 from 22 GB of VRAM, 12288 from 15 GB, 8192 from 7.5 GB, else 4096. On a 6 GB card a 7B model
+ *        only fits fully on the GPU with 4096 (with 8192 some layers stay on the CPU and generation drops from
+ *        about 11 to under 2 tokens per second, measured on a GTX 1060 6GB).
+ *   CPU: 16384 with 31 GB of RAM or more, 8192 with 15 GB or more, else 4096. The KV cache of a 7B model at
+ *        8192 tokens is about 0.5 GB and is only used as far as a turn fills it.
  */
 export function contextFor(hw, file, gpu) {
   const vram = hw?.gpu?.vramBytes || 0;
-  return gpu && vram >= 7.5e9 ? 8192 : 4096;
+  const ram = hw?.ramBytes || 0;
+  if (gpu && vram) {
+    if (vram >= 22e9) return 16384;
+    if (vram >= 15e9) return 12288;
+    if (vram >= 7.5e9) return 8192;
+    return 4096;
+  }
+  if (ram >= 31e9) return 16384;
+  if (ram >= 15e9) return 8192;
+  return 4096;
 }
 
 export function bar(name, received, total, bps) {

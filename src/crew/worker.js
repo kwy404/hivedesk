@@ -1,11 +1,14 @@
 // One worker doing one task: a loop of model turns, each producing exactly one JSON action.
-import { TOOLS, actionSchema } from '../tools/index.js';
+import { TOOLS, actionSchema, toolsOf } from '../tools/index.js';
 import { checkWorkspace } from '../tools/check.js';
-import { assembleTaskPrompt, estimateTokens, FAMILY } from './prompts/index.js';
+import { assembleTaskPrompt, estimateTokens, FAMILY, replyTokensFor } from './prompts/index.js';
 
 export const MAX_TURNS = 10;
 const HISTORY_PAIRS = 6;
 const RESULT_CAP = 2500;
+const RUN_CAP = 3200;
+/** How many times one file may be continued after a cut off answer. */
+const MAX_CONTINUE = 10;
 const READ_CAP = 6000;
 
 function reportAction() {
@@ -46,7 +49,7 @@ const noteAction = () => ({
 });
 
 export function workerSchema(worker, task) {
-  const schema = actionSchema(worker.tools);
+  const schema = actionSchema(toolsOf(worker));
   schema.oneOf.push(noteAction());
   if (task.kind === 'qa') {
     schema.oneOf = schema.oneOf.filter((o) => o.properties.tool.const !== 'done');
@@ -80,7 +83,7 @@ export function systemPrompt(worker, task) {
     'You work with a crew in a shared workspace folder. Each turn you answer with exactly one JSON action: {"tool": "<name>", "args": {...}}.',
     'Actions you can use:'
   ];
-  for (const name of worker.tools) {
+  for (const name of toolsOf(worker)) {
     const t = TOOLS[name];
     if (!t) continue;
     const args = Object.keys(t.parameters.properties).join(', ');
@@ -128,9 +131,86 @@ export function compactAction(action) {
 }
 
 function capResult(tool, text) {
-  const cap = tool === 'read_file' ? READ_CAP : RESULT_CAP;
   const s = String(text ?? '');
+  // A command's error is at the end of its output: keep the first line (the exit code) and the tail.
+  if (tool === 'run' || tool === 'start_server') {
+    const cap = RUN_CAP;
+    if (s.length <= cap) return s;
+    const nl = s.indexOf('\n');
+    const first = nl === -1 ? '' : s.slice(0, Math.min(nl, 300));
+    return `${first}\n[... ${s.length - cap} characters cut ...]\n${s.slice(s.length - (cap - first.length))}`;
+  }
+  const cap = tool === 'read_file' ? READ_CAP : RESULT_CAP;
   return s.length > cap ? s.slice(0, cap) + `\n[cut, ${s.length - cap} more chars]` : s;
+}
+
+const UNESCAPE = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', '"': '"', '\\': '\\', '/': '/' };
+
+/**
+ * The file a cut off answer was writing, read from the JSON text so far: the reply limit ended the answer
+ * in the middle of write_file (or append_file). Returns { tool, path, content, complete } or null.
+ * @param {string} text
+ */
+export function salvageWrite(text) {
+  const s = String(text || '');
+  const tool = /"tool"\s*:\s*"(write_file|append_file)"/.exec(s);
+  if (!tool) return null;
+  const rest = s.slice(tool.index);
+  const p = /"path"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(rest);
+  const c = /"content"\s*:\s*"/.exec(rest);
+  if (!p || !c) return null;
+  let path;
+  try { path = JSON.parse(`"${p[1]}"`); } catch { return null; }
+  let out = '';
+  let i = tool.index + c.index + c[0].length;
+  let complete = false;
+  while (i < s.length) {
+    const ch = s[i];
+    if (ch === '"') { complete = true; break; }
+    if (ch === '\\') {
+      const n = s[i + 1];
+      if (n === undefined) break;
+      if (n === 'u') {
+        const hex = s.slice(i + 2, i + 6);
+        if (!/^[0-9a-fA-F]{4}$/.test(hex)) break;
+        out += String.fromCharCode(parseInt(hex, 16));
+        i += 6;
+        continue;
+      }
+      out += UNESCAPE[n] ?? n;
+      i += 2;
+      continue;
+    }
+    out += ch;
+    i++;
+  }
+  if (!path || !out) return null;
+  return { tool: tool[1], path, content: out, complete };
+}
+
+/** Why a model turn failed, in plain words for the user (never a stack trace or a schema error). */
+export function plainModelError(err) {
+  const msg = String(err?.message || err || '');
+  if (err?.truncated || /cut off|maxTokens|reply limit/i.test(msg)) return 'its answers were cut off before they were complete (the reply limit is too small for what it tried to write)';
+  if (err?.code === 'invalid_json' || /schema|JSON/i.test(msg)) return 'its answers were not in the format the crew can read';
+  if (/abort|timed? ?out|cancel/i.test(msg)) return 'it took too long to answer';
+  if (/busy|no brain|no model|not loaded/i.test(msg)) return 'no model was ready to answer';
+  if (/memory|VRAM|out of/i.test(msg)) return 'the computer ran out of memory while the model answered';
+  return `the model stopped with an error (${msg.slice(0, 160)})`;
+}
+
+/** The build script a project in the workspace has (build, else test), with the folder it is in. */
+function buildScript(ws) {
+  for (const dir of ['', ...ws.list().map((f) => f.path).filter((p) => /^[^/]+\/package\.json$/.test(p)).map((p) => p.split('/')[0] + '/')].slice(0, 4)) {
+    let pkg = null;
+    try { pkg = JSON.parse(ws.read(`${dir}package.json`)); } catch { continue; }
+    const scripts = pkg?.scripts || {};
+    const name = scripts.build ? 'build' : scripts.test && !/no test specified/.test(scripts.test) ? 'test' : null;
+    if (!name) continue;
+    const deps = Object.keys({ ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) }).length > 0;
+    return { dir, name, deps, installed: ws.exists(`${dir}node_modules`) };
+  }
+  return null;
 }
 
 /**
@@ -213,6 +293,13 @@ export async function runTask(ctx) {
   let origin = worker.origin && typeof worker.origin === 'object' ? worker.origin : null;
   let hint = '';
   let nothingAsked = false;
+  const tools = toolsOf(worker);
+  /** path -> how many times a cut off write of it was saved and continued */
+  const continued = new Map();
+  let lastWriteTurn = 0;
+  let lastGoodBuildTurn = -1;
+  let buildAsked = 0;
+  const dev = !!toolbox.devTerminal?.({ jobId: job.id, ...(worker.origin ? { origin: worker.origin } : {}) });
   for (let n = 1; n <= maxTurns; n++) {
     if (signal?.aborted) throw new Error('cancelled');
     if (ctx.budget) {
@@ -222,7 +309,8 @@ export async function runTask(ctx) {
     // Rebuilt every turn: the files, the notes and the user's messages change while the task runs.
     const listed = toolbox.ws.list();
     const assembled = assembleTaskPrompt({
-      worker, task, job, family: ctx.family || 'small', contextTokens: ctx.contextTokens,
+      worker, task, job, family: ctx.family || 'small', contextTokens: ctx.contextTokens, replyTokens: replyTokensFor(ctx.family, ctx.contextTokens),
+      dev, domain: ctx.domain,
       files: listed, readFile: (p) => { try { return toolbox.ws.read(p); } catch { return ''; } },
       recent: [...wrote, ...(ctx.recent ? ctx.recent() : [])], memories: ctx.memories || [],
       previous: memory.crew(6), scratchpad: memory.get(`pad:${worker.id}`),
@@ -251,17 +339,58 @@ export async function runTask(ctx) {
       if (hint) messages[messages.length - 1] = { ...messages[messages.length - 1], content: `${messages[messages.length - 1].content}\n\n${hint}` };
       // The reply budget the prompt was assembled for, and the history trimmed to fit next to it.
       const fam = FAMILY[ctx.family] || FAMILY.small;
-      const maxTokens = ctx.family === 'cloud' ? 4096 : fam.replyTokens;
+      const maxTokens = replyTokensFor(ctx.family, ctx.contextTokens);
       const fitted = ctx.family === 'cloud' ? messages : fitHistory(messages, (ctx.contextTokens || fam.contextTokens) - maxTokens - 100);
       result = await scheduler.turn({ workerId: worker.id, taskId: task.id, jobId: job.id, messages: fitted, options: { schema, maxTokens, temperature: 0.2 }, budget: assembled.budget, signal });
       hint = '';
+      // A brain without a grammar may answer with text that is no action at all.
+      if (!result?.json || typeof result.json !== 'object' || typeof result.json.tool !== 'string') {
+        const bad = Object.assign(new Error('the model answer is not a JSON action'), { code: 'invalid_json', text: String(result?.text || '') });
+        if (/^\s*\{/.test(bad.text)) bad.truncated = true;
+        throw bad;
+      }
     } catch (err) {
       if (signal?.aborted) throw err;
+      // The reply limit cut a file in the middle: save what was written and let the model continue it.
+      const cut = err?.text ? salvageWrite(err.text) : null;
+      const times = cut ? continued.get(cut.path) || 0 : 0;
+      if (cut && times < MAX_CONTINUE && tools.includes(cut.tool)) {
+        let content = cut.content;
+        if (!cut.complete) { const nl = content.lastIndexOf('\n'); if (nl > 0) content = content.slice(0, nl + 1); }
+        const saveTool = cut.tool === 'append_file' || times > 0 ? 'append_file' : 'write_file';
+        const blocked = saveTool === 'write_file' && toolbox.ws.exists(cut.path) && !known.has(cut.path.replace(/^\.\//, ''));
+        if (!blocked) {
+          const out = await toolbox.execute(saveTool, { path: cut.path, content }, {
+            jobId: job.id, taskId: task.id, workerId: worker.id, allowed: tools, preexisting: ctx.preexisting, approval: job.approval, signal, ...(origin ? { origin } : {})
+          });
+          if (out.ok) {
+            const rel = cut.path.replace(/^\.\//, '');
+            wrote.add(rel);
+            known.add(rel);
+            lastWriteTurn = n;
+            continued.set(cut.path, times + 1);
+            invalid = 0;
+            const lines = content.split('\n');
+            const lastLine = lines.filter((l) => l.trim()).pop() || '';
+            const action = { thought: 'the answer was cut off by the reply limit', tool: saveTool, args: { path: cut.path, content } };
+            steps.push({
+              action,
+              result: cut.complete
+                ? `Result: saved ${cut.path} (your answer ended early, but the file was complete).`
+                : `Result: your answer was cut off at the reply limit while writing ${cut.path}. The first ${lines.length - 1} lines are saved, ending with:\n${lastLine.slice(0, 200)}\nContinue ${cut.path} with append_file: send only the lines that come after that one, in parts of at most 120 lines. Do not write the start again.`
+            });
+            bus.emit('worker.status', { workerId: worker.id, status: 'tool', detail: `${saveTool} ${cut.path} (continued)`, taskId: task.id }, jobOpt);
+            continue;
+          }
+        }
+      }
       invalid++;
       bus.emit('worker.status', { workerId: worker.id, status: 'error', detail: String(err.message).slice(0, 200), taskId: task.id }, jobOpt);
-      if (invalid >= 3) return { status: 'failed', summary: `stopped: ${err.message}`, wrote: [...wrote] };
+      if (invalid >= 3) return { status: 'failed', summary: `the model failed 3 times in a row: ${plainModelError(err)}`, modelError: plainModelError(err), wrote: [...wrote] };
       // Tell the model what went wrong: most often the answer ran too long (a whole file, or a loop).
-      hint = 'Your last answer was cut off before the JSON ended. Keep the thought to one sentence and make a smaller change: one edit_file patch, or a short file.';
+      hint = err?.truncated
+        ? 'Your last answer was cut off before the JSON ended. Keep the thought to one sentence. Write a long file in parts: write_file with the first part, then append_file with the rest.'
+        : 'Your last answer was not one valid JSON action. Answer with exactly one JSON object: {"thought": "...", "tool": "<name>", "args": {...}}.';
       continue;
     }
     invalid = 0;
@@ -284,6 +413,15 @@ export async function runTask(ctx) {
         rejected++;
         const list = remaining.map((i) => `- ${i}`).join('\n');
         steps.push({ action, result: `Not done yet. These problems remain:\n${list}\nFix them (read the file, then write it again), then answer with done.` });
+        continue;
+      }
+      // A project with a build: done only after the build (or the tests) ran clean since the last change.
+      const build = dev && tools.includes('run') && wrote.size && task.kind !== 'qa' && buildAsked < 2 && lastGoodBuildTurn < lastWriteTurn ? buildScript(toolbox.ws) : null;
+      if (build) {
+        buildAsked++;
+        const cd = build.dir ? `cd ${build.dir.replace(/\/$/, '')} && ` : '';
+        const install = build.deps && !build.installed ? `${cd}npm install && npm run ${build.name}` : `${cd}npm run ${build.name}`;
+        steps.push({ action, result: `Not done yet: this project has a ${build.name} script and it has not run cleanly since your last change. Run it with run {"command": "${install}"}, read the output, fix every error in the files, and run it again until it passes. Then answer with done.` });
         continue;
       }
       const summary = String(action.args?.summary || 'done').slice(0, 300);
@@ -332,11 +470,13 @@ export async function runTask(ctx) {
     }
     bus.emit('worker.status', { workerId: worker.id, status: 'tool', detail: `${action.tool}${action.args?.path ? ' ' + action.args.path : ''}`, taskId: task.id }, jobOpt);
     const out = await toolbox.execute(action.tool, action.args, {
-      jobId: job.id, taskId: task.id, workerId: worker.id, allowed: worker.tools,
+      jobId: job.id, taskId: task.id, workerId: worker.id, allowed: tools,
       preexisting: ctx.preexisting, approval: job.approval, signal, ...(origin ? { origin } : {})
     });
-    if (out.ok && (action.tool === 'write_file' || action.tool === 'edit_file')) wrote.add(String(action.args.path).replace(/^\.\//, ''));
-    if (out.ok && target && ['read_file', 'write_file', 'edit_file'].includes(action.tool)) known.add(target);
+    if (out.ok && ['write_file', 'edit_file', 'append_file', 'delete_file'].includes(action.tool)) { lastWriteTurn = n; if (action.tool !== 'delete_file') wrote.add(String(action.args.path).replace(/^\.\//, '')); }
+    if (out.ok && target && ['read_file', 'write_file', 'edit_file', 'append_file'].includes(action.tool)) known.add(target);
+    // A clean run of the build or the tests (or a dev server that started) counts as verified.
+    if (out.ok && (action.tool === 'run' || action.tool === 'start_server') && /^(exit code 0|started in the background)/.test(String(out.result))) lastGoodBuildTurn = n;
     let observation = out.ok ? `Result: ${capResult(action.tool, out.result)}` : `Error: ${out.error}`;
     // After each change, the checks run on the changed file and the exact result goes back to the worker.
     if (out.ok && (action.tool === 'write_file' || action.tool === 'edit_file') && target) {
@@ -345,7 +485,7 @@ export async function runTask(ctx) {
       observation += own.length ? `\nChecks on ${target} found problems:\n- ${own.join('\n- ')}` : `\nChecks on ${target}: ok.`;
     }
     // Small models often keep polishing; remind them how to finish after every change.
-    if (out.ok && ['write_file', 'edit_file', 'delete_file', 'preview', 'check'].includes(action.tool)) observation += `\nIf your task is complete, answer with ${finish}.`;
+    if (out.ok && ['write_file', 'edit_file', 'append_file', 'delete_file', 'preview', 'check'].includes(action.tool)) observation += `\nIf your task is complete, answer with ${finish}.`;
     if (!out.ok && action.tool === 'edit_file') observation += '\nRead the file first, or write the whole file with write_file.';
     steps.push({ action, result: observation });
   }

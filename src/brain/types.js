@@ -55,6 +55,8 @@ export function withSchema(raw) {
       const errors = json === undefined ? ['the answer is not valid JSON'] : validate(options.schema, json);
       if (!errors.length) return { ...r, json };
       last = { r, errors };
+      // An answer cut off at the reply limit comes out cut again: no retry, the caller continues it instead.
+      if (json === undefined && options.maxTokens && r.completionTokens >= options.maxTokens) break;
       msgs = [
         ...messages,
         { role: 'assistant', content: r.text.slice(0, 2000) },
@@ -64,6 +66,8 @@ export function withSchema(raw) {
     const err = new Error(`the model did not produce valid JSON: ${last.errors.slice(0, 3).join('; ')}`);
     err.code = 'invalid_json';
     err.text = last.r.text;
+    // Started as a JSON object but never closed: cut off (the worker saves the file written so far).
+    if (/^\s*(```(json)?\s*)?\{/.test(String(last.r.text || '')) && extractJson(last.r.text) === undefined) err.truncated = true;
     throw err;
   };
 }

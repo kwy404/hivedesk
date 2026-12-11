@@ -15,6 +15,9 @@ import { looksLikeGitIntent, parseRules } from '../github/intent.js';
 import { validate, extractJson } from '../brain/schema.js';
 import { startDomain, jobCrew } from './domains/flow.js';
 import { tagLegacyChat } from './legacy.js';
+import { permissionMode, PERMISSION_MODES } from '../tools/approvals.js';
+import { devText } from './dev/text.js';
+import { plainModelError } from './worker.js';
 
 const MAX_FIX_ROUNDS = 3;
 /** The buttons under the line that says a brief is ready: use it, keep the original, open the Brief window to edit. */
@@ -188,7 +191,15 @@ export class Hive {
   // ---- settings ----
   setSettings(patch = {}) {
     const changed = {};
-    if (typeof patch.approvalMode === 'boolean') changed.approvalMode = patch.approvalMode;
+    if (typeof patch.approvalMode === 'boolean') {
+      changed.approvalMode = patch.approvalMode;
+      // The old switch (Approvals window, palette) moves the permission mode too, once one is set.
+      if (permissionMode(this.state.settings) !== 'legacy' && !PERMISSION_MODES.includes(patch.permissions)) changed.permissions = patch.approvalMode ? 'all' : 'auto';
+    }
+    if (PERMISSION_MODES.includes(patch.permissions)) {
+      changed.permissions = patch.permissions;
+      changed.approvalMode = patch.permissions !== 'auto';
+    }
     if (typeof patch.sound === 'boolean') changed.sound = patch.sound;
     if (Array.isArray(patch.crew)) changed.crew = patch.crew.filter((id) => typeof id === 'string').slice(0, 32);
     if (typeof patch.refine === 'boolean') changed.refine = patch.refine;
@@ -197,8 +208,22 @@ export class Hive {
       changed.workerBrains = Object.fromEntries(Object.entries(patch.workerBrains).filter(([k, v]) => typeof k === 'string' && typeof v === 'string').slice(0, 32));
     }
     if (Object.keys(changed).length) this.bus.emit('settings.changed', changed);
-    if (changed.approvalMode === false) this.approvals.approveAll('auto');
+    if (changed.approvalMode === false || changed.permissions === 'auto') this.approvals.approveAll('auto');
     return this.state.settings;
+  }
+
+  /**
+   * Full autonomy or ask before commands: the crew makes sensible assumptions and goes on, the brief and
+   * the question card never wait for the user. "Ask for everything" and the 1.1 setup still wait.
+   */
+  autonomous() {
+    const mode = permissionMode(this.state.settings);
+    return mode === 'auto' || mode === 'commands';
+  }
+
+  /** The crew has the developer terminal (a permission mode is set): dev rules, stack defaults, honest checks. */
+  devMode(jobId) {
+    return this.toolbox.devTerminal ? this.toolbox.devTerminal({ jobId }) : false;
   }
 
   // ---- chat from the user ----
@@ -555,8 +580,11 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
     const crew = jobCrew(this.state, dom.specialist);
     const crewById = this.crewById();
     // 1. The prompt refiner: Mel turns the request into a brief, the user approves, edits or keeps the original.
+    run.domain = dom.domain;
     if (job.refine) {
-      if (!run.preDecision) this._jobSay(job, 'mel', 'crew.say.onItBrief', { request: job.request }, undefined, run.replyTo);
+      if (run.preDecision) { /* revived: the user decided already */ }
+      else if (this.autonomous()) this._devSay(job, 'mel', 'dev.say.onIt', { request: shortRequest(job.request) }, `On it: "${shortRequest(job.request)}". I will write a short brief, make sensible assumptions and start building right away.`, run.replyTo);
+      else this._jobSay(job, 'mel', 'crew.say.onItBrief', { request: job.request }, undefined, run.replyTo);
       await this._refine(job, run);
       if (signal.aborted) return;
     } else {
@@ -591,13 +619,19 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
     const files = this.toolbox.ws.list().map((f) => f.path);
     const lead = job.lead ? crewById.get(job.lead) : null;
     const leadNote = lead ? [`The user asked ${lead.name} (${lead.role}) directly: ${lead.name} leads this job, so give the main work to ${lead.id}.`] : [];
-    const plan = await makePlan({ scheduler: this.scheduler, request: work, crew, playbook, files, merge: modelFamily(this.state.brain) !== 'cloud', notes: [...dom.notes, ...leadNote, ...run.memories.map((m) => `memory: ${m}`), ...this.memory.crew(4)], jobId, signal, domain: dom.domain });
+    const dev = this.devMode(jobId);
+    const plan = await makePlan({ scheduler: this.scheduler, request: work, crew, playbook, files, merge: modelFamily(this.state.brain) !== 'cloud', notes: [...dom.notes, ...leadNote, ...run.memories.map((m) => `memory: ${m}`), ...this.memory.crew(4)], jobId, signal, domain: dom.domain, dev });
     if (signal.aborted) return;
     // The plan came from a remote brain: every write and run of this job now needs the host (SEC-3).
     if (plan.remote && !this.toolbox.originOf?.({ jobId })) {
       this.toolbox.markOrigin?.(jobId, { kind: 'remote', brainId: plan.remote.brainId, label: plan.remote.label, ...(plan.remote.peerId ? { peerId: plan.remote.peerId } : {}) });
     }
-    if (plan.error) this._jobSay(job, 'system', 'crew.say.plannerFallback', { error: plan.error, source: plan.source === 'playbook' ? 'playbook' : 'default' });
+    if (plan.error && dev) {
+      // Said in plain words: the model failed, and what the crew does instead (never a silent template).
+      const reason = plainModelError(plan.errorInfo || { message: plan.error });
+      this._devSay(job, 'mel', plan.source === 'playbook' ? 'dev.say.planFallbackPlaybook' : 'dev.say.planFallback', { reason, title: playbook?.title || '' },
+        plan.source === 'playbook' ? `The model could not make a plan (${reason}). I reuse the plan of the saved playbook "${playbook?.title || ''}".` : `The model could not make a plan (${reason}). Dev builds your request in one task and QA checks it.`);
+    } else if (plan.error) this._jobSay(job, 'system', 'crew.say.plannerFallback', { error: plan.error, source: plan.source === 'playbook' ? 'playbook' : 'default' });
     // The lead (or the domain specialist) takes the first build task when the plan left them out (QA keeps checking).
     const owner = lead || (dom.specialist ? crew.find((w) => w.id === dom.specialist) : null);
     if (owner && crew.some((w) => w.id === owner.id) && !plan.tasks.some((t) => t.assignee === owner.id)) {
@@ -615,9 +649,12 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
     const lines = tasks.map((t, i) => `${i + 1}. ${crewById.get(t.assignee)?.name || t.assignee}: ${t.title}`);
     const planSummary = plan.source === 'fallback' ? say(job.lang, 'crew.say.planDefault') : plan.source === 'playbook' ? say(job.lang, 'crew.say.planPlaybook', { title: playbook?.title || '' }) : plan.summary;
     this._jobSay(job, 'mel', 'crew.say.plan', { summary: planSummary ? `${planSummary}\n` : '', lines: lines.join('\n') });
+    // The skeleton as it was seeded: at the end the job says plainly when nobody built on it.
+    const seeded = new Map();
+    for (const f of dom.seeded || []) { try { seeded.set(f, this.toolbox.ws.read(f)); } catch { /* gone */ } }
     await this._drive(job, run, {
       graph, tasks, preexisting: new Set(files.filter((f) => !dom.seeded.includes(f))), fixRounds: 0, nextIdx: tasks.length + 1,
-      qaPassed: !crew.some((w) => w.id === 'qa'), openIssues: [], playbook, score
+      qaPassed: !crew.some((w) => w.id === 'qa'), openIssues: [], playbook, score, seeded, dev
     });
   }
 
@@ -699,7 +736,7 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
       controls.set(task.id, control);
       const p = runWithOrigin(crewOrigin(worker.id), () => runTask({
         job, task, worker, graph, crewById, scheduler: this.scheduler, toolbox: this.toolbox, memory: this.memory, bus: this.bus,
-        signal: anySignal([signal, control.ctrl.signal]), maxTurns: this.maxTurns, extra, userNotes, preexisting: st.preexisting, budget: run.budget,
+        signal: anySignal([signal, control.ctrl.signal]), maxTurns: this.maxTurns, extra, userNotes, preexisting: st.preexisting, budget: run.budget, domain: run.domain,
         family: modelFamily(this.state.brain), contextTokens: this.state.brain?.ctx || undefined,
         recent: () => this._recentFiles(jobId), memories: [...(run.memories || []), ...((this.extraMemories && this.extraMemories(worker.id, task)) || [])],
         verify: task.kind === 'qa' ? undefined : (wrote) => {
@@ -773,7 +810,11 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
         graph.setStatus(task.id, res.status);
         this.bus.emit('task.status', { taskId: task.id, status: res.status, note: res.summary }, ev);
         if (res.status === 'done') this._jobSay(job, worker.id, 'crew.say.taskDone', { summary: res.summary }, task.id);
-        else this._jobSay(job, worker.id, 'crew.say.taskFailed', { title: task.title, summary: res.summary }, task.id);
+        else if (res.modelError) {
+          st.modelErrors = [...(st.modelErrors || []), res.modelError];
+          this._devSay(job, worker.id, 'dev.say.taskModelFailed', { title: task.title, reason: res.modelError },
+            `I could not finish "${task.title}": the model failed, ${res.modelError}. Nothing was made up in its place.`, undefined, task.id);
+        } else this._jobSay(job, worker.id, 'crew.say.taskFailed', { title: task.title, summary: res.summary }, task.id);
       }
       // Hand offs (PLAN.md section 10): a finished task makes the work of another worker ready. An event, not a guess.
       if (graph.get(task.id)?.status === 'done') {
@@ -792,9 +833,20 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
     const outFiles = this.toolbox.ws.list().map((f) => f.path);
     const buildTasks = all.filter((t) => t.kind !== 'qa' && t.status !== 'skipped');
     if (buildTasks.length && buildTasks.every((t) => t.status === 'failed' || t.status === 'blocked')) {
-      this.bus.emit('job.failed', { error: `${failed.length} tasks failed` }, ev);
+      const reason = st.modelErrors?.length ? st.modelErrors[st.modelErrors.length - 1] : null;
+      this.bus.emit('job.failed', { error: reason ? `the model failed: ${reason}` : `${failed.length} tasks failed` }, ev);
       if (st.quiet) return;
-      this._jobSay(job, 'mel', 'crew.say.jobFailed');
+      if (st.dev) this._sayFailure(job, st, reason);
+      else this._jobSay(job, 'mel', 'crew.say.jobFailed');
+      await this._report(job, run);
+      return;
+    }
+    // Never a template in place of the request: a job whose crew changed nothing (or only left the
+    // offline skeleton as it was seeded) is reported as failed, in plain words.
+    if (st.dev && !st.quiet && buildTasks.length && !this._crewBuilt(jobId, st)) {
+      const reason = st.modelErrors?.length ? st.modelErrors[st.modelErrors.length - 1] : null;
+      this.bus.emit('job.failed', { error: st.seeded?.size ? 'only the starting template is in the folder: the crew did not build the request' : 'the crew did not write any file' }, ev);
+      this._sayFailure(job, st, reason);
       await this._report(job, run);
       return;
     }
@@ -818,6 +870,43 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
       this.bus.emit('playbook.saved', { playbook: playbookSaved }, ev);
     }
     await this._report(job, run);
+  }
+
+  /** A developer mode line in the job's language (src/crew/dev/text.js), with its key for a later language switch. */
+  _devSay(job, from, key, params, english, replyTo, taskId) {
+    const lang = job?.lang || 'en';
+    const extra = { i18n: { key, params } };
+    if (replyTo) extra.replyTo = replyTo;
+    return this.chat(from, devText(lang, key, params, english), taskId, 'general', job?.id, extra);
+  }
+
+  /** The failure in plain words: what went wrong, that nothing was faked, and what to try. */
+  _sayFailure(job, st, reason) {
+    const template = !!st.seeded?.size;
+    if (reason) {
+      this._devSay(job, 'mel', template ? 'dev.say.failedModelTemplate' : 'dev.say.failedModel', { reason },
+        template ? `This job did not work: the model failed (${reason}). The files in the folder are only the starting template, not what you asked for. Try again, write the request in fewer words, or pick a bigger model in Settings.`
+          : `This job did not work: the model failed (${reason}). Nothing was made up in place of your request. Try again, write the request in fewer words, or pick a bigger model in Settings.`);
+    } else {
+      this._devSay(job, 'mel', template ? 'dev.say.failedTemplate' : 'dev.say.failedNothing', {},
+        template ? 'This job did not work: the crew did not change the starting template, so the files in the folder are not what you asked for. Try again or pick a bigger model in Settings.'
+          : 'This job did not work: the crew finished without writing any file. Try again or pick a bigger model in Settings.');
+    }
+  }
+
+  /** Did the crew build anything in this job: a new file, or a seeded skeleton file that changed? */
+  _crewBuilt(jobId, st) {
+    const seeded = st.seeded || new Map();
+    for (const [f, text] of seeded) {
+      let now = null;
+      try { now = this.toolbox.ws.read(f); } catch { now = null; }
+      if (now !== text) return true;
+    }
+    for (const e of this.bus.events) {
+      if (e.jobId !== jobId || e.type !== 'file.changed') continue;
+      if (!seeded.has(e.data?.path)) return true;
+    }
+    return false;
   }
 
   // ---- prompt refiner ----
@@ -873,6 +962,12 @@ ${job.decisions}` : job.request, this.toolbox.ws.list().map((f) => f.path)),
     this.bus.emit('brief.proposed', { original: job.request, brief, vague: isVague(job.request) }, ev);
     // Mel waits for the user now, she is not thinking: the status says so.
     if (!this.scheduler.waiting.some((i) => i.workerId === 'mel')) this.bus.emit('worker.status', { workerId: 'mel', status: 'idle' });
+    // Full autonomy: no waiting. The assumptions are said in one line and the job goes on with the brief.
+    if (this.autonomous()) {
+      const assumed = brief.questions.filter((q) => q.answer).map((q) => `${q.question.replace(/\?\s*$/, '')}: ${q.answer}`).join('; ');
+      if (assumed) this._devSay(job, 'mel', 'dev.say.assumed', { assumptions: assumed.slice(0, 600) }, `Brief ready. I went on with these assumptions (tell me in the chat to change any): ${assumed.slice(0, 600)}.`);
+      return { brief, decision: { use: 'refined', by: 'auto' } };
+    }
     // The line carries the buttons, so the brief never waits unseen: use it, keep the request, open it to edit.
     this.say('mel', 'crew.say.briefReady', {}, { lang: job.lang || 'en', jobId, replyTo: `brief:${jobId}`, choices: BRIEF_CHOICES });
     const decision = await new Promise((resolve, reject) => {
