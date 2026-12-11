@@ -32,7 +32,7 @@ import { createCatalog } from './store.js';
 import { installOptions } from './install.js';
 import { createBuiltin } from './builtin.js';
 import { createConfirmHub } from './confirm.js';
-import { createMcpToolset } from './chat-tools.js';
+import { createMcpToolset, createLiveMcpToolset } from './chat-tools.js';
 
 /**
  * The engine side without the server (unit tested with fakes).
@@ -44,7 +44,8 @@ export function createMcp(o) {
   const settingsFile = path.join(o.home, 'mcp', 'builtin.json');
   let builtinSettings = readJson(settingsFile) || { folder: null, webSearch: false };
   const builtin = o.builtin === false ? null : o.builtin || createBuiltin({ settings: () => builtinSettings, platform: o.platform, fetch: o.fetch, spawn: o.spawn });
-  const manager = createMcpManager({ home: o.home, spawn: o.spawn, fetch: o.fetch, platform: o.platform, builtin, onChange: (s) => live('mcp.server', s || {}) });
+  let chatTools = null;
+  const manager = createMcpManager({ home: o.home, spawn: o.spawn, fetch: o.fetch, platform: o.platform, builtin, onChange: (s) => { live('mcp.server', s || {}); chatTools?.stale(); } });
   const catalog = createCatalog({ home: o.home, fetch: o.fetch, baseUrl: o.registryUrl, maxPages: o.maxPages });
   const hub = createConfirmHub({ live, frame: 'mcp.confirm', prefix: 'm', timeoutMs: o.confirmTimeoutMs });
 
@@ -84,6 +85,7 @@ export function createMcp(o) {
       if (d.webSearch !== undefined) next.webSearch = d.webSearch === true;
       builtinSettings = next;
       writeJson(settingsFile, builtinSettings);
+      chatTools?.stale();
       live('mcp.server', { id: 'hivedesk', builtin: builtinView() });
       return { builtin: builtinView() };
     },
@@ -94,6 +96,11 @@ export function createMcp(o) {
     pending: () => ({ questions: hub.list() }),
     /** The chat toolset (src/assist shape) over the enabled tools. */
     toolset: (x = {}) => createMcpToolset({ mcp: manager, confirm: x.confirm || ((req) => confirm(req, { signal: x.signal })) }),
+    /** One shared chat toolset that keeps its tool list current by itself (for createAssistant({ toolset })). */
+    chatToolset() {
+      chatTools = chatTools || createLiveMcpToolset({ mcp: manager, confirm: (req) => confirm(req) });
+      return chatTools;
+    },
 
     storeStatus: () => catalog.status(),
     storeList(d = {}) {

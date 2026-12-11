@@ -57,6 +57,40 @@ export function createMcpToolset(o) {
   };
 }
 
+/**
+ * The MCP toolset for code that cannot call prepare() before each turn (list() is synchronous in src/assist):
+ * the tool list is read at once, again when a server changes (refresh()), and in the background when it is older
+ * than maxAgeMs. A tool asked for before the list caught up is looked up once more before it fails.
+ * @param {{ mcp: { listEnabledTools: Function, callTool: Function }, confirm?: (req: object) => Promise<boolean>, maxTools?: number, maxAgeMs?: number, now?: () => number }} o
+ */
+export function createLiveMcpToolset(o) {
+  const inner = createMcpToolset(o);
+  const now = o.now || Date.now;
+  let at = 0;
+  let busy = null;
+  const refresh = () => {
+    if (busy) return busy;
+    busy = inner.prepare().catch(() => 0).finally(() => { at = now(); busy = null; });
+    return busy;
+  };
+  const ready = refresh();
+  return {
+    ready,
+    refresh,
+    /** A server changed: the next list() reads the tools again. */
+    stale() { at = -Infinity; },
+    list(plan) {
+      if (!busy && now() - at > (o.maxAgeMs ?? 60_000)) refresh();
+      return inner.list(plan);
+    },
+    has: (name) => inner.has(name),
+    async run(call, ctx = {}) {
+      if (!inner.has(call?.tool)) await refresh();
+      return inner.run(call, ctx);
+    }
+  };
+}
+
 /** One toolset from several: the first that knows a tool name runs it. */
 export function combineToolsets(...sets) {
   const list = sets.filter(Boolean);

@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import mcpPlugin from '../../src/mcp/index.js';
 import { createConfirmHub } from '../../src/mcp/confirm.js';
-import { createMcpToolset, combineToolsets, paramsOf } from '../../src/mcp/chat-tools.js';
+import { createMcpToolset, createLiveMcpToolset, combineToolsets, paramsOf } from '../../src/mcp/chat-tools.js';
 import { fakeSpawn, fakeRegistry, regItem } from './fakes.js';
 
 let home;
@@ -116,5 +116,35 @@ describe('chat toolset', () => {
     expect(await both.run({ tool: 'calculator' })).toEqual({ text: '4' });
     expect((await both.run({ tool: 'n__list', args: { q: 'y' } })).text).toBe('listed y');
     expect((await both.run({ tool: 'zzz' })).error).toBe(true);
+  });
+});
+
+describe('live chat toolset', () => {
+  it('reads the tools at once, again when stale, and looks up a new tool before it fails', async () => {
+    let clock = 0;
+    let tools = [{ id: 'a__read', serverName: 'A', name: 'read', description: 'reads', mode: 'free', inputSchema: {} }];
+    let reads = 0;
+    const mcp = { listEnabledTools: async () => { reads++; return tools; }, callTool: async (id) => ({ ok: true, text: `ran ${id}` }) };
+    const ts = createLiveMcpToolset({ mcp, now: () => clock, maxAgeMs: 1000 });
+    await ts.ready;
+    expect(ts.list().map((t) => t.name)).toEqual(['a__read']);
+    expect(reads).toBe(1);
+    tools = [...tools, { id: 'b__send', serverName: 'B', name: 'send', mode: 'ask', inputSchema: {} }];
+    // A tool the list does not know yet: read again once, then run it.
+    expect((await ts.run({ tool: 'b__send', args: {} })).text).toBe('ran b__send');
+    expect(reads).toBe(2);
+    ts.stale();
+    ts.list();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(reads).toBe(3);
+    clock = 500;
+    ts.list();
+    expect(reads).toBe(3);
+  });
+  it('the plug-in shares one live toolset with the built in tools', async () => {
+    const a = plugin.chatToolset();
+    expect(plugin.chatToolset()).toBe(a);
+    await a.ready;
+    expect(a.list().length).toBeGreaterThan(0);
   });
 });
