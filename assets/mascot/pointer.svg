@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="pointing tip">
+  <!-- The pointing indicator of the hivedesk assistant: a slim accent tip with a soft halo at the target.
+       Original art for hivedesk. The tip points to the lower right (toward the target); the app rotates it. -->
+  <defs>
+    <radialGradient id="hd-tip-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F2A93B" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#F2A93B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="40" cy="40" r="8" fill="url(#hd-tip-halo)">
+    <animate attributeName="r" values="5;8;5" dur="1.6s" repeatCount="indefinite"/>
+  </circle>
+  <path d="M6 14 L38 38 L14 6 Z" fill="#F2A93B" stroke="#FFFFFF" stroke-opacity=".5" stroke-width="1" stroke-linejoin="round"/>
+  <circle cx="40" cy="40" r="2.6" fill="#F2A93B"/>
+</svg>

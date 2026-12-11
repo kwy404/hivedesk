@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="hivedesk assistant">
+  <!-- The hivedesk live assistant: a dark glass orb with an accent ring and a calm core.
+       Original art for hivedesk. Idle state animated with SMIL (a slow breath of the glow and the ring);
+       the app animates the other states (listening, thinking, pointing, talking) with ui/live/live.css. -->
+  <defs>
+    <radialGradient id="hd-orb-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#F2A93B" stop-opacity=".38"/>
+      <stop offset=".55" stop-color="#F2A93B" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#F2A93B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hd-orb-body" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3A3F48"/>
+      <stop offset="1" stop-color="#101216"/>
+    </linearGradient>
+    <radialGradient id="hd-orb-sheen" cx="35%" cy="28%" r="45%">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="50" fill="url(#hd-orb-glow)">
+    <animate attributeName="r" values="47;51;47" dur="4.8s" repeatCount="indefinite" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1"/>
+  </circle>
+  <circle cx="60" cy="60" r="30" fill="url(#hd-orb-body)" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="1.2"/>
+  <circle cx="60" cy="60" r="30" fill="url(#hd-orb-sheen)"/>
+  <circle cx="60" cy="60" r="20" fill="none" stroke="#FFFFFF" stroke-opacity=".16" stroke-width="2"/>
+  <circle cx="60" cy="60" r="20" fill="none" stroke="#F2A93B" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="104.7 125.7" transform="rotate(-90 60 60)">
+    <animate attributeName="stroke-dasharray" values="104.7 125.7;96 125.7;104.7 125.7" dur="4.8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="60" cy="60" r="5.4" fill="#F2A93B"/>
+</svg>
