@@ -1,0 +1,32 @@
+{
+  "name": "hivedesk-android",
+  "version": "1.1.0",
+  "private": true,
+  "description": "HiveDesk for Android: the chat app (Capacitor shell). The version that ships is the one in the repository package.json.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "assemble": "node scripts/assemble.mjs",
+    "native": "node scripts/prepare-native.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/keep-awake": "8.0.1",
+    "@capacitor-community/speech-recognition": "8.0.0",
+    "@capacitor-community/text-to-speech": "8.0.2",
+    "@capacitor-mlkit/barcode-scanning": "8.2.2",
+    "@capacitor/android": "8.7.1",
+    "@capacitor/app": "8.1.2",
+    "@capacitor/camera": "8.2.8",
+    "@capacitor/core": "8.7.1",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/haptics": "8.0.2",
+    "@capacitor/keyboard": "8.0.6",
+    "@capacitor/preferences": "8.0.1",
+    "@capacitor/share": "8.0.3",
+    "@capacitor/splash-screen": "8.0.2",
+    "@capacitor/status-bar": "8.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}

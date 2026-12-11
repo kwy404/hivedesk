@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The HiveDesk mark (desktop/icons/icon.svg) as an adaptive icon foreground, inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group android:pivotX="512" android:pivotY="512" android:scaleX="0.68" android:scaleY="0.68">
+        <path android:pathData="M872,653 Q872,720 814,754 L570,894 Q512,928 454,894 L210,754 Q152,720 152,653 L152,371 Q152,304 210,270 L454,130 Q512,96 570,130 L814,270 Q872,304 872,371 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="152" android:startY="96" android:endX="872" android:endY="928">
+                    <item android:offset="0" android:color="#FFFFD072" />
+                    <item android:offset="1" android:color="#FFF09A1E" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <group>
+            <clip-path android:pathData="M872,653 Q872,720 814,754 L570,894 Q512,928 454,894 L210,754 Q152,720 152,653 L152,371 Q152,304 210,270 L454,130 Q512,96 570,130 L814,270 Q872,304 872,371 Z" />
+            <path android:fillColor="#E61B1714" android:pathData="M0,400 L1024,400 L1024,520 L0,520 Z" />
+            <path android:fillColor="#E61B1714" android:pathData="M0,640 L1024,640 L1024,760 L0,760 Z" />
+            <path android:fillColor="#2EFFFFFF" android:pathData="M0,0 L608,0 L0,672 Z" />
+        </group>
+        <path android:pathData="M872,653 Q872,720 814,754 L570,894 Q512,928 454,894 L210,754 Q152,720 152,653 L152,371 Q152,304 210,270 L454,130 Q512,96 570,130 L814,270 Q872,304 872,371 Z" android:strokeColor="#73FFE3A3" android:strokeWidth="10" android:fillColor="#00000000" />
+    </group>
+</vector>
