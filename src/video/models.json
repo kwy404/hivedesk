@@ -1,0 +1,21 @@
+{
+ "updated": "2026-12-11",
+ "note": "Wan2.1 text to video 1.3B for stable-diffusion.cpp (-M vid_gen). Sizes and SHA-256 from the Hugging Face API (tree/main: size and lfs.oid), checked against the x-linked-size and x-linked-etag headers of each resolve URL.",
+ "models": [
+  {
+   "id": "wan21-t2v-1.3b",
+   "name": "Wan2.1 text to video 1.3B",
+   "family": "wan",
+   "minVramBytes": 8000000000,
+   "minRamBytes": 16000000000,
+   "license": { "id": "apache-2.0", "name": "Apache 2.0", "url": "https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B", "commercial": true },
+   "defaults": { "steps": 20, "cfg": 6, "sampler": "euler", "flowShift": 3, "fps": 16, "width": 832, "height": 480, "negative": "static, blurry, low quality, jpeg artifacts, distorted, extra fingers, text, subtitles, watermark" },
+   "cost": { "stepSeconds": 3, "loadSeconds": 30, "baseFrames": 33 },
+   "files": [
+    { "role": "diffusion", "file": "wan2.1_t2v_1.3b-q8_0.gguf", "repo": "calcuis/wan-1.3b-gguf", "url": "https://huggingface.co/calcuis/wan-1.3b-gguf/resolve/main/wan2.1_t2v_1.3b-q8_0.gguf", "bytes": 1587083488, "sha256": "e6db35de304f0b5b4b4689d41b95fa853fff747581bea75adac25939a73dbead", "license": "apache-2.0" },
+    { "role": "vae", "file": "wan_2.1_vae.safetensors", "repo": "Comfy-Org/Wan_2.1_ComfyUI_repackaged", "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/main/split_files/vae/wan_2.1_vae.safetensors", "bytes": 253815318, "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b", "license": "apache-2.0" },
+    { "role": "t5xxl", "file": "umt5-xxl-encoder-Q4_K_M.gguf", "repo": "city96/umt5-xxl-encoder-gguf", "url": "https://huggingface.co/city96/umt5-xxl-encoder-gguf/resolve/main/umt5-xxl-encoder-Q4_K_M.gguf", "bytes": 3655145312, "sha256": "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40", "license": "apache-2.0" }
+   ]
+  }
+ ]
+}
