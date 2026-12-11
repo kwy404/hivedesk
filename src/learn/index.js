@@ -12,14 +12,15 @@ import { createKb, extractFile } from './kb.js';
 import { createAdapters, loraPlan, buildDataset } from './lora.js';
 import { createAssistant } from '../assist/assistant.js';
 
-export const LEARN_DEFAULTS = Object.freeze({ memory: true, learnStyle: true, learnFeedback: true, kbSearch: true, brief: true, web: 'auto', searxUrl: '' });
+// humanize: the human writing style pass (no em or en dashes, no filler openers); emoji: allow emoji in answers.
+export const LEARN_DEFAULTS = Object.freeze({ memory: true, learnStyle: true, learnFeedback: true, kbSearch: true, brief: true, web: 'auto', searxUrl: '', humanize: true, emoji: false });
 const MAX_UPLOAD = 60 * 1024 * 1024;
 const fail = (code, message) => Object.assign(new Error(message), { code });
 
 /** Checks and cleans a settings patch. */
 export function cleanSettings(patch = {}, base = LEARN_DEFAULTS) {
   const out = { ...LEARN_DEFAULTS, ...base };
-  for (const k of ['memory', 'learnStyle', 'learnFeedback', 'kbSearch', 'brief']) if (typeof patch[k] === 'boolean') out[k] = patch[k];
+  for (const k of ['memory', 'learnStyle', 'learnFeedback', 'kbSearch', 'brief', 'humanize', 'emoji']) if (typeof patch[k] === 'boolean') out[k] = patch[k];
   if (patch.web !== undefined) {
     if (!['on', 'off', 'auto'].includes(patch.web)) throw fail('bad_request', 'web must be on, off or auto.');
     out.web = patch.web;

@@ -71,6 +71,28 @@ describe('assistant', () => {
   });
 });
 
+describe('writing style in answers', () => {
+  it('cleans the stream and the final text, adds the rule, and follows the emoji and style settings', async () => {
+    const learn = createLearn({ dir: null });
+    learn.setSettings({ brief: false });
+    let shown = '';
+    const turn = scripted(['Claro! A mitocondria \u2014 a usina da celula \u2014 produz energia 🎉.']);
+    const r = await learn.assistant.answer({ turn, messages: [{ role: 'system', content: 'S' }, { role: 'user', content: 'o que a mitocondria faz' }], onToken: (t) => { shown += t; } });
+    expect(r.text).toBe('A mitocondria, a usina da celula, produz energia.');
+    expect(shown).toBe(r.text);
+    expect(turn.seen[0][0].content).toMatch(/Never use the em dash/);
+    learn.setSettings({ emoji: true });
+    const r2 = await learn.assistant.answer({ turn: scripted(['Pronto 🎉']), messages: [{ role: 'user', content: 'ok' }] });
+    expect(r2.text).toBe('Pronto 🎉');
+    learn.setSettings({ humanize: false });
+    const raw = 'Claro! A \u2014 B';
+    const t3 = scripted([raw]);
+    const r3 = await learn.assistant.answer({ turn: t3, messages: [{ role: 'user', content: 'x' }] });
+    expect(r3.text).toBe(raw);
+    expect(t3.seen[0][0]?.content || '').not.toMatch(/em dash/);
+  });
+});
+
 describe('runAssisted with sources found up front', () => {
   it('numbers them first and puts them in the system prompt', async () => {
     const turn = scripted(['Resposta [1].']);

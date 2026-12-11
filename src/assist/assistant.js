@@ -3,12 +3,14 @@
 //   2. a sloppy or short request is expanded into a brief (or one short question when truly ambiguous);
 //   3. the system prompt gets what the assistant learned: memories, style, similar past feedback, the brief;
 //   4. the person's knowledge base is searched up front (numbered sources) and is a tool too;
-//   5. the tool loop (calculator, JS, documents, web) and the self-check pass run as the effort plan says.
+//   5. the tool loop (calculator, JS, documents, web) and the self-check pass run as the effort plan says;
+//   6. the human writing style: a rule in the system prompt and the clean-up pass on the stream and the final text.
 // The chat engine (src/chat/index.js) calls answer() for each turn when the learn plug-in is loaded.
 import { runAssisted } from './run.js';
 import { createToolset } from './tools.js';
 import { detectMemory, styleSignals } from '../learn/profile.js';
 import { expandRequest, briefToPrompt } from '../learn/brief.js';
+import { styleRule, humanizeStream, humanizeText } from '../style/humanize.js';
 
 /**
  * @param {{
@@ -20,7 +22,7 @@ import { expandRequest, briefToPrompt } from '../learn/brief.js';
  * }} o
  */
 export function createAssistant(o) {
-  const settings = () => ({ memory: true, learnStyle: true, learnFeedback: true, kbSearch: true, brief: true, web: 'auto', ...(o.settings?.() || {}) });
+  const settings = () => ({ memory: true, learnStyle: true, learnFeedback: true, kbSearch: true, brief: true, web: 'auto', humanize: true, emoji: false, ...(o.settings?.() || {}) });
   const kbFor = () => (settings().kbSearch !== false ? o.kb : null);
   const toolset = o.toolset || createToolset({ settings, kb: { search: (q, so) => kbFor()?.search(q, so) || [], get size() { return kbFor()?.size || 0; } }, fetch: o.fetch, runJs: o.runJs });
 
@@ -43,6 +45,13 @@ export function createAssistant(o) {
     const lastIdx = msgs.map((m) => m.role).lastIndexOf('user');
     const userText = lastIdx >= 0 ? String(msgs[lastIdx].content || '') : '';
     const learned = { memory: null, style: [] };
+    // 6. The writing style pass wraps the stream (the person sees clean text as it comes).
+    const human = s.humanize !== false;
+    const hopts = { emoji: s.emoji === true };
+    const stream = human ? humanizeStream(a.onToken, hopts) : null;
+    const onToken = stream ? (t) => stream.push(t) : a.onToken;
+    const onReset = () => { stream?.reset(); a.onReset?.(); };
+    const finish = (t) => { stream?.end(); return human ? humanizeText(t, hopts) : t; };
 
     // 1. Memory and style.
     const mem = s.memory !== false ? detectMemory(userText) : null;
@@ -62,8 +71,8 @@ export function createAssistant(o) {
       fixes = ex.fixes;
       if (ex.question) {
         emit({ type: 'brief', phase: 'question', question: ex.question, brief: ex.brief });
-        a.onToken?.(ex.question);
-        return { text: ex.question, clarify: true, brief: ex.brief, fixes, sources: [], toolCalls: [], check: { rounds: 0, revised: false, problems: [] }, learned };
+        onToken?.(ex.question);
+        return { text: finish(ex.question), clarify: true, brief: ex.brief, fixes, sources: [], toolCalls: [], check: { rounds: 0, revised: false, problems: [] }, learned };
       }
       brief = ex.brief;
       emit({ type: 'brief', phase: 'done', brief, fixes });
@@ -72,7 +81,7 @@ export function createAssistant(o) {
 
     // 3. The system prompt additions.
     const fb = s.learnFeedback !== false ? o.feedback.guidance(userText) : { text: '', ids: [] };
-    const extra = [profileText, fb.text, briefToPrompt(brief)].filter(Boolean).join('\n\n');
+    const extra = [profileText, fb.text, briefToPrompt(brief), human ? styleRule(hopts) : ''].filter(Boolean).join('\n\n');
     if (extra) {
       if (msgs[0]?.role === 'system') msgs[0].content = `${msgs[0].content}\n\n${extra}`;
       else msgs.unshift({ role: 'system', content: extra });
@@ -93,10 +102,10 @@ export function createAssistant(o) {
     };
     const r = await runAssisted({
       turn: a.turn, messages: msgs, plan: runPlan, toolset, sources,
-      onToken: a.onToken, onReset: a.onReset, onEvent: emit, signal: a.signal,
+      onToken, onReset, onEvent: emit, signal: a.signal,
       maxTokens: a.maxTokens ?? plan.maxTokens, temperature: a.temperature ?? plan.temperature
     });
-    return { ...r, brief, fixes, learned, examples: fb.ids };
+    return { ...r, text: finish(r.text), brief, fixes, learned, examples: fb.ids };
   }
 
   return { answer, toolset };
