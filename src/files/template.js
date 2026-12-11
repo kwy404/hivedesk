@@ -12,7 +12,7 @@
 // date, fields }. Markdown extras: "> [!NOTE] Title" (also TIP, WARNING, IMPORTANT, CAUTION) gives a
 // callout, a ```chart fence with JSON gives a chart, a ```stats fence gives key figures.
 // No node: imports, so the Android app renders the same templates.
-import { CM, layoutWithToc, layoutNotes } from './pdf.js';
+import { CM, layoutWithToc, layoutNotes, measureText } from './pdf.js';
 import { parseMarkdown, toDocument, plainText, parseInline } from './markdown.js';
 import { resolveTokens, designLayout, renderDesign, heading, label, labelWidth, box, circle, frame, mix, fillText, bodyStyle, tableStyle, upper } from './design.js';
 import { pageSvg } from './svg.js';
@@ -158,6 +158,7 @@ function background(T, from = 0) {
     if (T.background && T.background !== '#ffffff') box(L, 0, 0, L.pw, L.ph, { fill: T.background });
     if (T.accentBar === 'top') box(L, 0, L.ph - 0.25 * CM, L.pw, 0.25 * CM, { fill: T.colors.primary });
     if (T.accentBar === 'left') box(L, 0, 0, 0.3 * CM, L.ph, { fill: T.colors.primary });
+    if (T.accentBar === 'right') box(L, L.pw - 0.9 * CM, 0, 0.9 * CM, L.ph, { fill: T.colors.accent });
     if (T.accentBar === 'bottom') box(L, 0, 0, L.pw, 0.2 * CM, { fill: T.colors.accent });
   };
 }
@@ -165,6 +166,9 @@ function background(T, from = 0) {
 /** A paragraph of text centered or aligned inside an absolute frame (used on covers and certificates). */
 function textAt(L, T, text, { x, y, w, size, bold = false, italic = false, family, color, align = 'left', lineSpacing = 1.15, upper: up = false }) {
   if (!text) return y;
+  // Big type shrinks until its longest word fits the width (a word is never broken in the middle).
+  const longest = Math.max(...String(up ? upper(text) : text).split(/\s+/).map((wd) => measureText(wd, family || T.fonts.body, size, bold, italic)));
+  if (longest > w) size = Math.max(6, size * (w / longest) * 0.98);
   frame(L, { x, w, y }, () => {
     L.fresh = true;
     L.paragraph(parseInline(up ? upper(text) : text), { size, bold, italic, family: family || T.fonts.body, color: color ?? T.colors.text, align, lineSpacing, after: 0 });
@@ -311,7 +315,30 @@ export function splitResume(blocks) {
   return { side, main };
 }
 
+/** A one column resume (layout.sidebar 'none'): centered name and contact line, ruled section headings. */
+function renderResumeSingle(L, T, c, ctx) {
+  const C = T.colors;
+  const f = c.fields;
+  const name = c.title || f.name || '';
+  const x = L.m.left;
+  const w = L.contentWidth;
+  if (name) L.paragraph(parseInline(name), { size: T.sizes.display * 0.75, bold: true, family: T.fonts.heading, color: C.heading, align: 'center', lineSpacing: 1.0, after: T.unit * 1.5 });
+  if (c.subtitle || f.role) L.paragraph(parseInline(c.subtitle || f.role), { size: T.sizes.h4, family: T.fonts.body, color: C.accent, align: 'center', after: T.unit });
+  const contact = [f.email, f.phone, f.location, f.website, ...(f.links || [])].filter(Boolean).join('  |  ');
+  if (contact) L.paragraph([{ text: contact }], { size: T.sizes.small, family: T.fonts.body, color: C.muted, align: 'center', after: T.unit * 2 });
+  if (f.summary) L.paragraph(parseInline(f.summary), bodyStyle(T, {}, { indentFirst: 0, after: T.unit * 2 }));
+  L.rule(x, L.y, x + w, L.y, 0.8, C.primary);
+  L.y -= T.unit * 2;
+  const extra = [];
+  if (f.skills?.length) extra.push({ type: 'heading', level: 2, text: ctx.labels.skills }, { type: 'paragraph', text: f.skills.join(', ') });
+  if (f.languages?.length) extra.push({ type: 'heading', level: 2, text: ctx.labels.languages }, { type: 'paragraph', text: f.languages.join(', ') });
+  const blocks = [...c.blocks, ...extra].map((b) => (b.type === 'heading' ? { ...b, level: Math.max(2, b.level) } : b));
+  renderDesign(L, { ...T, headingStyle: T.headingStyle === 'plain' ? 'rule' : T.headingStyle, headingCase: 'upper' }, blocks, {});
+  return 0;
+}
+
 function renderResume(L, T, c, ctx) {
+  if (T.sidebar === 'none') return renderResumeSingle(L, T, c, ctx);
   const C = T.colors;
   const sideW = (T.sidebar?.width || 6.2) * CM;
   const sideLeft = T.sidebar?.side !== 'right';

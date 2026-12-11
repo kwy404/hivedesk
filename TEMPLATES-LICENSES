@@ -1,0 +1,83 @@
+TEMPLATES-LICENSES
+==================
+
+Sources and licenses of the document templates, color palettes and layouts bundled with hivedesk.
+Only material with a clear license that allows redistribution is included. Anything without a clear
+license was skipped (listed at the end). Each bundled template records its source in its "source" and
+"palette" fields (src/files/templates/index.js); the app shows them in the template gallery.
+
+Document templates (src/files/templates/index.js)
+-------------------------------------------------
+
+The templates are data for the hivedesk template engine (src/files/template.js): type scale, colors,
+margins, cover style, heading style, table style, header and footer. They were written for hivedesk.
+Where a layout follows an existing openly licensed template, the template says "Layout adapted from"
+in its description and the source is listed here. No source files (LaTeX, Typst, fonts, images) are
+copied; the adapted templates reproduce the page geometry and typographic choices with the PDF
+standard fonts (Helvetica, Times, Courier).
+
+  hivedesk
+    Templates: report-navy, report-graphite, report-minimal, report-emerald, report-gov, report-nord,
+    report-solarized, report-primer, thesis-classic, ebook-plum, resume-navy, resume-teal-light,
+    resume-rose, invoice-graphite, invoice-indigo, invoice-minimal, slides-navy, slides-jade,
+    slides-dracula, slides-orange, slides-defense, flyer-orange, flyer-teal, flyer-grape,
+    certificate-classic, certificate-indigo, letter-navy, letter-formal
+    License: MIT (this project)
+
+  Typst templates, https://github.com/typst/templates
+    Templates: ieee-conference (from charged-ieee), ams-article (from unequivocal-ams),
+    book-serif (from wonderous-book), newsletter-coral (from dashing-dept-news),
+    letter-appreciated (from appreciated-letter)
+    License: MIT-0 (MIT No Attribution), Typst GmbH
+
+  Jake's Resume, https://github.com/jakegut/resume
+    Templates: resume-jake
+    License: MIT, Copyright (c) 2020 Jake Gutierrez
+
+  sb2nov resume, https://github.com/sb2nov/resume
+    Templates: resume-sb2nov
+    License: MIT, Copyright (c) Sourabh Bajaj
+
+  Format rules (no text or files copied, only the published page rules)
+    abnt-tcc, abnt-artigo: ABNT NBR 14724 and NBR 6024 page rules (margins 3 and 2 cm, Times 12,
+    1.5 line spacing, cover and title page order, numbered sections), https://www.abnt.org.br
+    apa7-paper: APA 7 student paper format, https://apastyle.apa.org
+    mla9-paper: MLA 9 paper format, https://style.mla.org
+
+Color palettes (src/files/templates/palettes.js)
+------------------------------------------------
+
+  Tailwind CSS default color palette, https://github.com/tailwindlabs/tailwindcss, MIT
+    Palettes: slate, emerald, rose, stone, teal
+  Open Color, https://github.com/yeun/open-color, MIT
+    Palettes: indigo, grape, orange
+  Radix Colors, https://github.com/radix-ui/colors, MIT
+    Palettes: crimson, plum, jade, bronze
+  GOV.UK Frontend colour palette, https://github.com/alphagov/govuk-frontend, MIT
+    Palettes: govuk, govgreen
+  Primer Primitives, https://github.com/primer/primitives, MIT
+    Palettes: primer, primerviolet
+  Nord, https://github.com/nordtheme/nord, MIT
+    Palettes: nord
+  Solarized, https://github.com/altercation/solarized, MIT
+    Palettes: solarized
+  Catppuccin palette, https://github.com/catppuccin/palette, MIT
+    Palettes: latte
+  Dracula theme, https://github.com/dracula/dracula-theme, MIT
+    Palettes: dracula
+  hivedesk (this project), MIT
+    Palettes: navy, graphite, ink
+
+Researched and not bundled
+--------------------------
+
+  Awesome-CV (posquit0/Awesome-CV), LPPL 1.3c: a LaTeX class; its value is the LaTeX code and fonts,
+    which the PDF engine cannot use. Not bundled.
+  abnTeX2 (abntex/abntex2), LPPL 1.3c: a LaTeX class. The ABNT templates follow the published ABNT
+    rules instead. The LaTeX export of the study area writes source for abnTeX2, which the user
+    installs with their own LaTeX; nothing of it is bundled here.
+  invoice-boilerplate (mrzool/invoice-boilerplate), GPL 2.0: copyleft, not bundled.
+  awesome-design-md (VoltAgent/awesome-design-md), MIT: DESIGN.md descriptions of brand design
+    systems. Used as research on how design guides describe tokens (type scale, color roles, spacing);
+    brand looks are not copied.
+  Certificate and flyer collections found without a clear license were skipped.
