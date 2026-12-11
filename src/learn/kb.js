@@ -3,10 +3,12 @@
 // JSON file under the learn folder; nothing leaves the machine.
 import fs from 'node:fs';
 import path from 'node:path';
-import { chunkText, createIndex } from '../assist/bm25.js';
+import { chunkText, createIndex, terms } from '../assist/bm25.js';
 import { extractPdf } from '../extract/pdf.js';
 import { extractDocx } from '../extract/docx.js';
 import { decodeText, htmlToText, rtfToText, looksBinary } from '../extract/text.js';
+import { openZip } from '../extract/zip.js';
+import { decodeEntities } from '../extract/xml.js';
 
 export const KB_LIMITS = Object.freeze({ docs: 500, totalChars: 6_000_000, docChars: 1_500_000, nameChars: 200 });
 const fail = (code, message) => Object.assign(new Error(message), { code });
@@ -23,11 +25,66 @@ export async function extractFile(name, bytes) {
     return { text: r.text, pages: r.pages, ...(r.error ? { error: r.error } : {}) };
   }
   if (ext === '.docx') return { text: extractDocx(buf).text };
+  if (['.pptx', '.xlsx', '.odt', '.odp', '.ods'].includes(ext)) {
+    try { return officeText(ext, buf); } catch (err) { return { text: '', error: { code: err.code || 'corrupt', message: 'This file could not be opened.' } }; }
+  }
   if (looksBinary(buf)) return { text: '', error: { code: 'unsupported', message: 'This kind of file cannot be read as text.' } };
   const raw = decodeText(buf);
   if (ext === '.html' || ext === '.htm') return { text: htmlToText(raw).text };
   if (ext === '.rtf') return { text: rtfToText(raw) };
   return { text: raw };
+}
+
+const xmlText = (x) => decodeEntities(String(x).replace(/<[^>]+>/g, ''));
+const byNumber = (re) => (a, b) => Number(re.exec(a)?.[1] || 0) - Number(re.exec(b)?.[1] || 0);
+
+/**
+ * The text of PPTX (one "[page N]" per slide, with speaker notes), XLSX (one per sheet, cells separated by tabs)
+ * and OpenDocument text, slides and sheets (paragraphs and cells of content.xml).
+ */
+export function officeText(ext, buf) {
+  const zip = openZip(buf);
+  const parts = [];
+  if (ext === '.pptx') {
+    const re = /^ppt\/slides\/slide(\d+)\.xml$/;
+    const slides = zip.names.filter((n) => re.test(n)).sort(byNumber(re));
+    slides.forEach((n, i) => {
+      const xml = zip.text(n) || '';
+      const paras = [...xml.matchAll(/<a:p\b[\s\S]*?<\/a:p>/g)].map((m) => [...m[0].matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map((t) => xmlText(t[1])).join('')).filter((t) => t.trim());
+      const num = re.exec(n)[1];
+      const notes = zip.text(`ppt/notesSlides/notesSlide${num}.xml`);
+      const noteText = notes ? [...notes.matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map((t) => xmlText(t[1])).join(' ').replace(/\s+/g, ' ').trim() : '';
+      parts.push(`[page ${i + 1}]\n${paras.join('\n')}${noteText && !/^\d+$/.test(noteText) ? `\nNotes: ${noteText}` : ''}`);
+    });
+    return { text: parts.join('\n'), pages: slides.length };
+  }
+  if (ext === '.xlsx') {
+    const shared = [...(zip.text('xl/sharedStrings.xml') || '').matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => [...m[1].matchAll(/<t\b[^>]*>([\s\S]*?)<\/t>/g)].map((t) => xmlText(t[1])).join(''));
+    const re = /^xl\/worksheets\/sheet(\d+)\.xml$/;
+    const sheets = zip.names.filter((n) => re.test(n)).sort(byNumber(re));
+    sheets.forEach((n, i) => {
+      const rows = [...(zip.text(n) || '').matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)].map((r) => [...r[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)].map((c) => {
+        const type = /\bt="([^"]+)"/.exec(c[1])?.[1];
+        const v = /<v>([\s\S]*?)<\/v>/.exec(c[2] || '')?.[1];
+        if (type === 's') return shared[Number(v)] ?? '';
+        if (type === 'inlineStr') return xmlText(/<is>([\s\S]*?)<\/is>/.exec(c[2] || '')?.[1] || '');
+        return v != null ? xmlText(v) : '';
+      }).join('\t').replace(/\t+$/, '')).filter((r) => r.trim());
+      parts.push(`[page ${i + 1}]\n${rows.join('\n')}`);
+    });
+    return { text: parts.join('\n'), pages: sheets.length };
+  }
+  const xml = zip.text('content.xml') || '';
+  if (ext === '.odp') {
+    const pages = [...xml.matchAll(/<draw:page\b[\s\S]*?<\/draw:page>/g)];
+    pages.forEach((p, i) => parts.push(`[page ${i + 1}]\n${[...p[0].matchAll(/<text:(?:p|h)\b[^>]*>([\s\S]*?)<\/text:(?:p|h)>/g)].map((m) => xmlText(m[1])).filter((t) => t.trim()).join('\n')}`));
+    return { text: parts.join('\n'), pages: pages.length };
+  }
+  if (ext === '.ods') {
+    const rows = [...xml.matchAll(/<table:table-row\b[\s\S]*?<\/table:table-row>/g)].map((r) => [...r[0].matchAll(/<table:table-cell\b[^>]*?(?:\/>|>([\s\S]*?)<\/table:table-cell>)/g)].map((c) => xmlText((c[1] || '').replace(/<\/text:p>/g, ' '))).join('\t').trim()).filter(Boolean);
+    return { text: rows.join('\n') };
+  }
+  return { text: [...xml.matchAll(/<text:(?:p|h)\b[^>]*>([\s\S]*?)<\/text:(?:p|h)>/g)].map((m) => xmlText(m[1].replace(/<text:(?:s|tab|line-break)\b[^>]*\/>/g, ' '))).join('\n').trim() };
 }
 
 /**
@@ -117,12 +174,16 @@ export function createKb(o = {}) {
     // At most two chunks from one page of one document, so one long file does not fill every slot.
     const seen = new Map();
     const out = [];
+    const q = [...new Set(terms(query))];
     for (const h of hits) {
       const k = `${h.item.docId}:${h.item.page}`;
       if ((seen.get(k) || 0) >= 2) continue;
       seen.set(k, (seen.get(k) || 0) + 1);
       const d = byId.get(h.item.docId);
-      out.push({ doc: d.name, docId: d.id, kind: d.kind, page: h.item.page ?? null, text: h.item.text, score: Math.round(h.score * 1000) / 1000 });
+      // coverage: the share of the query words found in the chunk (BM25 alone is small while the base has few chunks).
+      const words = new Set(terms(h.item.text));
+      const coverage = q.length ? Math.round((q.filter((t) => words.has(t)).length / q.length) * 100) / 100 : 0;
+      out.push({ doc: d.name, docId: d.id, kind: d.kind, page: h.item.page ?? null, text: h.item.text, score: Math.round(h.score * 1000) / 1000, coverage });
       if (out.length >= (so.limit || 5)) break;
     }
     return out;
@@ -131,6 +192,8 @@ export function createKb(o = {}) {
   return {
     addText, addFile, addChat, remove, removeChat, search,
     list: () => data.docs.map((d) => ({ ...d })),
+    /** The chunks of one document (for the export), with their pages. */
+    chunksOf: (id) => data.chunks.filter((c) => c.docId === id).map((c) => ({ page: c.page, text: c.text })),
     hasChat: (chatId) => data.docs.some((d) => d.key === `chat:${chatId}`),
     clear() { data = { docs: [], chunks: [] }; for (const c of index.items()) index.remove(c.id); save(); },
     get size() { return data.docs.length; },

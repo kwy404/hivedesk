@@ -56,7 +56,8 @@ export function parseVerdict(text) {
  *   messages: Array<{role:string, content:string}>,   // the fitted conversation, the system message first
  *   plan?: object, toolset?: { list: Function, run: Function } | null,
  *   onToken?: (t: string) => void, onReset?: () => void, onEvent?: (e: object) => void,
- *   signal?: AbortSignal, maxTokens?: number, temperature?: number
+ *   signal?: AbortSignal, maxTokens?: number, temperature?: number,
+ *   sources?: Array<object>   // sources found before the answer (documents retrieved up front), numbered [1], [2] first
  * }} o
  * @returns {Promise<{ text: string, sources: Array<object>, toolCalls: Array<object>, check: { rounds: number, revised: boolean, problems: string[] } }>}
  */
@@ -74,6 +75,13 @@ export async function runAssisted(o) {
   const sources = [];
   const toolCalls = [];
   const evidence = [];
+  if (o.sources?.length) {
+    const blocks = o.sources.slice(0, 8).map((x) => { sources.push(x); return sourceBlock(sources.length, x); });
+    const extra = `Sources from the person's own documents that may help (cite them as [n] when you use them, ignore them when they do not fit):\n\n${blocks.join('\n\n')}`;
+    if (base[0]?.role === 'system') base[0] = { role: 'system', content: `${base[0].content}\n\n${extra}` };
+    else base.unshift({ role: 'system', content: extra });
+    evidence.push(`documents: ${blocks.join('\n\n').slice(0, 3000)}`);
+  }
   const convo = [...base];
   let shown = false; // whether any text of this answer reached the person
   let text = '';

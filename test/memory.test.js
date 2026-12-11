@@ -97,7 +97,8 @@ describe('memory in jobs', () => {
     const dir = tmpDir();
     const app = await startHive({ dir, home: tmpDir(), brain: createFakeBrain({ respond: respond(seen) }) });
     app.memory.add({ text: 'The notes app should feel calm and minimal' });
-    app.hive.setSettings({ approvalMode: false });
+    // The 1.1 flow with the question card and the brief that waits (Full autonomy, the 1.4.9 default, skips both).
+    app.bus.emit('settings.changed', { permissions: null, approvalMode: false });
     const { jobId, done } = app.hive.createJob({ request: 'crie um app de notas' });
     // 1.0: an app of no named kind first gets the question card (src/crew/domains/); Decide for me goes on to the brief.
     const card = await waitFor(() => app.bus.events.find((e) => e.type === 'crew.question'));
