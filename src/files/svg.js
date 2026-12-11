@@ -73,9 +73,9 @@ function tokens(src) {
 export function pageSvg(L, index = 0, o = {}) {
   const page = L.pages[index];
   if (!page) return '';
+  const decor = [...L.decorations(index), ...(L.decorate ? L.decorate(L, index) : [])];
   const fonts = new Map([...L.fontKeys].map(([name, key]) => [key, name]));
   const images = new Map(L.images.map((im) => [im.key, im]));
-  const decor = [...L.decorations(index), ...(L.decorate ? L.decorate(L, index) : [])];
   const H = L.ph;
   const out = [];
   let st = { fill: [0, 0, 0], stroke: [0, 0, 0], lw: 1, dash: null, ctm: [1, 0, 0, 1, 0, 0], tw: 0, tc: 0, font: null, size: 12, tm: [0, 0] };
