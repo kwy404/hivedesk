@@ -24,8 +24,8 @@ export const NATIVE_ALLOW = [
 export const NATIVE_HELPERS = Object.freeze([
   Object.freeze({
     id: 'win-input', platform: 'win32', file: 'helpers/win-input.ps1', runner: 'powershell',
-    sha256: '2af78e3f6118206a78669f70ad9068c06b11fe2511d7c4f2cd8784330068d05e',
-    does: ['input', 'hotkey', 'indicator', 'lock'], license: 'MIT (ours)'
+    sha256: 'e230d1138c32abf1a1802c31ad9252216a44a33b78f94d26aa243122e667ac1a',
+    does: ['input', 'text', 'hotkey', 'esc', 'indicator', 'lock'], license: 'MIT (ours)'
   }),
   Object.freeze({
     id: 'x11-xdotool', platform: 'linux', external: 'xdotool',
@@ -34,6 +34,24 @@ export const NATIVE_HELPERS = Object.freeze([
   Object.freeze({
     id: 'loginctl', platform: 'linux', external: 'loginctl',
     does: ['lock'], license: 'part of systemd; called when present, never shipped'
+  }),
+  // Live mode overlay (src/live/overlay.js): draws the tutor's arrows, steps and mascot over the screen.
+  Object.freeze({
+    id: 'win-overlay', platform: 'win32', file: 'helpers/win-overlay.ps1', runner: 'powershell',
+    sha256: '4f884b0c5e4c14fbf6745e1979289de3992965200e28713fcfb18c8e46d519a2',
+    does: ['overlay', 'hotkey'], license: 'MIT (ours)'
+  }),
+  Object.freeze({
+    id: 'mac-overlay', platform: 'darwin', file: 'helpers/mac-overlay.js', runner: 'osascript',
+    sha256: 'bb0d1f97ab6c2ed270cd9cd147f34f92bb96a88079c0853d0652aa4adf194a59',
+    does: ['overlay'], license: 'MIT (ours)'
+  }),
+  // "linux-gtk", not "linux": it runs only with python3 + GTK 3 + a compositor on X11, and it is a shipped
+  // script (the plain "linux" entries are external programs that are never bundled).
+  Object.freeze({
+    id: 'linux-overlay', platform: 'linux-gtk', file: 'helpers/linux-overlay.py', runner: 'python3',
+    sha256: 'bf58a15daf619afde0e8fec73620c989bcc744248d4b390021051266ba260a58',
+    does: ['overlay'], license: 'MIT (ours)'
   })
 ]);
 

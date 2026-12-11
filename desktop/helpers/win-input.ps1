@@ -9,6 +9,8 @@
 #   W <dx> <dy>                 wheel, in wheel delta units (120 per notch)
 #   K <vk> <ext 0|1> <0|1>      key by virtual key code, extended flag, up or down
 #   R                           release every key and button this helper holds down
+#   U <base64 of UTF-8 text>    type text as Unicode characters (KEYEVENTF_UNICODE); newline is Enter, tab is Tab
+#   E <0|1>                     watch the Esc key off or on (computer control: Esc stops it)
 #   I <off|view|control> <base64 of UTF-8 text>   the indicator
 #   P                           ping, answered with {"t":"pong"}
 #   C                           cursor position, answered with {"t":"cursor","x":0,"y":0}
@@ -21,10 +23,11 @@
 #   {"t":"lock","locked":true|false|null,"source":"..."}   on change and every 2 seconds
 #   {"t":"hotkey"}   the kill switch hotkey was pressed
 #   {"t":"stop"}     Stop was clicked on the indicator
+#   {"t":"esc"}      Esc was pressed by the person while the Esc watch is on (not the Esc this helper typed)
 #   {"t":"clip","text":"b64","html":"b64"} or {"t":"clip","png":"b64"} or {"t":"clip","files":["b64",...]}
 #                    the person copied something (not reported for what this helper put there itself)
 #   {"t":"clipset","ok":true|false}
-# With -Test there is no indicator, no hotkey, no clipboard, and only M, R, P and C work (for the test suite).
+# With -Test there is no indicator, no hotkey, no clipboard, no typing, no Esc watch, and only M, R, P and C work (for the test suite).
 # The helper releases everything and exits when stdin closes.
 param([switch]$Test)
 $ErrorActionPreference = 'Stop'
@@ -124,6 +127,7 @@ public class HdHelper {
   [DllImport("user32.dll")] static extern bool AddClipboardFormatListener(IntPtr h);
   [DllImport("user32.dll")] static extern bool RemoveClipboardFormatListener(IntPtr h);
   [DllImport("user32.dll")] static extern uint GetClipboardSequenceNumber();
+  [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vk);
 
   uint ownSeq = 0;
   bool watching = false;
@@ -281,7 +285,44 @@ public class HdHelper {
     i.U.ki.wVk = (ushort)vk;
     i.U.ki.wScan = (ushort)MapVirtualKey((uint)vk, 0);
     i.U.ki.dwFlags = (ext ? 0x0001u : 0u) | (down ? 0u : 0x0002u);
+    if (vk == 0x1B) escTyped = DateTime.UtcNow;
     Send(new INPUT[] { i });
+  }
+
+  INPUT Unicode(ushort unit, bool down) {
+    INPUT i = new INPUT();
+    i.type = 1;
+    i.U.ki.wVk = 0;
+    i.U.ki.wScan = unit;
+    i.U.ki.dwFlags = 0x0004u | (down ? 0u : 0x0002u);
+    return i;
+  }
+
+  void Tap(int vk) { Key(vk, false, true); Key(vk, false, false); }
+
+  void TypeText(string text) {
+    if (text.Length > 20000) text = text.Substring(0, 20000);
+    foreach (char ch in text) {
+      if (ch == '\r') continue;
+      if (ch == '\n') { Tap(0x0D); continue; }
+      if (ch == '\t') { Tap(0x09); continue; }
+      Send(new INPUT[] { Unicode((ushort)ch, true), Unicode((ushort)ch, false) });
+    }
+  }
+
+  volatile bool escWatch = false;
+  DateTime escTyped = DateTime.MinValue;
+
+  void EscLoop() {
+    bool was = false;
+    while (true) {
+      if (escWatch) {
+        bool now = (GetAsyncKeyState(0x1B) & 0x8000) != 0;
+        if (now && !was && (DateTime.UtcNow - escTyped).TotalMilliseconds > 400) Emit("{\"t\":\"esc\"}");
+        was = now;
+      } else was = false;
+      Thread.Sleep(40);
+    }
   }
 
   void Release() {
@@ -362,6 +403,14 @@ public class HdHelper {
       case "W": if (!test && p.Length == 3) Wheel(a, b); break;
       case "K": if (!test && p.Length == 4) Key(a, b == 1, c == 1); break;
       case "R": Release(); break;
+      case "U": {
+        if (test || p.Length != 2) break;
+        string text;
+        try { text = Dec(p[1]); } catch { break; }
+        TypeText(text);
+        break;
+      }
+      case "E": if (!test && p.Length == 2) escWatch = a == 1; break;
       case "P": Emit("{\"t\":\"pong\"}"); break;
       case "C": { POINT pt; GetCursorPos(out pt); Emit("{\"t\":\"cursor\",\"x\":" + Num(pt.X) + ",\"y\":" + Num(pt.Y) + "}"); break; }
       case "CW": {
@@ -395,7 +444,7 @@ public class HdHelper {
     string line;
     while ((line = Console.In.ReadLine()) != null) {
       // Input lines are short; clipboard lines carry base64 content up to the caps.
-      if (line.Length > 200 && !(line.StartsWith("C") && line.Length <= 16 * 1024 * 1024)) continue;
+      if (line.Length > 200 && !(line.StartsWith("C") && line.Length <= 16 * 1024 * 1024) && !(line.StartsWith("U ") && line.Length <= 64 * 1024)) continue;
       lock (inLock) { Handle(line); }
     }
     lock (inLock) { Release(); }
@@ -416,6 +465,7 @@ public class HdHelper {
     Emit("{\"t\":\"ready\",\"displays\":" + Displays() + ",\"hotkey\":" + (hotkey ? "true" : "false") + ",\"test\":" + (test ? "true" : "false") + "}");
     Thread locks = new Thread(LockLoop); locks.IsBackground = true; locks.Start();
     Thread reader = new Thread(ReadLoop); reader.IsBackground = true; reader.Start();
+    if (!test) { Thread esc = new Thread(EscLoop); esc.IsBackground = true; esc.Start(); }
     Application.Run(new ApplicationContext());
   }
 }
