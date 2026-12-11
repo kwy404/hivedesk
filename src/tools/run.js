@@ -502,11 +502,14 @@ export async function runDevCommand(command, opts) {
         table.onChange?.();
         resolve({ background: true, id, url: entry.url });
       };
+      // The address is read from the recent output of this step, so one split over two chunks is still found.
+      const recent = { stdout: '', stderr: '' };
       const onData = (stream) => (c) => {
         if (stream === 'stdout') stdout = add(stdout, c); else stderr = add(stderr, c);
         opts.onOutput?.(stream, c);
         if (!entry.url) {
-          const url = serverUrl(c);
+          recent[stream] = (recent[stream] + c).slice(-600);
+          const url = serverUrl(recent[stream]);
           if (url) {
             entry.url = url;
             table.onChange?.();

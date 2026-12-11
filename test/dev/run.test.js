@@ -87,6 +87,20 @@ describe('running a developer command', () => {
     expect(keepEnds('x'.repeat(50000) + 'END', 1000)).toMatch(/END$/);
   });
 
+  it('finds a colored address printed in two pieces, as dev servers do', async () => {
+    const root = tmpDir();
+    fs.writeFileSync(path.join(root, 'split.js'), [
+      'const s = require("http").createServer((q, r) => r.end("ok")).listen(0, "127.0.0.1", () => {',
+      '  process.stdout.write("  Local:   \\u001b[36mhttp://localhost:");',
+      '  setTimeout(() => process.stdout.write("\\u001b[1m" + s.address().port + "\\u001b[22m/\\u001b[39m\\n"), 150);',
+      '});'
+    ].join('\n'));
+    const table = new ProcessTable();
+    const r = await runDevCommand('node split.js', { cwd: root, processes: table, background: true });
+    expect(r.url).toMatch(/^http:\/\/localhost:\d+\/$/);
+    table.stop(r.id);
+  });
+
   it('leaves a server running in the background with its URL, and stops it', async () => {
     const root = tmpDir();
     fs.writeFileSync(path.join(root, 'server.js'), 'const s = require("http").createServer((q, r) => r.end("ok")).listen(0, "127.0.0.1", () => console.log("ready at http://127.0.0.1:" + s.address().port + "/"));');
