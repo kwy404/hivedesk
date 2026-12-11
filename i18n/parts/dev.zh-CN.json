@@ -1,0 +1,23 @@
+{
+  "dev.perm.all": "全部询问",
+  "dev.perm.allDesc": "每次修改和每条命令都等待你的确认。",
+  "dev.perm.aria": "团队权限模式",
+  "dev.perm.auto": "完全自主",
+  "dev.perm.autoDesc": "团队在项目文件夹内编辑文件并运行命令，无需询问。只有文件夹以外的操作才会询问。",
+  "dev.perm.commands": "命令前询问",
+  "dev.perm.commandsDesc": "文件修改直接进行。每条命令都等待你的确认。",
+  "dev.perm.title": "团队权限",
+  "preview.dev.showBuild": "文件",
+  "preview.dev.showing": "开发服务器",
+  "preview.dev.stop": "停止服务器",
+  "tip.dev.perm.all.help": "你逐一批准每次文件修改和每条命令。",
+  "tip.dev.perm.all.title": "全部询问",
+  "tip.dev.perm.auto.help": "在项目文件夹内不提问：团队自行编写、安装、构建和测试。",
+  "tip.dev.perm.auto.title": "完全自主",
+  "tip.dev.perm.commands.help": "文件可自由写入，但每条终端命令都会等待你。",
+  "tip.dev.perm.commands.title": "命令前询问",
+  "tip.preview.devServer.help": "开发服务器正在运行。可在它和文件夹中的文件之间切换。",
+  "tip.preview.devServer.title": "开发服务器或文件",
+  "tip.preview.devStop.help": "停止团队启动的服务器。你的文件保持不变。",
+  "tip.preview.devStop.title": "停止开发服务器"
+}

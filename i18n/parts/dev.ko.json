@@ -1,0 +1,23 @@
+{
+  "dev.perm.all": "모두 묻기",
+  "dev.perm.allDesc": "모든 변경과 명령이 승인을 기다립니다.",
+  "dev.perm.aria": "팀 권한 모드",
+  "dev.perm.auto": "완전 자율",
+  "dev.perm.autoDesc": "팀이 프로젝트 폴더 안에서 묻지 않고 파일을 편집하고 명령을 실행합니다. 폴더 밖의 작업만 묻습니다.",
+  "dev.perm.commands": "명령 전에 묻기",
+  "dev.perm.commandsDesc": "파일 변경은 바로 진행됩니다. 각 명령은 승인을 기다립니다.",
+  "dev.perm.title": "팀 권한",
+  "preview.dev.showBuild": "파일",
+  "preview.dev.showing": "개발 서버",
+  "preview.dev.stop": "서버 중지",
+  "tip.dev.perm.all.help": "파일 변경과 명령을 하나씩 승인합니다.",
+  "tip.dev.perm.all.title": "모두 묻기",
+  "tip.dev.perm.auto.help": "프로젝트 폴더 안에서는 묻지 않습니다. 팀이 직접 작성, 설치, 빌드, 테스트합니다.",
+  "tip.dev.perm.auto.title": "완전 자율",
+  "tip.dev.perm.commands.help": "파일은 자유롭게 작성되지만 터미널 명령은 하나씩 사용자를 기다립니다.",
+  "tip.dev.perm.commands.title": "명령 전에 묻기",
+  "tip.preview.devServer.help": "개발 서버가 실행 중입니다. 서버와 폴더의 파일 사이를 전환하세요.",
+  "tip.preview.devServer.title": "개발 서버 또는 파일",
+  "tip.preview.devStop.help": "팀이 시작한 서버를 멈춥니다. 파일은 그대로 남습니다.",
+  "tip.preview.devStop.title": "개발 서버 중지"
+}

@@ -1,0 +1,23 @@
+{
+  "dev.perm.all": "Perguntar tudo",
+  "dev.perm.allDesc": "Cada mudança e cada comando esperam seu OK.",
+  "dev.perm.aria": "Modo de permissão da equipe",
+  "dev.perm.auto": "Autonomia total",
+  "dev.perm.autoDesc": "A equipe edita arquivos e roda comandos na pasta do projeto sem perguntar. Só pergunta sobre ações fora da pasta.",
+  "dev.perm.commands": "Perguntar antes de comandos",
+  "dev.perm.commandsDesc": "Mudanças em arquivos seguem direto. Cada comando espera seu OK.",
+  "dev.perm.title": "Permissões da equipe",
+  "preview.dev.showBuild": "Arquivos",
+  "preview.dev.showing": "Servidor de desenvolvimento",
+  "preview.dev.stop": "Parar servidor",
+  "tip.dev.perm.all.help": "Você aprova cada mudança de arquivo e cada comando.",
+  "tip.dev.perm.all.title": "Perguntar tudo",
+  "tip.dev.perm.auto.help": "Nenhuma pergunta dentro da pasta do projeto: a equipe escreve, instala, compila e testa sozinha.",
+  "tip.dev.perm.auto.title": "Autonomia total",
+  "tip.dev.perm.commands.help": "Os arquivos são escritos livremente, mas cada comando do terminal espera por voce.",
+  "tip.dev.perm.commands.title": "Perguntar antes de comandos",
+  "tip.preview.devServer.help": "Um servidor de desenvolvimento está rodando. Alterne entre ele e os arquivos da pasta.",
+  "tip.preview.devServer.title": "Servidor ou arquivos",
+  "tip.preview.devStop.help": "Para o servidor que a equipe iniciou. Seus arquivos continuam como estão.",
+  "tip.preview.devStop.title": "Parar o servidor"
+}

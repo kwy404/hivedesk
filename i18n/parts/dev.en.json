@@ -1,0 +1,23 @@
+{
+  "dev.perm.all": "Ask for everything",
+  "dev.perm.allDesc": "Every change and every command waits for your OK.",
+  "dev.perm.aria": "Crew permission mode",
+  "dev.perm.auto": "Full autonomy",
+  "dev.perm.autoDesc": "The crew edits files and runs commands in the project folder without asking. It asks only for actions outside the folder.",
+  "dev.perm.commands": "Ask before commands",
+  "dev.perm.commandsDesc": "File changes go ahead. Every command waits for your OK.",
+  "dev.perm.title": "Crew permissions",
+  "preview.dev.showBuild": "Files",
+  "preview.dev.showing": "Dev server",
+  "preview.dev.stop": "Stop server",
+  "tip.dev.perm.all.help": "You approve each file change and each command.",
+  "tip.dev.perm.all.title": "Ask for everything",
+  "tip.dev.perm.auto.help": "No questions inside the project folder: the crew writes, installs, builds and tests on its own.",
+  "tip.dev.perm.auto.title": "Full autonomy",
+  "tip.dev.perm.commands.help": "Files are written freely, but each terminal command waits for you.",
+  "tip.dev.perm.commands.title": "Ask before commands",
+  "tip.preview.devServer.help": "A dev server is running. Switch between it and the files in the folder.",
+  "tip.preview.devServer.title": "Dev server or files",
+  "tip.preview.devStop.help": "Stops the server the crew started. Your files stay as they are.",
+  "tip.preview.devStop.title": "Stop the dev server"
+}

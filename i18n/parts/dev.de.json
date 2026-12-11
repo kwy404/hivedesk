@@ -1,0 +1,23 @@
+{
+  "dev.perm.all": "Alles fragen",
+  "dev.perm.allDesc": "Jede Änderung und jeder Befehl wartet auf Ihr OK.",
+  "dev.perm.aria": "Rechtemodus des Teams",
+  "dev.perm.auto": "Volle Autonomie",
+  "dev.perm.autoDesc": "Das Team bearbeitet Dateien und führt Befehle im Projektordner aus, ohne zu fragen. Es fragt nur bei Aktionen außerhalb des Ordners.",
+  "dev.perm.commands": "Vor Befehlen fragen",
+  "dev.perm.commandsDesc": "Dateiänderungen laufen direkt. Jeder Befehl wartet auf Ihr OK.",
+  "dev.perm.title": "Rechte des Teams",
+  "preview.dev.showBuild": "Dateien",
+  "preview.dev.showing": "Dev-Server",
+  "preview.dev.stop": "Server stoppen",
+  "tip.dev.perm.all.help": "Sie geben jede Dateiänderung und jeden Befehl frei.",
+  "tip.dev.perm.all.title": "Alles fragen",
+  "tip.dev.perm.auto.help": "Keine Fragen im Projektordner: das Team schreibt, installiert, baut und testet selbst.",
+  "tip.dev.perm.auto.title": "Volle Autonomie",
+  "tip.dev.perm.commands.help": "Dateien werden frei geschrieben, aber jeder Terminalbefehl wartet auf Sie.",
+  "tip.dev.perm.commands.title": "Vor Befehlen fragen",
+  "tip.preview.devServer.help": "Ein Dev-Server läuft. Wechseln Sie zwischen ihm und den Dateien im Ordner.",
+  "tip.preview.devServer.title": "Dev-Server oder Dateien",
+  "tip.preview.devStop.help": "Stoppt den Server, den das Team gestartet hat. Ihre Dateien bleiben unverändert.",
+  "tip.preview.devStop.title": "Dev-Server stoppen"
+}

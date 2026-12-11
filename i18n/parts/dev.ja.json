@@ -1,0 +1,23 @@
+{
+  "dev.perm.all": "すべて確認",
+  "dev.perm.allDesc": "すべての変更とコマンドが承認を待ちます。",
+  "dev.perm.aria": "チームの権限モード",
+  "dev.perm.auto": "完全おまかせ",
+  "dev.perm.autoDesc": "チームはプロジェクトフォルダ内でファイルを編集し、確認なしでコマンドを実行します。フォルダの外の操作だけ確認します。",
+  "dev.perm.commands": "コマンドの前に確認",
+  "dev.perm.commandsDesc": "ファイルの変更はそのまま進みます。コマンドはそれぞれ承認を待ちます。",
+  "dev.perm.title": "チームの権限",
+  "preview.dev.showBuild": "ファイル",
+  "preview.dev.showing": "開発サーバー",
+  "preview.dev.stop": "サーバーを停止",
+  "tip.dev.perm.all.help": "ファイルの変更とコマンドをひとつずつ承認します。",
+  "tip.dev.perm.all.title": "すべて確認",
+  "tip.dev.perm.auto.help": "プロジェクトフォルダ内では質問しません。チームが自分で書き、インストールし、ビルドし、テストします。",
+  "tip.dev.perm.auto.title": "完全おまかせ",
+  "tip.dev.perm.commands.help": "ファイルは自由に書かれますが、ターミナルのコマンドはそれぞれあなたを待ちます。",
+  "tip.dev.perm.commands.title": "コマンドの前に確認",
+  "tip.preview.devServer.help": "開発サーバーが動いています。サーバーとフォルダ内のファイルを切り替えられます。",
+  "tip.preview.devServer.title": "開発サーバーかファイルか",
+  "tip.preview.devStop.help": "チームが起動したサーバーを止めます。ファイルはそのまま残ります。",
+  "tip.preview.devStop.title": "開発サーバーを停止"
+}

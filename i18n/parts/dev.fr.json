@@ -1,0 +1,23 @@
+{
+  "dev.perm.all": "Tout demander",
+  "dev.perm.allDesc": "Chaque modification et chaque commande attendent votre accord.",
+  "dev.perm.aria": "Mode d'autorisation de l'équipe",
+  "dev.perm.auto": "Autonomie totale",
+  "dev.perm.autoDesc": "L'équipe modifie les fichiers et lance des commandes dans le dossier du projet sans demander. Elle ne demande que pour les actions hors du dossier.",
+  "dev.perm.commands": "Demander avant les commandes",
+  "dev.perm.commandsDesc": "Les modifications de fichiers se font directement. Chaque commande attend votre accord.",
+  "dev.perm.title": "Autorisations de l'équipe",
+  "preview.dev.showBuild": "Fichiers",
+  "preview.dev.showing": "Serveur de dev",
+  "preview.dev.stop": "Arrêter le serveur",
+  "tip.dev.perm.all.help": "Vous approuvez chaque modification de fichier et chaque commande.",
+  "tip.dev.perm.all.title": "Tout demander",
+  "tip.dev.perm.auto.help": "Aucune question dans le dossier du projet : l'équipe écrit, installe, compile et teste seule.",
+  "tip.dev.perm.auto.title": "Autonomie totale",
+  "tip.dev.perm.commands.help": "Les fichiers sont écrits librement, mais chaque commande du terminal vous attend.",
+  "tip.dev.perm.commands.title": "Demander avant les commandes",
+  "tip.preview.devServer.help": "Un serveur de dev tourne. Passez de lui aux fichiers du dossier.",
+  "tip.preview.devServer.title": "Serveur de dev ou fichiers",
+  "tip.preview.devStop.help": "Arrête le serveur lancé par l'équipe. Vos fichiers restent tels quels.",
+  "tip.preview.devStop.title": "Arrêter le serveur de dev"
+}

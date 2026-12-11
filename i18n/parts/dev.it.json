@@ -1,0 +1,23 @@
+{
+  "dev.perm.all": "Chiedi tutto",
+  "dev.perm.allDesc": "Ogni modifica e ogni comando attendono il tuo OK.",
+  "dev.perm.aria": "Modalità permessi del team",
+  "dev.perm.auto": "Autonomia totale",
+  "dev.perm.autoDesc": "Il team modifica file ed esegue comandi nella cartella del progetto senza chiedere. Chiede solo per azioni fuori dalla cartella.",
+  "dev.perm.commands": "Chiedi prima dei comandi",
+  "dev.perm.commandsDesc": "Le modifiche ai file procedono subito. Ogni comando attende il tuo OK.",
+  "dev.perm.title": "Permessi del team",
+  "preview.dev.showBuild": "File",
+  "preview.dev.showing": "Server di sviluppo",
+  "preview.dev.stop": "Ferma server",
+  "tip.dev.perm.all.help": "Approvi ogni modifica ai file e ogni comando.",
+  "tip.dev.perm.all.title": "Chiedi tutto",
+  "tip.dev.perm.auto.help": "Nessuna domanda dentro la cartella del progetto: il team scrive, installa, compila e testa da solo.",
+  "tip.dev.perm.auto.title": "Autonomia totale",
+  "tip.dev.perm.commands.help": "I file vengono scritti liberamente, ma ogni comando del terminale ti aspetta.",
+  "tip.dev.perm.commands.title": "Chiedi prima dei comandi",
+  "tip.preview.devServer.help": "È in esecuzione un server di sviluppo. Passa da esso ai file della cartella.",
+  "tip.preview.devServer.title": "Server o file",
+  "tip.preview.devStop.help": "Ferma il server avviato dal team. I tuoi file restano come sono.",
+  "tip.preview.devStop.title": "Ferma il server di sviluppo"
+}
