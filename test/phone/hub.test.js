@@ -183,6 +183,8 @@ describe('grants', () => {
 
   it('crew: a request starts a job through the refiner and the phone approves the brief; chat reaches the crew', async () => {
     const { client, states } = await pairPhone(['phone.crew']);
+    // The flow with the question card and the brief that waits (Full autonomy, the 1.5.0 default, skips both).
+    app.bus.emit('settings.changed', { permissions: null, approvalMode: false });
     const { jobId } = await client.cmd('job.create', { request: 'make a todo app' });
     expect(jobId).toMatch(/^j_/);
     await until(() => states.some((s) => s.jobs.some((j) => j.id === jobId)));
