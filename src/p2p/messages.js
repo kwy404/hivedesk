@@ -69,7 +69,7 @@ export const boundedJson = (value) => checkedJson(value);
  * a node through "properties" or "oneOf" costs two JSON levels, so 8 nodes fit in 20 levels.
  * The crew's deepest real schema (the QA tool call schema) is 6 nodes, 11 levels and about 3,700 characters.
  */
-export const SCHEMA_BOUNDS = Object.freeze({ depth: 20, keys: 64, items: 64, string: 2000, key: 64, chars: 8192 });
+export const SCHEMA_BOUNDS = Object.freeze({ depth: 20, keys: 64, items: 64, string: 2000, key: 64, chars: 12288 });
 
 /** A city event or a city reply carries engine events and the CityState: deeper and wider than a control body. */
 const CITY_BOUNDS = Object.freeze({ depth: 24, keys: 4000, items: 4000, string: 64 * KB, key: 120 });

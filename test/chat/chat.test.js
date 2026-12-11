@@ -24,7 +24,7 @@ describe('chat engine', () => {
     const { chat, live, brain } = setup(() => 'A fotossintese transforma luz em energia quimica nas plantas.');
     const r = await chat.send({ reqId: 'a1', messages: [{ role: 'user', content: 'O que e fotossintese?' }], lang: 'pt-BR' });
     expect(r.text).toBe('A fotossintese transforma luz em energia quimica nas plantas.');
-    const streamed = live.filter((f) => f.type === 'chat.token' && f.data.reqId === 'a1').map((f) => f.data.text).join('');
+    const streamed = live.filter((f) => f.type === 'assist.token' && f.data.reqId === 'a1').map((f) => f.data.text).join('');
     expect(streamed).toBe(r.text);
     expect(live.some((f) => f.type === 'chat.done' && f.data.reqId === 'a1')).toBe(true);
     const sys = brain.calls[0].messages[0];

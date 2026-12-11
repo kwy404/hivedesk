@@ -1,5 +1,5 @@
 // The everyday chat (Chat mode): one assistant turn at a time through the shared scheduler, streamed to the
-// window as live 'chat.token' frames. The conversation list lives in the window (IndexedDB), so the engine
+// window as live 'assist.token' frames. The conversation list lives in the window (IndexedDB), so the engine
 // keeps nothing but the turn in flight.
 import { systemPrompt, TASK_IDS, quickTitle } from './prompts.js';
 import { fitContext } from './context.js';
@@ -56,7 +56,7 @@ export function createChat(o) {
         options: {
           maxTokens: reply,
           temperature: typeof d.temperature === 'number' ? Math.min(1.5, Math.max(0, d.temperature)) : 0.6,
-          onToken: (t) => { text += t; bus.live('chat.token', { reqId, text: t }); }
+          onToken: (t) => { text += t; bus.live('assist.token', { reqId, text: t }); }
         }
       });
       text = String(r?.text ?? text);
@@ -102,7 +102,7 @@ export function createChat(o) {
   return { send, stop, title, status, running };
 }
 
-/** The plug-in: chat.* commands for the person at this computer (never for peers). */
+/** The plug-in: assist.* commands (chat.* belongs to the crew chat) for the person at this computer (never for peers). */
 export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo }) {
   const chat = createChat({ bus, scheduler, ctxSize, brainInfo });
   const local = (fn) => (d, client, ctx) => {
@@ -110,9 +110,9 @@ export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo 
     if (kind !== 'user') throw Object.assign(new Error('the chat is for the person at this computer'), { code: 'forbidden' });
     return fn(d || {});
   };
-  server.command('chat.send', local((d) => chat.send(d)), { local: true });
-  server.command('chat.stop', local((d) => ({ stopped: chat.stop(d.reqId) })), { local: true });
-  server.command('chat.title', local((d) => chat.title(d)), { local: true });
-  server.command('chat.status', local(() => chat.status()), { local: true });
+  server.command('assist.send', local((d) => chat.send(d)), { local: true });
+  server.command('assist.stop', local((d) => ({ stopped: chat.stop(d.reqId) })), { local: true });
+  server.command('assist.title', local((d) => chat.title(d)), { local: true });
+  server.command('assist.status', local(() => chat.status()), { local: true });
   return chat;
 }

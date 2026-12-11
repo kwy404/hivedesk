@@ -39,7 +39,7 @@ describe('job worker: the rules before anything runs', () => {
     ['a schema with $ref', {}, { input: { model: 'any-allowed', messages: msgs, maxTokens: 10, schema: { $ref: '#/x' } } }, 'bad_input'],
     ['a schema with pattern', {}, { input: { model: 'any-allowed', messages: msgs, maxTokens: 10, schema: { type: 'string', pattern: '.*' } } }, 'bad_input'],
     ['a schema deeper than 8', {}, { input: { model: 'any-allowed', messages: msgs, maxTokens: 10, schema: [...Array(8)].reduce((inner) => ({ type: 'array', items: inner }), { type: 'string' }) } }, 'bad_input'],
-    ['a oneOf with 13 branches', {}, { input: { model: 'any-allowed', messages: msgs, maxTokens: 10, schema: { oneOf: Array.from({ length: 13 }, () => ({ type: 'string' })) } } }, 'bad_input'],
+    ['a oneOf with 17 branches', {}, { input: { model: 'any-allowed', messages: msgs, maxTokens: 10, schema: { oneOf: Array.from({ length: 17 }, () => ({ type: 'string' })) } } }, 'bad_input'],
     ['too little free VRAM', { resource: resource({ free: 0.9 * GiB }) }, {}, 'vram'],
     ['a model over the VRAM limit', { share: sharing({ gpu: { maxVramBytes: 1 * GiB } }) }, {}, 'vram'],
     ['unmeasured VRAM without a limit', { resource: { ...resource(), gpus: [{ index: 0, name: 'GPU', vendor: 'amd', vramTotalBytes: null, vramFreeBytes: null }] } }, {}, 'vram'],

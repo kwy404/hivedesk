@@ -21,8 +21,8 @@ describe('bounded JSON bodies', () => {
     expect(m.body.job.input.schema).toEqual(deepSchema);
     const tooDeep = [...Array(11)].reduce((inner) => ({ type: 'object', properties: { x: inner } }), { type: 'string' });
     expect(() => readMessage(offer(tooDeep), STREAM.COMPUTE, 1000)).toThrow(expect.objectContaining({ code: 'bad_input' }));
-    const tooLong = { type: 'object', properties: Object.fromEntries([...Array(60)].map((_, i) => [`field_${i}`, { type: 'string', description: 'x'.repeat(150) }])) };
-    expect(() => readMessage(offer(tooLong), STREAM.COMPUTE, 1000)).toThrow(/longer than 8192/);
+    const tooLong = { type: 'object', properties: Object.fromEntries([...Array(60)].map((_, i) => [`field_${i}`, { type: 'string', description: 'x'.repeat(250) }])) };
+    expect(() => readMessage(offer(tooLong), STREAM.COMPUTE, 1000)).toThrow(/longer than 12288/);
   });
 
   it('keeps the wire bounds and the worker schema subset in step', () => {

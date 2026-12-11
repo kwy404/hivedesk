@@ -9,9 +9,11 @@ export const LIMITS = Object.freeze({
   promptChars: 120_000,
   // PLAN 5 said 2,000 characters and depth 6; the crew's tool call schema is about 3,700 characters and
   // 6 nodes deep, so the subset allows 8,192 and 8 (src/p2p/messages.js SCHEMA_BOUNDS carries the same).
-  schemaChars: 8192,
+  // 12,288 since 1.4.9: the worker tool call schema with the terminal tools compacts to about 4,200 characters.
+  schemaChars: 12288,
   schemaDepth: 8,
-  oneOf: 12,
+  // 16: the worker tool call schema has one branch per tool (11 with run, start_server and stop_server) plus note and done or report.
+  oneOf: 16,
   tokenText: 64 * 1024,
   resultText: 512 * 1024,
   detail: 300,
@@ -59,7 +61,7 @@ export function compactSchema(schema) {
 
 /**
  * The bounded schema subset of PLAN section 5: depth at most 8, at most 8,192 characters, types object,
- * array, string, number, integer, boolean, enum, const, oneOf with at most 12 branches; no $ref, no pattern,
+ * array, string, number, integer, boolean, enum, const, oneOf with at most 16 branches; no $ref, no pattern,
  * no other keyword. Returns null when the schema is fine, or the reason.
  */
 export function schemaProblem(schema) {
