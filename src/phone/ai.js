@@ -2,7 +2,7 @@
 // mode). The phone sends ai.* commands over its encrypted session (src/phone/hub.js checks the grant
 // phone.crew, the rate limits and the session first); the answer streams back as session messages:
 //   cmd ai.status                      -> { ready, model, canImage, canSee }
-//   cmd ai.chat  { messages, options } -> { streamId }, then 'ai.delta' { streamId, text } ...,
+//   cmd ai.chat  { messages, options: { maxTokens?, temperature?, task?, lang?, effort? } } -> { streamId }, then 'ai.delta' { streamId, text } ...,
 //                                         then 'ai.done' { streamId, text } or 'ai.error' { streamId, code, message }
 //   cmd ai.stop  { streamId? }         -> { stopped }
 //   cmd ai.image { prompt }            -> { streamId }, then 'ai.image' { streamId, mime, data (base64) } or 'ai.error'
@@ -67,7 +67,11 @@ export function createPhoneAi(o = {}) {
     const opts = a.options && typeof a.options === 'object' ? a.options : {};
     const options = {
       maxTokens: Math.min(AI_LIMITS.maxTokens, Math.max(16, Number(opts.maxTokens) || 1024)),
-      ...(Number.isFinite(opts.temperature) ? { temperature: Math.min(2, Math.max(0, opts.temperature)) } : {})
+      ...(Number.isFinite(opts.temperature) ? { temperature: Math.min(2, Math.max(0, opts.temperature)) } : {}),
+      // The chat focus, the language and the thinking effort the phone chose (short words only).
+      ...(typeof opts.task === 'string' && /^[a-z]{2,20}$/.test(opts.task) ? { task: opts.task } : {}),
+      ...(typeof opts.lang === 'string' && /^[A-Za-z]{2,3}(-[A-Za-z]{2,4})?$/.test(opts.lang) ? { lang: opts.lang } : {}),
+      ...(typeof opts.effort === 'string' && /^[a-z]{2,12}$/.test(opts.effort) ? { effort: opts.effort } : {})
     };
     const { streamId, ctrl } = begin(rec);
     let pending = '';

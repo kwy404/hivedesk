@@ -254,7 +254,7 @@ export class ComputerLink extends Emitter {
       },
       chat: ({ messages, signal, onToken, options }) => this._stream('ai.chat', {
         messages: messages.map((m) => ({ role: m.role, content: m.content, ...(m.images?.length ? { images: m.images } : {}) })),
-        options: { maxTokens: options?.maxTokens, temperature: options?.temperature }
+        options: { maxTokens: options?.maxTokens, temperature: options?.temperature, task: options?.task, lang: options?.lang, effort: options?.effort }
       }, { signal, onDelta: onToken }),
       image: async ({ prompt, signal }) => {
         const r = await this._stream('ai.image', { prompt }, { signal });
