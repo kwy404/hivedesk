@@ -4,6 +4,7 @@
 // and viewport collision handling (flips and clamps to stay on screen).
 
 import { h, icon } from './dom.js';
+import { place as placeFloating, pointRect } from './position.js';
 
 const providers = new WeakMap();
 const stack = []; // open menus, root first
@@ -219,20 +220,20 @@ function build(items, parent) {
   return m;
 }
 
+/** Root menus open at the pointer, submenus beside their item; both flip, shift and scroll inside the viewport. */
 function position(el, { x, y, flipFrom }) {
-  el.style.left = '0px';
-  el.style.top = '0px';
-  const vw = document.documentElement.clientWidth;
-  const vh = document.documentElement.clientHeight;
-  const r = el.getBoundingClientRect();
-  let left = x;
-  let top = y;
-  if (left + r.width > vw - 8) left = flipFrom ? flipFrom.left - r.width + 2 : vw - r.width - 8;
-  if (left < 8) left = 8;
-  if (top + r.height > vh - 8) top = Math.max(8, (flipFrom ? flipFrom.bottom + 5 : vh - 8) - r.height);
-  if (top < 8) top = 8;
-  el.style.left = `${Math.round(left)}px`;
-  el.style.top = `${Math.round(top)}px`;
+  if (flipFrom) placeFloating(el, { x: flipFrom.left, y: flipFrom.top - 5, width: flipFrom.width, height: flipFrom.height }, { placement: 'right-start', fallbacks: ['left-start'], offset: -2 });
+  else placeFloating(el, pointRect(x, y), { placement: 'bottom-start', fallbacks: ['top-start'] });
+}
+
+/** Opens a menu under (or above) an element, like a popover: used by buttons that show a list. */
+export function openAt(anchor, items, { placement = 'bottom-start' } = {}) {
+  closeAll(false);
+  returnFocus = document.activeElement;
+  lastOpenAt = Date.now();
+  const m = build(items, null);
+  placeFloating(m.el, anchor, { placement, fallbacks: [placement.replace(/^(top|bottom)/, (s) => (s === 'top' ? 'bottom' : 'top'))], offset: 4 });
+  m.focusIndex(0);
 }
 
 export const isOpen = () => stack.length > 0;

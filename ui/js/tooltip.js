@@ -7,6 +7,7 @@
 // covers what the pointer is on.
 
 import { t, has, fmtKeys, onLocale } from './i18n.js';
+import { place as placeFloating } from './position.js';
 
 const HOVER_DELAY = 420;
 const FOCUS_DELAY = 260;
@@ -64,43 +65,12 @@ function fill(el) {
   return !!(c.title || c.help);
 }
 
-/** Places the tooltip outside the target box: preferred side first, then the others. */
+/** Places the tooltip outside the target box: preferred side first, then the others (ui/js/position.js). */
 function place(el) {
   const r = el.getBoundingClientRect();
-  const vw = document.documentElement.clientWidth;
-  const vh = document.documentElement.clientHeight;
-  tip.style.left = '0px';
-  tip.style.top = '0px';
-  tip.style.maxWidth = `${Math.min(300, vw - MARGIN * 2)}px`;
-  const tr = tip.getBoundingClientRect();
   const pref = el.dataset.tipPos || (r.top < 80 ? 'bottom' : 'top');
-  const order = { top: ['top', 'bottom', 'right', 'left'], bottom: ['bottom', 'top', 'right', 'left'], right: ['right', 'left', 'top', 'bottom'], left: ['left', 'right', 'top', 'bottom'] }[pref] || ['top', 'bottom', 'right', 'left'];
-  const fits = {
-    top: r.top - GAP - tr.height >= MARGIN,
-    bottom: r.bottom + GAP + tr.height <= vh - MARGIN,
-    right: r.right + GAP + tr.width <= vw - MARGIN,
-    left: r.left - GAP - tr.width >= MARGIN,
-  };
-  const side = order.find((s) => fits[s]) || order[0];
-  let x;
-  let y;
-  if (side === 'top' || side === 'bottom') {
-    x = r.left + r.width / 2 - tr.width / 2;
-    y = side === 'top' ? r.top - GAP - tr.height : r.bottom + GAP;
-  } else {
-    y = r.top + r.height / 2 - tr.height / 2;
-    x = side === 'right' ? r.right + GAP : r.left - GAP - tr.width;
-  }
-  x = Math.max(MARGIN, Math.min(x, vw - tr.width - MARGIN));
-  y = Math.max(MARGIN, Math.min(y, vh - tr.height - MARGIN));
-  tip.style.left = `${Math.round(x)}px`;
-  tip.style.top = `${Math.round(y)}px`;
-  tip.dataset.side = side;
-  // the little arrow points at the target's centre
-  const ax = Math.max(10, Math.min(tr.width - 10, r.left + r.width / 2 - x));
-  const ay = Math.max(10, Math.min(tr.height - 10, r.top + r.height / 2 - y));
-  tip.style.setProperty('--ax', `${Math.round(ax)}px`);
-  tip.style.setProperty('--ay', `${Math.round(ay)}px`);
+  const fallbacks = { top: ['bottom', 'right', 'left'], bottom: ['top', 'right', 'left'], right: ['left', 'top', 'bottom'], left: ['right', 'top', 'bottom'] }[pref] || ['bottom', 'right', 'left'];
+  placeFloating(tip, r, { placement: pref, fallbacks, offset: GAP, margin: MARGIN, maxWidth: 300 });
 }
 
 function show(el) {
