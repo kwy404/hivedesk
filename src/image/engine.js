@@ -2,8 +2,9 @@
 //   status()                 build and models for this machine, what is installed, the queue
 //   install({ id, yes })     without yes: what would be downloaded (size, source, license); with yes: download it
 //   generate(d)              prompt to pictures (count 1 to 4)
-//   edit(d)                  img2img, inpaint, remove, outpaint, variations on a gallery picture or an upload
+//   edit(d)                  img2img, inpaint, remove, outpaint, variations, instruct ("change only this") on a gallery picture or an upload
 //   upscale(d)               4 times larger with Real-ESRGAN
+//   addManual({ id, files }) registers files the user downloaded for a model whose license forbids an automatic download
 //   cancel({ jobId })        stop the running job (or drop a waiting one)
 //   list(), get(id), remove(id), filePath(id)
 // Every job passes checkContent (src/policy/content.js) first: a blocked prompt returns the refusal and
@@ -16,7 +17,7 @@ import { detectHardware, formatBytes } from '../brain/hardware.js';
 import { downloadModel } from '../brain/models.js';
 import { ConsentStore } from '../brain/catalog/consent.js';
 import { checkContent as policyCheck, refusalKey } from '../policy/content.js';
-import { ALL, MODELS, INPAINT, UPSCALERS, ASPECTS, byId, chooseImageModel, dimensions, estimateSeconds, estimateUpscale, gpuMemory, totalBytes } from './catalog.js';
+import { ALL, MODELS, INPAINT, UPSCALERS, EDITORS, MANUAL, ASPECTS, byId, chooseImageModel, chooseEditor, dimensions, estimateSeconds, estimateUpscale, fitsMachine, gpuMemory, totalBytes } from './catalog.js';
 import { SD_RELEASE, buildBytes, installSd, sdInstalled, sdPlatformKey } from './release.js';
 import { buildSdArgs } from './args.js';
 import { createProgressParser } from './progress.js';
@@ -81,9 +82,23 @@ export function createImageEngine(o) {
 
   const keyFor = (h) => (o.platformKey !== undefined ? o.platformKey : sdPlatformKey(h, release));
   const binary = (h) => o.binary || sdInstalled(home, keyFor(h), release);
-  const installed = (m) => m.files.every((f) => { try { return fs.statSync(path.join(modelsDir, f.file)).size === f.bytes; } catch { return false; } });
+  const manualPaths = (id) => settings().manual?.[id] || null;
+  const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
+  const installed = (m) => {
+    if (m.manual) { const p = manualPaths(m.id); return !!p && m.roles.every((r) => isFile(p[r])); }
+    return m.files.every((f) => { try { return fs.statSync(path.join(modelsDir, f.file)).size === f.bytes; } catch { return false; } });
+  };
+  /** A model of the manual list as a usable model (its files are the paths the user gave). */
+  function manualModel(id) {
+    const e = MANUAL.find((x) => x.id === id);
+    if (!e) return null;
+    const defaults = { size: 1024, steps: 20, cfg: 1, sampler: 'euler', ...(e.defaults || {}) };
+    return { ...e, manual: true, tier: 'manual', minVramBytes: 0, minRamBytes: 0, defaults, sizes: [defaults.size], cost: { stepSeconds: 3, loadSeconds: 30, basePixels: 1048576 }, files: [] };
+  }
   const consentModel = (m) => ({ id: `image:${m.id}`, files: m.files, bytes: totalBytes(m), license: m.license });
-  const pathsOf = (m) => Object.fromEntries([...m.files.map((f) => [f.role, path.join(modelsDir, f.file)]), ['loraDir', modelsDir]]);
+  const pathsOf = (m) => (m.manual
+    ? { ...manualPaths(m.id), loraDir: modelsDir }
+    : Object.fromEntries([...m.files.map((f) => [f.role, path.join(modelsDir, f.file)]), ['loraDir', modelsDir]]));
 
   function measured(id) { return readJson(timingFile, {})[id] || null; }
   function recordTiming(model, { ms, steps, width, height, secondsPerStep }) {
@@ -103,12 +118,25 @@ export function createImageEngine(o) {
   /** The generation model: the user's choice when installed, else the recommended one, else any installed. */
   async function currentModel() {
     const h = await hardware();
-    const want = byId(settings().model);
-    if (want && MODELS.includes(want) && installed(want)) return want;
+    const want = byId(settings().model) || manualModel(settings().model);
+    if (want && (MODELS.includes(want) || (want.manual && want.kind === 'generate')) && installed(want)) return want;
     const rec = chooseImageModel(h).model;
     if (installed(rec)) return rec;
     return MODELS.find(installed) || null;
   }
+
+  /** The instruction editor: the user's choice when installed, else the one for this machine, else any installed. */
+  async function currentEditor() {
+    const h = await hardware();
+    const want = byId(settings().editor) || manualModel(settings().editor);
+    if (want && (EDITORS.includes(want) || (want.manual && want.kind === 'edit')) && installed(want)) return want;
+    const rec = chooseEditor(h)?.model;
+    if (rec && installed(rec)) return rec;
+    return EDITORS.find(installed) || MANUAL.map((x) => manualModel(x.id)).find((x) => x.kind === 'edit' && installed(x)) || null;
+  }
+
+  /** Offload weights to RAM when the files are larger than the GPU memory (slower, but it runs). */
+  const offloadFor = (h, m) => !!m.defaults?.offload || (gpuMemory(h) > 0 && !m.manual && totalBytes(m) > gpuMemory(h) * 0.9);
 
   const fileInfo = (m) => ({ bytes: totalBytes(m), size: formatBytes(totalBytes(m)), files: m.files.map((f) => ({ file: f.file, bytes: f.bytes, repo: f.repo, license: f.license })) });
 
@@ -118,6 +146,8 @@ export function createImageEngine(o) {
     const rec = chooseImageModel(h);
     const bin = binary(h);
     const cur = await currentModel();
+    const editor = await currentEditor();
+    const recEditor = chooseEditor(h);
     const describe = (m, extra = {}) => ({
       id: m.id, name: m.name, tier: m.tier, family: m.family, license: m.license, ...fileInfo(m),
       installed: installed(m), consented: consent.has(consentModel(m)), downloading: downloads.get(m.id)?.progress || null, ...extra
@@ -134,9 +164,19 @@ export function createImageEngine(o) {
       recommended: { id: rec.model.id, reason: rec.reason },
       model: cur?.id || null,
       ready: !!bin && !!cur,
-      models: MODELS.map((m) => describe(m, { recommended: m.id === rec.model.id, selected: m.id === cur?.id, sizes: m.sizes, defaults: m.defaults, estimate: est(m), fits: gpuMemory(h) >= m.minVramBytes || m.tier === 'light' })),
+      models: MODELS.map((m) => describe(m, { recommended: m.id === rec.model.id, selected: m.id === cur?.id, sizes: m.sizes, defaults: m.defaults, estimate: est(m), fits: m.tier === 'light' || fitsMachine(m, h) })),
       inpaint: INPAINT.map((m) => describe(m, { estimate: est(m) })),
       upscalers: UPSCALERS.map((m) => describe(m, { scale: m.scale })),
+      editors: EDITORS.map((m) => describe(m, { recommended: m.id === recEditor?.model.id, selected: m.id === editor?.id, maxRefs: m.maxRefs, estimate: est(m), fits: fitsMachine(m, h) })),
+      manual: MANUAL.map((m) => ({ id: m.id, name: m.name, kind: m.kind, family: m.family, roles: m.roles, license: m.license, note: m.note, maxRefs: m.maxRefs || 0, added: installed(manualModel(m.id)) })),
+      editor: editor?.id || null,
+      recommendedEditor: recEditor ? { id: recEditor.model.id, reason: recEditor.reason } : null,
+      capabilities: {
+        instruct: !!editor, multiRef: editor?.maxRefs || 0, upscale: UPSCALERS.some(installed), inpaintModel: INPAINT.some(installed),
+        // the runtime has no face restoration model on its command line (only in scripted workflows): an edit of
+        // the face with a brush and a prompt is the honest way here
+        faceRestore: false
+      },
       aspects: ASPECTS,
       queue: { running: running ? publicJob(running) : null, waiting: queue.map(publicJob) }
     };
@@ -148,6 +188,7 @@ export function createImageEngine(o) {
   async function plan(id) {
     const h = await hardware();
     const key = keyFor(h);
+    if (id && MANUAL.some((x) => x.id === id)) throw new ImageError('bad_request', 'this model cannot be downloaded automatically: add its files by hand');
     const m = id ? byId(id) : chooseImageModel(h).model;
     if (!m) throw new ImageError('not_found', 'no such picture model');
     const items = [];
@@ -195,10 +236,49 @@ export function createImageEngine(o) {
   }
 
   function select(d = {}) {
-    const m = byId(String(d.id || ''));
-    if (!m || !MODELS.includes(m)) throw new ImageError('bad_request', 'unknown picture model');
+    const id = String(d.id || '');
+    const m = byId(id) || manualModel(id);
+    if (m && (EDITORS.includes(m) || (m.manual && m.kind === 'edit'))) {
+      if (m.manual && !installed(m)) throw new ImageError('bad_request', 'add the files of this model first');
+      writeJson(settingsFile, { ...settings(), editor: m.id });
+      return { editor: m.id };
+    }
+    if (!m || !(MODELS.includes(m) || m.manual)) throw new ImageError('bad_request', 'unknown picture model');
+    if (m.manual && !installed(m)) throw new ImageError('bad_request', 'add the files of this model first');
     writeJson(settingsFile, { ...settings(), model: m.id });
     return { model: m.id };
+  }
+
+  /**
+   * Registers files the user downloaded by hand for a model of the manual list (its license does not allow an
+   * automatic download). Every role needs an existing file given by its full path.
+   * @param {{ id: string, files: Record<string, string> }} d
+   */
+  function addManual(d = {}) {
+    const entry = MANUAL.find((x) => x.id === String(d.id || ''));
+    if (!entry) throw new ImageError('bad_request', 'unknown model');
+    const files = {};
+    for (const role of entry.roles) {
+      const f = String(d.files?.[role] || '');
+      if (!f || !path.isAbsolute(f) || !isFile(f)) throw new ImageError('bad_request', `pick the ${role} file (a full path to a file on this computer)`);
+      files[role] = f;
+    }
+    const all = settings();
+    writeJson(settingsFile, { ...all, manual: { ...(all.manual || {}), [entry.id]: files } });
+    return { id: entry.id, added: true };
+  }
+
+  function removeManual(d = {}) {
+    const all = settings();
+    const id = String(d.id || '');
+    if (!all.manual?.[id]) return { removed: false };
+    const manual = { ...all.manual };
+    delete manual[id];
+    const next = { ...all, manual };
+    if (next.model === id) delete next.model;
+    if (next.editor === id) delete next.editor;
+    writeJson(settingsFile, next);
+    return { removed: true };
   }
 
   // ---- inputs ----
@@ -216,6 +296,33 @@ export function createImageEngine(o) {
       return { file: null, rec: null, fromPhoto: d.generated === true ? false : true, buf };
     }
     throw new ImageError('bad_request', 'pick a picture first');
+  }
+
+  /**
+   * Reference pictures (gallery ids or data URLs) as files; uploads are kept in the gallery as photos.
+   * @returns {Array<{ file: string, id: string, fromPhoto: boolean }>}
+   */
+  function resolveRefs(list, max) {
+    const out = [];
+    for (const x of (Array.isArray(list) ? list : []).slice(0, Math.max(0, max))) {
+      const one = typeof x === 'string' && validId(x) ? resolveInput({ imageId: x }) : resolveInput(typeof x === 'string' ? { image: x } : x || {});
+      if (one.file) { out.push({ file: one.file, id: one.rec.id, fromPhoto: one.fromPhoto }); continue; }
+      const id = newId();
+      gallery.add(id, one.buf, { mode: 'upload', fromPhoto: one.fromPhoto, ...(imageSize(one.buf) || {}) });
+      out.push({ file: gallery.filePath(id), id, fromPhoto: one.fromPhoto });
+    }
+    return out;
+  }
+
+  /** The editor or a needs_install error that names the one for this machine (and the plain fallback). */
+  async function needEditor() {
+    const h = await hardware();
+    if (!binary(h)) throw new ImageError('needs_install', 'the picture engine is not installed yet', { needsInstall: true });
+    const m = await currentEditor();
+    if (m) return { h, model: m };
+    const rec = chooseEditor(h);
+    throw new ImageError('needs_install', rec ? 'the editor that keeps the rest of the picture is not installed yet' : 'this computer has no graphics card strong enough for the editor that keeps the rest of the picture',
+      { needsInstall: true, id: rec?.model.id || null, fallback: 'img2img' });
   }
 
   function refusal(prompt, withPhoto) {
@@ -362,8 +469,12 @@ export function createImageEngine(o) {
   async function generate(d = {}) {
     const prompt = String(d.prompt || '').trim();
     if (!prompt) throw new ImageError('bad_request', 'describe the picture first');
-    const refused = refusal(`${prompt}\n${d.negative || ''}`, false);
+    const hasRefs = Array.isArray(d.refs) && d.refs.length > 0;
+    // a reference upload is a photo until the window says it was made here (generated: true)
+    const refPhoto = hasRefs && d.refs.some((x) => !(typeof x === 'string' && validId(x) && !gallery.get(x)?.fromPhoto) && !(x && x.generated));
+    const refused = refusal(`${prompt}\n${d.negative || ''}`, refPhoto);
     if (refused) return refused;
+    if (hasRefs) return withRefs(d, prompt);
     const { h, model } = await needReady();
     const size = model.sizes.includes(Number(d.size)) ? Number(d.size) : model.defaults.size;
     const dim = d.width && d.height ? workSize(model, Number(d.width), Number(d.height)) : dimensions(size, d.aspect);
@@ -373,7 +484,7 @@ export function createImageEngine(o) {
     const tasks = [];
     for (let i = 0; i < count; i++) {
       const seed = (seed0 + i) % 2 ** 31;
-      const args = { mode: 'txt2img', model, paths: pathsOf(model), prompt, negative: d.negative, ...dim, steps, cfg: d.cfg, seed, threads: threadsFor(h), vaeTiling: vaeTiling(h, dim.width, dim.height) };
+      const args = { mode: 'txt2img', model, paths: pathsOf(model), prompt, negative: d.negative, ...dim, steps, cfg: d.cfg, seed, threads: threadsFor(h), vaeTiling: vaeTiling(h, dim.width, dim.height), offload: offloadFor(h, model) };
       tasks.push({ kind: 'generate', model, args, meta: { mode: 'txt2img', prompt, negative: d.negative || undefined, seed, ...dim, steps, cfg: args.cfg ?? model.defaults.cfg, model: model.id, modelName: model.name } });
     }
     const one = estimateSeconds(model, h, { ...dim, steps, measured: measured(model.id) });
@@ -388,14 +499,16 @@ export function createImageEngine(o) {
    */
   async function edit(d = {}) {
     const mode = String(d.mode || '');
-    if (!['img2img', 'inpaint', 'remove', 'outpaint', 'variations'].includes(mode)) throw new ImageError('bad_request', 'unknown edit');
+    if (!['img2img', 'inpaint', 'remove', 'outpaint', 'variations', 'instruct'].includes(mode)) throw new ImageError('bad_request', 'unknown edit');
     const input = resolveInput(d);
     let prompt = String(d.prompt || '').trim();
     if (mode === 'remove') prompt = prompt || REMOVE_PROMPT;
     if (!prompt && mode === 'variations') prompt = input.rec?.prompt || '';
     if (!prompt && mode !== 'outpaint') throw new ImageError('bad_request', 'say what to change');
-    const refused = refusal(`${prompt}\n${d.negative || ''}`, input.fromPhoto);
+    const refPhoto = Array.isArray(d.refs) && d.refs.some((x) => !(typeof x === 'string' && validId(x) && !gallery.get(x)?.fromPhoto));
+    const refused = refusal(`${prompt}\n${d.negative || ''}`, input.fromPhoto || refPhoto);
     if (refused) return refused;
+    if (mode === 'instruct') return instruct(d, input, prompt);
     const { h, model: genModel } = await needReady();
     const inpaintModel = INPAINT.find(installed);
     const masked = mode === 'inpaint' || mode === 'remove' || mode === 'outpaint';
@@ -447,12 +560,61 @@ export function createImageEngine(o) {
     const tasks = [];
     for (let i = 0; i < count; i++) {
       const seed = (seed0 + i) % 2 ** 31;
-      const args = { mode: sdMode, model, paths: pathsOf(model), prompt: prompt || 'continue the picture naturally', negative, ...dim, steps, seed, init: initFile, mask: maskFile, strength, threads: threadsFor(h), vaeTiling: vaeTiling(h, dim.width, dim.height) };
+      const args = { mode: sdMode, model, paths: pathsOf(model), prompt: prompt || 'continue the picture naturally', negative, ...dim, steps, seed, init: initFile, mask: maskFile, strength, threads: threadsFor(h), vaeTiling: vaeTiling(h, dim.width, dim.height), offload: offloadFor(h, model) };
       tasks.push({ kind: 'generate', model, args, meta: { mode, prompt, negative: negative || undefined, seed, ...dim, steps, strength, parent, fromPhoto: input.fromPhoto || undefined, model: model.id, modelName: model.name, grow } });
     }
     const one = estimateSeconds(model, h, { ...dim, steps: Math.max(1, Math.round(steps * Math.min(1, strength))), measured: measured(model.id) });
     const job = enqueue({ id: jobId, kind: 'edit', mode, tasks, cleanup, estimate: { seconds: one.seconds * count, low: one.low * count, high: one.high * count, measured: one.measured } });
     return { jobId: job.id, count, estimate: job.estimate, width: dim.width, height: dim.height, model: model.id, parent, promise: job.promise };
+  }
+
+  /**
+   * A new picture that keeps the person or product of the reference pictures (multi-image reference), made
+   * by the instruction editor.
+   */
+  async function withRefs(d, prompt) {
+    const { h, model } = await needEditor();
+    const refs = resolveRefs(d.refs, model.maxRefs || 1);
+    const size = model.sizes.includes(Number(d.size)) ? Number(d.size) : model.defaults.size;
+    const dim = dimensions(size, d.aspect);
+    return instructJob({ h, model, refs, prompt, dim, d, mode: 'reference', parent: refs[0]?.id });
+  }
+
+  function instructJob({ h, model, refs, prompt, dim, d, mode, parent }) {
+    const count = Math.max(1, Math.min(MAX_COUNT, Math.round(Number(d.count) || 1)));
+    const steps = Math.max(1, Math.min(150, Math.round(Number(d.steps) || model.defaults.steps)));
+    const seed0 = Number.isInteger(d.seed) && d.seed >= 0 ? d.seed : randomSeed();
+    const fromPhoto = refs.some((r) => r.fromPhoto) || undefined;
+    const tasks = [];
+    for (let i = 0; i < count; i++) {
+      const seed = (seed0 + i) % 2 ** 31;
+      const args = { mode: 'instruct', model, paths: pathsOf(model), prompt, negative: d.negative, ...dim, steps, seed, refs: refs.map((r) => r.file), threads: threadsFor(h), vaeTiling: vaeTiling(h, dim.width, dim.height), offload: offloadFor(h, model) };
+      tasks.push({ kind: 'generate', model, args, meta: { mode, prompt, negative: d.negative || undefined, seed, ...dim, steps, parent, refs: refs.map((r) => r.id), fromPhoto, model: model.id, modelName: model.name } });
+    }
+    const one = estimateSeconds(model, h, { ...dim, steps, measured: measured(model.id) });
+    const job = enqueue({ id: newId('job'), kind: 'edit', mode, tasks, estimate: { seconds: one.seconds * count, low: one.low * count, high: one.high * count, measured: one.measured } });
+    return { jobId: job.id, count, estimate: job.estimate, width: dim.width, height: dim.height, model: model.id, parent, seed: seed0, promise: job.promise };
+  }
+
+  /**
+   * "Change only this" on a picture ("now make the background blue"): the instruction editor gets the picture
+   * (and up to its limit of extra reference pictures) and the request; everything else stays.
+   */
+  async function instruct(d, input, prompt) {
+    const { h, model } = await needEditor();
+    let parent = input.rec?.id;
+    let file = input.file;
+    const buf = input.buf || fs.readFileSync(input.file);
+    if (!file) {
+      parent = newId();
+      gallery.add(parent, buf, { mode: 'upload', fromPhoto: input.fromPhoto, ...(imageSize(buf) || {}) });
+      file = gallery.filePath(parent);
+    }
+    const extra = resolveRefs(d.refs, Math.max(0, (model.maxRefs || 1) - 1));
+    const refs = [{ file, id: parent, fromPhoto: input.fromPhoto }, ...extra];
+    const size = imageSize(buf);
+    const dim = workSize(model, size.width, size.height);
+    return instructJob({ h, model, refs, prompt, dim, d, mode: 'instruct', parent });
   }
 
   async function upscale(d = {}) {
@@ -491,7 +653,7 @@ export function createImageEngine(o) {
   }
 
   return {
-    gallery, status, install, select, generate, edit, upscale, cancel, generateAndWait, hardware, currentModel,
+    gallery, status, install, select, addManual, removeManual, generate, edit, upscale, cancel, generateAndWait, hardware, currentModel, currentEditor,
     list: (d = {}) => gallery.list(d),
     get: (id) => gallery.get(String(id || '')),
     remove(id) {

@@ -9,7 +9,11 @@ export const CATALOG = JSON.parse(fs.readFileSync(path.join(HERE, 'models.json')
 export const MODELS = CATALOG.models;
 export const INPAINT = CATALOG.inpaint;
 export const UPSCALERS = CATALOG.upscalers;
-export const ALL = [...MODELS, ...INPAINT, ...UPSCALERS];
+/** Instruction editors: "change only this" edits and generation from reference pictures (sd -r). */
+export const EDITORS = CATALOG.editors || [];
+/** Strong models whose license does not allow an automatic download: the user adds their files by hand. */
+export const MANUAL = CATALOG.manual || [];
+export const ALL = [...MODELS, ...INPAINT, ...UPSCALERS, ...EDITORS];
 
 export const ASPECTS = ['1:1', '4:3', '3:4', '16:9', '9:16', '3:2', '2:3'];
 
@@ -26,21 +30,41 @@ export function gpuMemory(hw) {
   return Number(g.vramBytes) || 0;
 }
 
+/** True when the machine holds the model: GPU memory for a GPU model (none needed for a CPU model) and RAM. */
+export function fitsMachine(m, hw = {}) {
+  const vram = gpuMemory(hw);
+  const ram = Number(hw.ramBytes) || 0;
+  if (ram && ram < m.minRamBytes) return false;
+  return m.minVramBytes ? vram >= m.minVramBytes : true;
+}
+
+const REASON = { top: 'top_gpu', strong: 'strong_gpu', mid: 'mid_gpu' };
+
 /**
- * The model for this machine: FLUX.1 schnell with 12 GB or more of GPU memory, SDXL Lightning with 6 GB or
- * more, the 4 step SD 1.5 everywhere else (CPU and small GPUs). RAM must hold the model too.
- * @returns {{ model: object, reason: 'strong_gpu' | 'mid_gpu' | 'small_gpu' | 'cpu' }}
+ * The model for this machine: the highest ranked one that fits. Qwen-Image with 16 GB or more of GPU memory
+ * and 32 GB of RAM, Z-Image Turbo with 6 GB, SDXL Lightning with 6 GB and less RAM, the 4 step SD 1.5
+ * everywhere else (CPU and small GPUs).
+ * @returns {{ model: object, reason: 'top_gpu' | 'strong_gpu' | 'mid_gpu' | 'small_gpu' | 'cpu' }}
  */
 export function chooseImageModel(hw = {}) {
   const vram = gpuMemory(hw);
-  const ram = Number(hw.ramBytes) || 0;
-  const fits = (m) => vram >= m.minVramBytes && (!ram || ram >= m.minRamBytes);
-  const strong = MODELS.find((m) => m.tier === 'strong');
-  const mid = MODELS.find((m) => m.tier === 'mid');
+  const ranked = [...MODELS].sort((a, b) => (b.rank || 0) - (a.rank || 0));
   const light = MODELS.find((m) => m.tier === 'light');
-  if (vram && fits(strong)) return { model: strong, reason: 'strong_gpu' };
-  if (vram && fits(mid)) return { model: mid, reason: 'mid_gpu' };
+  const best = vram ? ranked.find((m) => m.tier !== 'light' && fitsMachine(m, hw)) : null;
+  if (best) return { model: best, reason: REASON[best.tier] || 'mid_gpu' };
   return { model: light, reason: vram ? 'small_gpu' : 'cpu' };
+}
+
+/**
+ * The instruction editor for this machine, or null when none fits (then "change only this" edits fall back
+ * to img2img and the window says so).
+ * @returns {{ model: object, reason: string } | null}
+ */
+export function chooseEditor(hw = {}) {
+  const vram = gpuMemory(hw);
+  if (!vram) return null;
+  const m = [...EDITORS].sort((a, b) => (b.rank || 0) - (a.rank || 0)).find((x) => fitsMachine(x, hw));
+  return m ? { model: m, reason: REASON[m.tier] || 'mid_gpu' } : null;
 }
 
 /**

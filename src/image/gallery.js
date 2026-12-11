@@ -13,7 +13,7 @@ export function newId(prefix = 'img') {
 }
 
 /** Fields a gallery record keeps (anything else in a metadata object is dropped). */
-const FIELDS = ['id', 'kind', 'mode', 'prompt', 'negative', 'seed', 'width', 'height', 'steps', 'cfg', 'strength', 'model', 'modelName', 'parent', 'fromPhoto', 'ms', 'createdAt', 'bytes', 'grow'];
+const FIELDS = ['id', 'kind', 'mode', 'prompt', 'negative', 'seed', 'width', 'height', 'steps', 'cfg', 'strength', 'model', 'modelName', 'parent', 'fromPhoto', 'ms', 'createdAt', 'bytes', 'grow', 'refs'];
 
 export class Gallery {
   /** @param {string} home */

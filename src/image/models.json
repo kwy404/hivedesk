@@ -1,12 +1,12 @@
 {
  "updated": "2026-12-11",
- "note": "Sizes and SHA-256 from the Hugging Face API (tree/main: size and lfs.oid), checked again with the x-linked-size and x-linked-etag headers of each resolve URL. Only licenses that allow local personal and commercial use.",
+ "note": "Sizes and SHA-256 from the Hugging Face API (tree/main: size and lfs.oid). Only licenses that allow local personal and commercial use and an ungated download are downloaded automatically; the manual list names strong models whose license does not, the user adds their files by hand.",
  "models": [
   {
    "id": "sd15-lcm",
    "name": "Stable Diffusion 1.5, fast (4 steps)",
    "family": "sd1",
-   "tier": "light",
+   "tier": "light", "rank": 10,
    "minVramBytes": 0,
    "minRamBytes": 4000000000,
    "license": { "id": "creativeml-openrail-m", "name": "CreativeML OpenRAIL-M", "url": "https://huggingface.co/spaces/CompVis/stable-diffusion-license", "commercial": true },
@@ -22,7 +22,7 @@
    "id": "sdxl-lightning",
    "name": "SDXL Lightning (4 steps)",
    "family": "sdxl",
-   "tier": "mid",
+   "tier": "mid", "rank": 20,
    "minVramBytes": 6000000000,
    "minRamBytes": 8000000000,
    "license": { "id": "openrail++", "name": "CreativeML OpenRAIL++-M", "url": "https://huggingface.co/ByteDance/SDXL-Lightning/blob/main/LICENSE.md", "commercial": true },
@@ -38,7 +38,7 @@
    "id": "flux-schnell",
    "name": "FLUX.1 schnell (4 steps)",
    "family": "flux",
-   "tier": "strong",
+   "tier": "strong", "rank": 30,
    "minVramBytes": 12000000000,
    "minRamBytes": 16000000000,
    "license": { "id": "apache-2.0", "name": "Apache 2.0", "url": "https://huggingface.co/black-forest-labs/FLUX.1-schnell", "commercial": true },
@@ -50,6 +50,42 @@
     { "role": "vae", "file": "flux_ae.safetensors", "repo": "second-state/FLUX.1-schnell-GGUF", "url": "https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/ae.safetensors", "bytes": 335304388, "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38", "license": "apache-2.0" },
     { "role": "clip_l", "file": "clip_l.safetensors", "repo": "second-state/FLUX.1-schnell-GGUF", "url": "https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/clip_l.safetensors", "bytes": 246144152, "sha256": "660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd", "license": "apache-2.0" },
     { "role": "t5xxl", "file": "t5xxl-Q4_K.gguf", "repo": "second-state/FLUX.1-schnell-GGUF", "url": "https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/t5xxl-Q4_K.gguf", "bytes": 2752844256, "sha256": "8b465525114b89011303969a035ef7e335821f13a32c4f31212912fb6511e128", "license": "apache-2.0" }
+   ]
+  },
+  {
+   "id": "z-image-turbo",
+   "name": "Z-Image Turbo (8 steps, clear text in pictures)",
+   "family": "zimage",
+   "tier": "strong",
+   "rank": 40,
+   "minVramBytes": 6000000000,
+   "minRamBytes": 12000000000,
+   "license": { "id": "apache-2.0", "name": "Apache 2.0", "url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo", "commercial": true },
+   "defaults": { "size": 1024, "steps": 8, "cfg": 1, "sampler": "euler", "strength": 0.7 },
+   "sizes": [768, 1024],
+   "cost": { "stepSeconds": 1, "loadSeconds": 15, "basePixels": 1048576 },
+   "files": [
+    { "role": "diffusion", "file": "z_image_turbo-Q4_K.gguf", "repo": "leejet/Z-Image-Turbo-GGUF", "url": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/main/z_image_turbo-Q4_K.gguf", "bytes": 3864250304, "sha256": "14b375ab4f226bc5378f68f37e899ef3c2242b8541e61e2bc1aff40976086fbd", "license": "apache-2.0" },
+    { "role": "vae", "file": "flux_ae.safetensors", "repo": "second-state/FLUX.1-schnell-GGUF", "url": "https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/ae.safetensors", "bytes": 335304388, "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38", "license": "apache-2.0" },
+    { "role": "llm", "file": "Qwen3-4B-Instruct-2507-Q4_K_M.gguf", "repo": "unsloth/Qwen3-4B-Instruct-2507-GGUF", "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf", "bytes": 2497281120, "sha256": "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597", "license": "apache-2.0" }
+   ]
+  },
+  {
+   "id": "qwen-image",
+   "name": "Qwen-Image (best quality and text in pictures, slower)",
+   "family": "qwen",
+   "tier": "top",
+   "rank": 50,
+   "minVramBytes": 16000000000,
+   "minRamBytes": 32000000000,
+   "license": { "id": "apache-2.0", "name": "Apache 2.0", "url": "https://huggingface.co/Qwen/Qwen-Image", "commercial": true },
+   "defaults": { "size": 1024, "steps": 20, "cfg": 2.5, "sampler": "euler", "flowShift": 3, "strength": 0.7, "offload": true },
+   "sizes": [768, 1024],
+   "cost": { "stepSeconds": 3.5, "loadSeconds": 40, "basePixels": 1048576 },
+   "files": [
+    { "role": "diffusion", "file": "Qwen_Image-Q4_K_M.gguf", "repo": "QuantStack/Qwen-Image-GGUF", "url": "https://huggingface.co/QuantStack/Qwen-Image-GGUF/resolve/main/Qwen_Image-Q4_K_M.gguf", "bytes": 13065746976, "sha256": "645473886d7dbb0103f84c563c798f7b0867293d919752d4d6be6a432b0bc988", "license": "apache-2.0" },
+    { "role": "vae", "file": "qwen_image_vae.safetensors", "repo": "Comfy-Org/Qwen-Image", "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/main/split_files/vae/qwen_image_vae.safetensors", "bytes": 253806246, "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f", "license": "apache-2.0" },
+    { "role": "llm", "file": "Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf", "repo": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF", "url": "https://huggingface.co/unsloth/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf", "bytes": 4683072384, "sha256": "d16776dcd9a28d42758c2958ed3a752aabf20a305252cd64ff2be72b4a78c503", "license": "apache-2.0" }
    ]
   }
  ],
@@ -82,5 +118,60 @@
     { "role": "upscaler", "file": "RealESRGAN_x4plus.pth", "repo": "lllyasviel/Annotators", "origin": "https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.1.0", "url": "https://huggingface.co/lllyasviel/Annotators/resolve/main/RealESRGAN_x4plus.pth", "bytes": 67040989, "sha256": "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1", "license": "bsd-3-clause" }
    ]
   }
+ ],
+ "editors": [
+  {
+   "id": "qwen-image-edit",
+   "name": "Qwen-Image-Edit 2511 (change only what you ask, up to 3 reference pictures)",
+   "family": "qwen-edit",
+   "tier": "top",
+   "rank": 50,
+   "minVramBytes": 16000000000,
+   "minRamBytes": 32000000000,
+   "maxRefs": 3,
+   "license": { "id": "apache-2.0", "name": "Apache 2.0", "url": "https://huggingface.co/Qwen/Qwen-Image-Edit-2511", "commercial": true },
+   "defaults": { "size": 1024, "steps": 20, "cfg": 2.5, "sampler": "euler", "flowShift": 3, "offload": true, "modelArgs": "qwen_image_zero_cond_t=true" },
+   "sizes": [768, 1024],
+   "cost": { "stepSeconds": 4.5, "loadSeconds": 45, "basePixels": 1048576 },
+   "files": [
+    { "role": "diffusion", "file": "qwen-image-edit-2511-Q4_K_M.gguf", "repo": "unsloth/Qwen-Image-Edit-2511-GGUF", "url": "https://huggingface.co/unsloth/Qwen-Image-Edit-2511-GGUF/resolve/main/qwen-image-edit-2511-Q4_K_M.gguf", "bytes": 12842830432, "sha256": "07951f61941a81e236cbd4a9b6f250d49626b3ba518f260135bf2e01a87cf1c8", "license": "apache-2.0" },
+    { "role": "vae", "file": "qwen_image_vae.safetensors", "repo": "Comfy-Org/Qwen-Image", "url": "https://huggingface.co/Comfy-Org/Qwen-Image/resolve/main/split_files/vae/qwen_image_vae.safetensors", "bytes": 253806246, "sha256": "a70580f0213e67967ee9c95f05bb400e8fb08307e017a924bf3441223e023d1f", "license": "apache-2.0" },
+    { "role": "llm", "file": "Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf", "repo": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF", "url": "https://huggingface.co/unsloth/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf", "bytes": 4683072384, "sha256": "d16776dcd9a28d42758c2958ed3a752aabf20a305252cd64ff2be72b4a78c503", "license": "apache-2.0" },
+    { "role": "llm_vision", "file": "Qwen2.5-VL-7B-Instruct-mmproj-F16.gguf", "repo": "unsloth/Qwen2.5-VL-7B-Instruct-GGUF", "url": "https://huggingface.co/unsloth/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/mmproj-F16.gguf", "bytes": 1354163040, "sha256": "987dd0733033fb5dd9b124d1ca926ae865572e432384eee7618b2eec3e735e17", "license": "apache-2.0" }
+   ]
+  },
+  {
+   "id": "flux2-klein",
+   "name": "FLUX.2 klein 4B (fast edits, up to 4 reference pictures)",
+   "family": "flux2",
+   "tier": "mid",
+   "rank": 30,
+   "minVramBytes": 6000000000,
+   "minRamBytes": 12000000000,
+   "maxRefs": 4,
+   "license": { "id": "apache-2.0", "name": "Apache 2.0", "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B", "commercial": true },
+   "defaults": { "size": 1024, "steps": 4, "cfg": 1, "sampler": "euler" },
+   "sizes": [768, 1024],
+   "cost": { "stepSeconds": 0.8, "loadSeconds": 12, "basePixels": 1048576 },
+   "files": [
+    { "role": "diffusion", "file": "flux-2-klein-4b-Q4_0.gguf", "repo": "leejet/FLUX.2-klein-4B-GGUF", "url": "https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/main/flux-2-klein-4b-Q4_0.gguf", "bytes": 2460378560, "sha256": "d1023499ef3f2f82ff7c50e6778495195c1b6cc34835741778868428111f9ff4", "license": "apache-2.0" },
+    { "role": "vae", "file": "flux2-vae.safetensors", "repo": "Comfy-Org/Flux-2-Klein-4B", "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors", "bytes": 336211292, "sha256": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3", "license": "apache-2.0" },
+    { "role": "llm", "file": "Qwen3-4B-Q4_K_M.gguf", "repo": "unsloth/Qwen3-4B-GGUF", "url": "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/main/Qwen3-4B-Q4_K_M.gguf", "bytes": 2497281312, "sha256": "f6f851777709861056efcdad3af01da38b31223a3ba26e61a4f8bf3a2195813a", "license": "apache-2.0" }
+   ]
+  }
+ ],
+ "manual": [
+  { "id": "flux1-dev", "name": "FLUX.1 dev", "family": "flux", "kind": "generate", "roles": ["diffusion", "vae", "clip_l", "t5xxl"], "defaults": { "size": 1024, "steps": 20, "cfg": 1, "sampler": "euler", "offload": true },
+   "license": { "id": "flux-1-dev-non-commercial-license", "name": "FLUX.1 [dev] Non-Commercial License", "url": "https://huggingface.co/black-forest-labs/FLUX.1-dev", "commercial": false },
+   "note": "Non-commercial license and a gated download: accept the license on Hugging Face, download the files yourself, then point hivedesk at them." },
+  { "id": "flux1-kontext-dev", "name": "FLUX.1 Kontext dev (instruction edits)", "family": "flux-kontext", "kind": "edit", "maxRefs": 1, "roles": ["diffusion", "vae", "clip_l", "t5xxl"], "defaults": { "size": 1024, "steps": 20, "cfg": 1, "sampler": "euler", "offload": true },
+   "license": { "id": "flux-1-dev-non-commercial-license", "name": "FLUX.1 [dev] Non-Commercial License", "url": "https://huggingface.co/black-forest-labs/FLUX.1-Kontext-dev", "commercial": false },
+   "note": "Non-commercial license and a gated download: accept the license on Hugging Face, download the files yourself, then point hivedesk at them." },
+  { "id": "flux2-dev", "name": "FLUX.2 dev (32B, very large)", "family": "flux2", "kind": "edit", "maxRefs": 4, "roles": ["diffusion", "vae", "llm"], "defaults": { "size": 1024, "steps": 20, "cfg": 1, "sampler": "euler", "offload": true },
+   "license": { "id": "flux-2-dev-non-commercial-license", "name": "FLUX.2 [dev] Non-Commercial License", "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev", "commercial": false },
+   "note": "Non-commercial license, a gated download and about 20 GB even quantized: for strong graphics cards only." },
+  { "id": "sdxl-turbo", "name": "SDXL Turbo (1 step)", "family": "sdxl", "kind": "generate", "roles": ["model"], "defaults": { "size": 512, "steps": 1, "cfg": 1, "sampler": "euler_a" },
+   "license": { "id": "sai-nc-community", "name": "Stability AI Non-Commercial Research Community License", "url": "https://huggingface.co/stabilityai/sdxl-turbo", "commercial": false },
+   "note": "Non-commercial license: hivedesk ships SDXL Lightning and Z-Image Turbo for the same speed class instead." }
  ]
 }

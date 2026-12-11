@@ -1,6 +1,6 @@
 // The picture catalog: every file pinned, the model by hardware, sizes and honest estimates.
 import { describe, it, expect } from 'vitest';
-import { ALL, MODELS, chooseImageModel, dimensions, estimateSeconds, estimateUpscale, byId, speedFactor } from '../../src/image/catalog.js';
+import { ALL, MODELS, EDITORS, MANUAL, chooseImageModel, chooseEditor, dimensions, estimateSeconds, estimateUpscale, byId, speedFactor } from '../../src/image/catalog.js';
 
 const GB = 1e9;
 const gpu = (backend, vram) => ({ gpu: { name: 'GPU', backend, vramBytes: vram * GB }, ramBytes: 32 * GB, cpus: 16 });
@@ -17,18 +17,46 @@ describe('image catalog', () => {
         expect(f.file).toBe(f.file.split('/').pop());
       }
     }
-    const names = ALL.flatMap((m) => m.files.map((f) => f.file));
-    expect(new Set(names).size).toBe(names.length);
+    // a file shared by two models (the same VAE or text encoder) has one name and one hash
+    const byName = new Map();
+    for (const f of ALL.flatMap((m) => m.files)) {
+      if (byName.has(f.file)) expect(byName.get(f.file), f.file).toBe(f.sha256);
+      byName.set(f.file, f.sha256);
+    }
+    const bySha = new Map();
+    for (const f of ALL.flatMap((m) => m.files)) {
+      if (bySha.has(f.sha256)) expect(bySha.get(f.sha256), f.sha256).toBe(f.file);
+      bySha.set(f.sha256, f.file);
+    }
   });
 
-  it('chooses by hardware: CPU and small GPUs get SD 1.5, 6 GB SDXL Lightning, 12 GB FLUX', () => {
+  it('downloads automatically only what an open license allows; the rest is added by hand', () => {
+    for (const m of ALL) expect(m.license.commercial, m.id).toBe(true);
+    for (const m of MANUAL) {
+      expect(m.license.commercial, m.id).toBe(false);
+      expect(m.roles.length).toBeGreaterThan(0);
+      expect(m.files).toBeUndefined();
+    }
+    expect(MANUAL.map((m) => m.id)).toContain('flux1-dev');
+    expect(EDITORS.every((m) => m.maxRefs >= 1)).toBe(true);
+  });
+
+  it('chooses by hardware: CPU and small GPUs get SD 1.5, 6 GB Z-Image Turbo, 16 GB Qwen-Image', () => {
     expect(chooseImageModel({ gpu: null, ramBytes: 8 * GB })).toMatchObject({ model: { id: 'sd15-lcm' }, reason: 'cpu' });
     expect(chooseImageModel(gpu('cuda', 4))).toMatchObject({ model: { id: 'sd15-lcm' }, reason: 'small_gpu' });
-    expect(chooseImageModel(gpu('vulkan', 8))).toMatchObject({ model: { id: 'sdxl-lightning' }, reason: 'mid_gpu' });
-    expect(chooseImageModel(gpu('cuda', 12))).toMatchObject({ model: { id: 'flux-schnell' }, reason: 'strong_gpu' });
-    expect(chooseImageModel(gpu('metal', 21))).toMatchObject({ model: { id: 'flux-schnell' } });
-    // not enough RAM for FLUX: the next model down
-    expect(chooseImageModel({ ...gpu('cuda', 24), ramBytes: 12 * GB }).model.id).toBe('sdxl-lightning');
+    expect(chooseImageModel(gpu('vulkan', 8))).toMatchObject({ model: { id: 'z-image-turbo' }, reason: 'strong_gpu' });
+    expect(chooseImageModel(gpu('cuda', 12))).toMatchObject({ model: { id: 'z-image-turbo' } });
+    expect(chooseImageModel(gpu('cuda', 24))).toMatchObject({ model: { id: 'qwen-image' }, reason: 'top_gpu' });
+    // not enough RAM for the bigger ones: the next model down
+    expect(chooseImageModel({ ...gpu('cuda', 24), ramBytes: 12 * GB }).model.id).toBe('z-image-turbo');
+    expect(chooseImageModel({ ...gpu('cuda', 8), ramBytes: 8 * GB }).model.id).toBe('sdxl-lightning');
+  });
+
+  it('chooses the instruction editor by GPU memory, none without a GPU', () => {
+    expect(chooseEditor({ gpu: null, ramBytes: 64 * GB })).toBeNull();
+    expect(chooseEditor(gpu('cuda', 4))).toBeNull();
+    expect(chooseEditor(gpu('cuda', 8))).toMatchObject({ model: { id: 'flux2-klein' } });
+    expect(chooseEditor(gpu('cuda', 24))).toMatchObject({ model: { id: 'qwen-image-edit' }, reason: 'top_gpu' });
   });
 
   it('sizes are multiples of 64 and keep the area close to the square', () => {
@@ -51,6 +79,7 @@ describe('image catalog', () => {
     expect(meas).toMatchObject({ seconds: 11, measured: true });
     expect(speedFactor({ gpu: null, cpus: 2 })).toBeGreaterThan(speedFactor({ gpu: null, cpus: 16 }));
     expect(estimateUpscale(byId('realesrgan-x4plus'), gpu('cuda', 8), { width: 512, height: 512 }).seconds).toBeGreaterThan(0);
-    expect(MODELS.every((x) => x.defaults.steps <= 8)).toBe(true);
+    // the models picked for everyday machines are the few step ones
+    expect(MODELS.filter((x) => x.tier !== 'top').every((x) => x.defaults.steps <= 8)).toBe(true);
   });
 });

@@ -4,10 +4,15 @@
 //   inpaint     img2img inside a mask (white = repaint); the inpainting model when it is installed
 //   outpaint    inpaint on a bigger canvas (the engine builds the canvas and the mask, see png.js)
 //   variations  img2img with a low strength and a new seed
+//   instruct    an instruction editor (Qwen-Image-Edit, FLUX.2 klein): the pictures go in as references (-r),
+//               the prompt says what to change, everything else stays (also: a new picture from references)
 //   upscale     -M upscale with an ESRGAN model
 //   video       -M vid_gen with Wan2.1 (src/video uses it on capable GPUs)
 
-export const MODES = ['txt2img', 'img2img', 'inpaint', 'outpaint', 'variations', 'upscale', 'video'];
+export const MODES = ['txt2img', 'img2img', 'inpaint', 'outpaint', 'variations', 'instruct', 'upscale', 'video'];
+export const MAX_REFS = 4;
+/** Families whose text encoder is a language model (--llm) next to a split diffusion model and VAE. */
+export const LLM_FAMILIES = ['zimage', 'qwen', 'qwen-edit', 'flux2'];
 export const MAX_PROMPT = 2000;
 
 /** The file of a role in a resolved model ({ role -> path }). */
@@ -31,7 +36,8 @@ export function promptFor(model, prompt) {
  *   mode: string, model: object, paths: Record<string,string>, output: string,
  *   prompt?: string, negative?: string, width?: number, height?: number, steps?: number, cfg?: number, seed?: number,
  *   sampler?: string, scheduler?: string, init?: string, mask?: string, strength?: number,
- *   upscaler?: string, threads?: number, loraDir?: string, vaeTiling?: boolean, frames?: number, fps?: number
+ *   upscaler?: string, threads?: number, loraDir?: string, vaeTiling?: boolean, frames?: number, fps?: number,
+ *   refs?: string[], offload?: boolean
  * }} o
  * @returns {string[]}
  */
@@ -49,8 +55,11 @@ export function buildSdArgs(o) {
   const p = o.paths || {};
   if (o.mode === 'video') args.push('-M', 'vid_gen');
   // the model files, by family
-  if (m.family === 'flux') {
+  if (m.family === 'flux' || m.family === 'flux-kontext') {
     args.push('--diffusion-model', need(p, 'diffusion'), '--vae', need(p, 'vae'), '--clip_l', need(p, 'clip_l'), '--t5xxl', need(p, 't5xxl'));
+  } else if (LLM_FAMILIES.includes(m.family)) {
+    args.push('--diffusion-model', need(p, 'diffusion'), '--vae', need(p, 'vae'), '--llm', need(p, 'llm'));
+    if (p.llm_vision) args.push('--llm_vision', p.llm_vision);
   } else if (m.family === 'wan') {
     args.push('--diffusion-model', need(p, 'diffusion'), '--vae', need(p, 'vae'), '--t5xxl', need(p, 't5xxl'));
   } else {
@@ -70,6 +79,7 @@ export function buildSdArgs(o) {
   const scheduler = o.scheduler || d.scheduler;
   if (scheduler) args.push('--scheduler', scheduler);
   if (d.flowShift) args.push('--flow-shift', String(d.flowShift));
+  if (d.modelArgs) args.push('--model-args', String(d.modelArgs));
   args.push('-W', String(clampInt(o.width, 64, 2048, 512)), '-H', String(clampInt(o.height, 64, 2048, 512)));
   args.push('-s', String(clampInt(o.seed, 0, 2 ** 31 - 1, 42)));
   if (o.mode === 'img2img' || o.mode === 'variations' || o.mode === 'inpaint' || o.mode === 'outpaint') {
@@ -82,10 +92,17 @@ export function buildSdArgs(o) {
     if (!o.mask) throw Object.assign(new Error(`${o.mode} needs a mask`), { code: 'bad_request' });
     args.push('--mask', o.mask);
   }
+  if (o.mode === 'instruct') {
+    const refs = Array.isArray(o.refs) ? o.refs.filter(Boolean) : [];
+    if (!refs.length) throw Object.assign(new Error('instruct needs at least one reference picture'), { code: 'bad_request' });
+    if (!m.maxRefs) throw Object.assign(new Error(`${m.name} does not take reference pictures`), { code: 'bad_request' });
+    for (const r of refs.slice(0, Math.min(MAX_REFS, m.maxRefs))) args.push('-r', r);
+  }
   if (o.mode === 'video') {
     args.push('--video-frames', String(clampInt(o.frames, 5, 161, 33)), '--fps', String(clampInt(o.fps, 4, 30, 16)));
   }
   if (o.vaeTiling) args.push('--vae-tiling');
+  if (o.offload ?? d.offload) args.push('--offload-to-cpu');
   if (o.threads) args.push('-t', String(clampInt(o.threads, 1, 256, 4)));
   args.push('-o', o.output);
   return args;
