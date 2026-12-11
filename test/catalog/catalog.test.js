@@ -21,8 +21,22 @@ describe('model catalog', () => {
     for (const fam of ['qwen2.5', 'qwen3', 'llama-3.2', 'llama-3.1', 'llama-3.3', 'mistral', 'mixtral', 'gemma-2', 'gemma-3', 'phi', 'deepseek-coder-v2', 'deepseek-r1-distill', 'granite', 'qwen3-coder']) {
       expect(c.models.some((m) => m.family === fam), fam).toBe(true);
     }
-    expect(c.models.length).toBeGreaterThanOrEqual(55);
-    expect(allPicks(c).length).toBeGreaterThanOrEqual(520);
+    expect(c.models.length).toBeGreaterThanOrEqual(70);
+    expect(allPicks(c).length).toBeGreaterThanOrEqual(680);
+  });
+
+  it('has the 2026 generation per tier: chat, reasoning, coding and vision, with hybrid attention caches', () => {
+    for (const id of ['qwen3.5-0.8b', 'qwen3.5-4b', 'qwen3.5-9b', 'qwen3.8-27b', 'qwen3.6-35b-a3b', 'gemma-4-e4b', 'gemma-4-12b', 'gemma-4-31b', 'devstral-small-2-24b', 'qwen3-coder-next', 'qwen3-vl-8b']) {
+      const m = c.models.find((x) => x.id === id);
+      expect(m, id).toBeTruthy();
+      expect(m.variants.find((v) => v.quant === 'Q4_K_M').files[0].sha256, id).toMatch(/^[0-9a-f]{64}$/);
+    }
+    // Qwen3.5 keeps a K and V cache in one layer of four: far less than a dense 9B.
+    const q9 = c.models.find((m) => m.id === 'qwen3.5-9b');
+    expect(kvBytesPerToken(q9.arch)).toBe(8 * 4 * 256 * 4);
+    expect(c.models.find((m) => m.id === 'qwen3-coder-next').giant).toBe(true);
+    expect(c.models.find((m) => m.id === 'qwen3.5-4b').giant).toBe(false);
+    expect(c.models.filter((m) => m.tasks.includes('vision') && m.family === 'qwen3-vl').length).toBe(3);
   });
 
   it('has the quantizations, including the IQ ones where they exist', () => {
@@ -49,8 +63,10 @@ describe('model catalog', () => {
 
   it('links only publishers and well known quantizers, and shows the licenses that need care', () => {
     for (const m of c.models) for (const v of m.variants) expect(TRUSTED[v.repo.split('/')[0]], v.repo).toBeTruthy();
-    const gemma = c.models.filter((m) => m.family.startsWith('gemma'));
+    // Gemma 2 and 3 use the Gemma Terms of Use; Gemma 4 is Apache 2.0.
+    const gemma = c.models.filter((m) => m.family === 'gemma-2' || m.family === 'gemma-3');
     expect(gemma.length).toBe(7);
+    for (const g of c.models.filter((m) => m.family === 'gemma-4')) expect(g.license.id).toBe('apache-2.0');
     expect(c.models.find((m) => m.id === 'codestral-22b').license).toMatchObject({ id: 'mnpl', commercial: false });
     expect(c.models.filter((m) => m.tasks.includes('vision')).length).toBeGreaterThanOrEqual(5);
     for (const g of gemma) { expect(g.license.id).toBe('gemma'); expect(g.license.notes).toMatch(/Gemma Terms of Use/); }

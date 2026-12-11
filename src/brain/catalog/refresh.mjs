@@ -4,12 +4,14 @@
 //
 //   node src/brain/catalog/refresh.mjs            writes src/brain/catalog/catalog.json
 //   node src/brain/catalog/refresh.mjs --check    prints what changed, writes nothing
+//   node src/brain/catalog/refresh.mjs --only new rebuilds only the families added in 1.4.9 (NEW_IN_149)
+//   node src/brain/catalog/refresh.mjs --only a,b rebuilds only these ids and keeps the others as stored
 //
 // Needs the network. The tests never run it: they validate the stored JSON.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FAMILIES, QUANTS, TRUSTED, LICENSES } from './families.js';
+import { FAMILIES, QUANTS, TRUSTED, LICENSES, NEW_IN_149 } from './families.js';
 import { vramTable, memoryNeed, GIANT_VRAM, QUANT_BITS, staticSpeedClass, QUANT_QUALITY } from './estimate.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -17,6 +19,8 @@ const OUT = path.join(HERE, 'catalog.json');
 const API = 'https://huggingface.co/api/models';
 const HF = 'https://huggingface.co';
 const check = process.argv.includes('--check');
+const onlyArg = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] || '' : '';
+const only = onlyArg === 'new' ? new Set(NEW_IN_149) : onlyArg ? new Set(onlyArg.split(',')) : null;
 
 async function getJson(url, tries = 4) {
   for (let i = 0; ; i++) {
@@ -116,7 +120,9 @@ async function build(spec) {
 
 async function main() {
   const models = [];
-  const queue = [...FAMILIES];
+  const stored = only && fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')).models : [];
+  for (const m of stored) if (!only.has(m.id) && FAMILIES.some((f) => f.id === m.id)) models.push(m);
+  const queue = FAMILIES.filter((f) => !only || only.has(f.id) || !models.some((m) => m.id === f.id));
   const workers = Array.from({ length: 4 }, async () => {
     while (queue.length) {
       const spec = queue.shift();

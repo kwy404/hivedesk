@@ -68,6 +68,22 @@ const bart = (id, family, name, repo, base, tasks, params, arch, license, q, ext
   id, family, name, tasks, params, arch, license, base, sources: Array.isArray(repo) ? repo : [repo], quality: q, ...extra
 });
 
+const QWEN35_VOCAB = 248320;
+/** Qwen3.5 small dense models (hybrid attention, thinking on by default, the vision projector is a separate file). */
+const qwen35 = () => [
+  ['0.8B', 0.75, { layers: 24, kvHeads: 2, full: 6 }, { coding: 32, reasoning: 38, chat: 38 }],
+  ['2B', 1.88, { layers: 24, kvHeads: 2, full: 6 }, { coding: 46, reasoning: 54, chat: 52 }],
+  ['4B', 4.21, { layers: 32, kvHeads: 4, full: 8 }, { coding: 62, reasoning: 70, chat: 65 }],
+  ['9B', 8.95, { layers: 32, kvHeads: 4, full: 8 }, { coding: 72, reasoning: 78, chat: 73 }]
+].map(([size, params, a, q]) => ({
+  id: `qwen3.5-${size.toLowerCase()}`, family: 'qwen3.5', name: `Qwen3.5 ${size}`,
+  tasks: params >= 4 ? ['general', 'reasoning'] : ['general'], params,
+  arch: { type: 'qwen35', layers: a.layers, kvHeads: a.kvHeads, headDim: 256, vocab: QWEN35_VOCAB, ctx: 262144, kvBytesPerToken: a.full * a.kvHeads * 256 * 4 },
+  license: 'apache-2.0', base: `Qwen/Qwen3.5-${size}`,
+  sources: [`unsloth/Qwen3.5-${size}-GGUF`, `bartowski/Qwen_Qwen3.5-${size}-GGUF`, `lmstudio-community/Qwen3.5-${size}-GGUF`, `ggml-org/Qwen3.5-${size}-GGUF`], quality: q,
+  notes: 'A thinking model with a switch: hivedesk turns thinking on only when the effort asks for it.'
+}));
+
 const THINK = { notes: 'A thinking model: long answers, best for math and logic.' };
 const VISION = 'Can also read images with its vision projector (a separate mmproj file); hivedesk sends text only for now.';
 
@@ -192,5 +208,61 @@ export const FAMILIES = [
   bart('qwen2.5-vl-3b', 'qwen2.5-vl', 'Qwen2.5-VL 3B Instruct', 'ggml-org/Qwen2.5-VL-3B-Instruct-GGUF', 'Qwen/Qwen2.5-VL-3B-Instruct',
     ['general', 'vision'], 3.75, { type: 'qwen2vl', layers: 36, kvHeads: 2, headDim: 128, vocab: QWEN_VOCAB, ctx: 32768 }, 'qwen-research', { coding: 36, reasoning: 44, chat: 46 }, { notes: VISION }),
   bart('qwen2.5-vl-7b', 'qwen2.5-vl', 'Qwen2.5-VL 7B Instruct', ['ggml-org/Qwen2.5-VL-7B-Instruct-GGUF', 'bartowski/Qwen_Qwen2.5-VL-7B-Instruct-GGUF'], 'Qwen/Qwen2.5-VL-7B-Instruct',
-    ['general', 'vision'], 8.29, { type: 'qwen2vl', layers: 28, kvHeads: 4, headDim: 128, vocab: QWEN_VOCAB_L, ctx: 32768 }, 'apache-2.0', { coding: 52, reasoning: 58, chat: 60 }, { notes: VISION })
+    ['general', 'vision'], 8.29, { type: 'qwen2vl', layers: 28, kvHeads: 4, headDim: 128, vocab: QWEN_VOCAB_L, ctx: 32768 }, 'apache-2.0', { coding: 52, reasoning: 58, chat: 60 }, { notes: VISION }),
+
+  // The 2026 generation (added for 1.4.9). Architecture numbers from each base model's config.json; the
+  // pinned llama.cpp build (b11716) knows qwen35, qwen35moe, qwen3next, qwen3vl, gemma4 and mistral3.
+  // Hybrid attention: Qwen3.5/3.6/3.8 keep a K and V cache only in one layer of four (the others are linear
+  // attention with a fixed state), so kvBytesPerToken counts those layers. Gemma 4 alternates sliding window
+  // layers (a fixed window) with global layers: the global ones per token plus the window spread over 8192
+  // tokens, an approximation.
+  ...qwen35(),
+  bart('qwen3.6-35b-a3b', 'qwen3.6', 'Qwen3.6 35B A3B', ['unsloth/Qwen3.6-35B-A3B-GGUF', 'bartowski/Qwen_Qwen3.6-35B-A3B-GGUF', 'lmstudio-community/Qwen3.6-35B-A3B-GGUF'], 'Qwen/Qwen3.6-35B-A3B',
+    ['general', 'reasoning', 'coding'], 34.7, { type: 'qwen35moe', layers: 40, kvHeads: 2, headDim: 256, vocab: QWEN35_VOCAB, ctx: 262144, kvBytesPerToken: 10 * 2 * 256 * 4 }, 'apache-2.0', { coding: 82, reasoning: 85, chat: 81 },
+    { activeParams: 3, notes: 'Mixture of experts with thinking: 35B weights, about 3B active per token, so it is fast once it fits in memory.' }),
+  bart('qwen3.8-27b', 'qwen3.8', 'Qwen3.8 27B', ['bartowski/Qwen3.8-27B-GGUF', 'ggml-org/Qwen3.8-27B-GGUF', 'lmstudio-community/Qwen3.8-27B-GGUF', 'unsloth/Qwen3.8-27B-GGUF'], 'Qwen/Qwen3.8-27B',
+    ['general', 'reasoning', 'coding'], 27.3, { type: 'qwen35', layers: 64, kvHeads: 4, headDim: 256, vocab: QWEN35_VOCAB, ctx: 262144, kvBytesPerToken: 16 * 4 * 256 * 4 }, 'apache-2.0', { coding: 86, reasoning: 89, chat: 85 },
+    { notes: 'The strongest dense model here that a 24 GB GPU runs; thinks before hard answers.' }),
+  bart('gemma-4-e2b', 'gemma-4', 'Gemma 4 E2B it', ['unsloth/gemma-4-E2B-it-GGUF', 'bartowski/google_gemma-4-E2B-it-GGUF', 'ggml-org/gemma-4-E2B-it-GGUF'], 'google/gemma-4-E2B-it',
+    ['general', 'vision'], 4.65, { type: 'gemma4', layers: 35, kvHeads: 1, headDim: 256, vocab: 262144, ctx: 131072, kvBytesPerToken: 7 * 512 * 4 + 1800 }, 'apache-2.0', { coding: 42, reasoning: 48, chat: 54 },
+    { activeParams: 2.0, notes: `Per layer embeddings: about 2B parameters are computed per token. ${VISION}` }),
+  bart('gemma-4-e4b', 'gemma-4', 'Gemma 4 E4B it', ['unsloth/gemma-4-E4B-it-GGUF', 'bartowski/google_gemma-4-E4B-it-GGUF', 'ggml-org/gemma-4-E4B-it-GGUF'], 'google/gemma-4-E4B-it',
+    ['general', 'vision'], 7.52, { type: 'gemma4', layers: 42, kvHeads: 2, headDim: 256, vocab: 262144, ctx: 131072, kvBytesPerToken: 7 * 2 * 512 * 4 + 4500 }, 'apache-2.0', { coding: 54, reasoning: 60, chat: 64 },
+    { activeParams: 4.0, notes: `Per layer embeddings: about 4B parameters are computed per token. ${VISION}` }),
+  bart('gemma-4-12b', 'gemma-4', 'Gemma 4 12B it', ['unsloth/gemma-4-12b-it-GGUF', 'ggml-org/gemma-4-12B-it-GGUF', 'lmstudio-community/gemma-4-12B-it-GGUF'], 'google/gemma-4-12B-it',
+    ['general', 'vision'], 11.9, { type: 'gemma4', layers: 48, kvHeads: 8, headDim: 256, vocab: 262144, ctx: 262144, kvBytesPerToken: 8 * 512 * 4 + 41000 }, 'apache-2.0', { coding: 66, reasoning: 72, chat: 75 }, { notes: VISION }),
+  bart('gemma-4-26b-a4b', 'gemma-4', 'Gemma 4 26B A4B it', ['unsloth/gemma-4-26B-A4B-it-GGUF', 'bartowski/google_gemma-4-26B-A4B-it-GGUF', 'ggml-org/gemma-4-26B-A4B-it-GGUF'], 'google/gemma-4-26B-A4B-it',
+    ['general', 'reasoning', 'vision'], 25.2, { type: 'gemma4', layers: 30, kvHeads: 8, headDim: 256, vocab: 262144, ctx: 262144, kvBytesPerToken: 5 * 2 * 512 * 4 + 25600 }, 'apache-2.0', { coding: 74, reasoning: 79, chat: 80 },
+    { activeParams: 3.8, notes: `Mixture of experts: about 4B active per token. ${VISION}` }),
+  bart('gemma-4-31b', 'gemma-4', 'Gemma 4 31B it', ['unsloth/gemma-4-31B-it-GGUF', 'bartowski/google_gemma-4-31B-it-GGUF', 'ggml-org/gemma-4-31B-it-GGUF'], 'google/gemma-4-31B-it',
+    ['general', 'reasoning', 'vision'], 30.7, { type: 'gemma4', layers: 60, kvHeads: 16, headDim: 256, vocab: 262144, ctx: 262144, kvBytesPerToken: 10 * 4 * 512 * 4 + 102400 }, 'apache-2.0', { coding: 78, reasoning: 83, chat: 84 }, { notes: VISION }),
+  bart('devstral-small-2-24b', 'devstral', 'Devstral Small 2 24B (2512)', ['bartowski/mistralai_Devstral-Small-2-24B-Instruct-2512-GGUF', 'lmstudio-community/Devstral-Small-2-24B-Instruct-2512-GGUF'], 'mistralai/Devstral-Small-2-24B-Instruct-2512',
+    ['coding'], 23.6, { type: 'mistral3', layers: 40, kvHeads: 8, headDim: 128, vocab: 131072, ctx: 393216 }, 'apache-2.0', { coding: 86, reasoning: 70, chat: 64 },
+    { notes: 'Made for coding agents that edit many files.' }),
+  bart('qwen3-coder-next', 'qwen3-coder', 'Qwen3-Coder-Next 80B A3B', ['Qwen/Qwen3-Coder-Next-GGUF', 'unsloth/Qwen3-Coder-Next-GGUF', 'lmstudio-community/Qwen3-Coder-Next-GGUF'], 'Qwen/Qwen3-Coder-Next',
+    ['coding'], 79.7, { type: 'qwen3next', layers: 48, kvHeads: 2, headDim: 256, vocab: QWEN_VOCAB, ctx: 262144, kvBytesPerToken: 12 * 2 * 256 * 4 }, 'apache-2.0', { coding: 91, reasoning: 78, chat: 70 },
+    { activeParams: 3, notes: 'Mixture of experts: 80B weights, about 3B active per token. Needs a workstation with 64 GB or more.' }),
+  bart('qwen3-vl-2b', 'qwen3-vl', 'Qwen3-VL 2B Instruct', ['Qwen/Qwen3-VL-2B-Instruct-GGUF', 'bartowski/Qwen_Qwen3-VL-2B-Instruct-GGUF'], 'Qwen/Qwen3-VL-2B-Instruct',
+    ['general', 'vision'], 1.72, { type: 'qwen3vl', layers: 28, kvHeads: 8, headDim: 128, vocab: QWEN_VOCAB, ctx: 262144 }, 'apache-2.0', { coding: 36, reasoning: 42, chat: 44 }, { notes: VISION }),
+  bart('qwen3-vl-4b', 'qwen3-vl', 'Qwen3-VL 4B Instruct', ['Qwen/Qwen3-VL-4B-Instruct-GGUF', 'bartowski/Qwen_Qwen3-VL-4B-Instruct-GGUF'], 'Qwen/Qwen3-VL-4B-Instruct',
+    ['general', 'vision'], 4.02, { type: 'qwen3vl', layers: 36, kvHeads: 8, headDim: 128, vocab: QWEN_VOCAB, ctx: 262144 }, 'apache-2.0', { coding: 52, reasoning: 58, chat: 56 }, { notes: VISION }),
+  bart('qwen3-vl-8b', 'qwen3-vl', 'Qwen3-VL 8B Instruct', ['Qwen/Qwen3-VL-8B-Instruct-GGUF', 'bartowski/Qwen_Qwen3-VL-8B-Instruct-GGUF', 'unsloth/Qwen3-VL-8B-Instruct-GGUF'], 'Qwen/Qwen3-VL-8B-Instruct',
+    ['general', 'vision'], 8.19, { type: 'qwen3vl', layers: 36, kvHeads: 8, headDim: 128, vocab: QWEN_VOCAB, ctx: 262144 }, 'apache-2.0', { coding: 62, reasoning: 66, chat: 64 }, { notes: VISION })
 ];
+
+/** Families added in 1.4.9 (refresh.mjs --only new rebuilds just these and keeps the rest of catalog.json). */
+export const NEW_IN_149 = ['qwen3.5-0.8b', 'qwen3.5-2b', 'qwen3.5-4b', 'qwen3.5-9b', 'qwen3.6-35b-a3b', 'qwen3.8-27b', 'gemma-4-e2b', 'gemma-4-e4b', 'gemma-4-12b', 'gemma-4-26b-a4b', 'gemma-4-31b', 'devstral-small-2-24b', 'qwen3-coder-next', 'qwen3-vl-2b', 'qwen3-vl-4b', 'qwen3-vl-8b'];
+
+/**
+ * Small draft models for speculative decoding: a draft must share the tokenizer of the big model, so the
+ * pairs are by vocabulary. The engine uses a draft only when it is already installed.
+ */
+export const DRAFTS = {
+  qwen35: ['qwen3.5-0.8b'],
+  qwen35moe: ['qwen3.5-0.8b'],
+  qwen3: ['qwen3-0.6b'],
+  qwen3moe: ['qwen3-0.6b'],
+  qwen2: ['qwen2.5-0.5b', 'qwen2.5-coder-0.5b'],
+  llama: ['llama-3.2-1b'],
+  gemma3: ['gemma-3-1b']
+};
