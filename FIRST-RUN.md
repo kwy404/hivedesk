@@ -54,6 +54,23 @@ If Ollama or LM Studio is running (and the wizard did not choose something else)
    * context size: 4096 tokens, or 8192 on a GPU with 8 GB of VRAM or more (`--ctx` overrides it).
 4. **The window:** the server listens on `127.0.0.1` (port 4174 when free, otherwise any free port) with a secret token, and hivedesk opens in its own app window when a Chromium based browser is installed (Edge, Chrome, Brave or Chromium, started with `--app` and a separate profile in `~/.hivedesk/browser-profile`); otherwise in the default browser. `--browser` forces the normal browser, `--no-open` opens nothing. The desktop can also be installed from the browser ("Install hivedesk"): the installed app opens the local server, and shows a "start hivedesk" page when it is not running. The token is kept in `~/.hivedesk/token` so the installed app keeps working; `--new-token` makes a new one.
 
+## 3b. The first window: what do you want to do?
+
+The first time the window opens, before anything else, it asks one question with four cards (arrows move, Enter picks):
+
+| Choice | Home screen | Opens in |
+| --- | --- | --- |
+| Everyday chat | the chat with everyday starters (meals, an email, explain something, a trip) | Chat |
+| Studies and college | the chat with study starters (summarize, flashcards, solve step by step, a paper) | Chat |
+| Programming and projects | the Dev desk: crew, editor, projects (the chat shows coding starters) | Dev |
+| Everything | the chat with a mix of starters, code tools included | Chat |
+
+* The choice is saved in this browser profile (`localStorage`, keys `hivedesk.profile` and `hivedesk.mode`), not on the engine.
+* The **Chat | Dev switch** stays in the top bar in every profile (one click, or Ctrl+Shift+M). Each side keeps its own state: the Dev windows stay where they were while the chat is open, and the chat keeps its conversations. In the Everyday and Studies profiles the chat's code tools are tucked away; the Dev side is still one click away.
+* **Change it later:** Settings, Appearance and use ("What you use hivedesk for", or "Show the choice again"). In Chat mode the same panel opens from the sliders button in the top bar, and from Ctrl K.
+* **The guided tour** of the Dev desk waits for this choice and for the profile and City card, and runs only when Dev mode is open (in Chat mode it starts the first time you switch to Dev).
+* The same panel has the animation quality (Automatic measures the frame rate and the device and steps down when the machine slows; Full, Light or Minimal pin it) and the optional Matrix look (off by default).
+
 ## 4. Second run
 
 The runtime and the model are cached in `~/.hivedesk/`, so a second run asks one question (or none with `--yes`) and is ready in the time it takes to load the model: 11 to 50 seconds for the 3B on a GTX 1060 6 GB in our runs.
