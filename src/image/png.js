@@ -169,3 +169,57 @@ export function expandCanvas(img, grow, feather = 16) {
   }
   return { image: encodePng({ width: W, height: H, data: out }), mask: encodePng({ width: W, height: H, data: mask, channels: 1 }), width: W, height: H, offsetX: l, offsetY: t };
 }
+
+/** A rectangle of decoded RGBA pixels (clamped to the picture). */
+export function cropRgba(img, { x, y, w, h }) {
+  const x0 = Math.max(0, Math.min(img.width - 1, Math.round(x)));
+  const y0 = Math.max(0, Math.min(img.height - 1, Math.round(y)));
+  const W = Math.max(1, Math.min(img.width - x0, Math.round(w)));
+  const H = Math.max(1, Math.min(img.height - y0, Math.round(h)));
+  const data = Buffer.alloc(W * H * 4);
+  for (let r = 0; r < H; r++) img.data.copy(data, r * W * 4, ((y0 + r) * img.width + x0) * 4, ((y0 + r) * img.width + x0 + W) * 4);
+  return { width: W, height: H, data, x: x0, y: y0 };
+}
+
+/** Bilinear resize of decoded RGBA pixels. */
+export function resizeRgba(img, width, height) {
+  const W = Math.max(1, Math.round(width)), H = Math.max(1, Math.round(height));
+  const data = Buffer.alloc(W * H * 4);
+  const sx = img.width / W, sy = img.height / H;
+  for (let y = 0; y < H; y++) {
+    const fy = Math.max(0, (y + 0.5) * sy - 0.5);
+    const y0 = Math.min(img.height - 1, Math.floor(fy)), y1 = Math.min(img.height - 1, y0 + 1), ty = fy - y0;
+    for (let x = 0; x < W; x++) {
+      const fx = Math.max(0, (x + 0.5) * sx - 0.5);
+      const x0 = Math.min(img.width - 1, Math.floor(fx)), x1 = Math.min(img.width - 1, x0 + 1), tx = fx - x0;
+      for (let c = 0; c < 4; c++) {
+        const a = img.data[(y0 * img.width + x0) * 4 + c], b = img.data[(y0 * img.width + x1) * 4 + c];
+        const d = img.data[(y1 * img.width + x0) * 4 + c], e = img.data[(y1 * img.width + x1) * 4 + c];
+        data[(y * W + x) * 4 + c] = Math.round((a * (1 - tx) + b * tx) * (1 - ty) + (d * (1 - tx) + e * tx) * ty);
+      }
+    }
+  }
+  return { width: W, height: H, data };
+}
+
+/**
+ * Pastes a patch over a picture at (x, y), blended with a soft edge of feather pixels so the seam does not
+ * show (the detail pass for faces and small areas). Returns a new picture.
+ */
+export function pasteFeathered(img, patch, x, y, feather = 12) {
+  const out = { width: img.width, height: img.height, data: Buffer.from(img.data) };
+  const f = Math.max(1, feather);
+  for (let r = 0; r < patch.height; r++) {
+    const ty = y + r;
+    if (ty < 0 || ty >= img.height) continue;
+    for (let c = 0; c < patch.width; c++) {
+      const tx = x + c;
+      if (tx < 0 || tx >= img.width) continue;
+      const edge = Math.min(r, c, patch.height - 1 - r, patch.width - 1 - c);
+      const k = Math.min(1, (edge + 1) / f);
+      const si = (r * patch.width + c) * 4, di = (ty * img.width + tx) * 4;
+      for (let ch = 0; ch < 3; ch++) out.data[di + ch] = Math.round(out.data[di + ch] * (1 - k) + patch.data[si + ch] * k);
+    }
+  }
+  return out;
+}

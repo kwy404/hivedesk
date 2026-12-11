@@ -6,6 +6,7 @@
 //   video.install { what: 'ffmpeg' | 'ai', yes? }       without yes: size, source and license of what would download
 //   video.make    { scenes: [{ prompt? | imageId?, caption?, seconds? }], narration?, voice?, size?, ai? }
 //                 -> { jobId, videoId, estimate } or { refused, rule, message, key } or { needsInstall, what }
+//   video.plan    { text, context? }                      a short request as scenes, captions and narration (chat model or rules)
 //   video.cancel  { jobId? }
 //   video.list    {}
 //   video.remove  { id }
@@ -13,10 +14,12 @@
 // Live frames: video.progress, video.done, video.error, video.download
 import fs from 'node:fs';
 import { createVideoEngine, VideoError, VID_RE } from './engine.js';
+import { planVideo } from './plan.js';
+import { schedulerTurn } from '../image/enhance.js';
 
 const PASS = ['bad_request', 'not_found', 'conflict', 'forbidden', 'timeout', 'unavailable'];
 
-export function registerVideo({ server, engine, CommandErr = VideoError }) {
+export function registerVideo({ server, engine, CommandErr = VideoError, turn = null }) {
   const wrap = (fn) => async (d) => {
     if (d && typeof d === 'object' && d.as) throw new CommandErr('forbidden', 'videos are made for the person at this computer');
     try {
@@ -33,6 +36,7 @@ export function registerVideo({ server, engine, CommandErr = VideoError }) {
   server.command('video.status', wrap(() => engine.status()));
   server.command('video.install', wrap((d) => engine.install(d)));
   server.command('video.make', wrap((d) => engine.make(d)));
+  server.command('video.plan', wrap((d) => planVideo({ text: d.text, context: d.context, narration: !!d.narration, turn })));
   server.command('video.cancel', wrap((d) => engine.cancel(d)));
   server.command('video.list', wrap(() => engine.list()));
   server.command('video.remove', wrap((d) => engine.remove(d.id)));
@@ -64,7 +68,7 @@ export function registerVideo({ server, engine, CommandErr = VideoError }) {
  * The plug-in entry. `image` is the picture engine imagePlugin returned; `voice` the voice engine voicePlugin
  * returned (optional: without it a voice engine is made for narration only, from the same home).
  */
-export default async function videoPlugin({ bus, server, config = {}, image, voice }) {
+export default async function videoPlugin({ bus, scheduler, server, config = {}, image, voice }) {
   if (!config.home || !image) return null;
   let v = voice;
   const speak = async (d) => {
@@ -72,6 +76,6 @@ export default async function videoPlugin({ bus, server, config = {}, image, voi
     return v.speak(d);
   };
   const engine = createVideoEngine({ home: config.home, bus, image, speak });
-  registerVideo({ server, engine });
+  registerVideo({ server, engine, turn: schedulerTurn(scheduler) });
   return engine;
 }

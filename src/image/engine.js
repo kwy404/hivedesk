@@ -2,7 +2,8 @@
 //   status()                 build and models for this machine, what is installed, the queue
 //   install({ id, yes })     without yes: what would be downloaded (size, source, license); with yes: download it
 //   generate(d)              prompt to pictures (count 1 to 4)
-//   edit(d)                  img2img, inpaint, remove, outpaint, variations, instruct ("change only this") on a gallery picture or an upload
+//   edit(d)                  img2img, inpaint, remove, outpaint, variations, instruct ("change only this"), detail (face
+//                            restoration of a marked area: cropped, redrawn larger at a low strength, blended back)
 //   upscale(d)               4 times larger with Real-ESRGAN
 //   addManual({ id, files }) registers files the user downloaded for a model whose license forbids an automatic download
 //   cancel({ jobId })        stop the running job (or drop a waiting one)
@@ -22,7 +23,7 @@ import { SD_RELEASE, buildBytes, installSd, sdInstalled, sdPlatformKey } from '.
 import { buildSdArgs } from './args.js';
 import { createProgressParser } from './progress.js';
 import { Gallery, newId, validId } from './gallery.js';
-import { decodePng, expandCanvas, imageSize, isPng } from './png.js';
+import { cropRgba, decodePng, encodePng, expandCanvas, imageSize, isPng, pasteFeathered, resizeRgba } from './png.js';
 
 export class ImageError extends Error {
   constructor(code, message, extra) { super(message); this.code = code; if (extra) Object.assign(this, extra); }
@@ -31,6 +32,9 @@ export class ImageError extends Error {
 /** Neutral fill for "remove object": what the model paints where the selection was. */
 export const REMOVE_PROMPT = 'clean empty background, seamless continuation of the surroundings, natural texture';
 export const REMOVE_NEGATIVE = 'person, object, text, watermark, logo, frame';
+/** The detail pass (face restoration): what the model is asked for inside the marked area. */
+export const DETAIL_PROMPT = 'detailed natural face, sharp eyes, clean skin texture, well formed features, high quality';
+export const DETAIL_NEGATIVE = 'deformed face, blurry eyes, asymmetric eyes, extra teeth, distorted, low quality';
 export const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 const MAX_COUNT = 4;
 
@@ -173,9 +177,8 @@ export function createImageEngine(o) {
       recommendedEditor: recEditor ? { id: recEditor.model.id, reason: recEditor.reason } : null,
       capabilities: {
         instruct: !!editor, multiRef: editor?.maxRefs || 0, upscale: UPSCALERS.some(installed), inpaintModel: INPAINT.some(installed),
-        // the runtime has no face restoration model on its command line (only in scripted workflows): an edit of
-        // the face with a brush and a prompt is the honest way here
-        faceRestore: false
+        // face restoration is the detail pass on an area the user marks (no automatic face detector here)
+        faceRestore: 'region'
       },
       aspects: ASPECTS,
       queue: { running: running ? publicJob(running) : null, waiting: queue.map(publicJob) }
@@ -373,6 +376,7 @@ export function createImageEngine(o) {
       const t0 = Date.now();
       const r = await runSd(job, bin, args, t.kind === 'upscale' ? 'upscale' : 'generate', i);
       if (!fs.existsSync(out)) throw new ImageError('failed', r.error || 'the picture engine finished without a picture');
+      if (t.post) t.post(out);
       const ms = Date.now() - t0;
       if (t.model && t.kind !== 'upscale') recordTiming(t.model, { ms, steps: t.args.steps, width: t.args.width, height: t.args.height, secondsPerStep: r.secondsPerStep });
       const rec = gallery.add(id, out, { ...t.meta, ms });
@@ -499,16 +503,18 @@ export function createImageEngine(o) {
    */
   async function edit(d = {}) {
     const mode = String(d.mode || '');
-    if (!['img2img', 'inpaint', 'remove', 'outpaint', 'variations', 'instruct'].includes(mode)) throw new ImageError('bad_request', 'unknown edit');
+    if (!['img2img', 'inpaint', 'remove', 'outpaint', 'variations', 'instruct', 'detail'].includes(mode)) throw new ImageError('bad_request', 'unknown edit');
     const input = resolveInput(d);
     let prompt = String(d.prompt || '').trim();
     if (mode === 'remove') prompt = prompt || REMOVE_PROMPT;
+    if (mode === 'detail') prompt = prompt ? `${prompt}, ${DETAIL_PROMPT}` : DETAIL_PROMPT;
     if (!prompt && mode === 'variations') prompt = input.rec?.prompt || '';
     if (!prompt && mode !== 'outpaint') throw new ImageError('bad_request', 'say what to change');
     const refPhoto = Array.isArray(d.refs) && d.refs.some((x) => !(typeof x === 'string' && validId(x) && !gallery.get(x)?.fromPhoto));
     const refused = refusal(`${prompt}\n${d.negative || ''}`, input.fromPhoto || refPhoto);
     if (refused) return refused;
     if (mode === 'instruct') return instruct(d, input, prompt);
+    if (mode === 'detail') return detail(d, input, prompt);
     const { h, model: genModel } = await needReady();
     const inpaintModel = INPAINT.find(installed);
     const masked = mode === 'inpaint' || mode === 'remove' || mode === 'outpaint';
@@ -566,6 +572,53 @@ export function createImageEngine(o) {
     const one = estimateSeconds(model, h, { ...dim, steps: Math.max(1, Math.round(steps * Math.min(1, strength))), measured: measured(model.id) });
     const job = enqueue({ id: jobId, kind: 'edit', mode, tasks, cleanup, estimate: { seconds: one.seconds * count, low: one.low * count, high: one.high * count, measured: one.measured } });
     return { jobId: job.id, count, estimate: job.estimate, width: dim.width, height: dim.height, model: model.id, parent, promise: job.promise };
+  }
+
+  /**
+   * The detail pass (face restoration, small areas): the marked area plus a margin is cut out, redrawn at the
+   * model's size with a low strength (the same face, sharper), scaled back and blended in with a soft edge.
+   * @param {{ region: { x: number, y: number, w: number, h: number }, strength?: number, seed?: number, negative?: string }} d
+   */
+  async function detail(d, input, prompt) {
+    const { h, model: genModel } = await needReady();
+    const model = genModel;
+    const r = d.region || {};
+    const srcBuf = input.buf || fs.readFileSync(input.file);
+    if (!isPng(srcBuf)) throw new ImageError('bad_request', 'the detail pass needs a PNG picture');
+    const img = decodePng(srcBuf);
+    const rw = Math.round(Number(r.w)), rh = Math.round(Number(r.h));
+    if (!(rw >= 8 && rh >= 8)) throw new ImageError('bad_request', 'mark the face or the area to fix first');
+    // a margin of a quarter on each side gives the model the context around the face
+    const side = Math.max(rw, rh) * 1.5;
+    const cx = Number(r.x) + rw / 2, cy = Number(r.y) + rh / 2;
+    const box = cropRgba(img, { x: cx - side / 2, y: cy - side / 2, w: side, h: side });
+    const work = workSize(model, box.width, box.height);
+    // never smaller than the area itself: the point is to redraw it with more pixels
+    const up = Math.max(1, Math.max(work.width / box.width, work.height / box.height));
+    const dim = up > 1 ? work : workSize(model, box.width, box.height);
+    gallery.ensure();
+    const jobId = newId('job');
+    const cropFile = path.join(gallery.tmp, `${jobId}-crop.png`);
+    fs.writeFileSync(cropFile, encodePng(resizeRgba(box, dim.width, dim.height)));
+    let parent = input.rec?.id;
+    if (!input.file) {
+      parent = newId();
+      gallery.add(parent, srcBuf, { mode: 'upload', fromPhoto: input.fromPhoto, ...(imageSize(srcBuf) || {}) });
+    }
+    const steps = Math.max(1, Math.min(150, Math.round(Number(d.steps) || model.defaults.steps)));
+    const strength = Math.max(0.1, Math.min(0.8, Number(d.strength) || 0.35));
+    const seed = Number.isInteger(d.seed) && d.seed >= 0 ? d.seed : randomSeed();
+    const negative = d.negative || DETAIL_NEGATIVE;
+    const post = (out) => {
+      const patch = resizeRgba(decodePng(fs.readFileSync(out)), box.width, box.height);
+      const merged = pasteFeathered(img, patch, box.x, box.y, Math.max(4, Math.round(Math.min(box.width, box.height) / 8)));
+      fs.writeFileSync(out, encodePng(merged));
+    };
+    const args = { mode: 'img2img', model, paths: pathsOf(model), prompt, negative, ...dim, steps, seed, init: cropFile, strength, threads: threadsFor(h), vaeTiling: vaeTiling(h, dim.width, dim.height), offload: offloadFor(h, model) };
+    const tasks = [{ kind: 'generate', model, args, post, meta: { mode: 'detail', prompt, negative, seed, width: img.width, height: img.height, steps, strength, parent, fromPhoto: input.fromPhoto || undefined, model: model.id, modelName: model.name } }];
+    const one = estimateSeconds(model, h, { ...dim, steps: Math.max(1, Math.round(steps * strength)), measured: measured(model.id) });
+    const job = enqueue({ id: jobId, kind: 'edit', mode: 'detail', tasks, cleanup: () => fs.rmSync(cropFile, { force: true }), estimate: { seconds: one.seconds, low: one.low, high: one.high, measured: one.measured } });
+    return { jobId: job.id, count: 1, estimate: job.estimate, width: img.width, height: img.height, model: model.id, parent, promise: job.promise };
   }
 
   /**

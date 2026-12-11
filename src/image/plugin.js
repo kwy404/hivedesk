@@ -5,7 +5,11 @@
 //   image.install  { id?, yes? }                             without yes: what would download (size, source, license)
 //   image.select   { id }                                    the generation model to use
 //   image.generate { prompt, negative?, size?, aspect?, steps?, seed?, count? }   -> { jobId, estimate } or { refused, rule, message, key }
-//   image.edit     { mode, imageId? | image?, mask?, prompt?, strength?, grow?, count?, seed? }
+//   image.edit     { mode, imageId? | image?, mask?, prompt?, strength?, grow?, region?, refs?, count?, seed? }
+//   image.enhance  { text, context?, edit?, previous?, withPhoto? }  a sloppy request as a brief and a strong prompt
+//                  (the chat model when loaded, else rules) -> { prompt, negative, aspect, brief, source } or { instruction, prompt }
+//   image.addManual { id, files: { role: absolutePath } }   files for a model whose license forbids an automatic download
+//   image.removeManual { id }
 //   image.upscale  { imageId? | image? }
 //   image.cancel   { jobId? }
 //   image.list     { limit?, offset? }                       the gallery, newest first
@@ -16,6 +20,7 @@
 import fs from 'node:fs';
 import { createImageEngine, ImageError } from './engine.js';
 import { validId } from './gallery.js';
+import { enhancePrompt, enhanceEdit, schedulerTurn } from './enhance.js';
 
 const PASS = ['bad_request', 'not_found', 'conflict', 'forbidden', 'timeout', 'unavailable'];
 
@@ -32,7 +37,7 @@ function localOnly(d) {
 }
 
 /** Registers the image commands and the file route on a server ({ command, route }). */
-export function registerImage({ server, engine, CommandErr = ImageError }) {
+export function registerImage({ server, engine, CommandErr = ImageError, turn = null }) {
   const wrap = (fn) => async (d) => {
     localOnly(d);
     try { return plain(await fn(d || {})); } catch (err) {
@@ -53,6 +58,11 @@ export function registerImage({ server, engine, CommandErr = ImageError }) {
   server.command('image.cancel', wrap((d) => engine.cancel(d)));
   server.command('image.list', wrap((d) => engine.list(d)));
   server.command('image.remove', wrap((d) => engine.remove(d.id)));
+  server.command('image.addManual', wrap((d) => engine.addManual(d)));
+  server.command('image.removeManual', wrap((d) => engine.removeManual(d)));
+  server.command('image.enhance', wrap((d) => (d.edit
+    ? enhanceEdit({ text: d.text, previous: d.previous, withPhoto: !!d.withPhoto, turn })
+    : enhancePrompt({ text: d.text, context: d.context, turn }))));
 
   server.route('GET', '/api/image/file', (req, res, url) => {
     const id = url.searchParams.get('id') || '';
@@ -74,10 +84,13 @@ export function registerImage({ server, engine, CommandErr = ImageError }) {
   });
 }
 
-/** The plug-in entry: `(await import('./image/plugin.js')).default({ bus, server, config: { home } })`. */
-export default function imagePlugin({ bus, server, config = {} }) {
+/**
+ * The plug-in entry: `(await import('./image/plugin.js')).default({ bus, scheduler, server, config: { home } })`.
+ * The scheduler is optional: with it the chat model writes the prompts (image.enhance), without it rules do.
+ */
+export default function imagePlugin({ bus, scheduler, server, config = {} }) {
   if (!config.home) return null;
   const engine = createImageEngine({ home: config.home, bus });
-  registerImage({ server, engine });
+  registerImage({ server, engine, turn: schedulerTurn(scheduler) });
   return engine;
 }

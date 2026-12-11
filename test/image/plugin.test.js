@@ -31,7 +31,7 @@ describe('image plug-in', () => {
     const server = fakeServer();
     const home = freshHome('plug');
     registerImage({ server, engine: createImageEngine({ home, hardware: hw, platformKey: 'linux-x64' }) });
-    expect([...server.commands.keys()].sort()).toEqual(['image.cancel', 'image.edit', 'image.generate', 'image.install', 'image.list', 'image.remove', 'image.select', 'image.status', 'image.upscale']);
+    expect([...server.commands.keys()].sort()).toEqual(['image.addManual', 'image.cancel', 'image.edit', 'image.enhance', 'image.generate', 'image.install', 'image.list', 'image.remove', 'image.removeManual', 'image.select', 'image.status', 'image.upscale']);
     expect(server.routes.map((r) => `${r.m} ${r.p}`)).toEqual(['GET /api/image/file']);
     // nothing installed: an answer the window acts on, not an error
     expect(await server.commands.get('image.generate')({ prompt: 'a cat' })).toMatchObject({ needsInstall: true });
