@@ -1,0 +1,22 @@
+{
+  "appId": "io.github.kwy404.hivedesk",
+  "appName": "HiveDesk",
+  "webDir": "www",
+  "android": {
+    "path": "native",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 600,
+      "launchAutoHide": true,
+      "backgroundColor": "#14110E",
+      "showSpinner": false
+    },
+    "Keyboard": {
+      "resize": "native"
+    }
+  }
+}

@@ -17,6 +17,11 @@ export const ASSETS = Object.freeze({
   'linux-x64': 'hivedesk-linux-x64.tar.gz',
   'linux-x64-appimage': 'hivedesk-linux-x86_64.AppImage'
 });
+/**
+ * The Android app, in its own top level "android" entry (not in assets: desktop apps before 1.2.0 reject
+ * unknown asset keys, and they ignore unknown top level keys). The phone opens the APK in the browser.
+ */
+export const ANDROID_ASSET = 'hivedesk-android.apk';
 
 const SPKI_ED25519 = Buffer.from('302a300506032b6570032100', 'hex');
 
@@ -67,6 +72,13 @@ export function validateManifest(m) {
     if (!Number.isSafeInteger(a.size) || a.size <= 0) bad(`asset ${k}: bad size`);
     if (typeof a.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(a.sha256)) bad(`asset ${k}: bad sha256`);
   }
+  if (m.android !== undefined) {
+    const a = m.android;
+    if (!a || typeof a !== 'object' || a.file !== ANDROID_ASSET) bad('android: bad entry');
+    if (typeof a.url !== 'string' || !/^https:\/\/github\.com\/kwy404\/hivedesk\/releases\/download\/[^/?#]+\/[^/?#]+\.apk$/.test(a.url)) bad('android: url outside the hivedesk releases');
+    if (!Number.isSafeInteger(a.size) || a.size <= 0) bad('android: bad size');
+    if (typeof a.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(a.sha256)) bad('android: bad sha256');
+  }
   return m;
 }
 
@@ -107,6 +119,8 @@ export function buildManifest(o) {
     channel: (parseVersion(o.version)?.pre.length ? 'beta' : 'stable'),
     date: o.date || new Date().toISOString(), notes, assets
   };
+  const apk = o.files[ANDROID_ASSET];
+  if (apk) m.android = { file: ANDROID_ASSET, url: `https://github.com/kwy404/hivedesk/releases/download/${tag}/${ANDROID_ASSET}`, size: apk.size, sha256: apk.sha256 };
   return validateManifest(m);
 }
 

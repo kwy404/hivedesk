@@ -15,7 +15,9 @@ export const COMMANDS = ['phone.status', 'phone.invite.create', 'phone.invite.ca
 
 /**
  * @param {{ bus: any, server: { command: Function }, home: string, p2p?: any, run: (type: string, data: object) => Promise<any>,
- *   hostName?: () => string, now?: () => number, hubOptions?: object }} ctx
+ *   hostName?: () => string, now?: () => number, hubOptions?: object,
+ *   ai?: { status?: () => Promise<object>, chat: (o: { messages, signal, onToken, options }) => Promise<{ text: string }>, image?: (o: { prompt, signal }) => Promise<object> } }} ctx
+ *   ai: the computer's model for plain chat from the Android app (src/phone/ai.js); without it ai.chat answers no_model.
  */
 export default async function registerPhone(ctx) {
   const { bus, server, home } = ctx;
@@ -33,7 +35,7 @@ export default async function registerPhone(ctx) {
   };
   const hub = new PhoneHub({
     home, run: ctx.run, state: () => bus.state, audit, now: ctx.now, peerId,
-    hostName: ctx.hostName || (() => 'hivedesk'), ...(ctx.hubOptions || {})
+    hostName: ctx.hostName || (() => 'hivedesk'), ai: ctx.ai || null, ...(ctx.hubOptions || {})
   });
   await hub.start();
   const pipes = new PhonePipeHub();
