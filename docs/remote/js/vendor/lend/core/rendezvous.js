@@ -7,8 +7,8 @@
 // nonce and a timestamp, so relays only ever see a random topic and ciphertext, and replayed,
 // stale or altered messages are rejected.
 
-import { fromUtf8, randomBytes, randomId, toBase64Url, utf8 } from './bytes.js?v=11c6b539f2';
-import { phraseOf } from './words.js?v=11c6b539f2';
+import { fromUtf8, randomBytes, randomId, toBase64Url, utf8 } from './bytes.js?v=36ded24ab9';
+import { phraseOf } from './words.js?v=36ded24ab9';
 
 export const RENDEZVOUS_ITERATIONS = 100000;
 export const MAX_AGE_MS = 11 * 60 * 1000;
