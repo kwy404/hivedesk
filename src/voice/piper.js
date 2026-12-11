@@ -15,7 +15,7 @@ export function voiceRate(configFile) {
 }
 
 /**
- * @param {{ binary: string, model: string, config: string, text: string, rate?: number, lengthScale?: number, spawnImpl?: typeof spawn, timeoutMs?: number, signal?: AbortSignal }} o
+ * @param {{ binary: string, model: string, config: string, text: string, rate?: number, lengthScale?: number, noiseScale?: number, noiseW?: number, silenceMs?: number, spawnImpl?: typeof spawn, timeoutMs?: number, signal?: AbortSignal }} o
  * @returns {Promise<Buffer>} a WAV file
  */
 export function piperSpeak(o) {
@@ -29,6 +29,9 @@ export function piperSpeak(o) {
   const espeak = path.join(path.dirname(o.binary), 'espeak-ng-data');
   if (fs.existsSync(espeak)) args.push('--espeak_data', relativeTo(cwd, espeak));
   if (o.lengthScale && Number.isFinite(o.lengthScale)) args.push('--length_scale', String(Math.min(2, Math.max(0.5, o.lengthScale))));
+  // expressiveness (talk mode prosody): how much the pitch and the timing vary
+  if (Number.isFinite(o.noiseScale)) args.push('--noise_scale', String(Math.min(1, Math.max(0.3, o.noiseScale))));
+  if (Number.isFinite(o.noiseW)) args.push('--noise_w', String(Math.min(1.2, Math.max(0.3, o.noiseW))));
   return new Promise((resolve, reject) => {
     const sp = o.spawnImpl || spawn;
     const child = sp(o.binary, args, { cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -46,7 +49,10 @@ export function piperSpeak(o) {
       const pcm = Buffer.concat(chunks);
       if (o.signal?.aborted) return reject(Object.assign(new Error('stopped'), { code: 'aborted' }));
       if (code !== 0 || !pcm.length) return reject(Object.assign(new Error(`piper: ${code !== 0 ? startError(code, err, null, o.binary).message.replace(/^whisper-server stopped: /, '') : err.trim().split(/\r?\n/).pop() || 'no audio'}`), { code: 'tts_failed' }));
-      resolve(pcmToWav(pcm.length % 2 ? pcm.subarray(0, pcm.length - 1) : pcm, rate));
+      const even = pcm.length % 2 ? pcm.subarray(0, pcm.length - 1) : pcm;
+      // the breath after the sentence, as silence at the end (so the next sentence does not run on)
+      const pad = Math.max(0, Math.min(2000, Number(o.silenceMs) || 0));
+      resolve(pcmToWav(pad ? Buffer.concat([even, Buffer.alloc(Math.round(rate * pad / 1000) * 2)]) : even, rate));
     });
     child.stdin.end(`${text}\n`);
   });

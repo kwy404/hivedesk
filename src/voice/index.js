@@ -10,9 +10,11 @@
 //   voice.reply    { text, lang, replyId, mode? }   a request back for confirmation, or a streamed answer
 //   voice.reply.cancel { replyId }             barge in: stop the answer now
 //   voice.stt.stop {}                          stop the whisper process now (frees its memory)
+//   talk.reply / talk.cancel / talk.history / talk.forget / talk.styles: talk mode (src/talk/engine.js)
 // Routes (the same token as every /api call; audio goes to this engine on 127.0.0.1 only):
 //   POST /api/voice/stt?lang=<locale>   body: 16 kHz mono WAV    -> { text, ms, model, device }
-//   POST /api/voice/tts                 body: { text, lang, rate? } -> audio/wav from Piper
+//   POST /api/voice/tts                 body: { text, lang, rate?, voice?, prosody?, raw? } -> audio/wav from Piper
+//                                       (text normalized for speech unless raw; prosody from src/talk/prosody.js)
 // Live frames: voice.token { replyId, text }, voice.done { replyId }, voice.download { id, received, total, bps, done?, error? }
 import fs from 'node:fs';
 import path from 'node:path';
@@ -25,6 +27,8 @@ import { WhisperServer, systemWhisper } from './whisper.js';
 import { piperSpeak, MAX_TTS_CHARS } from './piper.js';
 import { readWav, MAX_STT_BYTES } from './wav.js';
 import { VoiceReplies } from './reply.js';
+import { normalizeForSpeech } from '../talk/normalize.js';
+import { createTalk, registerTalk } from '../talk/engine.js';
 
 const PARTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'i18n', 'parts');
 
@@ -67,10 +71,11 @@ export function createVoiceEngine(o) {
     return ['base', 'tiny', 'small'].map(sttModel).find((m) => store.installed(m)) || null;
   }
 
-  function ttsReady(locale) {
+  function ttsReady(locale, voiceId) {
     const rt = ttsRuntimeFor();
+    const asked = voiceId && ttsVoiceById(voiceId);
     const id = store.settings.tts?.voices?.[locale];
-    const v = (id && ttsVoiceById(id)) || ttsVoice(locale);
+    const v = (asked && asked.locale === locale && store.installed(asked) ? asked : null) || (id && ttsVoiceById(id)) || ttsVoice(locale);
     if (!rt || !v || !store.installed(rt) || !store.installed(v)) return null;
     return { binary: store.binaryOf(rt), model: store.pathOf(v, 0), config: store.pathOf(v, 1), voice: v.id };
   }
@@ -167,11 +172,17 @@ export function createVoiceEngine(o) {
 
   async function speak(d) {
     const lang = CODES.includes(d.lang) ? d.lang : 'en';
-    const ready = ttsReady(lang);
+    const ready = ttsReady(lang, d.voice);
     if (!ready) throw new VoiceError('needs_download', 'no local voice is installed for this language');
-    const text = String(d.text || '').slice(0, MAX_TTS_CHARS);
+    // numbers, dates, money, abbreviations and English words as words (d.raw: the text is already normalized)
+    const text = (d.raw ? String(d.text || '') : normalizeForSpeech(d.text, lang)).slice(0, MAX_TTS_CHARS);
     const rate = Number(d.rate) || 1;
-    return piperSpeak({ binary: ready.binary, model: ready.model, config: ready.config, text, lengthScale: 1 / rate, spawnImpl: o.spawnImpl });
+    const p = d.prosody && typeof d.prosody === 'object' ? d.prosody : {};
+    const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : undefined);
+    return piperSpeak({
+      binary: ready.binary, model: ready.model, config: ready.config, text, spawnImpl: o.spawnImpl,
+      lengthScale: (num(p.lengthScale) || 1) / rate, noiseScale: num(p.noiseScale), noiseW: num(p.noiseW), silenceMs: num(p.pauseMs)
+    });
   }
 
   return {
@@ -271,5 +282,7 @@ export default function voicePlugin({ bus, hive, scheduler, toolbox, server, con
   if (!config.home) return null;
   const engine = createVoiceEngine({ home: config.home, bus, hive, scheduler, toolbox });
   registerVoice({ server, engine });
+  // talk mode (a casual spoken conversation with memory) rides on the same plug-in
+  if (scheduler) registerTalk({ server, talk: (engine.talk = createTalk({ home: config.home, bus, scheduler })) });
   return engine;
 }
