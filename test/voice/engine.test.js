@@ -54,7 +54,7 @@ describe('voice catalog', () => {
     for (const v of TTS_VOICES) for (const f of v.files) expect(f.sha256, f.file).toMatch(/^[0-9a-f]{64}$/);
     expect(STT_MODELS.map((m) => m.id)).toEqual(['tiny', 'base', 'small']);
     // Piper publishes no Japanese or Korean voice: those languages use the system voices
-    expect(TTS_VOICES.map((v) => v.locale).sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'pt-BR', 'ru', 'zh-CN']);
+    expect([...new Set(TTS_VOICES.map((v) => v.locale))].sort()).toEqual(['de', 'en', 'es', 'fr', 'it', 'pt-BR', 'ru', 'zh-CN']);
   });
 
   it('recommends a model by hardware', () => {

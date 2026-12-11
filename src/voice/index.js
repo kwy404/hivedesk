@@ -21,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { detectHardware, formatBytes } from '../brain/hardware.js';
 import { CODES } from '../../i18n/index.js';
-import { STT_MODELS, TTS_VOICES, WHISPER_LANG, anyById, recommendStt, sttModel, sttRuntimesFor, ttsRuntimeFor, ttsVoice, ttsVoiceById } from './catalog.js';
+import { STT_MODELS, TTS_VOICES, WHISPER_LANG, anyById, recommendStt, recommendTts, sttModel, sttRuntimesFor, ttsRuntimeFor, ttsVoice, ttsVoiceById } from './catalog.js';
 import { VoiceStore } from './store.js';
 import { WhisperServer, systemWhisper } from './whisper.js';
 import { piperSpeak, MAX_TTS_CHARS } from './piper.js';
@@ -107,7 +107,15 @@ export function createVoiceEngine(o) {
       },
       tts: {
         runtime: ttsRt ? pkgInfo(ttsRt) : null,
-        voices: TTS_VOICES.map((v) => pkgInfo(v, { locale: v.locale, selected: store.settings.tts?.voices?.[v.locale] === v.id || (!store.settings.tts?.voices?.[v.locale]) })),
+        voices: TTS_VOICES.map((v) => {
+          const chosen = store.settings.tts?.voices?.[v.locale];
+          return pkgInfo(v, {
+            locale: v.locale, label: v.label || null, accent: v.accent || null, quality: v.quality, redistribute: !!v.redistribute,
+            selected: chosen ? chosen === v.id : ttsVoice(v.locale) === v,
+            recommended: recommendTts(v.locale, h).voice === v.id
+          });
+        }),
+        recommended: Object.fromEntries(CODES.map((c) => [c, recommendTts(c, h)])),
         ready: CODES.filter((c) => !!ttsReady(c))
       }
     };

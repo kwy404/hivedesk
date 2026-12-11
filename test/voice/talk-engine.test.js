@@ -272,3 +272,30 @@ describe('Piper with prosody', () => {
     expect(wav.length).toBe(44 + 3200 + 8000);
   });
 });
+
+describe('the voice catalog', async () => {
+  const { TTS_VOICES, recommendTts, ttsVoicesFor, ttsVoice } = await import('../../src/voice/catalog.js');
+  it('offers several Brazilian voices and a European accent, each with a checksum and a stated license', () => {
+    const pt = ttsVoicesFor('pt-BR');
+    expect(pt.map((v) => v.id)).toEqual(['piper-pt_BR-faber-medium', 'piper-pt_BR-cadu-medium', 'piper-pt_BR-jeff-medium', 'piper-pt_BR-edresson-low', 'piper-pt_PT-tugao-medium']);
+    expect(ttsVoice('pt-BR').id).toBe('piper-pt_BR-faber-medium');
+    expect(new Set(pt.map((v) => v.accent))).toEqual(new Set(['pt-BR', 'pt-PT']));
+    for (const v of TTS_VOICES) {
+      expect(v.license).toBeTruthy();
+      expect(typeof v.redistribute).toBe('boolean');
+      for (const f of v.files) {
+        expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
+        expect(f.file).toMatch(/^[\w.-]+$/);
+        expect(f.url).toMatch(/^https:\/\/huggingface\.co\/rhasspy\/piper-voices\/resolve\/main\//);
+      }
+    }
+    expect(new Set(TTS_VOICES.map((v) => v.id)).size).toBe(TTS_VOICES.length);
+  });
+
+  it('recommends the medium voice on a decent computer and the lighter one on a weak computer', () => {
+    expect(recommendTts('pt-BR', { cpus: 8, freeRamBytes: 8e9 })).toEqual({ voice: 'piper-pt_BR-faber-medium', engine: 'piper', weak: false });
+    expect(recommendTts('pt-BR', { cpus: 2 })).toEqual({ voice: 'piper-pt_BR-edresson-low', engine: 'piper', weak: true });
+    expect(recommendTts('de', { cpus: 2 }).voice).toBe('piper-de_DE-thorsten-medium');
+    expect(recommendTts('ja', {})).toEqual({ voice: null, engine: 'system', weak: false });
+  });
+});
