@@ -8,13 +8,13 @@
 //             window tries the keys of its paired phones, so phones cannot read each other's offers.
 // Used by the phone page and by the desktop window (ui/phone/desktop.js).
 
-import { Emitter } from '../../lend/core/emitter.js?v=e76a61438c';
-import { CodeJoiner } from '../../lend/core/pairing.js?v=e76a61438c';
-import { RelayHub } from '../../lend/core/relay.js?v=e76a61438c';
-import { RtcLink } from '../../lend/core/rtc.js?v=e76a61438c';
-import { ReplayGuard, openMessage, sealMessage } from '../../lend/core/rendezvous.js?v=e76a61438c';
-import { splitFrame, Reassembler } from '../../lend/core/p2p-pipe.js?v=e76a61438c';
-import { randomId, fromBase64Url } from '../../lend/core/bytes.js?v=e76a61438c';
+import { Emitter } from '../../lend/core/emitter.js?v=11c6b539f2';
+import { CodeJoiner } from '../../lend/core/pairing.js?v=11c6b539f2';
+import { RelayHub } from '../../lend/core/relay.js?v=11c6b539f2';
+import { RtcLink } from '../../lend/core/rtc.js?v=11c6b539f2';
+import { ReplayGuard, openMessage, sealMessage } from '../../lend/core/rendezvous.js?v=11c6b539f2';
+import { splitFrame, Reassembler } from '../../lend/core/p2p-pipe.js?v=11c6b539f2';
+import { randomId, fromBase64Url } from '../../lend/core/bytes.js?v=11c6b539f2';
 
 export const DIAL_MS = 40_000;
 

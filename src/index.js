@@ -138,8 +138,9 @@ export async function startHive(opts) {
   }
 
   // The everyday chat (src/chat/, Chat mode): one assistant answer at a time through the scheduler.
+  let assist = null;
   try {
-    (await import('./chat/index.js')).default({
+    assist = (await import('./chat/index.js')).default({
       bus, scheduler, server: { route: server.route, command: server.command },
       ctxSize: () => brains?.brain?.info?.()?.contextSize || 4096,
       brainInfo: () => { const i = brains?.brain?.info?.() || {}; return { model: i.model || null }; }
@@ -218,7 +219,10 @@ export async function startHive(opts) {
       // The name the phone shows for this computer: --name, the profile name, the OS host name, then "hivedesk".
       const { hostLabel } = await import('./phone/hub.js');
       const hostName = () => hostLabel(opts.name, profile?.store?.profile?.name, os.hostname());
-      phone = await (await import('./phone/index.js')).default({ bus, server: { route: server.route, command: server.command }, home, p2p, hostName, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }) });
+      const runAsUser = (type, data) => server.runCommand(type, data, null, { kind: 'user' });
+      // Connected chat for the Android app: the everyday chat, the vision model and the picture engine of this computer.
+      const ai = assist ? (await import('./phone/engine-ai.js')).createEngineAi({ chat: assist, bus, run: runAsUser, home }) : null;
+      phone = await (await import('./phone/index.js')).default({ bus, server: { route: server.route, command: server.command }, home, p2p, hostName, run: runAsUser, ai });
     } catch (err) { log(`phone remote failed to load: ${err.message}`); }
   }
 

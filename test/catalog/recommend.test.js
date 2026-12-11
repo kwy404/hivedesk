@@ -51,7 +51,7 @@ describe('recommendation for ten hardware profiles', () => {
 
   it('GTX 1650 4 GB with 8 GB RAM: a 3B or 4B class model fully on the GPU; the 7B only partly', () => {
     const r = rec('gtx1650');
-    // Qwen3.5 4B (2026) codes better than Qwen2.5-Coder 3B and still fits on the 4 GB card.
+    // Qwen3.5 4B (2026) is the stronger coder of the two and still fits on the 4 GB card.
     expect(['qwen2.5-coder-3b', 'qwen3.5-4b']).toContain(r.recommended.modelId);
     expect(pick(...r.recommended.id.split(':')).params).toBeLessThanOrEqual(4.5);
     expect(r.recommended.where).toBe('gpu');

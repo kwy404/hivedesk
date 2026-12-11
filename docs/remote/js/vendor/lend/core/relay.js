@@ -5,8 +5,8 @@
 // The brokers are not ours. They only see a random topic and ciphertext, only during pairing,
 // and the hub disconnects as soon as the devices are connected.
 
-import { Emitter } from './emitter.js?v=e76a61438c';
-import { MqttClient } from './mqtt.js?v=e76a61438c';
+import { Emitter } from './emitter.js?v=11c6b539f2';
+import { MqttClient } from './mqtt.js?v=11c6b539f2';
 
 /** Public brokers that answered from a browser in testing, in fallback order. */
 export const DEFAULT_BROKERS = [
