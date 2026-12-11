@@ -12,7 +12,7 @@ The key pair already exists. The private key is outside the repository:
 %USERPROFILE%\.hivedesk-release\update-key.pem      (Ed25519, PKCS8, readable only by you)
 ```
 
-Its public half is in `desktop/update/pubkey.js` (`IOUmwMSYcKVyZeXELVHUwwH/RMC/searO2JlbByp+lY=`) and ships in
+Its public half is in `desktop/update/pubkey.js` (`BnKn/3IQIteSkCVXL/q6xQBsbt50JGjqvCFot8njSks=`) and ships in
 every build. Back the private key up somewhere safe (a password manager). If it is lost, the apps already
 installed can never verify another update and their users must download a new installer by hand.
 
@@ -87,6 +87,13 @@ Check a key locally: `HIVEDESK_UPDATE_KEY="$(cat ~/.hivedesk-release/update-key.
 users see "npx hivedesk@latest" in the terminal and in the panel.
 
 ## Rotating the key
+
+**The key was rotated in 1.2.0.** The 1.0.x and 1.1.0 releases were published without `latest.json` (the
+secret was missing), and the old private key was replaced by a new one. The public key above is the new one.
+Apps installed before 1.2.0 carry the old public key, so they reject every manifest signed with the new key
+and never update themselves to 1.2.0 or later. Their users must download and install 1.2.0 once by hand from
+the releases page; from then on updates are automatic again. Previous public key, for reference only:
+`IOUmwMSYcKVyZeXELVHUwwH/RMC/searO2JlbByp+lY=`.
 
 Only when the private key may have leaked: run `node desktop/scripts/update-keygen.mjs --force`, commit the new
 `desktop/update/pubkey.js`, set the secret again with the command above, and release. Apps built with the old key
