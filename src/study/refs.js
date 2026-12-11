@@ -121,7 +121,7 @@ function dateParts(s) {
 const doiUrl = (doi) => `https://doi.org/${doi}`;
 const titleOf = (r) => (r.subtitle ? `${stripEnd(r.title)}: ${stripEnd(r.subtitle)}` : stripEnd(r.title));
 
-const DEGREE_PT = { mestrado: 'Dissertacao (Mestrado', doutorado: 'Tese (Doutorado', graduacao: 'Trabalho de Conclusao de Curso (Graduacao', especializacao: 'Monografia (Especializacao' };
+const DEGREE_PT = { mestrado: 'Dissertação (Mestrado', doutorado: 'Tese (Doutorado', graduacao: 'Trabalho de Conclusão de Curso (Graduação', especializacao: 'Monografia (Especialização' };
 
 function abntEdition(e) {
   if (!e) return '';
@@ -143,7 +143,7 @@ function abnt(r) {
     const parts = [];
     if (r.doi) parts.push(`DOI: ${r.doi}.`);
     if (r.url) {
-      parts.push(`Disponivel em: ${r.url}.`);
+      parts.push(`Disponível em: ${r.url}.`);
       const d = dateParts(r.accessed);
       if (d) parts.push(`Acesso em: ${d.d} ${MESES[d.m - 1]} ${d.y}.`);
     }
@@ -153,7 +153,7 @@ function abnt(r) {
   switch (r.type) {
     case 'article': {
       out.push(`${plainTitle}.`);
-      const bits = [`**${stripEnd(r.container || '[periodico]')}**`];
+      const bits = [`**${stripEnd(r.container || '[periódico]')}**`];
       if (r.place) bits.push(r.place);
       if (r.volume) bits.push(`v. ${r.volume}`);
       if (r.issue) bits.push(`n. ${r.issue}`);
@@ -175,7 +175,7 @@ function abnt(r) {
       out.push(`${main}.`);
       out.push(`${year}.`);
       const deg = DEGREE_PT[String(r.degree || '').toLowerCase()];
-      const kind = deg ? `${deg}${r.program ? ` em ${r.program}` : ''})` : stripEnd(r.degree || 'Trabalho academico');
+      const kind = deg ? `${deg}${r.program ? ` em ${r.program}` : ''})` : stripEnd(r.degree || 'Trabalho acadêmico');
       out.push(`${kind} - ${r.institution || pub}, ${place}, ${year}.`);
       break;
     }
