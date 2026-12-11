@@ -48,7 +48,8 @@ export function classify(text, ctx = {}) {
   if (SMALL_TALK.test(s)) return { level: 'easy', score: 0, signals: ['smalltalk'] };
   const words = s.split(/\s+/).length;
   if (words > 120) { score += 2; signals.push('long'); } else if (words > 40) { score += 1; signals.push('medium_length'); }
-  if (HARD_WORDS.test(s)) { score += 3; signals.push('hard_words'); }
+  const hard = new Set((s.match(new RegExp(HARD_WORDS.source, 'gi')) || []).map((w) => w.toLowerCase()));
+  if (hard.size) { score += 3 + Math.min(2, hard.size - 1); signals.push('hard_words'); }
   else if (MEDIUM_WORDS.test(s)) { score += 1; signals.push('task_words'); }
   if (MATH.test(s)) { score += 2; signals.push('math'); }
   if (CODE.test(s)) { score += 2; signals.push('code'); }

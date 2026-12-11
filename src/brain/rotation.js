@@ -167,7 +167,8 @@ export function createAutoBrain(o) {
   function decide(turn, messages, options, exclude = []) {
     const s = o.settings.data;
     const worker = o.worker(turn.workerId) || { id: turn.workerId };
-    const profile = profileFor(worker, turn);
+    // A chat turn may name its profile (src/chat effort plan: 'chat' for a quick answer, 'think' for a hard one).
+    const profile = options.profile && PROFILES[options.profile] ? options.profile : profileFor(worker, turn);
     const ctx = Math.max(o.defaultCtx || 4096, contextFor(messages, options.maxTokens));
     const installed = o.installed();
     const resident = [...o.pool.resident.keys()];
@@ -227,7 +228,7 @@ export function createAutoBrain(o) {
         const timer = setTimeout(() => { timedOut = true; inner.abort(); }, limit);
         timer.unref?.();
         try {
-          const { turn: _t, ...rest } = options;
+          const { turn: _t, profile: _p, ...rest } = options;
           const result = await slot.brain.chat(messages, { ...rest, signal: inner.signal });
           if (timedOut) throw Object.assign(new Error('the model took too long'), { code: 'timeout' });
           invalid[c.id] = 0;

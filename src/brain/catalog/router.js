@@ -17,6 +17,7 @@ import { CONTEXTS } from './estimate.js';
  */
 export const PROFILES = {
   plan: { task: 'reasoning', speed: 'quality', label: 'planning' },
+  think: { task: 'reasoning', speed: 'quality', label: 'hard questions' },
   code: { task: 'coding', speed: 'balanced', label: 'code' },
   design: { task: 'coding', speed: 'balanced', label: 'design' },
   review: { task: 'coding', speed: 'fast', label: 'review' },

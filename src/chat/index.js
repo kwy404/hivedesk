@@ -1,30 +1,63 @@
 // The everyday chat (Chat mode): one assistant turn at a time through the shared scheduler, streamed to the
 // window as live 'assist.token' frames. The conversation list lives in the window (IndexedDB), so the engine
 // keeps nothing but the turn in flight.
+//
+// The effort plan (src/chat/effort.js) of each turn decides the model profile, thinking on or off and its
+// budget, the reply cap, tools and the self-check. Thinking streams apart as 'assist.thought' frames; the
+// person can cut it short with assist.answerNow, and the answer follows at once from what was thought.
 import { systemPrompt, TASK_IDS, quickTitle } from './prompts.js';
 import { fitContext } from './context.js';
+import { planTurn, describePlan, normalizeEffort } from './effort.js';
+import { createThinkSplitter } from '../../ui/chat/think.js';
 import { checkContent } from '../policy/content.js';
 
 export const CHAT_WORKER = 'assistant';
 const MAX_MESSAGES = 400;
 const MAX_CHARS = 400000;
+const MAX_THOUGHT = 60000;
+
+/** Open model families that write a reasoning trace (the runtime streams it apart, or as <think> text). */
+const THINKING = /(qwen3(?!-?coder)|qwq|deepseek-?r1|r1-distill|gemma-?4|magistral|gpt-oss|phi-?4-?(mini-)?reasoning|exaone-?deep|olmo-?3.*think|think)/i;
+
+/** Whether a model by its name can think before answering. */
+export function thinkingModel(name) {
+  return THINKING.test(String(name || ''));
+}
 
 /**
- * @param {{ scheduler: any, bus: any, ctxSize?: () => number, brainInfo?: () => object, now?: () => Date }} o
+ * @param {{ scheduler: any, bus: any, ctxSize?: () => number, brainInfo?: () => object, now?: () => Date,
+ *   models?: () => { small?: boolean, large?: boolean, thinking?: boolean, draft?: boolean },
+ *   assisted?: (o: object) => Promise<{ text: string, sources?: any[], toolCalls?: any[], check?: any }>,
+ *   toolset?: any, clock?: () => number }} o
+ *   assisted: the tool loop and self-check runner (src/assist/run.js runAssisted), used when the plan asks for them
  */
 export function createChat(o) {
   const { scheduler, bus } = o;
   const running = new Map();
   const ctxSize = () => Math.max(2048, Number(o.ctxSize?.()) || 4096);
+  const clock = o.clock || Date.now;
 
   function status() {
     const info = o.brainInfo?.() || {};
-    return { ready: !!scheduler.hasBrain, ctx: ctxSize(), model: info.model || null, state: info.state || (scheduler.hasBrain ? 'ready' : 'none') };
+    return { ready: !!scheduler.hasBrain, ctx: ctxSize(), model: info.model || null, state: info.state || (scheduler.hasBrain ? 'ready' : 'none'), thinking: thinkingModel(info.model) };
+  }
+
+  function machineModels() {
+    const info = o.brainInfo?.() || {};
+    return { small: true, large: true, thinking: thinkingModel(info.model), draft: !!info.draft, ...(o.models?.() || {}) };
+  }
+
+  /** The plan a turn would get, without running it (the selector shows what Auto would do). */
+  function plan(d = {}) {
+    const messages = Array.isArray(d.messages) ? d.messages : [];
+    const last = [...messages].reverse().find((m) => m?.role === 'user');
+    return planTurn({ effort: d.effort, text: d.text ?? last?.content ?? '', history: messages, attachments: d.attachments, task: d.task, ctx: ctxSize(), models: machineModels(), maxTokens: d.maxTokens });
   }
 
   /**
    * One assistant answer.
-   * @param {{ reqId?: string, messages: Array<{role:string, content:string}>, task?: string, lang?: string, profile?: string, maxTokens?: number, temperature?: number }} d
+   * @param {{ reqId?: string, convId?: string, effort?: string, messages: Array<{role:string, content:string}>, task?: string, lang?: string,
+   *   profile?: string, maxTokens?: number, temperature?: number, attachments?: number }} d
    */
   async function send(d = {}) {
     const reqId = String(d.reqId || `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`).slice(0, 64);
@@ -38,31 +71,111 @@ export function createChat(o) {
     if (verdict.blocked) return { reqId, blocked: true, rule: verdict.rule, text: verdict.message };
     if (!scheduler.hasBrain) throw Object.assign(new Error('no model is ready yet'), { code: 'no_model' });
     const ctx = ctxSize();
-    const small = ctx <= 4096;
-    const reply = Math.min(Number(d.maxTokens) || (small ? 1536 : 3072), Math.floor(ctx / 2));
     const task = TASK_IDS.includes(d.task) ? d.task : 'chat';
+    const p = planTurn({
+      effort: normalizeEffort(d.effort), text: last.content, history: messages, attachments: Number(d.attachments) || 0,
+      task: task === 'chat' ? undefined : task, ctx, models: machineModels(), maxTokens: Number(d.maxTokens) || undefined
+    });
+    const reply = Math.min(p.maxTokens, Math.floor(ctx / 2));
     const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096 });
-    const fit = fitContext({ system, messages, ctx, reply });
-    const ctrl = new AbortController();
+    const fit = fitContext({ system, messages, ctx, reply: reply + (p.reasoning ? Math.min(p.budget, Math.floor(ctx / 4)) : 0) });
+    const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
+    const temperature = typeof d.temperature === 'number' ? Math.min(1.5, Math.max(0, d.temperature)) : p.temperature;
+    const turn = { ctrl: new AbortController(), phase: 'start', answerNow: false };
+    running.set(reqId, turn);
+    const started = clock();
+    let first = 0;
     let text = '';
-    running.set(reqId, ctrl);
-    const started = Date.now();
-    try {
+    let thought = '';
+    const tick = () => { if (!first) first = clock(); };
+    const onThought = (t) => {
+      if (!t) return;
+      tick();
+      if (turn.phase !== 'thinking') { turn.phase = 'thinking'; bus.live('assist.phase', { reqId, phase: 'thinking' }); }
+      if (thought.length < MAX_THOUGHT) thought += t;
+      bus.live('assist.thought', { reqId, text: t });
+    };
+    const onText = (t) => {
+      if (!t) return;
+      tick();
+      if (turn.phase !== 'answering') { if (turn.phase === 'thinking' && !turn.thoughtEnd) turn.thoughtEnd = clock(); turn.phase = 'answering'; bus.live('assist.phase', { reqId, phase: 'answering' }); }
+      text += t;
+      bus.live('assist.token', { reqId, text: t });
+    };
+    bus.live('assist.plan', { reqId, effort: p.effort, requested: p.requested, difficulty: p.difficulty, model: p.model, reasoning: p.reasoning, budget: p.budget, tools: p.tools, selfCheck: p.selfCheck, verify: p.verify, summary: describePlan(p) });
+
+    /** One model turn with this plan; inline <think> text is split off into the reasoning. */
+    const modelTurn = async (msgs, opts = {}) => {
+      const split = createThinkSplitter();
+      const route = (c) => { const r = split.push(c); onThought(r.thought); (opts.onToken || onText)(r.text); };
       const r = await scheduler.turn({
         workerId: CHAT_WORKER,
-        messages: fit.messages,
+        messages: msgs,
         noRetry: true,
-        signal: ctrl.signal,
+        signal: opts.signal || turn.ctrl.signal,
         options: {
-          maxTokens: reply,
-          temperature: typeof d.temperature === 'number' ? Math.min(1.5, Math.max(0, d.temperature)) : 0.6,
-          onToken: (t) => { text += t; bus.live('assist.token', { reqId, text: t }); }
+          maxTokens: opts.maxTokens || reply,
+          temperature: opts.temperature ?? temperature,
+          profile: p.profile,
+          reasoning: opts.reasoning ?? p.reasoning,
+          budget: p.budget,
+          cacheKey,
+          onThought,
+          onToken: route
         }
       });
+      const tail = split.end();
+      onThought(tail.thought);
+      (opts.onToken || onText)(tail.text);
+      const whole = splitInline(String(r?.text ?? ''));
+      return { ...r, text: whole.text };
+    };
+
+    let r = null;
+    let assisted = null;
+    try {
+      try {
+        if (o.assisted && (p.tools || p.selfCheck)) {
+          assisted = await o.assisted({
+            turn: (msgs, opts = {}) => modelTurn(msgs, { ...opts, onToken: opts.onToken || onText }),
+            messages: fit.messages,
+            plan: { tools: p.tools, selfCheck: p.selfCheck, rounds: p.verify, web: p.tools && p.signals.includes('current_facts') },
+            toolset: o.toolset || null,
+            onToken: onText,
+            onReset: () => { text = ''; bus.live('assist.reset', { reqId }); },
+            onEvent: (e) => bus.live('assist.event', { reqId, ...e }),
+            signal: turn.ctrl.signal,
+            maxTokens: reply,
+            temperature
+          });
+          r = { text: assisted.text };
+        } else {
+          r = await modelTurn(fit.messages);
+        }
+      } catch (err) {
+        if (!turn.answerNow) throw err;
+        // The person asked for the answer now: a new turn without thinking, from what was thought so far.
+        turn.ctrl = new AbortController();
+        turn.phase = 'answering';
+        bus.live('assist.phase', { reqId, phase: 'answering', cut: true });
+        text = '';
+        r = await modelTurn(answerNowMessages(fit.messages, thought), { reasoning: false });
+      }
       text = String(r?.text ?? text);
-      return { reqId, text, model: r?.model || null, ms: Date.now() - started, dropped: fit.dropped, cut: fit.cut, truncated: (r?.completionTokens || 0) >= reply - 2 };
+      const end = clock();
+      const stats = turnStats({ started, first, end, completionTokens: r?.completionTokens, promptTokens: r?.promptTokens, cachedTokens: r?.cachedTokens, tps: r?.tps, text, thought });
+      bus.live('assist.stats', { reqId, ...stats, model: r?.model || null, plan: describePlan(p) });
+      return {
+        reqId, text, model: r?.model || null, ms: end - started, dropped: fit.dropped, cut: fit.cut,
+        truncated: (r?.completionTokens || 0) >= reply - 2,
+        ...(thought ? { thought, thoughtMs: (turn.thoughtEnd || end) - started } : {}),
+        ...(turn.answerNow ? { answeredNow: true } : {}),
+        ...(assisted ? { sources: assisted.sources || [], check: assisted.check || null } : {}),
+        plan: { effort: p.effort, requested: p.requested, difficulty: p.difficulty, reasoning: p.reasoning, tools: p.tools, selfCheck: p.selfCheck },
+        stats
+      };
     } catch (err) {
-      if (ctrl.signal.aborted) return { reqId, text, stopped: true, ms: Date.now() - started, dropped: fit.dropped, cut: fit.cut };
+      if (turn.ctrl.signal.aborted) return { reqId, text, stopped: true, ms: clock() - started, dropped: fit.dropped, cut: fit.cut, ...(thought ? { thought } : {}) };
       throw Object.assign(new Error(String(err?.message || err)), { code: err?.code === 'no_memory' ? 'no_memory' : 'model_failed', partial: text });
     } finally {
       running.delete(reqId);
@@ -70,10 +183,41 @@ export function createChat(o) {
     }
   }
 
+  /** Stop thinking and answer now: cuts the reasoning of a running turn short (false when it is not thinking). */
+  function answerNow(reqId) {
+    const turn = running.get(String(reqId || ''));
+    if (!turn || turn.phase !== 'thinking' || turn.answerNow) return false;
+    turn.answerNow = true;
+    turn.thoughtEnd = clock();
+    turn.ctrl.abort();
+    return true;
+  }
+
+  /**
+   * Prepares the model for a conversation while the person types: the system prompt and the turns so far go
+   * into the KV cache of the chat's slot, so the answer starts sooner. Best effort, never queued behind a turn.
+   */
+  async function warm(d = {}) {
+    if (!scheduler.hasBrain || running.size) return { warmed: false };
+    const list = Array.isArray(d.messages) ? d.messages.slice(-MAX_MESSAGES) : [];
+    const messages = list.filter((m) => m && (m.role === 'user' || m.role === 'assistant')).map((m) => ({ role: m.role, content: String(m.content || '').slice(0, MAX_CHARS) }));
+    const task = TASK_IDS.includes(d.task) ? d.task : 'chat';
+    const ctx = ctxSize();
+    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096 });
+    const fit = fitContext({ system, messages, ctx, reply: 1024 });
+    const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
+    for (const slot of scheduler.brains?.values?.() || []) {
+      if (slot.busy || typeof slot.brain?.warm !== 'function') continue;
+      try { return { warmed: !!(await slot.brain.warm(fit.messages, { cacheKey })) }; } catch { return { warmed: false }; }
+    }
+    return { warmed: false };
+  }
+
   function stop(reqId) {
     const c = running.get(String(reqId || ''));
     if (!c) return false;
-    c.abort();
+    c.answerNow = false;
+    c.ctrl.abort();
     return true;
   }
 
@@ -99,12 +243,12 @@ export function createChat(o) {
     }
   }
 
-  return { send, stop, title, status, running };
+  return { send, stop, answerNow, warm, plan, title, status, running };
 }
 
 /** The plug-in: assist.* commands (chat.* belongs to the crew chat) for the person at this computer (never for peers). */
-export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo }) {
-  const chat = createChat({ bus, scheduler, ctxSize, brainInfo });
+export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset }) {
+  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset });
   const local = (fn) => (d, client, ctx) => {
     const kind = ctx?.origin?.kind || 'user';
     if (kind !== 'user') throw Object.assign(new Error('the chat is for the person at this computer'), { code: 'forbidden' });
@@ -112,7 +256,51 @@ export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo 
   };
   server.command('assist.send', local((d) => chat.send(d)), { local: true });
   server.command('assist.stop', local((d) => ({ stopped: chat.stop(d.reqId) })), { local: true });
+  server.command('assist.answerNow', local((d) => ({ ok: chat.answerNow(d.reqId) })), { local: true });
+  server.command('assist.warm', local((d) => chat.warm(d)), { local: true });
+  server.command('assist.plan', local((d) => chat.plan(d)), { local: true });
   server.command('assist.title', local((d) => chat.title(d)), { local: true });
   server.command('assist.status', local(() => chat.status()), { local: true });
   return chat;
+}
+
+/** The answer of a whole text without an inline <think> block. */
+function splitInline(full) {
+  const s = createThinkSplitter();
+  const a = s.push(full);
+  const b = s.end();
+  return { thought: a.thought + b.thought, text: a.text + b.text };
+}
+
+/**
+ * The conversation for "answer now": the last question with the reasoning so far, asking for the answer
+ * without more thinking. Only the end changes, so the cached prefix of the conversation is reused.
+ */
+export function answerNowMessages(messages, thought) {
+  const out = messages.map((m) => ({ ...m }));
+  const i = out.map((m) => m.role).lastIndexOf('user');
+  const notes = String(thought || '').trim().slice(-6000);
+  const extra = notes
+    ? `\n\n[Your reasoning so far, cut short by the user:\n${notes}\n]\nGive the final answer now, directly, without more reasoning.`
+    : '\n\nGive the final answer now, directly, without more reasoning.';
+  if (i >= 0) out[i] = { ...out[i], content: `${out[i].content}${extra}` };
+  return out;
+}
+
+/**
+ * Speed of one answer: time to the first token (thinking or text), tokens per second while streaming.
+ * @returns {{ ttftMs: number|null, tps: number|null, tokens: number, promptTokens: number|null, cachedTokens: number|null, totalMs: number }}
+ */
+export function turnStats({ started, first, end, completionTokens, promptTokens, cachedTokens, tps, text = '', thought = '' }) {
+  const tokens = Number(completionTokens) > 0 ? Number(completionTokens) : Math.max(1, Math.round((String(text).length + String(thought).length) / 4));
+  const gen = first ? Math.max(1, end - first) : 0;
+  const measured = Number(tps) > 0 ? Number(tps) : first && tokens > 1 ? Math.round(((tokens - 1) / (gen / 1000)) * 10) / 10 : null;
+  return {
+    ttftMs: first ? first - started : null,
+    tps: measured,
+    tokens,
+    promptTokens: Number.isFinite(promptTokens) ? promptTokens : null,
+    cachedTokens: Number.isFinite(cachedTokens) ? cachedTokens : null,
+    totalMs: end - started
+  };
 }
