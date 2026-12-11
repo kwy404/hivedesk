@@ -260,7 +260,7 @@ themeBtn?.addEventListener('click', () => {
   root.setAttribute('data-theme', next);
   root.style.colorScheme = `only ${next}`;
   for (const m of $$('meta[name=color-scheme]')) m.content = `only ${next}`;
-  $('meta[name=theme-color]')?.setAttribute('content', next === 'dark' ? '#0b110f' : '#f6eedb');
+  $('meta[name=theme-color]')?.setAttribute('content', next === 'dark' ? '#0b0c0e' : '#f6f6f7');
   store.set('hivedesk.site.theme', next);
   syncThemeBtn();
 });

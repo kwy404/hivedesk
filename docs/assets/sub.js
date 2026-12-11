@@ -7,7 +7,7 @@ btn?.addEventListener('click', () => {
   root.setAttribute('data-theme', next);
   root.style.colorScheme = `only ${next}`;
   for (const m of document.querySelectorAll('meta[name=color-scheme]')) m.content = `only ${next}`;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', next === 'dark' ? '#0b110f' : '#f6eedb');
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', next === 'dark' ? '#0b0c0e' : '#f6f6f7');
   try { localStorage.setItem('hivedesk.site.theme', next); } catch { /* private mode */ }
   sync();
 });

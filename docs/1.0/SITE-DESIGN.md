@@ -2,6 +2,13 @@
 
 The app keeps its own design (DESIGN.md next to this file). The website has its own art direction.
 
+**Since 1.5.0 the site follows the app's serious look** (the owner asked for a more serious, premium
+and professional product everywhere): neutral white or graphite surfaces, one indigo accent (`#4a56d4`
+light, `#7c8cff` dark), the system font stack (no web fonts are loaded, so nothing is fetched from a font
+host), small radii, flat buttons, no bees or pollen on the cover and no idle loops. The arcology drawing
+stays as a quiet line art in greys with the accent. The tokens live at the top of `docs/assets/arcology.css`
+and the overrides in its last section; the notes below describe the original 1.0 direction.
+
 ## Direction
 
 A solarpunk hive arcology, painted like the cover of a 1970s science fiction paperback. Every

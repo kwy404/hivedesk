@@ -1,64 +1,65 @@
-/* hivedesk site: the solarpunk arcology (design note: docs/1.0/SITE-DESIGN.md).
-   Daytime cover in light, the same arcology at night in dark. Monsoon (assets/monsoon.css) gives the
+/* hivedesk site (design note: docs/1.0/SITE-DESIGN.md). Since 1.5.0 it follows the app's serious look:
+   neutral white (light) or graphite (dark) surfaces, one indigo accent, the system font stack, small radii,
+   motion only where it explains. The cover keeps its arcology drawing, in quiet greys with the accent. Monsoon (assets/monsoon.css) gives the
    reset and the components (menu, command palette, toast, collapse, tabs, tooltip); this file sets
    their tokens and draws everything else. Every loop pauses off screen and under reduced motion. */
 
 /* ---------- tokens ---------- */
 :root, :root[data-theme="light"] {
-  --ac-paper: #f6eedb; --ac-paper-2: #efe3c4; --ac-pane: #fffaf0; --ac-pane-2: #f7edd8; --ac-pane-3: #efe2c6;
-  --ac-ink: #1c1a15; --ac-ink-2: #463f33; --ac-dim: #6b6252;
-  --ac-line: rgba(60, 44, 20, .14); --ac-line-2: rgba(60, 44, 20, .26);
-  --ac-honey: #e8961a; --ac-honey-2: #f2b24a; --ac-honey-t: #8a4f00; --ac-on-honey: #1c1a15; --ac-honey-soft: rgba(232, 150, 26, .14);
-  --ac-leaf: #2f7d4a; --ac-leaf-soft: rgba(47, 125, 74, .12); --ac-teal: #1d8582; --ac-teal-t: #11605e; --ac-plum: #6a2f55; --ac-plum-soft: rgba(106, 47, 85, .1);
-  --ac-bad: #b23a2a;
-  --ac-brass: #b48a3c; --ac-brass-2: #d8b46a; --ac-rail: #c9a25a;
-  --ac-sky-1: #fbecc8; --ac-sky-2: #f8deaa; --ac-sky-3: #f4c98e; --ac-sky-4: #eeb07e; --ac-sky-5: #e59a7a;
-  --ac-dot: rgba(120, 72, 20, .16);
-  --ac-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 24px 60px -32px rgba(90, 56, 10, .45);
-  --ac-shadow-lg: 0 40px 90px -40px rgba(90, 56, 10, .55);
-  /* the cover illustration */
-  --ax-sun-a: #ffd36b; --ax-sun-b: #f59a2c; --ax-sun-c: #c4466a; --ax-stip: rgba(110, 30, 40, .35); --ax-sun-rim: rgba(255, 255, 255, 0);
-  --ax-cloud: #fff6e2; --ax-far: #d9b98f; --ax-far-top: #e9cfa8;
-  --ax-glass-a: #bfe7df; --ax-glass-b: #7cc3bb; --ax-glass-c: #95d0c8; --ax-glass-d: #5aa79f; --ax-glass-top: #d8f1ea;
-  --ax-mull: #6b5326; --ax-win-off: rgba(255, 255, 255, .35); --ax-win-on: #ffd98a;
-  --ax-dome: rgba(214, 240, 232, .85); --ax-dome-l: #8a6a2c;
-  --ax-rock-a: #b0835a; --ax-rock-b: #6e4b33; --ax-soil: #7a5636; --ax-grass: #4f9a55; --ax-pave: #e3c98f;
-  --ax-tree: #2f7d4a; --ax-tree-l: #5fae5a; --ax-root: #5a7d3a;
-  --ax-cable: #4a3a22; --ax-flow: #e8961a; --ax-core-a: #fff3c4; --ax-core-b: #ffb43d; --ax-gpu: #ffcf6e; --ax-bay: #3a2f22;
-  --ax-bee: #f2b33d; --ax-bee-s: #2a2118; --ax-wing: #9ed7e6; --ax-wing-l: #3f7f96; --ax-plate: #1c1a15; --ax-plate-t: #ffd98a;
-  --ax-panel: #2d5f7a; --ax-panel-l: #8fc6d8; --ax-beacon: #e8961a;
+  --ac-paper: #f6f6f7; --ac-paper-2: #efeff1; --ac-pane: #ffffff; --ac-pane-2: #f7f7f8; --ac-pane-3: #efeff1;
+  --ac-ink: #16181d; --ac-ink-2: #3d414a; --ac-dim: #5c616b;
+  --ac-line: rgba(22, 24, 29, .09); --ac-line-2: rgba(22, 24, 29, .16);
+  --ac-honey: #4a56d4; --ac-honey-2: #6470dc; --ac-honey-t: #3a45b8; --ac-on-honey: #ffffff; --ac-honey-soft: rgba(74, 86, 212, .10);
+  --ac-leaf: #1d774d; --ac-leaf-soft: rgba(29, 119, 77, .10); --ac-teal: #2b5ea5; --ac-teal-t: #2b5ea5; --ac-plum: #5c616b; --ac-plum-soft: rgba(22, 24, 29, .05);
+  --ac-bad: #b3362a;
+  --ac-brass: #9aa0aa; --ac-brass-2: #c4c8cf; --ac-rail: #d6d8dd;
+  --ac-sky-1: #fafafb; --ac-sky-2: #f6f6f8; --ac-sky-3: #f2f3f5; --ac-sky-4: #eeeff2; --ac-sky-5: #ebecef;
+  --ac-dot: rgba(22, 24, 29, .05);
+  --ac-shadow: 0 1px 2px rgba(22, 24, 29, .06), 0 12px 32px -20px rgba(22, 24, 29, .22);
+  --ac-shadow-lg: 0 24px 60px -36px rgba(22, 24, 29, .32);
+  /* the cover illustration, in neutral greys with the one accent */
+  --ax-sun-a: #e8eaf0; --ax-sun-b: #cfd3dc; --ax-sun-c: #a9aeb8; --ax-stip: rgba(22, 24, 29, .08); --ax-sun-rim: rgba(255, 255, 255, 0);
+  --ax-cloud: #ffffff; --ax-far: #dcdfe5; --ax-far-top: #e7e9ed;
+  --ax-glass-a: #eceefa; --ax-glass-b: #cdd2f2; --ax-glass-c: #dde0f6; --ax-glass-d: #b3baea; --ax-glass-top: #f3f4fb;
+  --ax-mull: #6c7078; --ax-win-off: rgba(255, 255, 255, .5); --ax-win-on: #a9b2ff;
+  --ax-dome: rgba(236, 238, 250, .85); --ax-dome-l: #6c7078;
+  --ax-rock-a: #c4c8cf; --ax-rock-b: #8f939b; --ax-soil: #a3a8b1; --ax-grass: #bfc3ca; --ax-pave: #e4e5e8;
+  --ax-tree: #9aa0aa; --ax-tree-l: #bfc3ca; --ax-root: #9aa0aa;
+  --ax-cable: #5c616b; --ax-flow: #4a56d4; --ax-core-a: #eef0ff; --ax-core-b: #7c8cff; --ax-gpu: #a9b2ff; --ax-bay: #292a30;
+  --ax-bee: #9aa0aa; --ax-bee-s: #3d414a; --ax-wing: #e4e5e8; --ax-wing-l: #8f939b; --ax-plate: #16181d; --ax-plate-t: #eef0ff;
+  --ax-panel: #3d414a; --ax-panel-l: #a9b2ff; --ax-beacon: #4a56d4;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --ac-paper: #0b110f; --ac-paper-2: #0e1613; --ac-pane: #121a17; --ac-pane-2: #17211d; --ac-pane-3: #1d2924;
-  --ac-ink: #efe8d8; --ac-ink-2: #c7bfac; --ac-dim: #9b937f;
-  --ac-line: rgba(239, 232, 216, .1); --ac-line-2: rgba(239, 232, 216, .19);
-  --ac-honey: #ffb43d; --ac-honey-2: #ffcb70; --ac-honey-t: #ffc768; --ac-on-honey: #1a1205; --ac-honey-soft: rgba(255, 180, 61, .13);
-  --ac-leaf: #7fd39a; --ac-leaf-soft: rgba(127, 211, 154, .12); --ac-teal: #5fd3c8; --ac-teal-t: #7fe0d6; --ac-plum: #d58ab8; --ac-plum-soft: rgba(213, 138, 184, .1);
-  --ac-bad: #f08a78;
-  --ac-brass: #c9a35a; --ac-brass-2: #8a6d36; --ac-rail: #5d4a28;
-  --ac-sky-1: #0d1a22; --ac-sky-2: #102027; --ac-sky-3: #14272a; --ac-sky-4: #182c29; --ac-sky-5: #1b2f27;
-  --ac-dot: rgba(160, 220, 210, .07);
-  --ac-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 24px 60px -30px rgba(0, 0, 0, .8);
-  --ac-shadow-lg: 0 40px 100px -40px rgba(0, 0, 0, .9);
-  --ax-sun-a: #f4efd8; --ax-sun-b: #c9d8c8; --ax-sun-c: #3f6f6c; --ax-stip: rgba(10, 30, 30, .45); --ax-sun-rim: rgba(244, 239, 216, .25);
-  --ax-cloud: #1d2f33; --ax-far: #1c2a27; --ax-far-top: #263632;
-  --ax-glass-a: #1f3b3d; --ax-glass-b: #142a2c; --ax-glass-c: #19302f; --ax-glass-d: #0f2021; --ax-glass-top: #2a4846;
-  --ax-mull: #b89a5a; --ax-win-off: rgba(95, 211, 200, .12); --ax-win-on: #ffb43d;
-  --ax-dome: rgba(60, 110, 104, .55); --ax-dome-l: #c9a35a;
-  --ax-rock-a: #2a2620; --ax-rock-b: #141210; --ax-soil: #2c2219; --ax-grass: #1f4a32; --ax-pave: #3a3a2a;
-  --ax-tree: #1d4a30; --ax-tree-l: #2f6b45; --ax-root: #2f4a2a;
-  --ax-cable: #5fd3c8; --ax-flow: #c9fff8; --ax-core-a: #fff1c0; --ax-core-b: #ff9d2e; --ax-gpu: #ffcf6e; --ax-bay: #0a0f0e;
-  --ax-bee: #ffbf4a; --ax-bee-s: #1a1205; --ax-wing: #5fd3c8; --ax-wing-l: #c9fff8; --ax-plate: #efe8d8; --ax-plate-t: #1a1205;
-  --ax-panel: #1d3d4f; --ax-panel-l: #5fd3c8; --ax-beacon: #ff6a4a;
+  --ac-paper: #0b0c0e; --ac-paper-2: #0f1013; --ac-pane: #141518; --ac-pane-2: #191a1e; --ac-pane-3: #202126;
+  --ac-ink: #ecedef; --ac-ink-2: #b9bcc3; --ac-dim: #8f939b;
+  --ac-line: rgba(232, 233, 237, .08); --ac-line-2: rgba(232, 233, 237, .15);
+  --ac-honey: #7c8cff; --ac-honey-2: #a9b2ff; --ac-honey-t: #a9b2ff; --ac-on-honey: #0a0c1a; --ac-honey-soft: rgba(124, 140, 255, .13);
+  --ac-leaf: #5db38a; --ac-leaf-soft: rgba(93, 179, 138, .12); --ac-teal: #74a7e6; --ac-teal-t: #74a7e6; --ac-plum: #8f939b; --ac-plum-soft: rgba(232, 233, 237, .05);
+  --ac-bad: #e8716a;
+  --ac-brass: #6c7078; --ac-brass-2: #3a3c42; --ac-rail: #2a2b30;
+  --ac-sky-1: #0e0f12; --ac-sky-2: #0d0e11; --ac-sky-3: #0c0d10; --ac-sky-4: #0c0d0f; --ac-sky-5: #0b0c0e;
+  --ac-dot: rgba(232, 233, 237, .04);
+  --ac-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 16px 40px -24px rgba(0, 0, 0, .8);
+  --ac-shadow-lg: 0 30px 80px -40px rgba(0, 0, 0, .9);
+  --ax-sun-a: #d9dce3; --ax-sun-b: #8f939b; --ax-sun-c: #3a3c42; --ax-stip: rgba(0, 0, 0, .35); --ax-sun-rim: rgba(236, 237, 239, .15);
+  --ax-cloud: #191a1e; --ax-far: #16171b; --ax-far-top: #1d1e23;
+  --ax-glass-a: #1e2135; --ax-glass-b: #161828; --ax-glass-c: #1a1d2e; --ax-glass-d: #121424; --ax-glass-top: #262a44;
+  --ax-mull: #6c7078; --ax-win-off: rgba(124, 140, 255, .12); --ax-win-on: #7c8cff;
+  --ax-dome: rgba(40, 44, 70, .55); --ax-dome-l: #6c7078;
+  --ax-rock-a: #202126; --ax-rock-b: #111215; --ax-soil: #1a1b1f; --ax-grass: #202126; --ax-pave: #26272c;
+  --ax-tree: #26272c; --ax-tree-l: #33353c; --ax-root: #26272c;
+  --ax-cable: #7c8cff; --ax-flow: #c9d0ff; --ax-core-a: #eef0ff; --ax-core-b: #7c8cff; --ax-gpu: #a9b2ff; --ax-bay: #08090a;
+  --ax-bee: #6c7078; --ax-bee-s: #0b0c0e; --ax-wing: #33353c; --ax-wing-l: #8f939b; --ax-plate: #ecedef; --ax-plate-t: #0a0c1a;
+  --ax-panel: #1e2135; --ax-panel-l: #7c8cff; --ax-beacon: #7c8cff;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
-    --ac-paper: #0b110f; --ac-paper-2: #0e1613; --ac-pane: #121a17; --ac-pane-2: #17211d; --ac-pane-3: #1d2924;
-    --ac-ink: #efe8d8; --ac-ink-2: #c7bfac; --ac-dim: #9b937f; --ac-line: rgba(239, 232, 216, .1); --ac-line-2: rgba(239, 232, 216, .19);
-    --ac-honey: #ffb43d; --ac-honey-t: #ffc768; --ac-on-honey: #1a1205;
-    --ac-sky-1: #0d1a22; --ac-sky-2: #102027; --ac-sky-3: #14272a; --ac-sky-4: #182c29; --ac-sky-5: #1b2f27;
+    --ac-paper: #0b0c0e; --ac-paper-2: #0f1013; --ac-pane: #141518; --ac-pane-2: #191a1e; --ac-pane-3: #202126;
+    --ac-ink: #ecedef; --ac-ink-2: #b9bcc3; --ac-dim: #8f939b; --ac-line: rgba(232, 233, 237, .08); --ac-line-2: rgba(232, 233, 237, .15);
+    --ac-honey: #7c8cff; --ac-honey-t: #a9b2ff; --ac-on-honey: #0a0c1a;
+    --ac-sky-1: #0e0f12; --ac-sky-2: #0d0e11; --ac-sky-3: #0c0d10; --ac-sky-4: #0c0d0f; --ac-sky-5: #0b0c0e;
     color-scheme: dark;
   }
 }
@@ -69,22 +70,22 @@
 :root[data-theme="dark"] { color-scheme: only dark !important; }
 
 :root {
-  --ac-display: "Unbounded", "Golos Text", ui-sans-serif, system-ui, sans-serif;
-  --ac-sans: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", sans-serif;
-  --ac-mono: "Red Hat Mono", ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  --ac-display: system-ui, -apple-system, "Segoe UI Variable Display", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", sans-serif;
+  --ac-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", "Noto Sans KR", "Noto Sans SC", sans-serif;
+  --ac-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Cascadia Code", Menlo, Consolas, monospace;
   --ac-ease: cubic-bezier(.2, .7, .1, 1);
   --ac-wrap: 1184px;
   --ac-hex: polygon(25% 3%, 75% 3%, 100% 50%, 75% 97%, 25% 97%, 0 50%);
   --ac-hex-v: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%);
   scroll-padding-top: 88px;
 }
-:lang(ja) { --ac-sans: "Golos Text", "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", system-ui, sans-serif; --ac-display: "Unbounded", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", sans-serif; }
-:lang(ko) { --ac-sans: "Golos Text", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; --ac-display: "Unbounded", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; }
-:lang(zh) { --ac-sans: "Golos Text", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif; --ac-display: "Unbounded", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; }
+:lang(ja) { --ac-sans: system-ui, "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; --ac-display: var(--ac-sans); }
+:lang(ko) { --ac-sans: system-ui, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; --ac-display: var(--ac-sans); }
+:lang(zh) { --ac-sans: system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif; --ac-display: var(--ac-sans); }
 
 /* Monsoon components in the arcology's colors */
 html[data-theme] {
-  --seed: #e8961a;
+  --seed: #4a56d4;
   --background: var(--ac-paper); --foreground: var(--ac-ink);
   --surface: var(--ac-pane); --surface-2: var(--ac-pane-2); --surface-3: var(--ac-pane-3);
   --muted: var(--ac-pane-2); --muted-foreground: var(--ac-dim);
@@ -895,3 +896,29 @@ main.sub { flex: 1 0 auto; }
   .ax-ride.r2, .ax-ride.r3 { display: none; }
   .steps4::after { display: none; }
 }
+
+/* ---------- 1.5.0: the serious look ----------
+   Flat accent instead of gradients, no bees or pollen on the cover, no idle loops, small radii, quiet
+   section backgrounds. Later rules win over the art direction above without rewriting it. */
+.display { font-weight: 700; letter-spacing: -.03em; }
+.display .hl, :root[data-theme="dark"] .display .hl { color: var(--ac-honey-t); background: none; -webkit-background-clip: border-box; background-clip: border-box; }
+.hd-js .display .w { animation: none; }
+.b { border-radius: 8px; border-width: 1px; }
+.b-sm, .b-xs { border-radius: 6px; }
+.b-lg { border-radius: 10px; }
+.b:hover, .b:active { transform: none; }
+.b-honey, .b-honey:hover { background: var(--ac-honey); border-color: transparent; box-shadow: none; }
+.b-honey:hover { background: color-mix(in srgb, var(--ac-honey) 88%, var(--ac-ink)); }
+kbd { border-bottom-width: 1px; }
+.top::after { display: none; }
+.hd-hero { background: linear-gradient(180deg, var(--ac-sky-1), var(--ac-paper)); }
+.sec:nth-of-type(even) { background: var(--ac-paper-2); }
+.sec.sec-line::before { display: none; }
+.ic-lg, .card-head .ic, .hd-card:nth-child(3n+2) .ic-lg, .hd-card:nth-child(3n) .ic-lg,
+:root[data-theme="dark"] .hd-card:nth-child(3n+2) .ic-lg, :root[data-theme="dark"] .hd-card:nth-child(3n) .ic-lg {
+  clip-path: none; border-radius: 8px; background: var(--ac-honey-soft); color: var(--ac-honey-t);
+}
+.hd-card:hover .ic-lg { transform: none; }
+.city-stage { border-radius: 12px; background: var(--ac-pane-2); border: 1px solid var(--ac-line-2); }
+.ax-bee, .ax-bee-s, .ax-bee-h, .ax-wing, .ax-wing-l, .ax-pollen { display: none; }
+.ax-free { display: none; }

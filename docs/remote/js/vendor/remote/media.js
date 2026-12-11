@@ -4,8 +4,8 @@
 // p2p session (remote.signal, stream 3). After connecting, each side checks that the DTLS certificate the
 // other window really uses is the one announced in that authenticated SDP, so the media is bound to the peer.
 
-import { buildIceServers, sdpFingerprints } from '../lend/core/rtc.js?v=36ded24ab9';
-import { nextBitrate, readStats, START_BPS, framerateFor } from './abr.js?v=36ded24ab9';
+import { buildIceServers, sdpFingerprints } from '../lend/core/rtc.js?v=ddf4ce09a7';
+import { nextBitrate, readStats, START_BPS, framerateFor } from './abr.js?v=ddf4ce09a7';
 
 const ABR_MS = 2000;
 const MAX_TRACKS = 4;
