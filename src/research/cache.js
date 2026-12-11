@@ -1,6 +1,6 @@
 // The research cache of one project: every version found and every docs digest read, with its date and
 // source, in <project>/.hivedesk/research.json. Fresh entries are reused (no network), old ones are
-// looked up again, and when the network is down an old entry is still better than a guess (it says how
+// looked up again, and when the network is down an old entry is still more useful than a guess (it says how
 // old it is).
 import fs from 'node:fs';
 import path from 'node:path';
