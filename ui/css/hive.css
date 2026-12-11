@@ -718,7 +718,7 @@ dialog.dlg::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
 
 /* ---------- phones: stacked cards ---------- */
 @media (max-width: 760px) {
-  :root[data-theme=dark] { --bar-h: 104px; --dock-h: 70px; }
+  :root { --bar-h: 104px; --dock-h: 70px; }
   body { overflow: hidden; }
   .topbar { grid-template-columns: 1fr auto; grid-template-rows: 48px 44px; gap: 0 8px; padding: 0 10px; }
   .brand small { display: none; }

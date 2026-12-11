@@ -81,7 +81,7 @@
 .ct-pill-btn .ico { width: 14px; height: 14px; color: var(--muted-t); }
 
 /* side panel: agent card, machines, room */
-.ct-side { top: 60px; right: var(--s-4); bottom: 84px; width: 380px; overflow: auto; padding: var(--s-4); scrollbar-width: thin; }
+.ct-side { top: 60px; right: var(--s-4); bottom: 84px; width: 380px; max-width: calc(100vw - 2 * var(--s-4)); overflow: auto; padding: var(--s-4); scrollbar-width: thin; }
 .ct-side[hidden] { display: none; }
 .ct-side:not([hidden]) ~ .ct-feed { display: none; }
 .ct-close { position: absolute; top: var(--s-2); right: var(--s-2); z-index: 1; }
@@ -312,7 +312,7 @@ span.ct-tool { cursor: default; }
 @media (max-width: 1280px) {
   .ct-card, .ct-board { width: 260px; }
   .ct-board { top: 216px; }
-  .ct-side { width: 340px; }
+  .ct-side { width: 340px; max-width: calc(100vw - 2 * var(--s-4)); }
   .ct-hud[data-side] .ct-board, .ct-hud[data-side] .ct-feed { display: none; }
   .ct-pill-btn > span:last-child { display: none; }
 }

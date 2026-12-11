@@ -661,7 +661,7 @@ main { counter-reset: pane; }
 
 /* ---------- tables: a brass ruled ledger ---------- */
 .tbl-wrap { overflow-x: auto; border-radius: 18px; border: 2px solid var(--ac-rail); background: var(--ac-pane); box-shadow: var(--ac-shadow-lg); }
-.tbl { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14.5px; }
+.tbl { /* check-css: ok (scrolls inside .tbl-wrap) */ width: 100%; min-width: 760px; border-collapse: collapse; font-size: 14.5px; }
 .tbl th, .tbl td { padding: 14px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--ac-line); }
 .tbl thead th { position: sticky; top: 0; background: var(--ac-pane-2); border-bottom: 2px solid var(--ac-rail); font: 650 13.5px/1.35 var(--ac-display); letter-spacing: -.005em; color: var(--ac-ink); }
 .tbl tbody th { font-weight: 650; color: var(--ac-ink); width: 22%; }
@@ -726,7 +726,7 @@ main { counter-reset: pane; }
 /* ---------- closing band: sunset over the arcology ---------- */
 .band { padding: 40px 0 110px; }
 .band-in { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: 32px; padding: clamp(32px, 5vw, 64px); border-radius: 28px; background: linear-gradient(180deg, var(--ac-sky-3) 0 30%, var(--ac-sky-4) 30% 55%, var(--ac-sky-5) 55% 100%); border: 2px solid var(--ac-rail); box-shadow: var(--ac-shadow-lg); isolation: isolate; }
-.band-in::before { content: ""; position: absolute; right: -60px; top: 50%; z-index: -1; width: 380px; height: 380px; translate: 0 -50%; border-radius: 50%; background: linear-gradient(180deg, var(--ax-sun-a), var(--ax-sun-b) 55%, var(--ax-sun-c)); -webkit-mask: repeating-linear-gradient(180deg, #000 0 26px, transparent 26px 32px); mask: repeating-linear-gradient(180deg, #000 0 26px, transparent 26px 32px); opacity: .9; }
+.band-in::before { /* check-css: ok (decoration clipped by .band-in) */ content: ""; position: absolute; right: -60px; top: 50%; z-index: -1; width: 380px; height: 380px; translate: 0 -50%; border-radius: 50%; background: linear-gradient(180deg, var(--ax-sun-a), var(--ax-sun-b) 55%, var(--ax-sun-c)); -webkit-mask: repeating-linear-gradient(180deg, #000 0 26px, transparent 26px 32px); mask: repeating-linear-gradient(180deg, #000 0 26px, transparent 26px 32px); opacity: .9; }
 .band-copy h2 { font: 800 clamp(28px, 3.8vw, 48px)/1.05 var(--ac-display); letter-spacing: -.03em; color: var(--ac-ink); text-wrap: balance; }
 :lang(ja) .band-copy h2, :lang(ko) .band-copy h2, :lang(zh) .band-copy h2 { letter-spacing: 0; line-height: 1.2; }
 .band-copy p { margin-top: 12px; color: var(--ac-ink-2); font-size: 18px; }

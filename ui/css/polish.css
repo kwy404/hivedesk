@@ -267,3 +267,56 @@
 .pv-wrap { position: relative; }
 .pv-loading { position: absolute; inset: 0; z-index: 1; background: var(--panel); padding: 28px 24px; gap: 14px; }
 .pv-loading .skel-line { height: 14px; }
+
+/* ---------- layout safety: nothing leaves the screen, from 320 px up ----------
+   Long words and links wrap, media never pushes the page wider, dialogs fit short screens and scroll
+   inside (a sheet from the bottom on phones), toasts stay in the safe area, floating boxes keep a margin.
+   scripts/check-css.mjs fails on fixed widths wider than 320 px. */
+html, body { max-width: 100%; overflow-x: clip; }
+:where(p, li, dd, dt, td, th, h1, h2, h3, h4, h5, h6, blockquote, figcaption, label, legend, summary, .msg-b, .md, .win-title, .pop-note, .ntoast-t, .ntoast-b, .conn, .dlg-h, .hd-dlg-t) { overflow-wrap: anywhere; }
+:where(img, video, canvas, iframe, svg:not(.ico):not(.cx-ic)) { max-width: 100%; }
+:where(pre) { max-width: 100%; overflow-x: auto; }
+:where(input, select, textarea, button) { max-width: 100%; }
+
+/* dialogs: never taller than the screen, the body scrolls, the header and the buttons stay */
+dialog.dlg { max-height: calc(100dvh - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); max-width: calc(100vw - 2 * var(--edge)); }
+dialog.dlg .dlg-b { min-height: 0; flex: 1 1 auto; overscroll-behavior: contain; }
+dialog.dlg .dlg-h, dialog.dlg .dlg-f { flex: none; }
+dialog.dlg .dlg-f { flex-wrap: wrap; }
+.hd-dlg { max-height: calc(100dvh - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); overscroll-behavior: contain; }
+.kpal { max-height: calc(100dvh - 14vh - var(--edge) - var(--safe-b)); display: flex; flex-direction: column; }
+.kpal-list { min-height: 0; flex: 1 1 auto; }
+.pop { min-width: min(260px, calc(100vw - 2 * var(--edge))); max-height: calc(100dvh - 2 * var(--edge)); overflow: auto; overscroll-behavior: contain; }
+.conn { max-width: calc(100vw - 2 * var(--edge)); }
+.hd-tip { max-width: min(300px, calc(100vw - 2 * var(--edge))); }
+.ob-scrim { padding: max(var(--s-5), var(--safe-t)) max(var(--s-4), var(--safe-r)) max(var(--s-5), var(--safe-b)) max(var(--s-4), var(--safe-l)); align-items: safe center; }
+
+/* toasts: stacked inside the safe area, the newest visible, never taller than the room */
+.ntoasts {
+  right: calc(var(--edge) + var(--safe-r)); bottom: calc(var(--dock-h) + 10px + var(--safe-b));
+  max-width: calc(100vw - 2 * var(--edge) - var(--safe-l) - var(--safe-r));
+  max-height: calc(100dvh - var(--bar-h) - var(--dock-h) - 20px - var(--safe-b)); overflow: hidden; justify-content: flex-end;
+}
+.ntoast { min-width: 0; max-width: 100%; }
+.ntoast > * { min-width: 0; }
+.ntoast-a { flex-wrap: wrap; }
+/* In Chat mode the input sits at the bottom: toasts show under the top bar instead of over it. */
+:root[data-app-mode=chat] .ntoasts { top: calc(var(--bar-h) + 10px + var(--safe-t)); bottom: auto; flex-direction: column-reverse; justify-content: flex-start; }
+.chat-layer .cx-toast { max-width: calc(100% - 2 * var(--edge)); bottom: calc(120px + var(--safe-b)); overflow-wrap: anywhere; }
+
+/* phones: dialogs become a sheet from the bottom that can grow to the full screen */
+@media (max-width: 560px) {
+  dialog.dlg {
+    margin: auto 0 0; width: 100%; max-width: 100%; max-height: calc(100dvh - var(--safe-t));
+    border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0; padding-bottom: var(--safe-b);
+  }
+  .hd-dlg, .hd-dlg-wide {
+    left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-height: calc(100dvh - var(--safe-t));
+    border-radius: var(--r-lg) var(--r-lg) 0 0; border-bottom: 0; padding-bottom: var(--safe-b);
+    transform: translateY(16px);
+  }
+  .hd-dlg.on { transform: none; }
+  .kpal { top: calc(var(--safe-t) + var(--edge)); max-height: calc(100dvh - 2 * var(--edge) - var(--safe-t) - var(--safe-b)); }
+  .ob-grid { gap: var(--s-2); }
+  .ob-card { padding: var(--s-3); }
+}
