@@ -6,6 +6,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createTailwindCache, usesTailwindPlay, pointAtLocalTailwind, LOCAL_TAILWIND_PATH } from './tailwind-local.js';
 
 /** Content types of the preview. With nosniff a script or a style with the wrong type does not load. */
 export const PREVIEW_TYPES = {
@@ -120,10 +121,13 @@ function buildPage(project) {
 /**
  * The preview server. `workspace()` returns the folder to serve (read on every request, so a project switch
  * is followed); `devServer()` returns the URL of a running dev server, or null.
- * @param {{ workspace: () => string, host?: string, devServer?: () => string | null }} opts
+ * A page that loads the Tailwind Play script gets the local copy instead once it is on this machine
+ * (src/tools/tailwind-local.js), so its classes render offline too; the first such page starts the download.
+ * @param {{ workspace: () => string, host?: string, devServer?: () => string | null, tailwind?: ReturnType<typeof createTailwindCache> | false }} opts
  */
 export function createPreviewServer(opts) {
   const host = opts.host || '127.0.0.1';
+  const tailwind = opts.tailwind === false ? null : (opts.tailwind || createTailwindCache());
   let port = 0;
   const allowed = (req) => {
     const h = String(req.headers.host || '');
@@ -142,6 +146,15 @@ export function createPreviewServer(opts) {
       // /__workspace/<path>: any file of the workspace as it is, whatever the preview root is.
       let abs = null;
       let info = null;
+      if (url.pathname === LOCAL_TAILWIND_PATH) {
+        const local = tailwind?.ready();
+        if (local) {
+          res.writeHead(200, headers('text/javascript; charset=utf-8', { 'content-length': fs.statSync(local).size, 'cache-control': 'max-age=86400' }));
+          if (req.method === 'HEAD') { res.end(); return; }
+          fs.createReadStream(local).on('error', () => res.destroy()).pipe(res);
+          return;
+        }
+      }
       if (url.pathname.startsWith('/__workspace/')) abs = fileIn(root, root, url.pathname.slice('/__workspace/'.length));
       else {
         info = previewRoot(root);
@@ -166,6 +179,19 @@ export function createPreviewServer(opts) {
         return;
       }
       const st = fs.statSync(abs);
+      if (tailwind && /\.html?$/i.test(abs) && st.size < 4 * 1024 * 1024) {
+        const html = fs.readFileSync(abs, 'utf8');
+        if (usesTailwindPlay(html)) {
+          // The local copy when it is here; else the page as written (the CDN) while the copy downloads.
+          if (tailwind.ready()) {
+            const body = Buffer.from(pointAtLocalTailwind(html), 'utf8');
+            res.writeHead(200, headers(previewType(abs), { 'content-length': body.length }));
+            res.end(req.method === 'HEAD' ? undefined : body);
+            return;
+          }
+          tailwind.ensure().catch(() => {});
+        }
+      }
       res.writeHead(200, headers(previewType(abs), { 'content-length': st.size }));
       if (req.method === 'HEAD') { res.end(); return; }
       fs.createReadStream(abs).on('error', () => res.destroy()).pipe(res);
