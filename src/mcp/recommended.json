@@ -1,0 +1,164 @@
+[
+  {
+    "category": "files",
+    "server": {
+      "name": "io.github.modelcontextprotocol/server-filesystem",
+      "title": "Filesystem",
+      "description": "Read, write, search and edit files, with access limited to the folders you choose.",
+      "repository": { "url": "https://github.com/modelcontextprotocol/servers" },
+      "version": "2.4.3",
+      "packages": [
+        {
+          "registryType": "npm", "identifier": "@modelcontextprotocol/server-filesystem", "version": "2.4.3", "transport": { "type": "stdio" },
+          "packageArguments": [
+            { "type": "positional", "isRequired": true, "valueHint": "allowed_directory", "description": "A folder the server may read and write." }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "category": "web",
+    "server": {
+      "name": "io.github.modelcontextprotocol/server-fetch",
+      "title": "Fetch",
+      "description": "Fetches web pages and turns them into readable text.",
+      "repository": { "url": "https://github.com/modelcontextprotocol/servers" },
+      "version": "",
+      "packages": [ { "registryType": "pypi", "identifier": "mcp-server-fetch", "version": "", "transport": { "type": "stdio" } } ]
+    }
+  },
+  {
+    "category": "knowledge",
+    "server": {
+      "name": "io.github.modelcontextprotocol/server-memory",
+      "title": "Memory",
+      "description": "A local knowledge graph the assistant can remember facts in between conversations.",
+      "repository": { "url": "https://github.com/modelcontextprotocol/servers" },
+      "version": "",
+      "packages": [ { "registryType": "npm", "identifier": "@modelcontextprotocol/server-memory", "version": "", "transport": { "type": "stdio" } } ]
+    }
+  },
+  {
+    "category": "knowledge",
+    "server": {
+      "name": "io.github.modelcontextprotocol/server-sequential-thinking",
+      "title": "Sequential thinking",
+      "description": "Helps the assistant think through hard problems step by step.",
+      "repository": { "url": "https://github.com/modelcontextprotocol/servers" },
+      "version": "2.2.1",
+      "packages": [ { "registryType": "npm", "identifier": "@modelcontextprotocol/server-sequential-thinking", "version": "2.2.1", "transport": { "type": "stdio" } } ]
+    }
+  },
+  {
+    "category": "system",
+    "server": {
+      "name": "io.github.modelcontextprotocol/server-time",
+      "title": "Time",
+      "description": "Current time and time zone conversions.",
+      "repository": { "url": "https://github.com/modelcontextprotocol/servers" },
+      "version": "",
+      "packages": [ { "registryType": "pypi", "identifier": "mcp-server-time", "version": "", "transport": { "type": "stdio" } } ]
+    }
+  },
+  {
+    "category": "dev",
+    "server": {
+      "name": "io.github.modelcontextprotocol/server-git",
+      "title": "Git",
+      "description": "Read and work with a Git repository on this computer.",
+      "repository": { "url": "https://github.com/modelcontextprotocol/servers" },
+      "version": "",
+      "packages": [
+        {
+          "registryType": "pypi", "identifier": "mcp-server-git", "version": "", "transport": { "type": "stdio" },
+          "packageArguments": [
+            { "type": "named", "name": "--repository", "isRequired": true, "valueHint": "repository_folder", "description": "The folder of the Git repository." }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "category": "web",
+    "server": {
+      "name": "io.github.microsoft/playwright-mcp",
+      "title": "Playwright browser",
+      "description": "Lets the assistant open and use web pages in a browser.",
+      "repository": { "url": "https://github.com/microsoft/playwright-mcp" },
+      "version": "0.0.86",
+      "packages": [ { "registryType": "npm", "identifier": "@playwright/mcp", "version": "0.0.86", "transport": { "type": "stdio" } } ]
+    }
+  },
+  {
+    "category": "web",
+    "server": {
+      "name": "io.github.brave/brave-search-mcp-server",
+      "title": "Brave Search",
+      "description": "Web, image, video and news search with Brave Search. Needs a free Brave Search API key.",
+      "repository": { "url": "https://github.com/brave/brave-search-mcp-server" },
+      "version": "2.2.0",
+      "packages": [
+        {
+          "registryType": "npm", "identifier": "@brave/brave-search-mcp-server", "version": "2.2.0", "transport": { "type": "stdio" },
+          "environmentVariables": [ { "name": "BRAVE_API_KEY", "isRequired": true, "isSecret": true, "description": "Your Brave Search API key." } ]
+        }
+      ]
+    }
+  },
+  {
+    "category": "knowledge",
+    "server": {
+      "name": "io.github.upstash/context7",
+      "title": "Context7",
+      "description": "Up to date documentation of programming libraries.",
+      "repository": { "url": "https://github.com/upstash/context7" },
+      "websiteUrl": "https://context7.com",
+      "version": "4.9.9",
+      "packages": [
+        {
+          "registryType": "npm", "identifier": "@upstash/context7-mcp", "version": "4.9.9", "transport": { "type": "stdio" },
+          "environmentVariables": [ { "name": "CONTEXT7_API_KEY", "isSecret": true, "description": "Optional key for higher limits." } ]
+        }
+      ],
+      "remotes": [
+        { "type": "streamable-http", "url": "https://mcp.context7.com/mcp", "headers": [ { "name": "Authorization", "isSecret": true, "description": "Optional key, as \"Bearer <key>\"." } ] }
+      ]
+    }
+  },
+  {
+    "category": "dev",
+    "server": {
+      "name": "io.github.github/github-mcp-server",
+      "title": "GitHub",
+      "description": "Issues, pull requests, code and repositories on GitHub. Needs a personal access token.",
+      "repository": { "url": "https://github.com/github/github-mcp-server" },
+      "version": "",
+      "packages": [
+        {
+          "registryType": "oci", "identifier": "ghcr.io/github/github-mcp-server", "version": "", "transport": { "type": "stdio" },
+          "environmentVariables": [ { "name": "GITHUB_PERSONAL_ACCESS_TOKEN", "isRequired": true, "isSecret": true, "description": "A GitHub personal access token." } ]
+        }
+      ],
+      "remotes": [
+        { "type": "streamable-http", "url": "https://api.githubcopilot.com/mcp/", "headers": [ { "name": "Authorization", "value": "Bearer {token}", "isRequired": true, "isSecret": true, "description": "A GitHub personal access token.", "variables": { "token": { "isRequired": true, "isSecret": true, "description": "A GitHub personal access token." } } } ] }
+      ]
+    }
+  },
+  {
+    "category": "productivity",
+    "server": {
+      "name": "io.github.makenotion/notion-mcp-server",
+      "title": "Notion",
+      "description": "Search, read and edit pages and databases in Notion. Needs a Notion integration token.",
+      "repository": { "url": "https://github.com/makenotion/notion-mcp-server" },
+      "version": "",
+      "packages": [
+        {
+          "registryType": "npm", "identifier": "@notionhq/notion-mcp-server", "version": "", "transport": { "type": "stdio" },
+          "environmentVariables": [ { "name": "NOTION_TOKEN", "isRequired": true, "isSecret": true, "description": "Your Notion integration token." } ]
+        }
+      ]
+    }
+  }
+]
