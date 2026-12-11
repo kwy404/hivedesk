@@ -95,13 +95,15 @@ export function createSpeaker(tts, opts = {}) {
 }
 
 /**
- * The hands free loop. ask(text, onToken) sends a question and resolves when the answer is complete.
+ * The hands free loop. ask(text, onToken, signal) sends a question and resolves when the answer is complete;
+ * interrupt() aborts that signal and stops the voice (barge in), then the loop listens again.
  * onState gets 'listening' | 'thinking' | 'speaking' | 'idle' and the text heard so far.
  * @param {{ speech: any, tts: any, ask: (text: string, onToken: Function) => Promise<any>, lang?: string, onState?: Function, onHeard?: Function }} o
  */
 export function createConversation(o) {
   let on = false;
   let speaker = null;
+  let ctrl = null;
   const state = (s, text) => o.onState?.(s, text);
   async function loop() {
     let quiet = 0;
@@ -118,17 +120,19 @@ export function createConversation(o) {
       o.onHeard?.(heard);
       state('thinking', heard);
       speaker = createSpeaker(o.tts, { lang: o.lang });
+      ctrl = new AbortController();
       let first = true;
       try {
         await o.ask(heard, (piece) => {
           if (first) { first = false; state('speaking', heard); }
           speaker.push(piece);
-        });
+        }, ctrl.signal);
         await speaker.end();
       } catch {
         await speaker.stop();
       }
       speaker = null;
+      ctrl = null;
     }
     on = false;
     state('idle', '');
@@ -140,8 +144,14 @@ export function createConversation(o) {
       on = true;
       loop();
     },
+    /** Barge in: stop the answer and its voice now, and listen again. */
+    async interrupt() {
+      ctrl?.abort();
+      await speaker?.stop();
+    },
     async stop() {
       on = false;
+      ctrl?.abort();
       await o.speech.stop();
       await speaker?.stop();
       state('idle', '');

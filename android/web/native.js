@@ -22,7 +22,8 @@ const P = {
   tts: registerPlugin('TextToSpeech'),
   awake: registerPlugin('KeepAwake'),
   scanner: registerPlugin('BarcodeScanner'),
-  splash: registerPlugin('SplashScreen')
+  splash: registerPlugin('SplashScreen'),
+  http: registerPlugin('CapacitorHttp')
 };
 
 export const hive = P.hive;
@@ -267,6 +268,30 @@ export async function deviceInfo() {
     return { totalRam: gb, availRam: gb / 2, freeDisk: 8 * 2 ** 30, cores: navigator.hardwareConcurrency || 4, sdk: 0, abi: 'web', versionName: '', loaded: null, web: true };
   }
   return P.hive.info();
+}
+
+const fromBase64 = (s) => Uint8Array.from(atob(String(s || '')), (c) => c.charCodeAt(0));
+
+/**
+ * GET a https URL as bytes: { status, bytes }. In the app through the native HTTP of Capacitor
+ * (follows the GitHub release redirects, no CORS); in a browser through fetch.
+ */
+export async function httpGet(url) {
+  if (!isNative()) {
+    try {
+      const r = await fetch(url, { cache: 'no-store' });
+      return { status: r.status, bytes: new Uint8Array(await r.arrayBuffer()) };
+    } catch {
+      return { status: 0, bytes: new Uint8Array() };
+    }
+  }
+  try {
+    const r = await P.http.request({ url, method: 'GET', responseType: 'arraybuffer', headers: { accept: '*/*', 'user-agent': 'hivedesk-android' }, connectTimeout: 15000, readTimeout: 20000 });
+    const data = typeof r.data === 'string' ? fromBase64(r.data) : new TextEncoder().encode(JSON.stringify(r.data ?? ''));
+    return { status: r.status, bytes: data };
+  } catch {
+    return { status: 0, bytes: new Uint8Array() };
+  }
 }
 
 /** Opens a https link in the browser (the APK download of an update). */
