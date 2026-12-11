@@ -116,7 +116,7 @@ export function createGitFlow(o) {
         { role: 'user', content: `${task ? `Task: ${task}\n\n` : ''}${diff}` }
       ], { maxTokens: 60, temperature: 0.2 });
       const line = String(r.text || '').split('\n').map((s) => s.trim().replace(/^["'`]+|["'`]+$/g, '')).find(Boolean);
-      return line ? line.slice(0, 100) : fallbackMessage(files, task);
+      return line && !/^[{[]/.test(line) ? line.slice(0, 100) : fallbackMessage(files, task);
     } catch { return fallbackMessage(files, task); }
   }
 
