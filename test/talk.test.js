@@ -266,6 +266,8 @@ describe('the server path', () => {
         req.on('error', reject);
         req.end(JSON.stringify({ type, data }));
       });
+      // The 1.1 flow where the brief waits for the user (Full autonomy, the 1.4.9 default, approves it by itself).
+      app.bus.emit('settings.changed', { permissions: null });
       const sent = await post('chat.send', { channel: 'dm:dev', text: PT_REQUEST, lang: 'pt-BR', jobs: true });
       expect(sent.result?.id || sent.id).toBeTruthy();
       const proposed = await waitFor(() => app.bus.events.find((e) => e.type === 'brief.proposed'));
