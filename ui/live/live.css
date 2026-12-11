@@ -1,0 +1,91 @@
+/* Live mode: the assistant orb, the chat panel ("live" indicator, transcript, stop, settings), the
+   annotated screenshot fallback and the floating widget. Tokens from ui/css/tokens.css; light and dark. */
+
+/* ---------- the orb ---------- */
+.hd-mascot { --m-size: 48px; --m-tip: 0deg; position: relative; display: inline-grid; place-items: center; width: var(--m-size); height: var(--m-size); flex: none; }
+.hd-m-svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.hd-m-glow { transform-origin: 60px 60px; animation: hd-m-breathe 4.8s ease-in-out infinite; }
+.hd-m-track { fill: none; stroke: #fff; stroke-opacity: .16; stroke-width: 2; }
+.hd-m-ring { fill: none; stroke: var(--accent, #F2A93B); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 104.7 125.7; transform: rotate(-90deg); transform-origin: 60px 60px; transition: stroke-dasharray var(--t-slow, .3s) ease; }
+.hd-m-ringg { transform-origin: 60px 60px; }
+.hd-m-core { fill: var(--accent, #F2A93B); transform-origin: 60px 60px; transition: opacity .2s ease; }
+.hd-m-body { stroke: #fff; stroke-opacity: .22; stroke-width: 1.2; }
+.hd-m-tipg { transform-origin: 60px 60px; transform: rotate(var(--m-tip)); opacity: 0; transition: opacity .2s ease, transform .35s ease; }
+.hd-m-tip { fill: var(--accent, #F2A93B); stroke: #fff; stroke-opacity: .45; stroke-width: 1; stroke-linejoin: round; }
+.hd-m-wave { opacity: 0; transition: opacity .2s ease; }
+.hd-m-bar { fill: var(--accent, #F2A93B); transform-box: fill-box; transform-origin: center; }
+
+.hd-mascot[data-state=listening] .hd-m-glow { animation: hd-m-pulse 1.3s ease-in-out infinite; }
+.hd-mascot[data-state=listening] .hd-m-core { animation: hd-m-core 1.3s ease-in-out infinite; }
+.hd-mascot[data-state=thinking] .hd-m-ring { stroke-dasharray: 38 125.7; }
+.hd-mascot[data-state=thinking] .hd-m-ringg { animation: hd-m-spin 2.4s linear infinite; }
+.hd-mascot[data-state=pointing] .hd-m-tipg { opacity: 1; }
+.hd-mascot[data-state=talking] .hd-m-core { opacity: 0; }
+.hd-mascot[data-state=talking] .hd-m-wave { opacity: 1; }
+.hd-mascot[data-state=talking] .hd-m-bar { animation: hd-m-wave .9s ease-in-out infinite; }
+.hd-mascot[data-state=talking] .hd-m-bar1 { animation-delay: -.3s; }
+.hd-mascot[data-state=talking] .hd-m-bar2 { animation-delay: -.6s; }
+
+@keyframes hd-m-breathe { 0%, 100% { transform: scale(.94); } 50% { transform: scale(1.02); } }
+@keyframes hd-m-pulse { 0%, 100% { transform: scale(.92); opacity: .75; } 50% { transform: scale(1.1); opacity: 1; } }
+@keyframes hd-m-core { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+@keyframes hd-m-spin { to { transform: rotate(360deg); } }
+@keyframes hd-m-wave { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .hd-mascot *, .hd-mascot { animation: none !important; transition: none !important; }
+}
+html[data-motion=reduce] .hd-mascot * { animation: none !important; }
+
+/* ---------- the "live" indicator ---------- */
+.lv-live { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px; border-radius: 999px; font-size: var(--fs-11, 11px); font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--bad); background: var(--bad-a); border: 1px solid var(--bad-line); }
+.lv-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--bad); animation: lv-blink 1.6s ease-in-out infinite; }
+.lv-live[hidden] { display: none; }
+@keyframes lv-blink { 50% { opacity: .35; } }
+
+/* ---------- the panel ---------- */
+.lv-panel { display: flex; flex-direction: column; gap: 10px; min-height: 0; height: 100%; padding: 12px; color: var(--text); font: var(--fs-13, 13px)/1.45 var(--font-sans); }
+.lv-head { display: flex; align-items: center; gap: 10px; }
+.lv-title { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.lv-title b { font-size: var(--fs-14, 14px); font-weight: 650; }
+.lv-state { color: var(--muted-t); font-size: var(--fs-12, 12px); }
+.lv-btn { height: 32px; padding: 0 14px; border-radius: var(--r-2, 8px); border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.lv-btn:hover:not(:disabled) { background: var(--panel-3); }
+.lv-btn:disabled { color: var(--faint); cursor: not-allowed; }
+.lv-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.lv-btn.stop { background: var(--bad); color: #fff; border-color: transparent; }
+.lv-btn:focus-visible, .lv-ib:focus-visible, .lv-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.lv-ib { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-2); border-radius: var(--r-2, 8px); background: var(--panel-2); color: var(--text-2); cursor: pointer; }
+.lv-ib[aria-pressed=true] { color: var(--accent); border-color: var(--accent-line); background: var(--accent-a); }
+.lv-ib svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lv-note { font-size: var(--fs-12, 12px); color: var(--muted-t); padding: 8px 10px; border-radius: var(--r-2, 8px); background: var(--panel-2); border: 1px solid var(--line); }
+.lv-note.warn { color: var(--text-2); background: var(--warn-a); border-color: var(--warn-line); }
+.lv-transcript { flex: 1; min-height: 80px; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
+.lv-line { max-width: 88%; padding: 7px 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; }
+.lv-line.user { align-self: flex-end; background: var(--accent-a); border-color: var(--accent-line); }
+.lv-line.step { font-size: var(--fs-12, 12px); color: var(--text-2); background: transparent; border-style: dashed; }
+.lv-ask { display: flex; gap: 8px; }
+.lv-input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border-radius: var(--r-2, 8px); border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); font: inherit; }
+.lv-settings { border-top: 1px solid var(--line); padding-top: 8px; }
+.lv-settings summary { cursor: pointer; color: var(--text-2); font-weight: 600; }
+.lv-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.lv-row label { color: var(--text-2); }
+.lv-row input[type=text] { width: 150px; height: 28px; padding: 0 8px; border-radius: var(--r-1, 6px); border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); font: var(--fs-12, 12px) var(--font-mono); }
+
+/* ---------- annotated screenshot (no native overlay) ---------- */
+.lv-shot { position: relative; border-radius: var(--r-2, 8px); overflow: hidden; border: 1px solid var(--line-2); background: var(--bg-2); }
+.lv-shot canvas { display: block; width: 100%; height: auto; }
+.lv-shot figcaption { padding: 6px 10px; font-size: var(--fs-12, 12px); color: var(--muted-t); border-top: 1px solid var(--line); }
+
+/* ---------- the floating widget (ui/widget.html?float=1) ---------- */
+html.lv-float, html.lv-float body { background: transparent !important; }
+.lv-fl { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; padding: 6px; user-select: none; }
+.lv-fl-orb { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; cursor: grab; touch-action: none; }
+.lv-fl-orb:active { cursor: grabbing; }
+.lv-fl-orb:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.lv-fl-live { position: absolute; top: 2px; right: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 2px var(--bg); }
+.lv-fl-live[hidden] { display: none; }
+.lv-fl-card { width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: 12px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: 0 8px 28px rgb(0 0 0 / .35); backdrop-filter: blur(14px); }
+.lv-fl-card[hidden] { display: none; }
+.lv-fl-row { display: flex; gap: 6px; }
+.lv-fl-row .lv-btn { flex: 1; height: 30px; padding: 0 8px; font-size: var(--fs-12, 12px); }
+.lv-fl-said { font-size: var(--fs-12, 12px); color: var(--text-2); max-height: 64px; overflow: auto; }

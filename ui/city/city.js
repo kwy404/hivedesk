@@ -1054,6 +1054,8 @@ function maybeOnboard() {
   if (st.mode !== 'engine' || ui.demo || net.isRemote() || visit.current) return decided();
   if (!st.city || st.city.onboarded || !st.city.host) return decided();
   if (new URLSearchParams(location.search).get('onboarding') === 'off') return decided();
+  // Chat mode is for everyone: the City card belongs to Dev mode and waits until the person opens it.
+  if (document.documentElement.dataset.appMode === 'chat') return decided();
   // The card goes first on a first run (the tour waits for it); a tour the person started by hand finishes first.
   if (tourRunning()) { clearTimeout(maybeOnboard.t); maybeOnboard.t = setTimeout(maybeOnboard, 1200); return; }
   onboarding?.show();

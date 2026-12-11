@@ -270,7 +270,10 @@ net.on('hello', (f) => {
     if (/(?:^|[#&?])w=[A-Za-z-]+/.test(location.hash + location.search)) wm.open('lend');
     // the OS locale from the engine is the fallback when the browser languages did not match
     if (f.locale) i18n.adoptOsLocale(f.locale);
-    if (!f.lend && !/[?&]notour/.test(location.search)) import('./tour.js').then((m) => m.maybeAutoStart());
+    // The desktop tour is about Dev mode: it waits until the person opens Dev mode the first time.
+    const tourWhenDev = () => { if (!f.lend && !/[?&]notour\b/.test(location.search)) import('./tour.js').then((m) => m.maybeAutoStart()); };
+    if (chatShell.mode() === 'dev') tourWhenDev();
+    else { const off = chatShell.onMode((m) => { if (m === 'dev') { off(); tourWhenDev(); } }); }
   }
   if (f.lend) wm.open('lending', undefined, { snap: 'max' });
   // Diffs, tool calls and QA reports from before this page opened come from the log.
@@ -351,6 +354,9 @@ wm.init(desk);
 menu.init();
 notifyMod.init();
 topbar.init(bar);
+// Chat mode (ui/chat/): the everyday assistant, the Chat | Dev switch and the first run choice.
+const chatShell = await import('/chat/shell.js');
+chatShell.install({ app, bar });
 dock.init(dockEl, desktopMenu);
 initOffice({ desk, barRight: bar.querySelector('.bar-right'), addDockItem: dock.addDockItem });
 initCity({ desk, addDockItem: dock.addDockItem, office: { addView, setMode, getMode } });
