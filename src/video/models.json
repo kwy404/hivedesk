@@ -13,7 +13,7 @@
    "cost": { "stepSeconds": 3, "loadSeconds": 30, "baseFrames": 33 },
    "files": [
     { "role": "diffusion", "file": "wan2.1_t2v_1.3b-q8_0.gguf", "repo": "calcuis/wan-1.3b-gguf", "url": "https://huggingface.co/calcuis/wan-1.3b-gguf/resolve/main/wan2.1_t2v_1.3b-q8_0.gguf", "bytes": 1587083488, "sha256": "e6db35de304f0b5b4b4689d41b95fa853fff747581bea75adac25939a73dbead", "license": "apache-2.0" },
-    { "role": "vae", "file": "wan_2.1_vae.safetensors", "repo": "Comfy-Org/Wan_2.1_ComfyUI_repackaged", "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/main/split_files/vae/wan_2.1_vae.safetensors", "bytes": 253815318, "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b", "license": "apache-2.0" },
+    { "role": "vae", "file": "wan_2.1_vae.safetensors", "repo": "Comfy-Org/Wan-2.1", "url": "https://huggingface.co/Comfy-Org/Wan-2.1/resolve/main/split_files/vae/wan_2.1_vae.safetensors", "bytes": 253815318, "sha256": "2fc39d31359a4b0a64f55876d8ff7fa8d780956ae2cb13463b0223e15148976b", "license": "apache-2.0" },
     { "role": "t5xxl", "file": "umt5-xxl-encoder-Q4_K_M.gguf", "repo": "city96/umt5-xxl-encoder-gguf", "url": "https://huggingface.co/city96/umt5-xxl-encoder-gguf/resolve/main/umt5-xxl-encoder-Q4_K_M.gguf", "bytes": 3655145312, "sha256": "17cf97a5bbbc60a646d6105b832b6f657ce904a8a1ad970e4b59df0c67584a40", "license": "apache-2.0" }
    ]
   }
