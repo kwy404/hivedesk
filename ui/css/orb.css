@@ -1,0 +1,46 @@
+/* The assistant orb (ui/js/orb.js): an abstract, quiet mark that follows the theme.
+   Motion is transform and opacity only, slow, and off with reduced motion. */
+.orb { --orb-size: 48px; --orb-angle: 0deg; position: relative; display: inline-grid; place-items: center; width: var(--orb-size); height: var(--orb-size); flex: none; line-height: 0; }
+.orb-svg { width: 100%; height: 100%; overflow: visible; }
+.orb .orb-h0 { stop-color: var(--accent, #7C8CFF); stop-opacity: .34; }
+.orb .orb-h1 { stop-color: var(--accent, #7C8CFF); stop-opacity: .08; }
+.orb .orb-h2 { stop-color: var(--accent, #7C8CFF); stop-opacity: 0; }
+.orb .orb-b0 { stop-color: color-mix(in srgb, var(--panel-4, #292A30) 70%, var(--text, #ECEDEF)); }
+.orb .orb-b1 { stop-color: var(--panel, #141518); }
+:root[data-theme=light] .orb .orb-b0 { stop-color: var(--panel, #FFFFFF); }
+:root[data-theme=light] .orb .orb-b1 { stop-color: var(--panel-4, #E4E5E8); }
+.orb-body { stroke: color-mix(in srgb, var(--text, #ECEDEF) 18%, transparent); stroke-width: 1.2; }
+.orb-track { fill: none; stroke: color-mix(in srgb, var(--text, #ECEDEF) 12%, transparent); stroke-width: 2; }
+.orb-arc { fill: none; stroke: var(--accent, #7C8CFF); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 72 100; }
+.orb-arcg, .orb-halo, .orb-core, .orb-tipg, .orb-bar { transform-box: view-box; transform-origin: 60px 60px; }
+.orb-arcg { transform: rotate(-90deg); }
+.orb-core { fill: var(--accent, #7C8CFF); }
+.orb-tip { fill: var(--accent, #7C8CFF); }
+.orb-tipg { opacity: 0; transform: rotate(var(--orb-angle)); transition: opacity var(--t, 200ms) var(--ease, ease), transform var(--t-slow, 260ms) var(--ease, ease); }
+.orb-wave { opacity: 0; }
+.orb-bar { fill: var(--accent, #7C8CFF); transform-origin: center; transform-box: fill-box; }
+
+.orb[data-state=idle] .orb-halo { animation: orb-breath 4.8s ease-in-out infinite; }
+.orb[data-state=listening] .orb-halo { animation: orb-pulse 1.4s ease-in-out infinite; }
+.orb[data-state=listening] .orb-core { animation: orb-core 1.4s ease-in-out infinite; }
+.orb[data-state=thinking] .orb-arc { stroke-dasharray: 26 100; }
+.orb[data-state=thinking] .orb-arcg { animation: orb-spin 1.8s linear infinite; }
+.orb[data-state=pointing] .orb-tipg { opacity: 1; }
+.orb[data-state=pointing] .orb-halo { opacity: .8; }
+.orb[data-state=talking] .orb-core { opacity: 0; }
+.orb[data-state=talking] .orb-wave { opacity: 1; }
+.orb[data-state=talking] .orb-bar { animation: orb-wave .9s ease-in-out infinite; }
+.orb[data-state=talking] .orb-bar1 { animation-delay: -.3s; }
+.orb[data-state=talking] .orb-bar2 { animation-delay: -.6s; }
+
+@keyframes orb-breath { 50% { opacity: .55; transform: scale(.94); } }
+@keyframes orb-pulse { 50% { opacity: 1; transform: scale(1.08); } 0%, 100% { opacity: .6; } }
+@keyframes orb-core { 50% { transform: scale(1.35); } }
+@keyframes orb-spin { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+@keyframes orb-wave { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1.15); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .orb .orb-halo, .orb .orb-core, .orb .orb-arcg, .orb .orb-bar { animation: none !important; }
+}
+:root[data-motion=reduce] .orb .orb-halo, :root[data-motion=reduce] .orb .orb-core, :root[data-motion=reduce] .orb .orb-arcg, :root[data-motion=reduce] .orb .orb-bar,
+:root[data-motion=minimal] .orb .orb-halo, :root[data-motion=minimal] .orb .orb-arcg { animation: none !important; }

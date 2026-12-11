@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <title>hivedesk</title>
+  <style>
+    .b0 { stop-color: #4A4C55; } .b1 { stop-color: #141518; } .ln { stroke: #ECEDEF; } .ac { fill: #7C8CFF; } .ar { stroke: #7C8CFF; }
+    @media (prefers-color-scheme: light) { .b0 { stop-color: #FFFFFF; } .b1 { stop-color: #E4E5E8; } .ln { stroke: #16181D; } .ac { fill: #4A56D4; } .ar { stroke: #4A56D4; } }
+  </style>
+  <defs>
+    <radialGradient id="h"><stop offset="0" stop-color="#7C8CFF" stop-opacity=".32"/><stop offset=".6" stop-color="#7C8CFF" stop-opacity=".08"/><stop offset="1" stop-color="#7C8CFF" stop-opacity="0"/></radialGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="b0"/><stop offset="1" class="b1"/></linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="52" fill="url(#h)"/>
+  <circle cx="60" cy="60" r="30" fill="url(#b)" class="ln" stroke-opacity=".18" stroke-width="1.2"/>
+  <circle cx="60" cy="60" r="19" fill="none" class="ln" stroke-opacity=".12" stroke-width="2"/>
+  <circle cx="60" cy="60" r="19" fill="none" class="ar" stroke-width="2.6" stroke-linecap="round" pathLength="100" stroke-dasharray="72 100" transform="rotate(-90 60 60)"/>
+  <circle cx="60" cy="60" r="5.5" class="ac"/>
+</svg>

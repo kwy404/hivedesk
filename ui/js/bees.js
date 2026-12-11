@@ -1,4 +1,5 @@
-// The agent unit: one geometric bee for Mel and the whole crew (docs/1.0/DESIGN.md, section 4).
+// Agent art. agentSvg() is the quiet round mark the desktop UI shows for each worker; beeSvg() is the
+// geometric bee the optional City and Office scenes draw on their canvas (docs/1.0/DESIGN.md, section 4).
 // A hexagon abdomen in the agent color with two ink bands, a round graphite head, hairline
 // antennae, two translucent wings and the role glyph in the middle. No face. The status ring is
 // drawn by the container (the City and Office canvas, or the .bee-av ring and dot in the DOM), so
@@ -82,13 +83,35 @@ export function beeSvg(worker = {}, opts = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="bee bee-${k}" role="img" aria-label="${String(title).replace(/"/g, '&quot;')}"><defs>${defs}</defs>${wings}${antennae}${body}${mark}${head}${badge}</svg>`;
 }
 
-/** Avatar element: the bee on a quiet hexagon tile tinted by the worker color. */
+/**
+ * The agent mark used across the desktop UI: a round tile tinted by the worker color with the role glyph
+ * (or the initial) in the middle. No insect, no face; the bee art above stays for the optional City and
+ * Office scenes, which draw it on their canvas.
+ * @param {{ id?: string, role?: string, color?: string, name?: string }} worker
+ * @param {{ kind?: string, title?: string }} [opts]
+ * @returns {string} SVG markup
+ */
+export function agentSvg(worker = {}, opts = {}) {
+  const k = opts.kind || beeKind(worker);
+  const raw = /^#[0-9a-f]{6}$/i.test(worker.color || '') ? worker.color : '#7C8CFF';
+  const c = mix(raw, '#8F939B', 0.25);
+  const title = opts.title ?? (worker.name ? `${worker.name}` : 'agent');
+  const initial = (worker.name || '?').trim().charAt(0).toUpperCase().replace(/[<&>"']/g, '');
+  const mark = GLYPH[k]
+    ? `<g transform="translate(0 -9)" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${GLYPH[k]}</g>`
+    : `<text x="32" y="36.4" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="${c}">${initial}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="agent agent-${k}" role="img" aria-label="${String(title).replace(/"/g, '&quot;')}">`
+    + `<circle cx="32" cy="32" r="30" fill="${c}" fill-opacity=".14"/><circle cx="32" cy="32" r="29.5" fill="none" stroke="${c}" stroke-opacity=".38" stroke-width="1"/>`
+    + `<g transform="translate(32 32) scale(1.35) translate(-32 -32)">${mark}</g></svg>`;
+}
+
+/** Avatar element: the agent mark, with an optional status dot. */
 export function beeAvatar(worker, size = 32, { ring = true, status } = {}) {
   const el = document.createElement('span');
-  el.className = `bee-av${ring ? ' bee-av-ring' : ''}`;
+  el.className = `bee-av agent-av${ring ? ' bee-av-ring' : ''}`;
   el.style.setProperty('--av', `${size}px`);
-  el.style.setProperty('--wc', worker?.color || '#F2A93B');
-  el.innerHTML = beeSvg(worker || {}, { title: '' });
+  el.style.setProperty('--wc', worker?.color || '#7C8CFF');
+  el.innerHTML = agentSvg(worker || {}, { title: '' });
   el.querySelector('svg').setAttribute('aria-hidden', 'true');
   if (status) {
     const dot = document.createElement('span');

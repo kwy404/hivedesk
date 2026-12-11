@@ -12,6 +12,7 @@ import * as wm from './wm.js';
 import * as act from './actions.js';
 import { notify } from './notify.js';
 import { hide as hideTip } from './tooltip.js';
+import { orbEl } from './orb.js';
 
 const DONE_KEY = 'hivedesk.tour.v1';
 const phone = () => matchMedia('(max-width: 760px)').matches;
@@ -134,8 +135,7 @@ function go(i) {
 }
 
 function mel() {
-  return h('div', { class: 'tour-mel', 'aria-hidden': 'true' },
-    h('img', { src: '/assets/crew/mel.svg', alt: '', width: 56, height: 56, onerror: (e) => { e.target.src = '/assets/mascot-dark.svg'; } }));
+  return h('div', { class: 'tour-mel', 'aria-hidden': 'true' }, orbEl({ size: 36, state: 'pointing' }));
 }
 
 function render() {

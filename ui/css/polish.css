@@ -1,6 +1,8 @@
 /* hivedesk polish: tooltips, dialogs, About, the guided tour, voice mode, skeletons,
    hover states and the layout rules for long German and CJK strings.
    Only transform and opacity animate, 150 to 250 ms, no overshoot; everything stops under reduced motion. */
+@import url("motion.css");
+@import url("orb.css");
 
 /* ---------- CJK and long strings ---------- */
 :root[data-script=cjk] {

@@ -125,11 +125,11 @@ register('timeline', {
       if (!jobs.length) {
         const b = brainInfo();
         if (b.key === 'none' || b.key === 'needs_download' || b.key === 'error' || b.key === 'runtime-failed') {
-          pane.append(stateBox({ img: '/assets/mascot-dark.svg', title: b.label, text: t('timeline.empty.brainText', { detail: b.detail }), actions: [setTip(btn(t('timeline.empty.openSettings'), () => wm.open('settings'), 'btn btn-sm btn-primary', 'model'), { key: 'tip.timeline.openSettings' })] }));
+          pane.append(stateBox({ img: '/css/orb.svg', title: b.label, text: t('timeline.empty.brainText', { detail: b.detail }), actions: [setTip(btn(t('timeline.empty.openSettings'), () => wm.open('settings'), 'btn btn-sm btn-primary', 'model'), { key: 'tip.timeline.openSettings' })] }));
         } else if (b.key === 'loading' || b.key === 'downloading' || b.key === 'runtime') {
-          pane.append(stateBox({ img: '/assets/mascot-dark.svg', title: b.label, text: b.detail }));
+          pane.append(stateBox({ img: '/css/orb.svg', title: b.label, text: b.detail }));
         } else {
-          pane.append(stateBox({ img: '/assets/mascot-dark.svg', title: t('timeline.empty.title'), text: t('timeline.empty.text'), actions: [setTip(btn(t('timeline.empty.write'), () => document.querySelector('#ask')?.focus(), 'btn btn-sm btn-primary', 'plan'), { key: 'tip.timeline.writeRequest', kb: '/' })] }));
+          pane.append(stateBox({ img: '/css/orb.svg', title: t('timeline.empty.title'), text: t('timeline.empty.text'), actions: [setTip(btn(t('timeline.empty.write'), () => document.querySelector('#ask')?.focus(), 'btn btn-sm btn-primary', 'plan'), { key: 'tip.timeline.writeRequest', kb: '/' })] }));
         }
         return;
       }

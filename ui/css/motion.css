@@ -1,0 +1,36 @@
+/* Animation tiers (ui/js/perf.js writes html[data-motion] = full | light | minimal; "reduce" is the
+   older name of minimal). full: every transition as designed. light: shorter, no blur behind glass,
+   no looping decoration. minimal: no decorative motion at all, state changes are instant.
+   Only transform and opacity animate anywhere, so no tier ever slows an answer down. */
+
+/* light: half the durations, no backdrop blur (the costliest effect on weak GPUs), no idle loops */
+:root[data-motion=light] {
+  --t-fast: 90ms;
+  --t: 130ms;
+  --t-slow: 170ms;
+  --t-panel: 200ms;
+  --blur: none;
+  --rise: 3px;
+}
+:root[data-motion=light] *, :root[data-motion=light] *::before, :root[data-motion=light] *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+:root[data-motion=light] .orb[data-state=idle] .orb-halo { animation: none; }
+
+/* minimal: like reduced motion, everything settles at once */
+:root[data-motion=minimal] {
+  --t-fast: 0ms;
+  --t: 0ms;
+  --t-slow: 0ms;
+  --t-panel: 0ms;
+  --blur: none;
+  --rise: 0px;
+}
+:root[data-motion=minimal] *, :root[data-motion=minimal] *::before, :root[data-motion=minimal] *::after {
+  animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important;
+  scroll-behavior: auto !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+/* Progress that carries meaning (a spinner while the model works) keeps turning, slowly. */
+:root[data-motion=minimal] .spin, :root[data-motion=minimal] .spinner { animation-duration: 1.6s !important; animation-iteration-count: infinite !important; }
+
+/* Panels and views enter with a short rise, transform and opacity only. */
+.hd-enter { animation: hd-enter var(--t-panel) var(--ease-out) both; }
+@keyframes hd-enter { from { opacity: 0; transform: translateY(var(--rise)); } }

@@ -4,6 +4,7 @@ import { h, icon } from './dom.js';
 import { ui } from './store.js';
 import { openDialog } from './dialog.js';
 import { LOGO } from './topbar.js';
+import { orbEl } from './orb.js';
 
 const GITHUB = 'https://github.com/kwy404';
 const LINKEDIN = 'https://www.linkedin.com/in/alexandre-silva-173687256/';
@@ -17,7 +18,7 @@ export function openAbout() {
   const body = h('div', { class: 'about' },
     h('div', { class: 'about-art' },
       h('span', { class: 'about-logo', html: LOGO }),
-      h('img', { class: 'about-mel', src: '/assets/mascot-dark.svg', alt: '', width: 96, height: 96 })),
+      h('span', { class: 'about-mel' }, orbEl({ size: 80 }))),
     h('div', { class: 'about-name' }, h('strong', { text: 'hivedesk' }), h('span', { class: 'hchip hchip-mono', tx: 'about.version', txArgs: { version: ui.version || '0.1.0' } })),
     h('p', { class: 'about-lead', tx: 'about.lead' }),
     h('div', { class: 'about-by' },
