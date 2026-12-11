@@ -42,6 +42,8 @@ function paint(theme) {
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   root.dataset.hdTheme = theme.id;
   root.dataset.hdScheme = theme.scheme;
+  // html[data-theme] is what tokens.css and every stylesheet read for light and dark.
+  root.dataset.theme = theme.scheme;
   // Widgets and Lend read these too.
   root.style.setProperty('--hd-accent-ink', theme.colors.accentInk);
   root.style.setProperty('--hd-ok', theme.colors.ok);

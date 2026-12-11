@@ -1,40 +1,82 @@
-/* hivedesk 1.0 design tokens: the one token layer every surface reads (docs/1.0/DESIGN.md).
-   The base color, radius, font and motion values below are the default "Mel" theme; the theme
-   engine (ui/themes/core.js, themeVars) writes the same names on :root at runtime, so a theme
-   restyles everything live. Every other token is derived from the base ones and never holds a
-   literal color. Canvas scenes read these properties through ui/js/art.js. */
+/* hivedesk design tokens: the one token layer every surface reads (desktop, Android web app, docs site).
+   Direction: serious and calm. Neutral graphite (dark) or neutral white (light), one indigo accent,
+   the system font stack, hairline borders, soft shadows, small radii, motion only where it explains.
+   The base color, radius, font and motion values below match the default themes (themes/mel and
+   themes/colmeia-clara); the theme engine (ui/themes/core.js, themeVars) writes the same names on :root
+   at runtime, so a theme restyles everything live. Other tokens are derived and never hold a literal color.
+   Historical names stay (--honey is the accent) so older surfaces keep working.
+   Standalone use (Android web app, docs): @import url("tokens.css"); and set html[data-theme]. */
 
 :root, :root[data-theme=dark] {
   /* ---------- base colors (theme engine) ---------- */
-  --seed: #F2A93B;
-  --bg: #0A0B0D;
-  --bg-2: #0E1013;
-  --panel: #131519;
-  --panel-2: #181B20;
-  --panel-3: #1F2329;
-  --panel-4: #272C33;
-  --line: rgb(228 232 238 / .07);
-  --line-2: rgb(228 232 238 / .11);
-  --line-3: rgb(228 232 238 / .17);
-  --text: #E6E8EB;
-  --text-2: #B4BAC3;
-  --muted-t: #8A919B;
-  --faint: #656C76;
-  --honey: #F2A93B;
-  --honey-2: #F6C46F;
-  --honey-ink: #17110A;
-  --honey-a: rgb(242 169 59 / .12);
-  --honey-b: rgb(242 169 59 / .22);
-  --ok: #62B98C;
-  --ok-a: rgb(98 185 140 / .13);
-  --warn: #D8A54F;
-  --warn-a: rgb(216 165 79 / .14);
-  --bad: #E0695C;
-  --bad-a: rgb(224 105 92 / .13);
-  --info: #72A4DE;
-  --info-a: rgb(114 164 222 / .13);
+  --seed: #7C8CFF;
+  --bg: #0B0C0E;
+  --bg-2: #0F1013;
+  --panel: #141518;
+  --panel-2: #191A1E;
+  --panel-3: #202126;
+  --panel-4: #292A30;
+  --line: rgb(232 233 237 / .07);
+  --line-2: rgb(232 233 237 / .11);
+  --line-3: rgb(232 233 237 / .17);
+  --text: #ECEDEF;
+  --text-2: #B9BCC3;
+  --muted-t: #8F939B;
+  --faint: #6C7078;
+  --honey: #7C8CFF;
+  --honey-2: #A9B2FF;
+  --honey-ink: #0A0C1A;
+  --honey-a: rgb(124 140 255 / .12);
+  --honey-b: rgb(124 140 255 / .22);
+  --ok: #5DB38A;
+  --ok-a: rgb(93 179 138 / .13);
+  --warn: #D4A64A;
+  --warn-a: rgb(212 166 74 / .14);
+  --bad: #E8716A;
+  --bad-a: rgb(232 113 106 / .13);
+  --info: #74A7E6;
+  --info-a: rgb(116 167 230 / .13);
   --outline: #060708;
+  --shadow-rgb: 0 0 0;
+  --shadow-a: .5;
+  color-scheme: dark;
+}
 
+:root[data-theme=light] {
+  --seed: #4A56D4;
+  --bg: #F6F6F7;
+  --bg-2: #EFEFF1;
+  --panel: #FFFFFF;
+  --panel-2: #F7F7F8;
+  --panel-3: #EFEFF1;
+  --panel-4: #E4E5E8;
+  --line: rgb(22 24 29 / .09);
+  --line-2: rgb(22 24 29 / .14);
+  --line-3: rgb(22 24 29 / .22);
+  --text: #16181D;
+  --text-2: #3D414A;
+  --muted-t: #5C616B;
+  --faint: #7E838D;
+  --honey: #4A56D4;
+  --honey-2: #3A45B8;
+  --honey-ink: #FFFFFF;
+  --honey-a: rgb(74 86 212 / .10);
+  --honey-b: rgb(74 86 212 / .18);
+  --ok: #1D774D;
+  --ok-a: rgb(29 119 77 / .10);
+  --warn: #875700;
+  --warn-a: rgb(135 87 0 / .10);
+  --bad: #B3362A;
+  --bad-a: rgb(179 54 42 / .10);
+  --info: #2B5EA5;
+  --info-a: rgb(43 94 165 / .10);
+  --outline: #FFFFFF;
+  --shadow-rgb: 22 24 29;
+  --shadow-a: .14;
+  color-scheme: light;
+}
+
+:root {
   /* ---------- derived color roles ---------- */
   --accent: var(--honey);
   --accent-2: var(--honey-2);
@@ -43,45 +85,50 @@
   --accent-b: color-mix(in srgb, var(--honey) 22%, transparent);
   --accent-line: color-mix(in srgb, var(--honey) 42%, transparent);
   --accent-soft: color-mix(in srgb, var(--honey) 7%, transparent);
-  --link: #7FD6F0;
+  --link: var(--honey-2);
   --link-a: color-mix(in srgb, var(--link) 12%, transparent);
   --link-line: color-mix(in srgb, var(--link) 34%, transparent);
   --ok-line: color-mix(in srgb, var(--ok) 34%, transparent);
   --warn-line: color-mix(in srgb, var(--warn) 34%, transparent);
   --bad-line: color-mix(in srgb, var(--bad) 34%, transparent);
   --info-line: color-mix(in srgb, var(--info) 30%, transparent);
-  --violet: #A894E6;
+  --violet: var(--honey-2);
   --hover: color-mix(in srgb, var(--text) 6%, transparent);
   --hover-2: color-mix(in srgb, var(--text) 10%, transparent);
   --press: color-mix(in srgb, var(--text) 13%, transparent);
   --well: color-mix(in srgb, var(--bg) 70%, transparent);
   --track: var(--panel-4);
-  --glass: color-mix(in srgb, var(--panel) 84%, transparent);
-  --glass-2: color-mix(in srgb, var(--panel-2) 90%, transparent);
+  --glass: color-mix(in srgb, var(--panel) 88%, transparent);
+  --glass-2: color-mix(in srgb, var(--panel-2) 92%, transparent);
   --glass-line: color-mix(in srgb, var(--text) 9%, transparent);
-  --glass-hi: color-mix(in srgb, var(--text) 4%, transparent);
-  --scrim: color-mix(in srgb, var(--bg) 62%, transparent);
+  --glass-hi: color-mix(in srgb, var(--text) 3%, transparent);
+  --scrim: color-mix(in srgb, var(--bg) 66%, transparent);
   --ring: color-mix(in srgb, var(--honey) 60%, transparent);
   --code-fg: color-mix(in srgb, var(--text) 86%, var(--panel));
   --code-ln: color-mix(in srgb, var(--text) 26%, var(--panel));
 
-  /* ---------- type ---------- */
-  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* ---------- type: the system stack, one family ---------- */
+  --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, monospace;
   --fs-11: 11px;
   --fs-12: 12px;
   --fs-13: 13px;
   --fs-14: 14px;
+  --fs-15: 15px;
   --fs-16: 16px;
   --fs-20: 20px;
+  --fs-24: 24px;
   --fs-28: 28px;
   --lh-tight: 1.25;
   --lh: 1.5;
+  --lh-read: 1.65;
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semi: 600;
-  --fw-metric: 700;
+  --fw-metric: 650;
   --track-caps: .06em;
+  --track-tight: -.011em;
+  --measure: 72ch;
 
   /* ---------- space: 8 px grid, 4 px half step ---------- */
   --s-1: 4px;
@@ -91,32 +138,55 @@
   --s-5: 24px;
   --s-6: 32px;
   --s-7: 48px;
+  --s-8: 64px;
   --h-xs: 24px;
   --h-sm: 28px;
   --h-md: 32px;
   --h-lg: 36px;
+  --h-xl: 44px;
 
   /* ---------- radius, lines, elevation ---------- */
   --r-sm: 4px;
   --r-ctl: 6px;
-  --r-win: 10px;
+  --r-win: 8px;
+  --r-lg: 12px;
   --r-pill: 999px;
   --hair: 1px;
-  --shadow-win: 0 0 0 1px rgb(0 0 0 / .4), 0 1px 0 rgb(255 255 255 / .03) inset, 0 16px 40px -16px rgb(0 0 0 / .6);
-  --shadow-pop: 0 0 0 1px rgb(0 0 0 / .45), 0 24px 48px -16px rgb(0 0 0 / .7);
+  --shadow-1: 0 1px 2px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .5));
+  --shadow-win: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .5)), 0 12px 32px -16px rgb(var(--shadow-rgb) / var(--shadow-a));
+  --shadow-pop: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .6)), 0 18px 40px -18px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * 1.3));
   --elev-0: none;
-  --elev-1: 0 0 0 1px rgb(0 0 0 / .35), 0 1px 0 var(--glass-hi) inset, 0 12px 28px -14px rgb(0 0 0 / .55);
+  --elev-1: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .5)), 0 10px 24px -14px rgb(var(--shadow-rgb) / var(--shadow-a));
   --elev-2: var(--shadow-pop);
-  --blur: blur(16px) saturate(1.1);
+  --blur: blur(14px) saturate(1.1);
 
-  /* ---------- motion ---------- */
-  --t-fast: 150ms;
+  /* ---------- layers ---------- */
+  --z-bar: 40;
+  --z-pop: 9500;
+  --z-toast: 9700;
+  --z-scrim: 9880;
+  --z-dialog: 9890;
+  --z-tip: 9950;
+  --z-menu: 10000;
+
+  /* ---------- safe areas (notches, home indicator, rounded corners) ---------- */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --edge: 12px;
+
+  /* ---------- motion (scaled by html[data-motion], see motion.css) ---------- */
+  --t-fast: 140ms;
   --t: 200ms;
-  --t-slow: 250ms;
+  --t-slow: 260ms;
+  --t-panel: 320ms;
   --ease: cubic-bezier(.2, 0, 0, 1);
-  --ease-out: cubic-bezier(.2, 0, 0, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
   --loop: 1.8s;
+  --rise: 6px;
 
   /* ---------- layout ---------- */
   --bar-h: 52px;
@@ -148,7 +218,6 @@
   --success: var(--ok);
   --warning: var(--warn);
   --danger: var(--bad);
-  color-scheme: dark;
 }
 
 /* Tabular figures for anything that counts. */

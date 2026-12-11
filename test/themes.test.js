@@ -70,11 +70,11 @@ describe('theme schema', () => {
   it('maps tokens to the custom properties hive.css reads', () => {
     const vars = themeVars(validateTheme(BASE).theme);
     for (const k of ['--bg', '--panel', '--text', '--muted-t', '--honey', '--honey-ink', '--r-win', '--t', '--shadow-win', '--font-sans', '--hd-pattern', '--primary', '--hd-topbar']) expect(vars[k], k).toBeTruthy();
-    expect(vars['--r-win']).toBe('10px'); // 1.0 design: 10, 6 and 4 px radii (docs/1.0/DESIGN.md)
+    expect(vars['--r-win']).toBe('8px'); // small radii: 8, 6 and 4 px
     expect(patternUrl({ kind: 'none', color: '#FFFFFF', opacity: 0.1, size: 56 }).url).toBe('none');
-    expect(patternUrl(BASE.pattern).url).toMatch(/^url\("data:image\/svg\+xml,/);
+    expect(patternUrl({ ...BASE.pattern, kind: 'comb' }).url).toMatch(/^url\("data:image\/svg\+xml,/);
     // No quote or parenthesis from the pattern can end the url() early.
-    expect(patternUrl(BASE.pattern).url.slice(5, -2)).not.toMatch(/["()']/);
+    expect(patternUrl({ ...BASE.pattern, kind: 'comb' }).url.slice(5, -2)).not.toMatch(/["()']/);
   });
 
   it('round trips through the export format', () => {

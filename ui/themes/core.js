@@ -17,7 +17,7 @@ export const PATTERNS = ['comb', 'fine', 'dots', 'grid', 'pixel', 'none'];
 export const SHADOWS = ['soft', 'deep', 'hard', 'flat'];
 export const SOUND_PACKS = ['chime', 'soft', 'wood', 'pixel', 'off'];
 export const FONT_PRESETS = {
-  system: '"Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif',
+  system: 'system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
   rounded: 'ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif',
   humanist: '"Seravek", "Gill Sans Nova", "Ubuntu", "Calibri", "Segoe UI", system-ui, sans-serif',
   serif: '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, "Times New Roman", serif',
@@ -215,20 +215,20 @@ export function fixContrast(theme) {
 
 function clone(v) { return JSON.parse(JSON.stringify(v)); }
 
-/** Mel, the default: used to fill gaps in partial themes. Graphite and near black, amber for state and focus (docs/1.0/DESIGN.md). */
+/** Mel, the default: used to fill gaps in partial themes. Graphite and near black with one calm indigo accent. */
 export const BASE = {
-  format: FORMAT, version: VERSION, id: 'mel', name: 'Mel', description: 'Graphite and near black with amber for state and focus. The default Hive.',
+  format: FORMAT, version: VERSION, id: 'mel', name: 'Mel', description: 'Graphite and near black with one calm indigo accent. The default look.',
   author: 'hivedesk', scheme: 'dark',
   colors: {
-    bg: '#0A0B0D', bg2: '#0E1013', panel: '#131519', panel2: '#181B20', panel3: '#1F2329', panel4: '#272C33', line: '#E4E8EE',
-    text: '#E6E8EB', text2: '#B4BAC3', muted: '#8A919B', faint: '#656C76',
-    accent: '#F2A93B', accent2: '#F6C46F', accentInk: '#17110A',
-    ok: '#62B98C', warn: '#D8A54F', bad: '#E0695C', info: '#72A4DE'
+    bg: '#0B0C0E', bg2: '#0F1013', panel: '#141518', panel2: '#191A1E', panel3: '#202126', panel4: '#292A30', line: '#E8E9ED',
+    text: '#ECEDEF', text2: '#B9BCC3', muted: '#8F939B', faint: '#6C7078',
+    accent: '#7C8CFF', accent2: '#A9B2FF', accentInk: '#0A0C1A',
+    ok: '#5DB38A', warn: '#D4A64A', bad: '#E8716A', info: '#74A7E6'
   },
-  radius: { window: 10, control: 6, small: 4 },
+  radius: { window: 8, control: 6, small: 4 },
   fonts: { sans: 'system', mono: 'system' },
   shadow: { style: 'soft', strength: 1 },
-  pattern: { kind: 'comb', color: '#E4E8EE', opacity: 0.03, size: 56 },
+  pattern: { kind: 'none', color: '#E8E9ED', opacity: 0.03, size: 56 },
   lines: 1, motion: 1, sound: 'chime'
 };
 
