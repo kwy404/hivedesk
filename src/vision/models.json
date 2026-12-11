@@ -1,0 +1,118 @@
+{
+  "note": "Vision models for screen vision mode (llama-server with --mmproj). Sizes and SHA-256 from the Hugging Face API (tree/main, lfs.oid), read 2026-12-11.",
+  "models": [
+    {
+      "id": "smolvlm2-2b",
+      "name": "SmolVLM2 2.2B",
+      "tier": "small",
+      "params": "2.2B",
+      "repo": "ggml-org/SmolVLM2-2.2B-Instruct-GGUF",
+      "source": "https://huggingface.co/ggml-org/SmolVLM2-2.2B-Instruct-GGUF",
+      "license": { "id": "apache-2.0", "name": "Apache 2.0" },
+      "ram": 3000000000,
+      "vram": 2600000000,
+      "ctx": 8192,
+      "files": [
+        {
+          "role": "model",
+          "file": "SmolVLM2-2.2B-Instruct-Q4_K_M.gguf",
+          "bytes": 1112602656,
+          "sha256": "0cf76814555b8665149075b74ab6b5c1d428ea1d3d01c1918c12012e8d7c9f58",
+          "url": "https://huggingface.co/ggml-org/SmolVLM2-2.2B-Instruct-GGUF/resolve/main/SmolVLM2-2.2B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "role": "mmproj",
+          "file": "mmproj-SmolVLM2-2.2B-Instruct-Q8_0.gguf",
+          "bytes": 592523200,
+          "sha256": "ae07ea1facd07dd3230c4483b63e8cda96c6944ad2481f33d531f79e892dd024",
+          "url": "https://huggingface.co/ggml-org/SmolVLM2-2.2B-Instruct-GGUF/resolve/main/mmproj-SmolVLM2-2.2B-Instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "id": "qwen3vl-4b",
+      "name": "Qwen3-VL 4B Instruct",
+      "tier": "medium",
+      "params": "4B",
+      "repo": "Qwen/Qwen3-VL-4B-Instruct-GGUF",
+      "source": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF",
+      "license": { "id": "apache-2.0", "name": "Apache 2.0" },
+      "ram": 4800000000,
+      "vram": 4000000000,
+      "ctx": 8192,
+      "files": [
+        {
+          "role": "model",
+          "file": "Qwen3VL-4B-Instruct-Q4_K_M.gguf",
+          "bytes": 2497281664,
+          "sha256": "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a",
+          "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/Qwen3VL-4B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "role": "mmproj",
+          "file": "mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf",
+          "bytes": 453974304,
+          "sha256": "30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d",
+          "url": "https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF/resolve/main/mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "id": "qwen3vl-8b",
+      "name": "Qwen3-VL 8B Instruct",
+      "tier": "large",
+      "params": "8B",
+      "repo": "Qwen/Qwen3-VL-8B-Instruct-GGUF",
+      "source": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF",
+      "license": { "id": "apache-2.0", "name": "Apache 2.0" },
+      "ram": 8500000000,
+      "vram": 7500000000,
+      "ctx": 8192,
+      "files": [
+        {
+          "role": "model",
+          "file": "Qwen3VL-8B-Instruct-Q4_K_M.gguf",
+          "bytes": 5027784800,
+          "sha256": "67d1659bfe71b89d50b45a4ad1a9e5b997e5bb16ce5da66a6a6167abd569e9e2",
+          "url": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main/Qwen3VL-8B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "role": "mmproj",
+          "file": "mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf",
+          "bytes": 752289728,
+          "sha256": "c6ba85508d82f42590e6eb77d5340369ab6fecf107a7561d809523d8aa5f3bfd",
+          "url": "https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct-GGUF/resolve/main/mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf"
+        }
+      ]
+    },
+    {
+      "id": "qwen25vl-7b",
+      "name": "Qwen2.5-VL 7B Instruct",
+      "tier": "large",
+      "params": "7B",
+      "repo": "ggml-org/Qwen2.5-VL-7B-Instruct-GGUF",
+      "source": "https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF",
+      "license": { "id": "apache-2.0", "name": "Apache 2.0" },
+      "ram": 7800000000,
+      "vram": 7000000000,
+      "ctx": 8192,
+      "alternative": true,
+      "files": [
+        {
+          "role": "model",
+          "file": "Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf",
+          "bytes": 4683072032,
+          "sha256": "9258bf05b12686d097ff3b6b18d968ab393649780aa2b3cd67fec43d50554392",
+          "url": "https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/Qwen2.5-VL-7B-Instruct-Q4_K_M.gguf"
+        },
+        {
+          "role": "mmproj",
+          "file": "mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf",
+          "bytes": 853119712,
+          "sha256": "2ddb555391bae966e412deab9e07b58afa18bcc06930ba0f1c78a3695ab9e506",
+          "url": "https://huggingface.co/ggml-org/Qwen2.5-VL-7B-Instruct-GGUF/resolve/main/mmproj-Qwen2.5-VL-7B-Instruct-Q8_0.gguf"
+        }
+      ]
+    }
+  ]
+}
