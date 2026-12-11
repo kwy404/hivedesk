@@ -18,6 +18,7 @@ import { FrameSession } from '../../ui/phone/core/session.js';
 import { b64u, fromB64u, randomBytes } from '../../ui/phone/core/crypto.js';
 import { inviteLink, deriveInvite, homeTopic, homeSeal, INVITE_MS, PAGE_URL } from '../../ui/phone/core/invite.js';
 import { OPS, cleanGrants, grantList, GRANT_NAMES } from '../../ui/phone/core/grants.js';
+import { createPhoneAi } from './ai.js';
 
 export const HANDSHAKE_MS = 15_000;
 export const DECISION_MS = 3 * 60_000;
@@ -68,6 +69,7 @@ export class PhoneHub extends EventEmitter {
   /**
    * @param {{ home: string, run: (type: string, data: object) => Promise<any>, state: () => any,
    *   audit?: (entry: object) => any, hostName?: () => string, peerId?: () => string | null, now?: () => number,
+   *   ai?: { status?: Function, chat: Function, image?: Function } | null,
    *   inviteMs?: number, sessionMs?: number, handshakesPerMinute?: number, idleMs?: number, decisionMs?: number, handshakeMs?: number, pageUrl?: string }} o
    */
   constructor(o) {
@@ -95,6 +97,8 @@ export class PhoneHub extends EventEmitter {
     this.refused = new Map();
     this.handshakes = [];
     this.started = false;
+    // Plain chat with this computer's model for the Android app (ai.* commands, src/phone/ai.js).
+    this.ai = createPhoneAi({ ai: o.ai || null });
   }
 
   async start() {
@@ -350,6 +354,7 @@ export class PhoneHub extends EventEmitter {
     if (!this.sessions.has(rec.id)) return;
     this.sessions.delete(rec.id);
     clearTimeout(rec.pushTimer);
+    this.ai.closed(rec);
     try { rec.conn.close(String(reason).slice(0, 80)); } catch { /* gone */ }
     if (rec.pairRequest && this.requests.has(rec.pairRequest)) {
       const req = this.requests.get(rec.pairRequest);
@@ -425,7 +430,7 @@ export class PhoneHub extends EventEmitter {
     }
     try {
       const result = await this._run(op, a || {}, rec, phone);
-      if (op !== 'state.get' && op !== 'chat.log' && op !== 'approval.get') this._audit('phone.cmd', { deviceId: rec.deviceId, op, ok: true, ...this._auditArgs(op, a) });
+      if (op !== 'state.get' && op !== 'chat.log' && op !== 'approval.get' && op !== 'ai.status' && op !== 'ai.stop') this._audit('phone.cmd', { deviceId: rec.deviceId, op, ok: true, ...this._auditArgs(op, a) });
       reply({ ok: true, result: result ?? {} });
     } catch (err) {
       const code = typeof err?.code === 'string' && /^[a-z_]{2,40}$/.test(err.code) ? err.code : 'failed';
@@ -443,6 +448,7 @@ export class PhoneHub extends EventEmitter {
     if (op === 'chat.send') return { channel: pick('channel') || 'general', chars: typeof a.text === 'string' ? a.text.length : 0 };
     if (op === 'job.create') return { chars: typeof a.request === 'string' ? a.request.length : 0 };
     if (op === 'notify.set') return { on: a.on === true };
+    if (op === 'ai.chat') return { messages: Array.isArray(a.messages) ? a.messages.length : 0 };
     return {};
   }
 
@@ -457,6 +463,7 @@ export class PhoneHub extends EventEmitter {
       if (!w) throw new PhoneError('not_found', 'no such worker');
       return w.id;
     };
+    if (op.startsWith('ai.')) return this.ai.run(op, a, rec);
     switch (op) {
       case 'state.get':
         return statusView(state, phone.grants);

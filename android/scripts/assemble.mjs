@@ -6,6 +6,7 @@
 //   www/i18n/                           index.js and the locale files, with the android.* strings merged in
 //   www/assets/                         icons and illustrations (not the big marketing images)
 //   www/src/files, www/src/policy       the isomorphic file generators and the content check
+//   www/update/                         the update signing public key and version compare (desktop/update)
 //   www/android/vendor/capacitor-core.js  @capacitor/core (ESM) for registerPlugin
 // Folders that do not exist yet are skipped with a note. Run from anywhere: node android/scripts/assemble.mjs
 import fs from 'node:fs';
@@ -31,6 +32,8 @@ export const MAP = [
   ['ui/favicon.svg', 'favicon.svg', true],
   ['src/files', 'src/files', false],
   ['src/policy/content.js', 'src/policy/content.js', true],
+  ['desktop/update/pubkey.js', 'update/pubkey.js', true],
+  ['desktop/update/version.js', 'update/version.js', true],
   ['assets/icons', 'assets/icons', false],
   ['assets/illustrations', 'assets/illustrations', false],
   ['assets/logo.svg', 'assets/logo.svg', false]

@@ -29,7 +29,12 @@ export const OPS = Object.freeze({
   'worker.pause': { grant: 'phone.control', rate: [20, 60_000] },
   'worker.resume': { grant: 'phone.control', rate: [20, 60_000] },
   'job.cancel': { grant: 'phone.control', rate: [10, 60_000] },
-  'notify.set': { grant: 'phone.notify', rate: [10, 60_000] }
+  'notify.set': { grant: 'phone.notify', rate: [10, 60_000] },
+  // Plain chat with the computer's model (the Android app, src/phone/ai.js)
+  'ai.status': { grant: 'phone.crew', rate: [30, 10_000] },
+  'ai.chat': { grant: 'phone.crew', rate: [30, 60_000] },
+  'ai.stop': { grant: 'phone.crew', rate: [30, 60_000] },
+  'ai.image': { grant: 'phone.crew', rate: [6, 60_000] }
 });
 
 export const OP_NAMES = Object.freeze(Object.keys(OPS));

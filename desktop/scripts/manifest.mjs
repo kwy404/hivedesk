@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildManifest, signManifest, verifyManifest, rawPublicKey, ASSETS, MANIFEST_NAME, SIGNATURE_NAME, LOCALES } from '../update/manifest.js';
+import { buildManifest, signManifest, verifyManifest, rawPublicKey, ASSETS, ANDROID_ASSET, MANIFEST_NAME, SIGNATURE_NAME, LOCALES } from '../update/manifest.js';
 import { UPDATE_PUBLIC_KEY } from '../update/pubkey.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -41,17 +41,17 @@ const missing = LOCALES.filter((l) => typeof notes[l] !== 'string' || !notes[l].
 if (missing.length) die(`release notes miss ${missing.join(', ')}`);
 
 const files = {};
-for (const name of Object.values(ASSETS)) {
+for (const name of [...Object.values(ASSETS), ANDROID_ASSET]) {
   const p = path.join(opts.dist, name);
   if (!fs.existsSync(p)) { console.warn(`manifest: ${name} is not in ${opts.dist}, left out`); continue; }
   const buf = fs.readFileSync(p);
   files[name] = { size: buf.length, sha256: crypto.createHash('sha256').update(buf).digest('hex') };
 }
-if (!Object.keys(files).length) die('no app packages found');
+if (!Object.keys(files).some((f) => f !== ANDROID_ASSET)) die('no app packages found');
 const manifest = buildManifest({ version: opts.version, tag: opts.tag, notes, files });
 const bytes = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 const sig = signManifest(bytes, key);
 verifyManifest(bytes, sig, UPDATE_PUBLIC_KEY);
 fs.writeFileSync(path.join(opts.dist, MANIFEST_NAME), bytes);
 fs.writeFileSync(path.join(opts.dist, SIGNATURE_NAME), `${sig}\n`);
-console.log(`manifest: ${MANIFEST_NAME} for ${manifest.version} (${manifest.channel}) with ${Object.keys(manifest.assets).join(', ')}, signed and verified`);
+console.log(`manifest: ${MANIFEST_NAME} for ${manifest.version} (${manifest.channel}) with ${Object.keys(manifest.assets).join(', ')}${manifest.android ? ', android' : ''}, signed and verified`);
