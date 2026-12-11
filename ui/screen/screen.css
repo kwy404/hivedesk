@@ -1,0 +1,86 @@
+/* Screen vision ("See my screen"): the screenshot editor, the recorder bar, the frame strip, the setup card.
+   Loaded by ui/screen/parts.js ensureCss(). Neutral surfaces, one accent, red only for recording. */
+
+.sc-dlg.hd-dlg-wide { width: min(980px, calc(100vw - 32px)); }
+.sc { display: grid; gap: 12px; font-family: var(--font-sans, system-ui, sans-serif); }
+.sc p { margin: 0; line-height: 1.5; }
+.sc-muted { color: var(--muted-t, var(--text-2)); font-size: 13px; }
+.sc-note { color: var(--text-2); font-size: 13px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: var(--r-ctl, 6px); background: var(--panel-2); }
+.sc-err { color: var(--bad); font-size: 13px; }
+.sc-privacy { color: var(--muted-t, var(--text-2)); font-size: 12px; margin-right: auto !important; }
+.sc-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.sc-h { margin: 0; font-size: 15px; font-weight: 600; }
+
+/* sources */
+.sc-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+.sc-src { display: grid; justify-items: center; gap: 10px; padding: 18px 12px; border: 1px solid var(--line-2); border-radius: var(--r-win, 10px); background: var(--panel-2); color: var(--text); font: inherit; cursor: pointer; }
+.sc-src:hover { background: var(--hover); border-color: var(--line-3); }
+.sc-src:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sc-src-i { width: 44px; height: 30px; border: 2px solid currentColor; border-radius: 4px; opacity: .8; position: relative; }
+.sc-i-window::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px; background: currentColor; opacity: .6; }
+.sc-i-region { border-style: dashed; }
+
+/* stage and tools */
+.sc-stage { max-height: 62vh; overflow: auto; border: 1px solid var(--line-2); border-radius: var(--r-ctl, 6px); background: var(--bg-2); display: grid; place-items: center; }
+.sc-canvas { display: block; max-width: 100%; max-height: 60vh; width: auto; height: auto; touch-action: none; cursor: crosshair; }
+.sc-tools { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sc-tool { font: inherit; font-size: 13px; padding: 5px 10px; border-radius: var(--r-ctl, 6px); border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text); cursor: pointer; }
+.sc-tool:hover { background: var(--hover); }
+.sc-tool.on { border-color: var(--accent-line); background: var(--accent-a); }
+.sc-tool:disabled { opacity: .5; cursor: default; }
+.sc-label { font: inherit; font-size: 13px; padding: 5px 8px; border-radius: var(--r-ctl, 6px); border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); min-width: 180px; }
+
+/* mode and question */
+.sc-modes { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.sc-modes legend { margin-bottom: 6px; padding: 0; }
+.sc-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: var(--r-pill, 999px); border: 1px solid var(--line-2); font-size: 13px; cursor: pointer; color: var(--text-2); }
+.sc-chip input { position: absolute; opacity: 0; pointer-events: none; }
+.sc-chip.on { color: var(--text); border-color: var(--accent-line); background: var(--accent-a); }
+.sc-chip:focus-within { outline: 2px solid var(--ring); outline-offset: 1px; }
+.sc-q { font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; resize: vertical; padding: 8px 10px; border-radius: var(--r-ctl, 6px); border: 1px solid var(--line-2); background: var(--bg-2); color: var(--text); }
+.sc-q:focus { outline: 2px solid var(--ring); outline-offset: 0; }
+.sc-check { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.sc-check > span { display: grid; gap: 2px; }
+.sc-field { display: grid; gap: 4px; }
+
+/* answer */
+.sc-answer { border: 1px solid var(--line-2); border-radius: var(--r-ctl, 6px); padding: 10px 12px; background: var(--panel-2); display: grid; gap: 8px; }
+.sc-answer-b { max-height: 40vh; overflow: auto; font-size: 14px; line-height: 1.55; }
+
+/* setup */
+.sc-setup { display: grid; gap: 10px; }
+.sc-bar { height: 6px; border-radius: 3px; background: var(--panel-4, var(--line-2)); overflow: hidden; }
+.sc-bar i { display: block; height: 100%; background: var(--accent); transition: width .25s linear; }
+.sc-progress { display: grid; gap: 4px; }
+
+/* frame strip */
+.sc-strip { display: grid; gap: 6px; }
+.sc-strip-l { list-style: none; margin: 0; padding: 0 0 4px; display: flex; gap: 8px; overflow-x: auto; }
+.sc-thumb { position: relative; padding: 0; border: 1px solid var(--line-2); border-radius: var(--r-sm, 4px); background: var(--bg-2); cursor: pointer; overflow: hidden; display: block; }
+.sc-thumb:disabled { cursor: default; }
+.sc-thumb:hover:not(:disabled) { border-color: var(--line-3); }
+.sc-thumb.on { border-color: var(--accent); }
+.sc-thumb:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.sc-thumb img { display: block; width: 132px; height: 76px; object-fit: cover; }
+.sc-thumb-t { position: absolute; right: 4px; bottom: 4px; font-size: 11px; padding: 1px 5px; border-radius: 3px; background: rgb(0 0 0 / .62); color: #FFFFFF; font-variant-numeric: tabular-nums; }
+
+/* recording bar: always visible, red dot, timer */
+.sc-rec { position: fixed; z-index: 10000; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: var(--r-win, 10px); border: 1px solid var(--bad-line, var(--line-3)); background: var(--panel); color: var(--text); box-shadow: 0 8px 24px rgb(0 0 0 / .28); font-size: 13px; }
+.sc-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad, #E0695C); animation: sc-blink 1.2s ease-in-out infinite; }
+.sc-rec-msg { font-weight: 600; }
+.sc-rec-time { font-variant-numeric: tabular-nums; color: var(--text-2); min-width: 90px; }
+.sc-rec-busy .sc-rec-dot { animation: none; background: var(--muted-t); }
+@keyframes sc-blink { 50% { opacity: .35; } }
+
+/* the chat button and its menu */
+.sc-btn-wrap { position: relative; display: inline-block; }
+.sc-btn { display: inline-flex; align-items: center; gap: 6px; }
+.sc-btn-i { width: 16px; height: 11px; border: 1.6px solid currentColor; border-radius: 2px; position: relative; }
+.sc-btn-i::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: -5px; height: 1.6px; background: currentColor; }
+.sc-menu { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 50; min-width: 220px; display: grid; gap: 2px; padding: 6px; border-radius: var(--r-ctl, 6px); border: 1px solid var(--line-2); background: var(--panel); box-shadow: 0 8px 24px rgb(0 0 0 / .22); }
+.sc-menu[hidden] { display: none; }
+.sc-menu-i { text-align: left; font: inherit; font-size: 13px; padding: 7px 10px; border: 0; border-radius: var(--r-sm, 4px); background: transparent; color: var(--text); cursor: pointer; }
+.sc-menu-i:hover, .sc-menu-i:focus-visible { background: var(--hover); outline: none; }
+.sc-menu-note { margin: 4px 10px 2px; font-size: 11px; color: var(--muted-t); }
+
+@media (prefers-reduced-motion: reduce) { .sc-rec-dot { animation: none; } .sc-bar i { transition: none; } }
