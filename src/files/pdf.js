@@ -58,8 +58,29 @@ export function measureText(text, family, size, bold = false, italic = false) {
   return stringWidth(toWinAnsi(text), fontName(family, bold, italic), size);
 }
 
-const pdfStr = (s) => '(' + s.replace(/[\\()]/g, (c) => '\\' + c).replace(/\r/g, '\\r') + ')';
+export const pdfStr = (s) => '(' + s.replace(/[\\()]/g, (c) => '\\' + c).replace(/\r/g, '\\r') + ')';
 const num = (n) => (Math.round(n * 100) / 100).toString();
+const cnum = (n) => (Math.round(Math.min(1, Math.max(0, n)) * 1000) / 1000).toString();
+
+/** A number as PDF content stream text (two decimals). */
+export const pdfNum = num;
+
+/** [r, g, b] in 0..1 of a gray level (0 black, 1 white), '#RGB', '#RRGGBB' or an [r, g, b] array. */
+export function toRgb(c) {
+  if (typeof c === 'number') return [c, c, c];
+  if (Array.isArray(c)) return c.slice(0, 3).map((v) => (v > 1 ? v / 255 : v));
+  let h = String(c || '').trim().replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, (x) => x + x);
+  if (!/^[0-9a-f]{6}$/i.test(h)) return [0, 0, 0];
+  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+}
+
+/** The fill (or stroke) color operator of a color: a gray level, '#RRGGBB' or [r, g, b]. */
+export function colorOp(c, stroke = false) {
+  if (c == null) return '';
+  if (typeof c === 'number') return `${cnum(c)} ${stroke ? 'G' : 'g'}`;
+  return `${toRgb(c).map(cnum).join(' ')} ${stroke ? 'RG' : 'rg'}`;
+}
 
 /** A PDF text string: plain when ASCII, UTF-16BE with a byte order mark otherwise. */
 function infoString(s) {
@@ -75,8 +96,8 @@ function infoString(s) {
  * @typedef {{
  *   size?: number, family?: string, lineSpacing?: number, align?: 'left'|'center'|'right'|'justify',
  *   indentLeft?: number, indentRight?: number, indentFirst?: number, before?: number, after?: number,
- *   bold?: boolean, italic?: boolean, marker?: string, markerWidth?: number, color?: number, fill?: number,
- *   lineHeight?: number, minLines?: number
+ *   bold?: boolean, italic?: boolean, marker?: string, markerWidth?: number, color?: any, fill?: any,
+ *   lineHeight?: number, minLines?: number, markerColor?: any
  * }} ParaStyle   indents and spacing in points
  */
 
@@ -86,8 +107,11 @@ export class Layout {
    *   page?: 'A4'|'Letter'|[number, number], margins?: { top?: number, right?: number, bottom?: number, left?: number },
    *   font?: string, size?: number, lineSpacing?: number,
    *   pageNumbers?: { position?: 'top-right'|'top-center'|'bottom-center'|'bottom-right', countFrom?: number, size?: number,
-   *     offset?: number, prefix?: string, format?: (n: number) => string, runningHead?: string } | null
-   * }} [o]  margins in cm; pageNumbers.offset is the distance from the page edge to the text, in cm
+   *     offset?: number, prefix?: string, format?: (n: number) => string, runningHead?: string } | null,
+   *   onPage?: (L: Layout, index: number) => void, decorate?: (L: Layout, index: number) => string[]
+   * }} [o]  margins in cm; pageNumbers.offset is the distance from the page edge to the text, in cm.
+   *   onPage draws the background of every new page (bands, sidebars); decorate returns extra drawing
+   *   commands for a page when the file is written (headers and footers that need the page count).
    */
   constructor(o = {}) {
     const size = Array.isArray(o.page) ? o.page : PAGE_SIZES[o.page] || PAGE_SIZES.A4;
@@ -105,22 +129,32 @@ export class Layout {
     this.images = [];
     this.marks = [];
     this.stats = { lossy: 0, skippedImages: 0 };
+    this.onPage = o.onPage || null;
+    this.decorate = o.decorate || null;
+    /** When set, the index of the page being written (columns flow back over pages already made). */
+    this.at = null;
     this.newPage();
   }
 
   get contentWidth() { return this.pw - this.m.left - this.m.right; }
   get top() { return this.ph - this.m.top; }
   get bottom() { return this.m.bottom; }
-  get page() { return this.pages[this.pages.length - 1]; }
-  get pageIndex() { return this.pages.length - 1; }
+  get page() { return this.pages[this.at ?? this.pages.length - 1]; }
+  get pageIndex() { return this.at ?? this.pages.length - 1; }
   /** Space left on this page, in points. */
   get room() { return this.y - this.bottom; }
 
   /** Starts a new page; `show` decides if it shows its number (default: the current setting). */
   newPage(opts = {}) {
-    this.pages.push({ ops: [], show: opts.show ?? this.showNumbers });
     this.y = this.top;
     this.fresh = true;
+    if (this.at != null && this.at < this.pages.length - 1) { this.at++; return; }
+    this.pages.push({ ops: [], show: opts.show ?? this.showNumbers });
+    if (this.at != null) this.at = this.pages.length - 1;
+    if (this.onPage) {
+      this.onPage(this, this.pages.length - 1);
+      this.fresh = true;
+    }
   }
 
   /** A page break, unless the current page is still empty. */
@@ -142,34 +176,35 @@ export class Layout {
   op(s) { this.page.ops.push(s); this.fresh = false; }
 
   /** Draws a WinAnsi string at a baseline position. */
-  drawString(s, x, y, font, size, tw = 0, gray = 0) {
+  drawString(s, x, y, font, size, tw = 0, color = 0) {
     if (!s) return;
     // Word spacing and the fill color are graphics state: they outlive ET, so set them on every change.
     const page = this.page;
-    const state = `${num(page.gray || 0) !== num(gray) ? `${num(gray)} g ` : ''}${num(page.tw || 0) !== num(tw) ? `${num(tw)} Tw ` : ''}`;
-    page.gray = gray;
+    const fill = colorOp(color ?? 0);
+    const state = `${(page.fill || '0 g') !== fill ? `${fill} ` : ''}${num(page.tw || 0) !== num(tw) ? `${num(tw)} Tw ` : ''}`;
+    page.fill = fill;
     page.tw = tw;
     this.op(`BT ${state}/${this.fontKey(font)} ${num(size)} Tf 1 0 0 1 ${num(x)} ${num(y)} Tm ${pdfStr(s)} Tj ET`);
   }
 
   /** Draws Unicode text (one line, no wrap) with an alignment inside [x, x + w]. */
-  text(str, x, y, { size = this.size, bold = false, italic = false, family = this.family, align = 'left', width = 0 } = {}) {
+  text(str, x, y, { size = this.size, bold = false, italic = false, family = this.family, align = 'left', width = 0, color = 0 } = {}) {
     const font = fontName(family, bold, italic);
     const s = this.enc(str);
     const w = stringWidth(s, font, size);
     const at = align === 'right' ? x + width - w : align === 'center' ? x + (width - w) / 2 : x;
-    this.drawString(s, at, y, font, size);
+    this.drawString(s, at, y, font, size, 0, color);
     return w;
   }
 
-  rule(x1, y1, x2, y2, width = 0.5, gray = 0) {
-    this.op(`q ${num(width)} w ${gray ? `${num(gray)} G ` : ''}${num(x1)} ${num(y1)} m ${num(x2)} ${num(y2)} l S Q`);
+  rule(x1, y1, x2, y2, width = 0.5, color = 0) {
+    this.op(`q ${num(width)} w ${color ? `${colorOp(color, true)} ` : ''}${num(x1)} ${num(y1)} m ${num(x2)} ${num(y2)} l S Q`);
   }
 
   rect(x, y, w, h, { fill = null, stroke = null, width = 0.5 } = {}) {
     const parts = ['q'];
-    if (fill != null) parts.push(`${num(fill)} g`);
-    if (stroke != null) parts.push(`${num(stroke)} G ${num(width)} w`);
+    if (fill != null) parts.push(colorOp(fill));
+    if (stroke != null) parts.push(`${colorOp(stroke, true)} ${num(width)} w`);
     parts.push(`${num(x)} ${num(y)} ${num(w)} ${num(h)} re ${fill != null && stroke != null ? 'B' : fill != null ? 'f' : 'S'} Q`);
     this.op(parts.join(' '));
   }
@@ -323,7 +358,7 @@ export class Layout {
       if (n === 0 && st.marker) {
         const mfont = fontName(st.family || this.family, !!st.bold, false);
         const ms = this.enc(st.marker);
-        this.drawString(ms, left - (st.markerWidth || 14), base, mfont, size);
+        this.drawString(ms, left - (st.markerWidth || 14), base, mfont, size, 0, st.markerColor ?? st.color ?? 0);
       }
       this.drawLine(line, x, base, extra, st.color || 0);
       this.y -= lh;
@@ -379,7 +414,9 @@ export class Layout {
   /**
    * A table of runs with borders; the header row repeats after a page break.
    * @param {Run[][][]} rows   rows of cells of runs
-   * @param {{ header?: boolean, size?: number, align?: Array<string|null>, indentLeft?: number, lineSpacing?: number, widths?: number[] }} [o]
+   * @param {{ header?: boolean, size?: number, align?: Array<string|null>, indentLeft?: number, lineSpacing?: number, widths?: number[],
+   *   style?: { headFill?: any, headColor?: any, color?: any, stroke?: any, zebra?: any, rules?: 'grid'|'lines', boldFirst?: boolean } }} [o]
+   *   style colors are gray levels or '#RRGGBB'; rules 'lines' draws only horizontal rules
    */
   table(rows, o = {}) {
     if (!rows.length) return;
@@ -421,8 +458,9 @@ export class Layout {
         const lines = this.breakLines(this.tokens(r[c] || [], { ...st, bold }), w - 2 * pad, w - 2 * pad);
         return { lines, w };
       });
-      return { cells, h: Math.max(...cells.map((c) => c.lines.length)) * lh + 2 * pad, header: o.header && ri === 0 };
+      return { cells, h: Math.max(...cells.map((c) => c.lines.length)) * lh + 2 * pad, header: o.header && ri === 0, ri };
     };
+    const ts = o.style || {};
     const planned = rows.map(planRow);
     const x0 = this.m.left + (o.indentLeft || 0);
     const drawRow = (row) => {
@@ -431,14 +469,19 @@ export class Layout {
         if (o.header && !row.header) drawRow(planned[0]);
       }
       let x = x0;
+      const band = row.header ? ts.headFill ?? 0.92 : ts.zebra != null && (row.ri - (o.header ? 1 : 0)) % 2 === 1 ? ts.zebra : null;
+      if (ts.rules === 'lines') {
+        if (band != null) this.rect(x0, this.y - row.h, widths.reduce((a, b) => a + b, 0), row.h, { fill: band });
+        this.rule(x0, this.y - row.h, x0 + widths.reduce((a, b) => a + b, 0), this.y - row.h, row.header ? 0.9 : 0.5, ts.stroke ?? 0.75);
+      }
       row.cells.forEach((cell, c) => {
-        this.rect(x, this.y - row.h, cell.w, row.h, { fill: row.header ? 0.92 : null, stroke: 0.35, width: 0.5 });
+        if (ts.rules !== 'lines') this.rect(x, this.y - row.h, cell.w, row.h, { fill: band, stroke: ts.stroke ?? 0.35, width: 0.5 });
         const align = row.header ? 'left' : (o.align || [])[c] || 'left';
         cell.lines.forEach((line, n) => {
           const base = this.y - pad - (n + 1) * lh + size * 0.26;
           const inner = cell.w - 2 * pad;
           const lx = align === 'right' ? x + pad + inner - line.w : align === 'center' ? x + pad + (inner - line.w) / 2 : x + pad;
-          this.drawLine(line, lx, base, 0, 0);
+          this.drawLine(line, lx, base, 0, row.header ? ts.headColor ?? 0 : ts.color ?? 0);
         });
         x += cell.w;
       });
@@ -530,7 +573,7 @@ export class Layout {
    * @returns {Uint8Array}
    */
   toPdf(meta = {}) {
-    const decor = this.pages.map((_, i) => this.decorations(i));
+    const decor = this.pages.map((_, i) => [...this.decorations(i), ...(this.decorate ? this.decorate(this, i) : [])]);
     const objs = [];
     const alloc = () => { objs.push(null); return objs.length; };
     const catalog = alloc();

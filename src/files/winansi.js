@@ -75,3 +75,13 @@ export function toWinAnsi(text, stats) {
   }
   return out;
 }
+
+/** Unicode text of a WinAnsi "binary string" (the inverse of toWinAnsi for the bytes it writes). */
+export function fromWinAnsi(s) {
+  let out = '';
+  for (let i = 0; i < s.length; i++) {
+    const b = s.charCodeAt(i) & 255;
+    out += b >= 0x80 && b <= 0x9f ? String.fromCharCode(HIGH[b - 0x80] || 0x3f) : String.fromCharCode(b);
+  }
+  return out;
+}
