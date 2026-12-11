@@ -1,0 +1,62 @@
+{
+ "tag": "master-1226-8dfbec8",
+ "published": "2026-12-11T20:23:09Z",
+ "source": "https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1226-8dfbec8",
+ "license": "MIT",
+ "platforms": {
+  "win-cuda-x64": [
+   {
+    "name": "sd-master-8dfbec8-bin-win-cuda12-x64.zip",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1226-8dfbec8/sd-master-8dfbec8-bin-win-cuda12-x64.zip",
+    "bytes": 441768465,
+    "sha256": "60d7f3be0ecf7d7c38c59cb97b091315e94ddb6ae464af77c76b367225c84b2e"
+   },
+   {
+    "name": "cudart-sd-bin-win-cu12-x64.zip",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1226-8dfbec8/cudart-sd-bin-win-cu12-x64.zip",
+    "bytes": 563452046,
+    "sha256": "fe20366827d357c00797eebb58244dddab7fd9a348d70090c3871004c320f38d"
+   }
+  ],
+  "win-vulkan-x64": [
+   {
+    "name": "sd-master-8dfbec8-bin-win-vulkan-x64.zip",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1226-8dfbec8/sd-master-8dfbec8-bin-win-vulkan-x64.zip",
+    "bytes": 32653990,
+    "sha256": "38932aa5a44f4bd5a5fe13f0193ee32e3e95e2bf90b7f817dbba83a19d73796a"
+   }
+  ],
+  "win-cpu-x64": [
+   {
+    "name": "sd-master-8dfbec8-bin-win-cpu-x64.zip",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1226-8dfbec8/sd-master-8dfbec8-bin-win-cpu-x64.zip",
+    "bytes": 20621722,
+    "sha256": "10b2fd96f97f7206dc4d42d6ce77a9861f96f1513c3141d258418ac63caf4c04"
+   }
+  ],
+  "macos-arm64": [
+   {
+    "name": "sd-master-8dfbec8-bin-Darwin-macOS-26.7.3-arm64.zip",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1226-8dfbec8/sd-master-8dfbec8-bin-Darwin-macOS-26.7.3-arm64.zip",
+    "bytes": 48520692,
+    "sha256": "1239dde77a5a1d26df0d2fd43ca47e2b4b318444e8227a74236b900cc6d05076"
+   }
+  ],
+  "linux-vulkan-x64": [
+   {
+    "name": "sd-master-8dfbec8-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1226-8dfbec8/sd-master-8dfbec8-bin-Linux-Ubuntu-24.04-x86_64-vulkan.zip",
+    "bytes": 45942879,
+    "sha256": "12f601284a97664ddfc38832f49e7e49eb490eaead08eb4234b27148137baa19"
+   }
+  ],
+  "linux-x64": [
+   {
+    "name": "sd-master-8dfbec8-bin-Linux-Ubuntu-24.04-x86_64.zip",
+    "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1226-8dfbec8/sd-master-8dfbec8-bin-Linux-Ubuntu-24.04-x86_64.zip",
+    "bytes": 35329606,
+    "sha256": "888942f67f4c69e0a7e4cde0ffa0115504507a1c0a5e168e21b24476c05a7be3"
+   }
+  ]
+ }
+}

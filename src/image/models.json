@@ -1,0 +1,86 @@
+{
+ "updated": "2026-12-11",
+ "note": "Sizes and SHA-256 from the Hugging Face API (tree/main: size and lfs.oid), checked again with the x-linked-size and x-linked-etag headers of each resolve URL. Only licenses that allow local personal and commercial use.",
+ "models": [
+  {
+   "id": "sd15-lcm",
+   "name": "Stable Diffusion 1.5, fast (4 steps)",
+   "family": "sd1",
+   "tier": "light",
+   "minVramBytes": 0,
+   "minRamBytes": 4000000000,
+   "license": { "id": "creativeml-openrail-m", "name": "CreativeML OpenRAIL-M", "url": "https://huggingface.co/spaces/CompVis/stable-diffusion-license", "commercial": true },
+   "defaults": { "size": 512, "steps": 4, "cfg": 1, "sampler": "lcm", "lora": "lcm-lora-sdv1-5", "strength": 0.6 },
+   "sizes": [512, 768],
+   "cost": { "stepSeconds": 0.08, "loadSeconds": 4, "basePixels": 262144 },
+   "files": [
+    { "role": "model", "file": "stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf", "repo": "second-state/stable-diffusion-v1-5-GGUF", "url": "https://huggingface.co/second-state/stable-diffusion-v1-5-GGUF/resolve/main/stable-diffusion-v1-5-pruned-emaonly-Q8_0.gguf", "bytes": 1763578176, "sha256": "d0555243938c62faeefb4ac93f6c7a053ad373a4290c5256bce229aeb193bf94", "license": "creativeml-openrail-m" },
+    { "role": "lora", "file": "lcm-lora-sdv1-5.safetensors", "repo": "latent-consistency/lcm-lora-sdv1-5", "url": "https://huggingface.co/latent-consistency/lcm-lora-sdv1-5/resolve/main/pytorch_lora_weights.safetensors", "bytes": 134621556, "sha256": "8f90d840e075ff588a58e22c6586e2ae9a6f7922996ee6649a7f01072333afe4", "license": "openrail++" }
+   ]
+  },
+  {
+   "id": "sdxl-lightning",
+   "name": "SDXL Lightning (4 steps)",
+   "family": "sdxl",
+   "tier": "mid",
+   "minVramBytes": 6000000000,
+   "minRamBytes": 8000000000,
+   "license": { "id": "openrail++", "name": "CreativeML OpenRAIL++-M", "url": "https://huggingface.co/ByteDance/SDXL-Lightning/blob/main/LICENSE.md", "commercial": true },
+   "defaults": { "size": 1024, "steps": 4, "cfg": 1, "sampler": "euler", "scheduler": "sgm_uniform", "strength": 0.6 },
+   "sizes": [768, 1024],
+   "cost": { "stepSeconds": 0.45, "loadSeconds": 10, "basePixels": 1048576 },
+   "files": [
+    { "role": "model", "file": "sdxl_lightning_4step.safetensors", "repo": "ByteDance/SDXL-Lightning", "url": "https://huggingface.co/ByteDance/SDXL-Lightning/resolve/main/sdxl_lightning_4step.safetensors", "bytes": 6938040682, "sha256": "e0d996ee0013e79d9d3561f50fcafb9a17e3ff07b780358e3b66d67932c4d490", "license": "openrail++" },
+    { "role": "vae", "file": "sdxl_vae_fp16_fix.safetensors", "repo": "madebyollin/sdxl-vae-fp16-fix", "url": "https://huggingface.co/madebyollin/sdxl-vae-fp16-fix/resolve/main/sdxl_vae.safetensors", "bytes": 334641162, "sha256": "235745af8d86bf4a4c1b5b4f529868b37019a10f7c0b2e79ad0abca3a22bc6e1", "license": "mit" }
+   ]
+  },
+  {
+   "id": "flux-schnell",
+   "name": "FLUX.1 schnell (4 steps)",
+   "family": "flux",
+   "tier": "strong",
+   "minVramBytes": 12000000000,
+   "minRamBytes": 16000000000,
+   "license": { "id": "apache-2.0", "name": "Apache 2.0", "url": "https://huggingface.co/black-forest-labs/FLUX.1-schnell", "commercial": true },
+   "defaults": { "size": 1024, "steps": 4, "cfg": 1, "sampler": "euler", "strength": 0.7 },
+   "sizes": [512, 768, 1024],
+   "cost": { "stepSeconds": 2.2, "loadSeconds": 25, "basePixels": 1048576 },
+   "files": [
+    { "role": "diffusion", "file": "flux1-schnell-Q4_0.gguf", "repo": "second-state/FLUX.1-schnell-GGUF", "url": "https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/flux1-schnell-Q4_0.gguf", "bytes": 6688845536, "sha256": "b338a7ab5c81600a54be46c4cf950edb3761a52ae163e419beafd250976fb566", "license": "apache-2.0" },
+    { "role": "vae", "file": "flux_ae.safetensors", "repo": "second-state/FLUX.1-schnell-GGUF", "url": "https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/ae.safetensors", "bytes": 335304388, "sha256": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38", "license": "apache-2.0" },
+    { "role": "clip_l", "file": "clip_l.safetensors", "repo": "second-state/FLUX.1-schnell-GGUF", "url": "https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/clip_l.safetensors", "bytes": 246144152, "sha256": "660c6f5b1abae9dc498ac2d21e1347d2abdb0cf6c0c0c8576cd796491d9a6cdd", "license": "apache-2.0" },
+    { "role": "t5xxl", "file": "t5xxl-Q4_K.gguf", "repo": "second-state/FLUX.1-schnell-GGUF", "url": "https://huggingface.co/second-state/FLUX.1-schnell-GGUF/resolve/main/t5xxl-Q4_K.gguf", "bytes": 2752844256, "sha256": "8b465525114b89011303969a035ef7e335821f13a32c4f31212912fb6511e128", "license": "apache-2.0" }
+   ]
+  }
+ ],
+ "inpaint": [
+  {
+   "id": "sd15-inpaint",
+   "name": "Stable Diffusion 1.5 inpainting",
+   "family": "sd1",
+   "tier": "light",
+   "minVramBytes": 0,
+   "minRamBytes": 6000000000,
+   "license": { "id": "creativeml-openrail-m", "name": "CreativeML OpenRAIL-M", "url": "https://huggingface.co/spaces/CompVis/stable-diffusion-license", "commercial": true },
+   "defaults": { "size": 512, "steps": 20, "cfg": 7, "sampler": "euler_a", "strength": 1 },
+   "sizes": [512, 768],
+   "cost": { "stepSeconds": 0.09, "loadSeconds": 6, "basePixels": 262144 },
+   "files": [
+    { "role": "model", "file": "sd-v1-5-inpainting.ckpt", "repo": "stable-diffusion-v1-5/stable-diffusion-inpainting", "url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-inpainting/resolve/main/sd-v1-5-inpainting.ckpt", "bytes": 4265437280, "sha256": "c6bbc15e3224e6973459ba78de4998b80b50112b0ae5b5c67113d56b4e366b19", "license": "creativeml-openrail-m" }
+   ]
+  }
+ ],
+ "upscalers": [
+  {
+   "id": "realesrgan-x4plus",
+   "name": "Real-ESRGAN x4plus (4 times larger)",
+   "family": "esrgan",
+   "scale": 4,
+   "license": { "id": "bsd-3-clause", "name": "BSD 3-Clause", "url": "https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE", "commercial": true },
+   "cost": { "tileSeconds": 0.25, "loadSeconds": 1, "basePixels": 262144 },
+   "files": [
+    { "role": "upscaler", "file": "RealESRGAN_x4plus.pth", "repo": "lllyasviel/Annotators", "origin": "https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.1.0", "url": "https://huggingface.co/lllyasviel/Annotators/resolve/main/RealESRGAN_x4plus.pth", "bytes": 67040989, "sha256": "4fa0d38905f75ac06eb49a7951b426670021be3018265fd191d2125df9d682f1", "license": "bsd-3-clause" }
+   ]
+  }
+ ]
+}
