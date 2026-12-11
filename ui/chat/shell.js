@@ -12,6 +12,7 @@ import * as wm from '../js/wm.js';
 import { mountChat } from './app.js';
 import { createEngineBackend } from './backend.js';
 import { ic } from './icons.js';
+import { orbEl } from '../js/orb.js';
 
 const V = window.V;
 const root = document.documentElement;
@@ -120,7 +121,7 @@ export function chooseProfile({ force = false } = {}) {
       h('span', { class: 'ob-ic' }, ic(icon)), h('span', { class: 'ob-t', tx: `ob.${p}.title` }), h('span', { class: 'ob-d', tx: `ob.${p}.text` }));
     const scrim = h('div', { class: 'ob-scrim', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'ob-h' },
       h('div', { class: 'ob' },
-        h('div', { class: 'ob-mark', html: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="20" fill="var(--accent)"/><circle cx="32" cy="32" r="27" fill="none" stroke="var(--accent)" stroke-opacity=".3"/></svg>' }),
+        h('div', { class: 'ob-mark' }, orbEl({ size: 56 })),
         h('h1', { id: 'ob-h', tx: 'ob.title' }),
         h('p', { class: 'ob-sub', tx: 'ob.sub' }),
         h('div', { class: 'ob-grid' }, card('everyday', 'spark'), card('study', 'book'), card('dev', 'code'), card('all', 'tools')),
