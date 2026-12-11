@@ -147,6 +147,9 @@ export async function startHive(opts) {
     });
   } catch (err) { log(`chat plug-in failed to load: ${err.message}`); }
   try { await (await import('./github/index.js')).default({ bus, hive, scheduler, toolbox, server: { route: server.route, command: server.command }, config: { dir, home, workspace: paths.workspace, demo: !!opts.demo, version: VERSION, github: opts.github } }); } catch (err) { log(`github plug-in failed to load: ${err.message}`); }
+  // Developer mode (src/crew/dev/): Full autonomy in the project folder by default, the running commands, stop one.
+  let dev = null;
+  try { dev = (await import('./crew/dev/index.js')).default({ bus, hive, toolbox, server: { route: server.route, command: server.command } }); } catch (err) { log(`dev plug-in failed to load: ${err.message}`); }
   // The code workbench (src/workbench/, PLAN section 11): roots, file operations, search, terminals, git, shared documents.
   // Its commands are for the person at this machine; peers reach it only through their sessions (src/p2p/workbench-port.js).
   let workbench = null;
@@ -305,6 +308,7 @@ export async function startHive(opts) {
       await city?.close();
       extensions?.close();
       voice?.close();
+      dev?.close();
       await hive.close();
       tasks.close();
       await brains?.close();

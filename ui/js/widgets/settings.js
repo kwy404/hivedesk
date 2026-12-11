@@ -14,6 +14,7 @@ import { t, tmap, fmtNumber, fmtKeys, fmtList, L, LOCALES, locale, setLocale, dl
 import { voiceSettings } from '../voice/index.js';
 import { setTip } from '../tooltip.js';
 import { track, btn } from './util.js';
+import { permissionRow } from '../../editor/permissions.js';
 
 const V = window.V;
 const local = V.reactive({ probe: null, probing: false, probeError: '', choice: null, url: '', key: '', model: '', doctor: null, doctoring: false });
@@ -269,7 +270,7 @@ register('settings', {
     track(() => [rev.settings, ui.replay, ui.wallpaper], () => {
       const s = S().settings;
       clear(secCrew).append(h('h3', { text: t('settings.crew.title'), tip: 'tip.settings.crew' }),
-        toggleRow(t('settings.crew.approval'), t('settings.crew.approvalDesc'), !!s.approvalMode, (v) => act.setSettings({ approvalMode: v }), null, 'tip.settings.approval'),
+        permissionRow(s, (mode) => act.setSettings({ permissions: mode })),
         toggleRow(t('settings.crew.sounds'), t('settings.crew.soundsDesc'), s.sound !== false && !isMuted(), (v) => { setMuted(!v); act.setSettings({ sound: v }); if (v) previewSound('task'); },
           tipped(btn(t('settings.crew.test'), () => previewSound('job'), 'btn btn-xs btn-quiet'), 'tip.settings.testSound'), 'tip.settings.sounds'),
         toggleRow(t('settings.crew.notifications'), t('settings.crew.notificationsDesc'), systemEnabled(), async (v) => { const ok = await enableSystem(v); if (v && !ok) notify({ title: t('settings.crew.blocked'), body: t('settings.crew.blockedBody'), tone: 'warn' }); }, null, 'tip.settings.notifications'),

@@ -366,7 +366,7 @@ menu.provide(desk, (target) => {
   return desktopMenu();
 });
 desk.tabIndex = -1;
-const empty = h('div', { class: 'desk-empty', hidden: true }, h('div', {}, h('img', { src: '/assets/mascot-dark.svg', alt: '' }), h('p', { tx: 'desk.empty' })));
+const empty = h('div', { class: 'desk-empty', hidden: true }, h('div', {}, h('img', { src: '/css/orb.svg', alt: '' }), h('p', { tx: 'desk.empty' })));
 desk.prepend(empty);
 wm.onChange(() => { empty.hidden = wm.list().some((w) => !w.min); });
 net.connect();
