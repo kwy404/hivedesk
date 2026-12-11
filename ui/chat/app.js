@@ -8,6 +8,9 @@ import { ic } from './icons.js';
 import * as store from './store.js';
 import { detectImage, detectVideo, detectFile, detectScreen, detectControl, detectTask, fileName } from './intents.js';
 import { contentFor, formatsFor } from './export.js';
+import { createEffortPicker, defaultEffort, isCycleKey, thinkView, statsLine, debugOn } from './effort-picker.js';
+import { createStreamRenderer } from './stream-render.js';
+import { normalizeEffort } from './effort.js';
 
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|html?|css|js|mjs|ts|tsx|jsx|py|java|c|cc|cpp|h|cs|go|rs|rb|php|sh|ps1|sql|yml|yaml|toml|ini|log|srt|vtt|tex)$/i;
 const DOC_EXT = /\.(pdf|docx|pptx|xlsx|odt|odp|ods|epub|rtf)$/i;
@@ -62,7 +65,7 @@ const STARTERS = {
 export function mountChat(o) {
   const features = o.features || {};
   const profile = () => (o.profile ? o.profile() : 'all');
-  const S = { convs: [], cur: null, busy: false, ctrl: null, task: null, attach: [], query: '', sideOpen: o.mode !== 'mobile' };
+  const S = { convs: [], cur: null, busy: false, ctrl: null, task: null, attach: [], query: '', sideOpen: o.mode !== 'mobile', effort: defaultEffort(), control: null };
   try { const v = localStorage.getItem('hivedesk.chat.side'); if (v && o.mode !== 'mobile') S.sideOpen = v !== '0'; } catch {}
 
   /* ---------- layout ---------- */
@@ -90,12 +93,21 @@ export function mountChat(o) {
   const sendBtn = h('button', { type: 'button', class: 'cx-send', ta: 'cx.send', on: { click: () => (S.busy ? stop() : send()) } }, ic('send'));
   const micBtn = features.dictate ? h('button', { type: 'button', class: 'cx-ib', ta: 'cx.mic', on: { click: () => dictate() } }, ic('mic')) : null;
   const toolBtn = h('button', { type: 'button', class: 'cx-tool-btn', 'aria-haspopup': 'menu', on: { click: (e) => openTools(e.currentTarget) } }, ic('tools'), h('span', { tx: 'cx.tools' }));
+  // The thinking effort: per conversation, new chats start with the last one picked (Auto at first).
+  const effort = createEffortPicker({
+    get: () => normalizeEffort(S.cur?.effort || S.effort),
+    set: (e) => { S.effort = e; if (S.cur) { S.cur.effort = e; if (S.cur.messages.length) save(); } },
+    popup: (anchor, content, dir) => popup(anchor, content, dir),
+    close: () => closeMenu(),
+    onDebug: () => paintThread()
+  });
   const composer = h('form', { class: 'cx-composer', on: { submit: (e) => { e.preventDefault(); send(); } } },
     chips,
     input,
     h('div', { class: 'cx-row' },
       h('button', { type: 'button', class: 'cx-ib', ta: 'cx.attach', on: { click: () => fileIn.click() } }, ic('clip')),
       toolBtn,
+      o.backend.kind === 'engine' || o.backend.effort ? effort.el : null,
       h('span', { class: 'cx-grow' }),
       micBtn,
       sendBtn),
@@ -176,6 +188,8 @@ export function mountChat(o) {
     S.cur = null;
     S.task = null;
     S.attach = [];
+    S.effort = defaultEffort();
+    effort.paint();
     paintChips();
     paintThread();
     paintList();
@@ -187,6 +201,8 @@ export function mountChat(o) {
     if (S.busy) stop();
     S.cur = await store.get(id);
     S.task = S.cur?.task && S.cur.task !== 'chat' ? S.cur.task : null;
+    if (S.cur?.effort) S.effort = normalizeEffort(S.cur.effort);
+    effort.paint();
     paintChips();
     paintThread();
     paintList();
@@ -198,7 +214,7 @@ export function mountChat(o) {
   function ensureConv(firstText) {
     if (S.cur) return S.cur;
     const now = Date.now();
-    S.cur = { id: store.newId(), title: '', titled: false, task: S.task || 'chat', created: now, updated: now, messages: [] };
+    S.cur = { id: store.newId(), title: '', titled: false, task: S.task || 'chat', effort: normalizeEffort(S.effort), created: now, updated: now, messages: [] };
     S.cur.title = firstText.replace(/\s+/g, ' ').slice(0, 60);
     return S.cur;
   }
@@ -242,8 +258,10 @@ export function mountChat(o) {
     for (const a of m.attachments || []) extras.append(h('span', { class: 'cx-att' }, ic(IMG_EXT.test(a.name) ? 'image' : 'file'), h('span', { text: a.name })));
     for (const f of m.files || []) extras.append(fileChip(f));
     for (const im of m.images || []) extras.append(imageEl(im));
-    const node = h('article', { class: `cx-msg ${isUser ? 'cx-u' : 'cx-a'}${m.error ? ' cx-err' : ''}`, dataset: { i: String(i) } }, extras.childNodes.length && isUser ? extras : null, body, !isUser && extras.childNodes.length ? extras : null);
+    const think = !isUser && (m.thought || m.thinking) ? thinkView(m).el : null;
+    const node = h('article', { class: `cx-msg ${isUser ? 'cx-u' : 'cx-a'}${m.error ? ' cx-err' : ''}`, dataset: { i: String(i) } }, extras.childNodes.length && isUser ? extras : null, think, body, !isUser && extras.childNodes.length ? extras : null);
     if (m.error) node.append(errorBox(m.error));
+    if (!isUser && m.stats && debugOn()) node.append(h('div', { class: 'cx-stats', text: statsLine(m.stats) }));
     if (m.streaming) node.append(h('div', { class: 'cx-typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
     else node.append(actions(m, i));
     return node;
@@ -311,6 +329,20 @@ export function mountChat(o) {
     sendBtn.disabled = !S.busy && !input.value.trim() && !S.attach.length;
   }
   input.addEventListener('input', autosize);
+  // While the person types a follow up, the engine puts the conversation so far into the model's cache.
+  let warmTimer = 0;
+  let warmedAt = '';
+  input.addEventListener('input', () => {
+    if (!o.backend.warm || !S.cur?.messages.length || S.busy) return;
+    clearTimeout(warmTimer);
+    warmTimer = setTimeout(() => {
+      const key = `${S.cur?.id}:${S.cur?.messages.length}`;
+      if (!S.cur || S.busy || key === warmedAt) return;
+      warmedAt = key;
+      const history = S.cur.messages.filter((m) => !m.error && (m.role === 'user' || m.content)).map((m) => ({ role: m.role, content: m.role === 'user' ? modelContent(m) : m.content }));
+      o.backend.warm({ messages: history, task: S.cur.task !== 'chat' ? S.cur.task : undefined, lang: locale(), profile: profile(), convId: S.cur.id });
+    }, 900);
+  });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && o.mode !== 'mobile') { e.preventDefault(); if (!S.busy) send(); }
     else if (e.key === 'Escape' && S.busy) { e.preventDefault(); stop(); }
@@ -460,7 +492,10 @@ export function mountChat(o) {
   async function answer({ task, want } = {}) {
     const conv = S.cur;
     const history = conv.messages.filter((m) => !m.error && (m.role === 'user' || m.content)).map((m) => ({ role: m.role, content: m.role === 'user' ? modelContent(m) : m.content }));
-    const result = await answerWith((onToken, signal) => o.backend.chat({ messages: history, task: task || (conv.task !== 'chat' ? conv.task : undefined), lang: locale(), profile: profile(), onToken, signal }));
+    const result = await answerWith((onToken, signal, hooks) => o.backend.chat({
+      messages: history, task: task || (conv.task !== 'chat' ? conv.task : undefined), lang: locale(), profile: profile(),
+      effort: normalizeEffort(conv.effort || S.effort), convId: conv.id, onToken, signal, ...hooks
+    }));
     if (result && want && !result.error && result.text) await makeFileFor(result.msg, want);
     if (result && !conv.titled && conv.messages.length <= 2 && o.backend.title) {
       const first = conv.messages.find((m) => m.role === 'user');
@@ -470,42 +505,68 @@ export function mountChat(o) {
     }
   }
 
-  /** Runs one streamed answer with the given call and keeps the message up to date. */
+  /**
+   * Runs one streamed answer with the given call and keeps the message up to date. While it streams, only
+   * the reasoning line and the last markdown block change (no repaint of the whole message, no flicker).
+   * call(onToken, signal, hooks): hooks has onThought, onPhase, onStats, onReset and control for "answer now".
+   */
   async function answerWith(call) {
     const conv = S.cur;
     const msg = { id: store.newId('m'), role: 'assistant', content: '', ts: Date.now(), streaming: true };
     conv.messages.push(msg);
     S.busy = true;
     S.ctrl = new AbortController();
+    S.control = {};
     setBusy(true);
-    let node = msgEl(msg, conv.messages.length - 1);
+    const body = h('div', { class: 'cx-body' });
+    const tv = thinkView(msg, { onAnswerNow: () => S.control?.answerNow?.() });
+    const node = h('article', { class: 'cx-msg cx-a', dataset: { i: String(conv.messages.length - 1) } }, tv.el, body,
+      h('div', { class: 'cx-typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
+    const md = createStreamRenderer(body, (src, growing) => renderMarkdown(src, { highlight: o.highlight, copyLabel: t('cx.copy'), streaming: growing }));
     thread.append(node);
     toBottom(true);
     let pending = false;
     const repaint = () => {
       pending = false;
-      const fresh = msgEl(msg, conv.messages.indexOf(msg));
-      node.replaceWith(fresh);
-      node = fresh;
+      md.update(msg.content);
+      tv.update();
       toBottom();
     };
-    const onToken = (tk) => { msg.content += tk; if (!pending) { pending = true; requestAnimationFrame(repaint); } };
+    const later = () => { if (!pending) { pending = true; requestAnimationFrame(repaint); } };
+    const ticker = setInterval(() => { if (msg.thinking) tv.update(); }, 1000);
+    const endThinking = () => { if (msg.thinking) { msg.thinking = false; msg.thinkMs = Date.now() - msg.thinkStart; } };
+    const hooks = {
+      control: S.control,
+      onThought: (tk) => { if (!msg.thinking && !msg.thought) msg.thinkStart = Date.now(); if (!msg.thinkMs) msg.thinking = true; msg.thought = (msg.thought || '') + tk; later(); },
+      onPhase: (p) => { if (p?.phase === 'answering') { endThinking(); if (p.cut) msg.answeredNow = true; later(); } },
+      onStats: (st) => { msg.stats = st; },
+      onReset: () => { msg.content = ''; md.reset(); later(); }
+    };
+    const onToken = (tk) => { endThinking(); msg.content += tk; later(); };
     let out = null;
     try {
-      const r = await call(onToken, S.ctrl.signal);
+      const r = await call(onToken, S.ctrl.signal, hooks);
       if (r?.blocked) msg.content = t(`policy.refusal.${r.rule}`) !== `policy.refusal.${r.rule}` ? t(`policy.refusal.${r.rule}`) : r.text;
       else if (typeof r?.text === 'string' && (r.text.length >= msg.content.length || !r.stopped)) msg.content = r.text;
       msg.stopped = !!r?.stopped;
       msg.truncated = !!r?.truncated;
       if (r?.cut) msg.note = 'cut';
+      if (typeof r?.thought === 'string' && r.thought) msg.thought = r.thought;
+      if (r?.thoughtMs) msg.thinkMs = r.thoughtMs;
+      if (r?.answeredNow) msg.answeredNow = true;
+      if (r?.stats) msg.stats = { ...r.stats, plan: r.plan ? `${t(`effort.${r.plan.effort}`)}${r.plan.requested === 'auto' ? ` (${t('effort.auto')})` : ''}` : undefined, model: r.model || undefined };
       out = { msg, text: msg.content };
     } catch (err) {
       if (S.ctrl?.signal.aborted) { msg.stopped = true; out = { msg, text: msg.content }; }
       else { msg.error = { code: err.code || 'failed', message: String(err.message || '') }; if (err.partial) msg.content = err.partial; out = { msg, error: true }; }
     } finally {
+      clearInterval(ticker);
+      endThinking();
+      delete msg.thinkStart;
       msg.streaming = false;
       S.busy = false;
       S.ctrl = null;
+      S.control = null;
       setBusy(false);
       conv.updated = Date.now();
       await save();
@@ -552,7 +613,7 @@ export function mountChat(o) {
   async function save() {
     if (!S.cur) return;
     S.cur.updated = Date.now();
-    await store.put({ ...S.cur, messages: S.cur.messages.map(({ streaming, ...m }) => m) });
+    await store.put({ ...S.cur, messages: S.cur.messages.map(({ streaming, thinking, thinkStart, ...m }) => m) });
     await reload();
   }
 
@@ -661,10 +722,11 @@ export function mountChat(o) {
     if (!el.isConnected || el.offsetParent === null) return;
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'O' || e.key === 'o')) { e.preventDefault(); newChat(); }
     else if ((e.ctrlKey || e.metaKey) && e.shiftKey && (e.key === 'S' || e.key === 's')) { e.preventDefault(); toggleSide(); }
+    else if (isCycleKey(e) && effort.el.isConnected) { e.preventDefault(); const next = effort.cycle(e.altKey ? -1 : 1); toast(`${t('effort.title')}: ${t(`effort.${next}`)}`); }
     else if (e.key === '/' && document.activeElement === document.body) { e.preventDefault(); input.focus(); }
   };
   document.addEventListener('keydown', onKey);
-  const offLocale = onLocale(() => { paintThread(); paintList(); paintChips(); paintStatus(); });
+  const offLocale = onLocale(() => { paintThread(); paintList(); paintChips(); paintStatus(); effort.paint(); });
 
   /* ---------- the public handle for features ---------- */
   const api = {
@@ -689,6 +751,9 @@ export function mountChat(o) {
     stream: (call) => { ensureConv(''); return answerWith(call); },
     send: (text) => send(text),
     setTask: (task) => { S.task = task; paintChips(); },
+    /** The thinking effort of the current chat ('auto', 'fast', 'balanced', 'think', 'max'). */
+    get effort() { return normalizeEffort(S.cur?.effort || S.effort); },
+    setEffort: (e) => { S.effort = normalizeEffort(e); if (S.cur) S.cur.effort = S.effort; effort.paint(); },
     toast,
     focus: () => input.focus(),
     newChat,
@@ -699,7 +764,7 @@ export function mountChat(o) {
   reload().then(() => { paintThread(); paintStatus(); autosize(); });
   paintThread();
   paintChips();
-  return { ...api, el, refreshStatus: paintStatus, destroy() { document.removeEventListener('keydown', onKey); offLocale(); offStatus?.(); el.remove(); } };
+  return { ...api, el, refreshStatus: paintStatus, refresh: () => paintThread(), destroy() { document.removeEventListener('keydown', onKey); offLocale(); offStatus?.(); el.remove(); } };
 }
 
 function readAs(file, how) {

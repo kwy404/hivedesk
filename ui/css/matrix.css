@@ -1,0 +1,64 @@
+/* The Matrix look: optional, off by default (html[data-fx=matrix], set in Settings, Appearance).
+   A cinematic dark palette with one phosphor green accent, monospace accents on titles and labels,
+   a soft glow on agents that are working, and the digital rain (ui/js/rain.js) behind the mission
+   control view and the terminals. Readability first: body text keeps a high contrast neutral color,
+   the rain sits under or faintly over the text, and nothing here animates beyond the rain itself.
+   Theme colors are written inline on :root by the theme engine, so these overrides use !important. */
+
+:root[data-fx=matrix] {
+  --seed: #3BE38A !important;
+  --bg: #030604 !important;
+  --bg-2: #050A07 !important;
+  --panel: #08100B !important;
+  --panel-2: #0B150F !important;
+  --panel-3: #101D15 !important;
+  --panel-4: #17271D !important;
+  --line: rgb(59 227 138 / .08) !important;
+  --line-2: rgb(59 227 138 / .13) !important;
+  --line-3: rgb(59 227 138 / .22) !important;
+  --text: #DDEEE3 !important;
+  --text-2: #A9C4B2 !important;
+  --muted-t: #7E9A87 !important;
+  --faint: #5D7666 !important;
+  --honey: #3BE38A !important;
+  --honey-2: #7CF0B0 !important;
+  --honey-ink: #02140A !important;
+  --honey-a: rgb(59 227 138 / .12) !important;
+  --honey-b: rgb(59 227 138 / .22) !important;
+  --outline: #000 !important;
+  --shadow-rgb: 0 0 0 !important;
+  --shadow-a: .6 !important;
+  --mx-rain: #2FCB78;
+  --mx-glow: 0 0 0 1px rgb(59 227 138 / .35), 0 0 14px rgb(59 227 138 / .28);
+  color-scheme: dark;
+}
+
+/* Monospace accents: window titles, the mode switch, labels and keys. Body text keeps the sans font. */
+:root[data-fx=matrix] :is(.win-title, .mode-switch button, .set-sec h3, .kbd, kbd, .pill, .badge, .wb-term-tabs, .tiny.muted) {
+  font-family: var(--font-mono);
+  letter-spacing: 0;
+}
+:root[data-fx=matrix] :is(h1, h2, .cx-hello) { font-family: var(--font-mono); letter-spacing: -.01em; }
+
+/* Glow on agents that are working (dock entries, avatars with a working dot, any view that marks an
+   element with data-agent-active). Static glow: no pulse, so it costs nothing per frame. */
+:root[data-fx=matrix] :is(.dk[data-status=thinking], .dk[data-status=running], .dk[data-status=tool], [data-agent-active="true"]) {
+  box-shadow: var(--mx-glow);
+  border-radius: var(--r-win);
+}
+:root[data-fx=matrix] :is(.sdot-thinking, .sdot-running, .sdot-tool) { box-shadow: 0 0 8px rgb(59 227 138 / .7); }
+
+/* The rain canvas. Behind the content by default; over xterm terminals (they paint their own opaque
+   background) it is drawn faintly on top with a screen blend, so the text stays crisp. */
+.hd-rain-host { isolation: isolate; }
+.hd-rain {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: -1; opacity: .28;
+}
+.wb-term-host > .hd-rain { z-index: 3; opacity: .12; mix-blend-mode: screen; }
+:root[data-fx=matrix] .win[data-type=runlog] .pane { background: transparent; }
+:root:not([data-fx=matrix]) .hd-rain { display: none; }
+
+/* Never under reduced motion or the minimal tier (rain.js stops too; this hides any last frame). */
+@media (prefers-reduced-motion: reduce) { .hd-rain { display: none; } }
+:root[data-motion=minimal] .hd-rain, :root[data-motion=reduce] .hd-rain { display: none; }

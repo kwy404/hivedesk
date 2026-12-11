@@ -1,6 +1,6 @@
 // Animation tiers picked from the device and the measured frame rate, and the live downgrade.
 import { describe, it, expect } from 'vitest';
-import { classifyRenderer, deviceTier, fpsTier, pickTier, nextLiveTier, fpsFromFrames, normalizeOverride } from '../../ui/js/perf.js';
+import { classifyRenderer, deviceTier, fpsTier, pickTier, nextLiveTier, fpsFromFrames, normalizeOverride, cappedTier } from '../../ui/js/perf.js';
 
 describe('renderer classes', () => {
   it('spots software, weak and normal GPUs', () => {
@@ -113,5 +113,16 @@ describe('live downgrade', () => {
   it('never climbs back up by itself and ignores empty samples', () => {
     expect(nextLiveTier({ tier: 'light', strikes: 0 }, 60).tier).toBe('light');
     expect(nextLiveTier({ tier: 'full', strikes: 1 }, 0)).toEqual({ tier: 'full', strikes: 0, dropped: false });
+  });
+});
+
+describe('a cap from the theme', () => {
+  it('lowers an automatic tier but never one picked by hand', () => {
+    expect(cappedTier('full', 'minimal', 'auto')).toBe('minimal');
+    expect(cappedTier('light', 'minimal')).toBe('minimal');
+    expect(cappedTier('minimal', 'light')).toBe('minimal');
+    expect(cappedTier('full', null)).toBe('full');
+    expect(cappedTier('full', 'minimal', 'full')).toBe('full');
+    expect(cappedTier('full', 'bogus')).toBe('full');
   });
 });

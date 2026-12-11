@@ -12,6 +12,7 @@ import {
   FONT_PRESETS, MONO_PRESETS, FILE_SUFFIX, BASE, slug
 } from './core.js';
 import { PACKS, previewPack } from './sounds.js';
+import { setCap as capMotion } from '../js/perf.js';
 import { tr, tx, onLang } from '../extensions/strings.js';
 
 const root = document.documentElement;
@@ -34,7 +35,6 @@ export const activeTheme = () => store.active;
 
 /* ---------- applying ---------- */
 
-let motionSetByTheme = false;
 let tryOn = null; // a theme shown on the desktop by the editor, not saved
 
 function paint(theme) {
@@ -50,12 +50,8 @@ function paint(theme) {
   root.style.setProperty('--hd-bad', theme.colors.bad);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.colors.bg);
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme.scheme);
-  let userMotion = null;
-  try { userMotion = localStorage.getItem('hivedesk.motion'); } catch {}
-  if (!userMotion) {
-    if (theme.motion === 0) { root.dataset.motion = 'reduce'; motionSetByTheme = true; }
-    else if (motionSetByTheme) { delete root.dataset.motion; motionSetByTheme = false; }
-  }
+  // A theme without motion caps the automatic animation tier at minimal; a tier picked by hand still wins.
+  capMotion(theme.motion === 0 ? 'minimal' : null);
   globalThis.hivedeskSoundPack = PACKS[theme.sound] || null;
   for (const fn of frameListeners) { try { fn(theme); } catch (err) { console.error(err); } }
 }

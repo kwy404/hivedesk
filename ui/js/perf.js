@@ -153,7 +153,7 @@ export function sampleFps(ms = 2500, win = globalThis) {
   });
 }
 
-let state = { tier: 'full', strikes: 0, signals: {}, device: { tier: 'full', reasons: [] }, fps: 0, override: 'auto', started: false };
+let state = { tier: 'full', strikes: 0, signals: {}, device: { tier: 'full', reasons: [] }, fps: 0, override: 'auto', started: false, cap: null };
 const listeners = new Set();
 let timer = null;
 
@@ -162,8 +162,15 @@ const store = {
   set(v) { try { localStorage.setItem(STORAGE_KEY, v); } catch { /* private mode */ } },
 };
 
-function apply(tier) {
+/** The tier shown: a cap (a theme without motion) lowers an automatic tier, never one picked by hand. */
+export function cappedTier(tier, cap, override = 'auto') {
+  if (normalizeOverride(override) !== 'auto' || !TIERS.includes(cap)) return tier;
+  return minTier(tier, cap);
+}
+
+function apply(raw) {
   const root = globalThis.document?.documentElement;
+  const tier = cappedTier(raw, state.cap, state.override);
   if (!root) return;
   if (root.dataset.motion !== tier) root.dataset.motion = tier;
   root.dataset.motionAuto = state.override === 'auto' ? 'on' : 'off';
@@ -172,9 +179,15 @@ function apply(tier) {
 
 /** What the monitor knows, for the Settings row ("Automatic: light, 42 fps, 4 cores"). */
 export function info() {
-  return { tier: state.tier, override: state.override, fps: state.fps, device: state.device };
+  return { tier: cappedTier(state.tier, state.cap, state.override), override: state.override, fps: state.fps, device: state.device, cap: state.cap };
 }
-export const tier = () => state.tier;
+export const tier = () => cappedTier(state.tier, state.cap, state.override);
+
+/** Caps the automatic tier (a theme without motion passes 'minimal'), or removes the cap with null. */
+export function setCap(cap) {
+  state.cap = TIERS.includes(cap) ? cap : null;
+  apply(state.tier);
+}
 export const onTier = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
 /** Pins a tier, or "auto" to let the monitor decide again. */

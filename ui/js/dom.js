@@ -82,7 +82,7 @@ export const fmtDuration = (ms) => iDuration(ms);
 
 export const ago = (ts) => fmtAgo(ts);
 
-export const reducedMotion = () => document.documentElement.dataset.motion === 'reduce'
+export const reducedMotion = () => ['reduce', 'minimal'].includes(document.documentElement.dataset.motion)
   || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Keeps a container's children in sync with `items` by key, creating, updating and removing nodes. */

@@ -22,4 +22,11 @@ describe('the first run tour gate', () => {
     globalThis.hivedeskOnboarding = { decided: false };
     expect(onboardingState().decided).toBe(false);
   });
+
+  it('waits for the first run choice and never runs over the Chat mode, which has no desk to show', () => {
+    expect(tourMayStart({ profileOpen: true, waitedMs: TOUR_MAX_WAIT_MS * 3 })).toBe(false);
+    expect(tourMayStart({ mode: 'chat', waitedMs: TOUR_MAX_WAIT_MS * 3 })).toBe(false);
+    expect(tourMayStart({ mode: 'dev' })).toBe(true);
+    expect(tourMayStart({})).toBe(true);
+  });
 });

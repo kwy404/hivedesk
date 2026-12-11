@@ -1,0 +1,22 @@
+{
+  "look.allSettings": "Todos los ajustes",
+  "look.anim": "Animaciones",
+  "look.animDesc": "Automático elige lo que este equipo maneja bien y lo reduce si algo va lento. Las respuestas nunca esperan a las animaciones.",
+  "look.matrix": "Aspecto Matrix",
+  "look.matrixDesc": "Un aspecto oscuro y verde con una lluvia digital discreta detrás del control de misión y la terminal. Desactivado por defecto. Se detiene con movimiento reducido.",
+  "look.open": "Apariencia y uso",
+  "look.pal.matrixOff": "Desactivar el aspecto Matrix",
+  "look.pal.matrixOn": "Activar el aspecto Matrix",
+  "look.pal.motion": "Animaciones: {tier}",
+  "look.tier.auto": "Automático",
+  "look.tier.full": "Completo",
+  "look.tier.light": "Ligero",
+  "look.tier.minimal": "Mínimo",
+  "look.tier.now": "Ahora: {tier}",
+  "look.tier.nowFps": "Ahora: {tier}, {fps} fotogramas por segundo",
+  "look.tier.pinned": "Fijado en {tier}",
+  "look.title": "Apariencia y uso",
+  "look.use": "Para qué usas hivedesk",
+  "look.useAgain": "Mostrar la elección de nuevo",
+  "look.useDesc": "Define la pantalla de inicio y el modo en que se abre hivedesk."
+}

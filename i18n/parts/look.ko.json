@@ -1,0 +1,22 @@
+{
+  "look.allSettings": "모든 설정",
+  "look.anim": "애니메이션",
+  "look.animDesc": "자동은 이 컴퓨터가 잘 처리하는 수준을 고르고, 느려지면 낮춥니다. 답변은 애니메이션을 기다리지 않습니다.",
+  "look.matrix": "매트릭스 스타일",
+  "look.matrixDesc": "미션 컨트롤과 터미널 뒤로 잔잔한 디지털 비가 내리는 어두운 초록색 스타일입니다. 기본값은 꺼짐이며, 동작 줄이기 설정에서는 멈춥니다.",
+  "look.open": "모양과 사용 방식",
+  "look.pal.matrixOff": "매트릭스 스타일 끄기",
+  "look.pal.matrixOn": "매트릭스 스타일 켜기",
+  "look.pal.motion": "애니메이션: {tier}",
+  "look.tier.auto": "자동",
+  "look.tier.full": "전체",
+  "look.tier.light": "가볍게",
+  "look.tier.minimal": "최소",
+  "look.tier.now": "현재: {tier}",
+  "look.tier.nowFps": "현재: {tier}, 초당 {fps}프레임",
+  "look.tier.pinned": "{tier}(으)로 고정",
+  "look.title": "모양과 사용 방식",
+  "look.use": "hivedesk를 쓰는 용도",
+  "look.useAgain": "선택 화면 다시 보기",
+  "look.useDesc": "홈 화면과 hivedesk가 열리는 모드를 정합니다."
+}

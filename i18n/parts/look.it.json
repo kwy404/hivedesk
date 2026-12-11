@@ -1,0 +1,22 @@
+{
+  "look.allSettings": "Tutte le impostazioni",
+  "look.anim": "Animazioni",
+  "look.animDesc": "Automatico sceglie ciò che questo computer gestisce bene e riduce se rallenta. Le risposte non aspettano mai le animazioni.",
+  "look.matrix": "Stile Matrix",
+  "look.matrixDesc": "Uno stile scuro e verde con una pioggia digitale discreta dietro il controllo missione e il terminale. Disattivato di default. Si ferma con il movimento ridotto.",
+  "look.open": "Aspetto e uso",
+  "look.pal.matrixOff": "Disattiva lo stile Matrix",
+  "look.pal.matrixOn": "Attiva lo stile Matrix",
+  "look.pal.motion": "Animazioni: {tier}",
+  "look.tier.auto": "Automatico",
+  "look.tier.full": "Complete",
+  "look.tier.light": "Leggere",
+  "look.tier.minimal": "Minime",
+  "look.tier.now": "Ora: {tier}",
+  "look.tier.nowFps": "Ora: {tier}, {fps} fotogrammi al secondo",
+  "look.tier.pinned": "Fisso su {tier}",
+  "look.title": "Aspetto e uso",
+  "look.use": "Per cosa usi hivedesk",
+  "look.useAgain": "Mostra di nuovo la scelta",
+  "look.useDesc": "Imposta la schermata iniziale e la modalità in cui si apre hivedesk."
+}

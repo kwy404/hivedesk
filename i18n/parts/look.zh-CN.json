@@ -1,0 +1,22 @@
+{
+  "look.allSettings": "全部设置",
+  "look.anim": "动画",
+  "look.animDesc": "自动会选择这台电脑能流畅运行的效果，变慢时自动降低。回答从不等待动画。",
+  "look.matrix": "Matrix 外观",
+  "look.matrixDesc": "深绿色外观，任务控制和终端背后有安静的数字雨。默认关闭。开启减少动态效果时会停止。",
+  "look.open": "外观与用途",
+  "look.pal.matrixOff": "关闭 Matrix 外观",
+  "look.pal.matrixOn": "开启 Matrix 外观",
+  "look.pal.motion": "动画：{tier}",
+  "look.tier.auto": "自动",
+  "look.tier.full": "完整",
+  "look.tier.light": "轻量",
+  "look.tier.minimal": "最少",
+  "look.tier.now": "当前：{tier}",
+  "look.tier.nowFps": "当前：{tier}，每秒 {fps} 帧",
+  "look.tier.pinned": "固定为 {tier}",
+  "look.title": "外观与用途",
+  "look.use": "你用 hivedesk 做什么",
+  "look.useAgain": "再次显示选择",
+  "look.useDesc": "决定主屏幕以及 hivedesk 打开时的模式。"
+}

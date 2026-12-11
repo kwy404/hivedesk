@@ -1,0 +1,22 @@
+{
+  "look.allSettings": "Alle Einstellungen",
+  "look.anim": "Animationen",
+  "look.animDesc": "Automatisch wählt, was dieser Computer gut schafft, und schaltet herunter, wenn es langsam wird. Antworten warten nie auf Animationen.",
+  "look.matrix": "Matrix-Look",
+  "look.matrixDesc": "Ein dunkler, grüner Look mit dezentem digitalem Regen hinter der Missionskontrolle und dem Terminal. Standardmäßig aus. Stoppt bei reduzierter Bewegung.",
+  "look.open": "Aussehen und Nutzung",
+  "look.pal.matrixOff": "Matrix-Look ausschalten",
+  "look.pal.matrixOn": "Matrix-Look einschalten",
+  "look.pal.motion": "Animationen: {tier}",
+  "look.tier.auto": "Automatisch",
+  "look.tier.full": "Voll",
+  "look.tier.light": "Leicht",
+  "look.tier.minimal": "Minimal",
+  "look.tier.now": "Jetzt: {tier}",
+  "look.tier.nowFps": "Jetzt: {tier}, {fps} Bilder pro Sekunde",
+  "look.tier.pinned": "Fest auf {tier}",
+  "look.title": "Aussehen und Nutzung",
+  "look.use": "Wofür du hivedesk nutzt",
+  "look.useAgain": "Auswahl erneut zeigen",
+  "look.useDesc": "Legt den Startbildschirm fest und in welchem Modus hivedesk öffnet."
+}

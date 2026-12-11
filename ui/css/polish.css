@@ -3,6 +3,7 @@
    Only transform and opacity animate, 150 to 250 ms, no overshoot; everything stops under reduced motion. */
 @import url("motion.css");
 @import url("orb.css");
+@import url("matrix.css");
 
 /* ---------- CJK and long strings ---------- */
 :root[data-script=cjk] {
@@ -322,3 +323,10 @@ dialog.dlg .dlg-f { flex-wrap: wrap; }
   .ob-grid { gap: var(--s-2); }
   .ob-card { padding: var(--s-3); }
 }
+
+/* ---------- Appearance and use (ui/js/appearance.js) ---------- */
+/* The top bar settings button belongs to Chat mode; Dev mode has the full Settings window. */
+.app:not([data-mode=chat]) .look-btn { display: none; }
+.look-dlg .set-look > h3 { display: none; }
+.set-look-now { display: block; margin-top: 2px; }
+.set-look-foot { justify-content: flex-end; margin-top: var(--s-2); }

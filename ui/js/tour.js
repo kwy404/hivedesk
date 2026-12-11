@@ -64,9 +64,17 @@ export function maybeAutoStart() {
       onboardingOpen: !!document.querySelector('.ct-ob'),
       onboardingDecided: onboardingState().decided !== false,
       waitedMs: Date.now() - t0,
+      profileOpen: !!document.querySelector('.ob-scrim'),
+      mode: document.documentElement.dataset.appMode || 'dev',
     });
-    if (ok) startTour();
-    else if (!document.querySelector('.hd-dlg') || Date.now() - t0 < 120_000) setTimeout(tick, 600);
+    if (ok) { startTour(); return; }
+    // Chat mode has no desk to show: wait, without polling, until the person opens Dev mode.
+    const chat = globalThis.hivedeskChat;
+    if (document.documentElement.dataset.appMode === 'chat' && chat?.onMode && !document.querySelector('.ob-scrim')) {
+      const off = chat.onMode((m) => { if (m === 'dev') { off(); setTimeout(tick, 900); } });
+      return;
+    }
+    if (!document.querySelector('.hd-dlg') || Date.now() - t0 < 120_000) setTimeout(tick, 600);
   };
   setTimeout(tick, 900);
 }

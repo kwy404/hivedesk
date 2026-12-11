@@ -87,16 +87,33 @@ async function dictate({ lang }) {
   return v.dictate({ lang });
 }
 
+/** Code tools in the chat belong to the profiles that program: Programming and Everything. */
+export const showsDevTools = (p = profile()) => p === 'dev' || p === 'all';
+
+/**
+ * Changes the profile later (Settings): saves it, moves to the profile's mode and repaints the chat home.
+ * @param {string} p everyday | study | dev | all
+ */
+export function setProfile(p) {
+  if (!PROFILES.includes(p)) return profile();
+  set(PROFILE_KEY, p);
+  setMode(defaultMode(p));
+  chat?.refresh?.();
+  for (const fn of profileListeners) { try { fn(p); } catch { /* a listener must not break the change */ } }
+  return p;
+}
+const profileListeners = new Set();
+export const onProfile = (fn) => { profileListeners.add(fn); return () => profileListeners.delete(fn); };
+
 /** The first run choice. Resolves with the profile. */
 export function chooseProfile({ force = false } = {}) {
   if (!force && PROFILES.includes(get(PROFILE_KEY))) return Promise.resolve(profile());
   return new Promise((resolve) => {
     const pick = (p) => {
-      set(PROFILE_KEY, p);
       set(MODE_KEY, defaultMode(p));
       scrim.classList.add('out');
       setTimeout(() => scrim.remove(), 220);
-      setMode(defaultMode(p));
+      setProfile(p);
       resolve(p);
     };
     const card = (p, icon) => h('button', { type: 'button', class: 'ob-card', dataset: { p }, on: { click: () => pick(p) } },
@@ -139,7 +156,8 @@ export function install(o) {
     root: layer,
     backend: createEngineBackend(),
     mode: 'desktop',
-    devFeatures: true,
+    // read at each paint: the code tools follow the profile picked in the first run or in Settings
+    get devFeatures() { return showsDevTools(); },
     profile,
     features: (feats = features()),
     highlight: (code, lang) => highlight(code, `x.${lang || 'txt'}`),
@@ -153,7 +171,7 @@ export function install(o) {
   });
   setMode(root.dataset.appMode, { save: false });
   if (firstRun) chooseProfile();
-  window.hivedeskChat = { chat, setMode, mode, profile, chooseProfile: () => chooseProfile({ force: true }), addFeatures };
+  window.hivedeskChat = { chat, setMode, mode, onMode, profile, setProfile, onProfile, chooseProfile: () => chooseProfile({ force: true }), addFeatures };
   return chat;
 }
 
