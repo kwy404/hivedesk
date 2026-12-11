@@ -137,6 +137,14 @@ export async function startHive(opts) {
     }
   }
 
+  // The everyday chat (src/chat/, Chat mode): one assistant answer at a time through the scheduler.
+  try {
+    (await import('./chat/index.js')).default({
+      bus, scheduler, server: { route: server.route, command: server.command },
+      ctxSize: () => brains?.brain?.info?.()?.contextSize || 4096,
+      brainInfo: () => { const i = brains?.brain?.info?.() || {}; return { model: i.model || null }; }
+    });
+  } catch (err) { log(`chat plug-in failed to load: ${err.message}`); }
   try { await (await import('./github/index.js')).default({ bus, hive, scheduler, toolbox, server: { route: server.route, command: server.command }, config: { dir, home, workspace: paths.workspace, demo: !!opts.demo, version: VERSION, github: opts.github } }); } catch (err) { log(`github plug-in failed to load: ${err.message}`); }
   // The code workbench (src/workbench/, PLAN section 11): roots, file operations, search, terminals, git, shared documents.
   // Its commands are for the person at this machine; peers reach it only through their sessions (src/p2p/workbench-port.js).
