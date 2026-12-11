@@ -1,0 +1,256 @@
+{
+  "reviewed": "2026-12-11",
+  "note": "Versions read from the registries on this date; used only when the registries cannot be reached.",
+  "packages": {
+    "npm:create-vite": {
+      "version": "9.4.0",
+      "source": "https://registry.npmjs.org/create-vite/latest",
+      "checkedAt": "2026-12-11T23:35:48.239Z"
+    },
+    "npm:react": {
+      "version": "19.3.1",
+      "source": "https://registry.npmjs.org/react/latest",
+      "checkedAt": "2026-12-11T23:35:48.347Z"
+    },
+    "npm:react-dom": {
+      "version": "19.3.1",
+      "source": "https://registry.npmjs.org/react-dom/latest",
+      "checkedAt": "2026-12-11T23:35:48.431Z"
+    },
+    "npm:vite": {
+      "version": "8.4.2",
+      "source": "https://registry.npmjs.org/vite/latest",
+      "checkedAt": "2026-12-11T23:35:48.490Z"
+    },
+    "npm:tailwindcss": {
+      "version": "4.3.5",
+      "source": "https://registry.npmjs.org/tailwindcss/latest",
+      "checkedAt": "2026-12-11T23:35:48.564Z"
+    },
+    "npm:@tailwindcss/vite": {
+      "version": "4.3.5",
+      "source": "https://registry.npmjs.org/@tailwindcss%2Fvite/latest",
+      "checkedAt": "2026-12-11T23:35:48.888Z"
+    },
+    "npm:vitest": {
+      "version": "5.1.2",
+      "source": "https://registry.npmjs.org/vitest/latest",
+      "checkedAt": "2026-12-11T23:35:48.969Z"
+    },
+    "npm:typescript": {
+      "version": "7.0.2",
+      "source": "https://registry.npmjs.org/typescript/latest",
+      "checkedAt": "2026-12-11T23:35:49.067Z"
+    },
+    "npm:create-next-app": {
+      "version": "16.5.1",
+      "source": "https://registry.npmjs.org/create-next-app/latest",
+      "checkedAt": "2026-12-11T23:35:49.374Z"
+    },
+    "npm:next": {
+      "version": "16.5.1",
+      "source": "https://registry.npmjs.org/next/latest",
+      "checkedAt": "2026-12-11T23:35:49.673Z"
+    },
+    "npm:create-vue": {
+      "version": "3.20261210.1",
+      "source": "https://registry.npmjs.org/create-vue/latest",
+      "checkedAt": "2026-12-11T23:35:49.954Z"
+    },
+    "npm:vue": {
+      "version": "3.5.47",
+      "source": "https://registry.npmjs.org/vue/latest",
+      "checkedAt": "2026-12-11T23:35:50.269Z"
+    },
+    "npm:vue-router": {
+      "version": "5.7.1",
+      "source": "https://registry.npmjs.org/vue-router/latest",
+      "checkedAt": "2026-12-11T23:35:50.555Z"
+    },
+    "npm:pinia": {
+      "version": "4.1.0",
+      "source": "https://registry.npmjs.org/pinia/latest",
+      "checkedAt": "2026-12-11T23:35:50.812Z"
+    },
+    "npm:sv": {
+      "version": "1.9.0",
+      "source": "https://registry.npmjs.org/sv/latest",
+      "checkedAt": "2026-12-11T23:35:51.108Z"
+    },
+    "npm:svelte": {
+      "version": "5.60.2",
+      "source": "https://registry.npmjs.org/svelte/latest",
+      "checkedAt": "2026-12-11T23:35:51.176Z"
+    },
+    "npm:@sveltejs/kit": {
+      "version": "3.5.2",
+      "source": "https://registry.npmjs.org/@sveltejs%2Fkit/latest",
+      "checkedAt": "2026-12-11T23:35:51.468Z"
+    },
+    "npm:create-astro": {
+      "version": "5.3.3",
+      "source": "https://registry.npmjs.org/create-astro/latest",
+      "checkedAt": "2026-12-11T23:35:51.732Z"
+    },
+    "npm:astro": {
+      "version": "7.5.1",
+      "source": "https://registry.npmjs.org/astro/latest",
+      "checkedAt": "2026-12-11T23:35:51.817Z"
+    },
+    "npm:create-expo-app": {
+      "version": "5.0.0",
+      "source": "https://registry.npmjs.org/create-expo-app/latest",
+      "checkedAt": "2026-12-11T23:35:52.106Z"
+    },
+    "npm:expo": {
+      "version": "58.1.2",
+      "source": "https://registry.npmjs.org/expo/latest",
+      "checkedAt": "2026-12-11T23:35:52.371Z"
+    },
+    "npm:react-native": {
+      "version": "0.89.0",
+      "source": "https://registry.npmjs.org/react-native/latest",
+      "checkedAt": "2026-12-11T23:35:52.649Z"
+    },
+    "npm:expo-router": {
+      "version": "58.0.35",
+      "source": "https://registry.npmjs.org/expo-router/latest",
+      "checkedAt": "2026-12-11T23:35:52.945Z"
+    },
+    "npm:eas-cli": {
+      "version": "28.3.0",
+      "source": "https://registry.npmjs.org/eas-cli/latest",
+      "checkedAt": "2026-12-11T23:35:53.210Z"
+    },
+    "pub:provider": {
+      "version": "6.1.6",
+      "source": "https://pub.dev/api/packages/provider",
+      "checkedAt": "2026-12-11T23:35:53.586Z"
+    },
+    "pub:http": {
+      "version": "1.7.0",
+      "source": "https://pub.dev/api/packages/http",
+      "checkedAt": "2026-12-11T23:35:53.842Z"
+    },
+    "npm:express": {
+      "version": "5.3.0",
+      "source": "https://registry.npmjs.org/express/latest",
+      "checkedAt": "2026-12-11T23:35:54.172Z"
+    },
+    "npm:fastify": {
+      "version": "5.12.9",
+      "source": "https://registry.npmjs.org/fastify/latest",
+      "checkedAt": "2026-12-11T23:35:54.451Z"
+    },
+    "pypi:fastapi": {
+      "version": "0.168.0",
+      "source": "https://pypi.org/pypi/fastapi/json",
+      "checkedAt": "2026-12-11T23:35:54.690Z"
+    },
+    "pypi:uvicorn": {
+      "version": "0.56.0",
+      "source": "https://pypi.org/pypi/uvicorn/json",
+      "checkedAt": "2026-12-11T23:35:54.902Z"
+    },
+    "pypi:pydantic": {
+      "version": "2.14.4",
+      "source": "https://pypi.org/pypi/pydantic/json",
+      "checkedAt": "2026-12-11T23:35:55.527Z"
+    },
+    "pypi:httpx": {
+      "version": "0.29.0",
+      "source": "https://pypi.org/pypi/httpx/json",
+      "checkedAt": "2026-12-11T23:35:55.792Z"
+    },
+    "pypi:pytest": {
+      "version": "9.2.0",
+      "source": "https://pypi.org/pypi/pytest/json",
+      "checkedAt": "2026-12-11T23:35:55.994Z"
+    },
+    "pypi:django": {
+      "version": "6.1.4",
+      "source": "https://pypi.org/pypi/django/json",
+      "checkedAt": "2026-12-11T23:35:56.373Z"
+    },
+    "runtime:go": {
+      "version": "1.27.5",
+      "source": "https://go.dev/dl/?mode=json",
+      "checkedAt": "2026-12-11T23:35:57.140Z"
+    },
+    "docker:postgres": {
+      "version": "19.0",
+      "source": "https://hub.docker.com/v2/repositories/library/postgres/tags?page_size=100&ordering=last_updated",
+      "checkedAt": "2026-12-11T23:35:57.612Z"
+    },
+    "npm:pg": {
+      "version": "8.23.1",
+      "source": "https://registry.npmjs.org/pg/latest",
+      "checkedAt": "2026-12-11T23:35:57.681Z"
+    },
+    "npm:create-electron-app": {
+      "version": "8.0.1",
+      "source": "https://registry.npmjs.org/create-electron-app/latest",
+      "checkedAt": "2026-12-11T23:35:57.968Z"
+    },
+    "npm:electron": {
+      "version": "45.7.0",
+      "source": "https://registry.npmjs.org/electron/latest",
+      "checkedAt": "2026-12-11T23:35:58.265Z"
+    },
+    "npm:create-tauri-app": {
+      "version": "4.7.5",
+      "source": "https://registry.npmjs.org/create-tauri-app/latest",
+      "checkedAt": "2026-12-11T23:35:58.577Z"
+    },
+    "npm:@tauri-apps/cli": {
+      "version": "2.13.0",
+      "source": "https://registry.npmjs.org/@tauri-apps%2Fcli/latest",
+      "checkedAt": "2026-12-11T23:35:58.849Z"
+    },
+    "npm:@tauri-apps/api": {
+      "version": "2.13.0",
+      "source": "https://registry.npmjs.org/@tauri-apps%2Fapi/latest",
+      "checkedAt": "2026-12-11T23:35:59.121Z"
+    },
+    "npm:phaser": {
+      "version": "4.3.0",
+      "source": "https://registry.npmjs.org/phaser/latest",
+      "checkedAt": "2026-12-11T23:35:59.401Z"
+    },
+    "npm:three": {
+      "version": "0.187.0",
+      "source": "https://registry.npmjs.org/three/latest",
+      "checkedAt": "2026-12-11T23:35:59.663Z"
+    },
+    "npm:@types/three": {
+      "version": "0.187.0",
+      "source": "https://registry.npmjs.org/@types%2Fthree/latest",
+      "checkedAt": "2026-12-11T23:35:59.935Z"
+    },
+    "runtime:node": {
+      "version": "26.15.0",
+      "source": "https://nodejs.org/dist/index.json",
+      "checkedAt": "2026-12-11T23:36:00.261Z"
+    },
+    "npm:@vitejs/plugin-react": {
+      "version": "6.3.1",
+      "source": "https://registry.npmjs.org/@vitejs%2Fplugin-react/latest",
+      "checkedAt": "2026-12-11T23:36:00.535Z"
+    },
+    "npm:react-router": {
+      "version": "8.5.4",
+      "source": "https://registry.npmjs.org/react-router/latest",
+      "checkedAt": "2026-12-11T23:36:00.618Z"
+    },
+    "npm:eslint": {
+      "version": "10.17.0",
+      "source": "https://registry.npmjs.org/eslint/latest",
+      "checkedAt": "2026-12-11T23:36:00.896Z"
+    },
+    "npm:@types/react": {
+      "version": "19.3.3",
+      "source": "https://registry.npmjs.org/@types%2Freact/latest",
+      "checkedAt": "2026-12-11T23:36:01.192Z"
+    }
+  }
+}
