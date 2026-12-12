@@ -264,6 +264,9 @@
   :is(button, [role=button], [role^=menuitem], [role=tab]) svg:is(.ico, .cx-ic, .ad-ic, .ic) { color: ButtonText; }
   a svg:is(.ico, .cx-ic, .ad-ic, .ic) { color: LinkText; }
   :is(button, [role=button]):disabled svg { color: GrayText; }
+  /* the send arrow of the quick ask inherits the honey button ink, which the system background replaces */
+  .ask .ask-send svg.ico { color: ButtonText; }
+  .ask .ask-send:disabled svg.ico { color: GrayText; }
   :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
   :is(.win, .glass, .cmenu, .kpal, dialog, .ntoast, .dk-tip, .hd-tip, .tour-bubble, .ask, .dock-shelf, .topbar) { border: 1px solid CanvasText; }
   :is(.btn, .ibtn, .dk, .win-ctl button, .sw, .chip, .hchip) { border: 1px solid ButtonText; }

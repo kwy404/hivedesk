@@ -94,7 +94,16 @@ export const CONTENT = '.cx-body, pre, code, textarea, input, select, [contented
  */
 export const MEASURE = `(() => {
   if (window.__ui) return;
-  const rgb = (s) => { const m = String(s || '').match(/rgba?\\(([^)]+)\\)/); if (!m) return null; const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] === undefined ? 1 : p[3]]; };
+  // Chrome computes a color-mix() in srgb as color(srgb r g b / a) with 0..1 channels, not as rgb(): read both
+  const rgb = (s) => {
+    const str = String(s || '');
+    const m = str.match(/rgba?\\(([^)]+)\\)/);
+    if (m) { const p = m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p[3] === undefined ? 1 : p[3]]; }
+    const c = str.match(/color\\(srgb ([^)]+)\\)/);
+    if (!c) return null;
+    const q = c[1].split(/[ \\/]+/).filter(Boolean).map((x) => (x === 'none' ? 0 : Number(x)));
+    return [q[0] * 255, q[1] * 255, q[2] * 255, q[3] === undefined ? 1 : q[3]];
+  };
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return Math.round(((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) * 100) / 100; };
   const over = (top, under) => { const a = top[3]; return [top[0] * a + under[0] * (1 - a), top[1] * a + under[1] * (1 - a), top[2] * a + under[2] * (1 - a), 1]; };
