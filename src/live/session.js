@@ -79,7 +79,7 @@ const defaultTimers = { setTimeout: (f, ms) => setTimeout(f, ms), clearTimeout: 
  *   speak: (text: string) => Promise<void>, stopSpeaking?: () => void,
  *   emit?: (type: string, data: object) => void,
  *   lang?: string, fps?: number, weak?: boolean, autoTick?: boolean,
- *   stepTimeoutMs?: number, maxReminders?: number, maxRounds?: number, stepPauseMs?: number,
+ *   stepTimeoutMs?: number, maxReminders?: number, maxRounds?: number, stepPauseMs?: number, settleMs?: number,
  *   detector?: object, timers?: object, log?: (s: string) => void, strings?: Function
  * }} o
  */
@@ -94,6 +94,7 @@ export function createLiveSession(o) {
   const maxReminders = o.maxReminders ?? 2;
   const maxRounds = o.maxRounds ?? 12;
   const stepPauseMs = o.stepPauseMs ?? 1200;
+  const settleMs = o.settleMs ?? 900;
 
   let state = 'off';
   let lesson = 0;          // bumps when a lesson is replaced or stopped
@@ -258,9 +259,11 @@ export function createLiveSession(o) {
         mascot('pointing', point);
         const mustWait = answer.wait_for_change || (last && !answer.done);
         if (!mustWait) { await sleep(stepPauseMs); if (!alive()) return 'cancelled'; continue; }
-        // the reference frame is taken after drawing, so our own drawing never counts as a change
-        go('wait', { step: step.n });
+        // the reference frame is taken after drawing, so our own drawing never counts as a change; where the
+        // overlay shows in screenshots (Linux X11) the mascot's flight to the spot must be over first
+        if (settleMs) { await sleep(settleMs); if (!alive()) return 'cancelled'; }
         try { detector.reset((await capture()).png); } catch { /* the next tick sets it */ }
+        go('wait', { step: step.n });
         if (!alive()) return 'cancelled';
         const why = await waitForChange(step, my);
         if (why !== 'changed') {
