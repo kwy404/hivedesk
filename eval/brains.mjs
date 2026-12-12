@@ -43,7 +43,7 @@ export async function openBrain(spec, o = {}) {
     const dir = o.runtime || process.env.HIVEDESK_LLAMA_RUNTIME;
     let entry;
     if (dir) entry = path.join(dir, 'node-llama-cpp', 'dist', 'index.js');
-    else entry = (await findRuntime(path.join(os.homedir(), '.hivedesk')))?.entry;
+    else entry = (await findRuntime(process.env.HIVEDESK_HOME ? path.resolve(process.env.HIVEDESK_HOME) : path.join(os.homedir(), '.hivedesk')))?.entry;
     if (!entry) throw new Error('node-llama-cpp not found: set HIVEDESK_LLAMA_RUNTIME to a node_modules folder that has it');
     const mod = await import(pathToFileURL(entry).href);
     return createLocalBrain({

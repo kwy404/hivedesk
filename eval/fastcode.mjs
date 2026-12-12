@@ -84,6 +84,15 @@ const summary = {
   after: { ms: total('diff', 'ms'), tokens: total('diff', 'tokens'), score: Math.round((total('diff', 'score') / n) * 100) / 100 },
   date: new Date().toISOString()
 };
+// tokens per second of each mode: the median of the turns that reported it, else tokens over time
+const tpsOf = (mode) => {
+  const list = rows.filter((r) => r.mode === mode && Number.isFinite(r.tps) && r.tps > 0).map((r) => r.tps).sort((a, b) => a - b);
+  if (list.length) return list[Math.floor(list.length / 2)];
+  const ms = total(mode, 'ms');
+  return ms ? Math.round((total(mode, 'tokens') / (ms / 1000)) * 10) / 10 : null;
+};
+summary.before.tps = tpsOf('whole');
+summary.after.tps = tpsOf('diff');
 summary.speedup = summary.after.ms ? Math.round((summary.before.ms / summary.after.ms) * 100) / 100 : null;
 summary.tokensSaved = summary.before.tokens - summary.after.tokens;
 console.log(JSON.stringify(summary, null, 1));
