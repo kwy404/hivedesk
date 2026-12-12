@@ -118,7 +118,7 @@ export const ttsModel = (id) => TTS_MODELS.find((m) => m.id === id) || null;
 
 // Supertonic writes the language code it was trained with; Kokoro reads through espeak-ng (pt-br, es, ...) or a lexicon.
 const SUPERTONIC_LANG = { en: 'en', 'pt-BR': 'pt', es: 'es', fr: 'fr', de: 'de', it: 'it', ja: 'ja', ko: 'ko', ru: 'ru' };
-const KOKORO_LANG = { en: 'en-us', 'pt-BR': 'pt-br', es: 'es', fr: 'fr-fr', it: 'it' };
+const KOKORO_LANG = { en: 'en-us', 'pt-BR': 'pt-br', es: 'es', fr: 'fr', it: 'it' };
 
 /**
  * One natural voice: a speaker (sid) of a model pack. Its files are the pack's archive, so the consent dialog and the
