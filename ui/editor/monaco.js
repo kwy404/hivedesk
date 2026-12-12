@@ -36,6 +36,8 @@ export function loadMonaco() {
       req(['vs/editor/editor.main'], () => {
         defineThemes(globalThis.monaco);
         setupLanguages(globalThis.monaco);
+        // ghost text from a small local coder model, Tab accepts (ui/fastcode/ghost.js)
+        import('../fastcode/ghost.js').then((m) => m.registerGhost(globalThis.monaco)).catch(() => {});
         resolve(globalThis.monaco);
       }, (err) => reject(err instanceof Error ? err : new Error(String(err))));
     };

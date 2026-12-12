@@ -1,0 +1,19 @@
+/* Fast code (ui/fastcode): speed, time saved, speed plan, ghost text and scaffolds. Theme tokens only, light and dark, fits 320px. */
+.fc { display: flex; flex-direction: column; gap: var(--s-3, 12px); padding: var(--s-3, 12px); min-width: 0; }
+.fc-sec { display: flex; flex-direction: column; gap: var(--s-2, 8px); min-width: 0; }
+.fc-h { margin: 0; font-size: var(--fs-14, 14px); font-weight: var(--fw-semi, 600); color: var(--text); }
+.fc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: var(--s-2, 8px); }
+.fc-stat { display: flex; flex-direction: column; gap: 2px; padding: var(--s-2, 8px) var(--s-3, 12px); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); font-size: var(--fs-12, 12px); color: var(--text-2); }
+.fc-stat b { font-size: var(--fs-20, 20px); font-weight: var(--fw-semi, 600); color: var(--text); font-variant-numeric: tabular-nums; }
+.fc-stat small { font-size: var(--fs-11, 11px); color: var(--muted-t, var(--text-2)); }
+.fc-spark { width: 100%; height: 40px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); }
+.fc-spark-line { fill: none; stroke: var(--accent); stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.fc-saved, .fc-plan { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.fc-saved li, .fc-plan li { display: flex; justify-content: space-between; gap: var(--s-2, 8px); padding: 5px 0; font-size: var(--fs-13, 13px); border-bottom: 1px solid var(--line); min-width: 0; }
+.fc-plan b, .fc-saved b { font-weight: var(--fw-medium, 500); color: var(--text); text-align: right; overflow-wrap: anywhere; }
+.fc-plan span, .fc-saved span { color: var(--text-2); }
+.fc-label { font-size: var(--fs-12, 12px); color: var(--text-2); }
+.fc-scs { display: flex; flex-wrap: wrap; gap: 6px; }
+.fc-done { margin: 0; font-size: var(--fs-13, 13px); color: var(--ok); }
+.fc-draft-path { margin: 0; font-size: var(--fs-13, 13px); overflow-wrap: anywhere; }
+.fc-draft { max-height: 240px; overflow: auto; font-family: var(--font-mono); font-size: var(--fs-12, 12px); }
