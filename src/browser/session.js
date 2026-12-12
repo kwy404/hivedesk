@@ -210,13 +210,13 @@ export function createBrowserSession(o) {
   }
 
   /** An upgraded address that failed: the site has no HTTPS, so the plain address loads (and stays plain). */
-  function fallBack(httpsUrl, sessionId) {
+  function fallBack(httpsUrl, sessionId, frameId) {
     const plain = upgraded.get(httpsUrl) || downgradeUrl(httpsUrl);
     upgraded.delete(httpsUrl);
     if (!plain) return null;
     try { httpOnly.add(new URL(plain).host.toLowerCase()); } catch { /* not an address */ }
     upgrades.fellBack++;
-    if (sessionId) cdp?.send('Page.navigate', { url: plain }, sessionId).catch(() => {});
+    if (sessionId) cdp?.send('Page.navigate', { url: plain, ...(frameId ? { frameId } : {}) }, sessionId).catch(() => {});
     return plain;
   }
 
@@ -245,8 +245,8 @@ export function createBrowserSession(o) {
       cdp.on('Fetch.requestPaused', (p, sid) => { onRequest(p, sid); });
       cdp.on('Page.frameNavigated', (p, sid) => {
         // A new page in a tab: its address is the page its requests belong to; the tab shown now starts a new count.
+        if (p.frame?.unreachableUrl && upgraded.has(p.frame.unreachableUrl)) { fallBack(p.frame.unreachableUrl, sid, p.frame.parentId ? p.frame.id : undefined); return; }
         if (p.frame?.parentId) return;
-        if (p.frame?.unreachableUrl && upgraded.has(p.frame.unreachableUrl)) { fallBack(p.frame.unreachableUrl, sid); return; }
         const t = tabs.find((x) => x.sessionId === sid);
         if (t && p.frame?.url) t.url = p.frame.url;
         if (sid === tab()?.sessionId) { blocked.page = 0; emitState(); }
