@@ -21,5 +21,19 @@
   "look.useDesc": "Sets the home screen and the mode hivedesk opens in.",
   "pal.group.mode": "Mode",
   "pal.toChat": "Switch to Chat mode",
-  "pal.toDev": "Switch to Dev mode"
+  "pal.toDev": "Switch to Dev mode",
+  "plainerr.badData": "The answer came back in a broken format. Try again.",
+  "plainerr.busy": "Something else is using this right now. Wait a moment or close the other program, then try again.",
+  "plainerr.checksum": "The download arrived damaged and was not used. Try again to download it fresh.",
+  "plainerr.denied": "The service did not accept the sign in. Check the account or key in Settings.",
+  "plainerr.details": "Details",
+  "plainerr.disk": "The disk is full. Free some space and try again.",
+  "plainerr.internal": "Something went wrong inside hivedesk. Try again; if it keeps happening, restart the app.",
+  "plainerr.memory": "This computer ran out of memory. Close other programs or pick a smaller model, then try again.",
+  "plainerr.network": "Could not reach the internet or the service. Check your connection and try again.",
+  "plainerr.notFound": "The file or folder was not found. It may have been moved, renamed or deleted.",
+  "plainerr.permission": "hivedesk is not allowed to open this. Check the permissions of the file or folder.",
+  "plainerr.server": "The service had a problem on its side. Try again in a few minutes.",
+  "plainerr.stopped": "Stopped before it finished.",
+  "plainerr.timeout": "It took too long to answer. Try again in a moment."
 }

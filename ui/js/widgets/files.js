@@ -11,6 +11,7 @@ import { t } from '../i18n.js';
 import { diffView, diffStats } from '../diff.js';
 import { codeHtml } from '../highlight.js';
 import { track, stateBox } from './util.js';
+import { explain } from '../plain-error.js';
 
 const V = window.V;
 const sel = V.reactive({ path: null, mode: 'diff', reveal: 0 });
@@ -164,7 +165,7 @@ register('files', {
           const content = await act.readFile(path);
           holder.innerHTML = codeHtml(content, path);
         } catch (err) {
-          clear(holder).append(h('div', { class: 'honest bad' }, icon('x'), h('div', { text: t('files.readError', { error: err.message }) })));
+          clear(holder).append(h('div', { class: 'honest bad' }, icon('x'), h('div', { text: t('files.readError', { error: explain(err, t).text }) })));
         }
       }
     }
@@ -212,7 +213,7 @@ register('code', {
         clear(pane).append(h('div', { class: 'code', html: codeHtml(content, path) }));
         pane.scrollTop = top;
       } catch (err) {
-        clear(pane).append(h('div', { class: 'honest bad' }, icon('x'), h('div', { text: t('files.readError', { error: err.message }) })));
+        clear(pane).append(h('div', { class: 'honest bad' }, icon('x'), h('div', { text: t('files.readError', { error: explain(err, t).text }) })));
       }
     });
   },

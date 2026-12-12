@@ -755,3 +755,10 @@ dialog.dlg::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
 :root[data-motion=reduce] *, :root[data-motion=reduce] *::before, :root[data-motion=reduce] *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+
+/* The technical text behind a plain error message (ui/js/plain-error.js), folded under "Details". */
+.ntoast-d { margin-top: 4px; }
+.ntoast-d > summary { cursor: pointer; list-style: none; width: max-content; max-width: 100%; }
+.ntoast-d > summary::-webkit-details-marker { display: none; }
+.ntoast-d > summary:hover { color: var(--text-2); }
+.ntoast-d > code { display: block; margin-top: 3px; max-height: 6.5em; overflow: auto; padding: 4px 6px; border-radius: var(--r-sm, 4px); background: var(--panel-3); color: var(--text-2); font-family: var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }

@@ -21,5 +21,19 @@
   "look.useDesc": "Legt den Startbildschirm fest und in welchem Modus hivedesk öffnet.",
   "pal.group.mode": "Modus",
   "pal.toChat": "Zum Chat-Modus wechseln",
-  "pal.toDev": "Zum Dev-Modus wechseln"
+  "pal.toDev": "Zum Dev-Modus wechseln",
+  "plainerr.badData": "Die Antwort kam in einem kaputten Format. Versuche es erneut.",
+  "plainerr.busy": "Ein anderes Programm verwendet das gerade. Warte kurz oder schließe das andere Programm und versuche es erneut.",
+  "plainerr.checksum": "Der Download kam beschädigt an und wurde nicht verwendet. Versuche es erneut, um ihn neu zu laden.",
+  "plainerr.denied": "Der Dienst hat die Anmeldung nicht akzeptiert. Prüfe Konto oder Schlüssel in den Einstellungen.",
+  "plainerr.details": "Details",
+  "plainerr.disk": "Die Festplatte ist voll. Gib Speicherplatz frei und versuche es erneut.",
+  "plainerr.internal": "In hivedesk ist etwas schiefgelaufen. Versuche es erneut; wenn es wieder passiert, starte die App neu.",
+  "plainerr.memory": "Dem Computer ist der Arbeitsspeicher ausgegangen. Schließe andere Programme oder wähle ein kleineres Modell und versuche es erneut.",
+  "plainerr.network": "Internet oder Dienst nicht erreichbar. Prüfe die Verbindung und versuche es erneut.",
+  "plainerr.notFound": "Die Datei oder der Ordner wurde nicht gefunden. Vielleicht wurde sie verschoben, umbenannt oder gelöscht.",
+  "plainerr.permission": "hivedesk darf das nicht öffnen. Prüfe die Berechtigungen der Datei oder des Ordners.",
+  "plainerr.server": "Der Dienst hatte auf seiner Seite ein Problem. Versuche es in ein paar Minuten erneut.",
+  "plainerr.stopped": "Vor dem Ende gestoppt.",
+  "plainerr.timeout": "Die Antwort hat zu lange gedauert. Versuche es gleich noch einmal."
 }

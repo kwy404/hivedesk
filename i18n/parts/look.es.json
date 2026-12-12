@@ -21,5 +21,19 @@
   "look.useDesc": "Define la pantalla de inicio y el modo en que se abre hivedesk.",
   "pal.group.mode": "Modo",
   "pal.toChat": "Cambiar al modo Chat",
-  "pal.toDev": "Cambiar al modo Dev"
+  "pal.toDev": "Cambiar al modo Dev",
+  "plainerr.badData": "La respuesta llegó en un formato roto. Inténtalo de nuevo.",
+  "plainerr.busy": "Otro programa lo está usando ahora. Espera un momento o cierra el otro programa e inténtalo de nuevo.",
+  "plainerr.checksum": "La descarga llegó dañada y no se usó. Inténtalo de nuevo para descargarla otra vez.",
+  "plainerr.denied": "El servicio no aceptó el inicio de sesión. Revisa la cuenta o la clave en Ajustes.",
+  "plainerr.details": "Detalles",
+  "plainerr.disk": "El disco está lleno. Libera espacio e inténtalo de nuevo.",
+  "plainerr.internal": "Algo salió mal dentro de hivedesk. Inténtalo de nuevo; si sigue pasando, reinicia la app.",
+  "plainerr.memory": "El equipo se quedó sin memoria. Cierra otros programas o elige un modelo más pequeño e inténtalo de nuevo.",
+  "plainerr.network": "No se pudo conectar con internet o con el servicio. Revisa la conexión e inténtalo de nuevo.",
+  "plainerr.notFound": "No se encontró el archivo o la carpeta. Puede que se haya movido, renombrado o borrado.",
+  "plainerr.permission": "hivedesk no tiene permiso para abrir esto. Revisa los permisos del archivo o la carpeta.",
+  "plainerr.server": "El servicio tuvo un problema por su parte. Inténtalo de nuevo en unos minutos.",
+  "plainerr.stopped": "Se detuvo antes de terminar.",
+  "plainerr.timeout": "Tardó demasiado en responder. Inténtalo de nuevo en un momento."
 }

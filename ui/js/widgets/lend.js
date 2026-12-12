@@ -7,6 +7,7 @@ import { h, icon } from '../dom.js';
 import { register } from '../wm.js';
 import { t } from '../i18n.js';
 import { stateBox } from './util.js';
+import { explain } from '../plain-error.js';
 
 let cssLinked = false;
 let lendMod = null;
@@ -41,7 +42,7 @@ function host(ctx, run, fallbackKey) {
   }).catch((err) => {
     if (closed) return;
     console.warn('[hivedesk] lend panel unavailable:', err.message);
-    el.replaceChildren(stateBox({ icon: 'lend', title: t(fallbackKey), text: t('lendwin.failText', { error: err.message }) }));
+    el.replaceChildren(stateBox({ icon: 'lend', title: t(fallbackKey), text: t('lendwin.failText', { error: explain(err, t).text }) }));
   });
 }
 

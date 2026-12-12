@@ -21,5 +21,19 @@
   "look.useDesc": "决定主屏幕以及 hivedesk 打开时的模式。",
   "pal.group.mode": "模式",
   "pal.toChat": "切换到 Chat 模式",
-  "pal.toDev": "切换到 Dev 模式"
+  "pal.toDev": "切换到 Dev 模式",
+  "plainerr.badData": "返回的内容格式已损坏。请重试。",
+  "plainerr.busy": "另一个程序正在使用它。请稍等，或关闭那个程序后重试。",
+  "plainerr.checksum": "下载的文件已损坏，未被使用。请重试以重新下载。",
+  "plainerr.denied": "该服务没有接受登录。请在设置中检查账户或密钥。",
+  "plainerr.details": "详细信息",
+  "plainerr.disk": "磁盘已满。请释放一些空间后重试。",
+  "plainerr.internal": "hivedesk 内部出了问题。请重试；如果仍然发生，请重启应用。",
+  "plainerr.memory": "这台电脑的内存不足。请关闭其他程序或选择更小的模型，然后重试。",
+  "plainerr.network": "无法连接到互联网或该服务。请检查网络连接后重试。",
+  "plainerr.notFound": "找不到该文件或文件夹。它可能已被移动、重命名或删除。",
+  "plainerr.permission": "hivedesk 没有权限打开它。请检查文件或文件夹的权限。",
+  "plainerr.server": "该服务端出现了问题。请几分钟后重试。",
+  "plainerr.stopped": "在完成前已停止。",
+  "plainerr.timeout": "响应时间太长。请稍后重试。"
 }

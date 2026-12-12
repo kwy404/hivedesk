@@ -21,5 +21,19 @@
   "look.useDesc": "홈 화면과 hivedesk가 열리는 모드를 정합니다.",
   "pal.group.mode": "모드",
   "pal.toChat": "Chat 모드로 전환",
-  "pal.toDev": "Dev 모드로 전환"
+  "pal.toDev": "Dev 모드로 전환",
+  "plainerr.badData": "응답이 깨진 형식으로 왔습니다. 다시 시도하세요.",
+  "plainerr.busy": "다른 프로그램이 지금 사용 중입니다. 잠시 기다리거나 그 프로그램을 닫은 뒤 다시 시도하세요.",
+  "plainerr.checksum": "다운로드한 파일이 손상되어 사용하지 않았습니다. 다시 시도하면 새로 다운로드합니다.",
+  "plainerr.denied": "서비스가 로그인을 받아들이지 않았습니다. 설정에서 계정이나 키를 확인하세요.",
+  "plainerr.details": "자세히",
+  "plainerr.disk": "디스크가 가득 찼습니다. 공간을 확보한 뒤 다시 시도하세요.",
+  "plainerr.internal": "hivedesk 내부에서 문제가 생겼습니다. 다시 시도하고, 계속되면 앱을 다시 시작하세요.",
+  "plainerr.memory": "컴퓨터의 메모리가 부족합니다. 다른 프로그램을 닫거나 더 작은 모델을 고른 뒤 다시 시도하세요.",
+  "plainerr.network": "인터넷이나 서비스에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+  "plainerr.notFound": "파일이나 폴더를 찾을 수 없습니다. 이동되었거나 이름이 바뀌었거나 삭제되었을 수 있습니다.",
+  "plainerr.permission": "hivedesk에 이것을 열 권한이 없습니다. 파일이나 폴더의 권한을 확인하세요.",
+  "plainerr.server": "서비스 쪽에 문제가 생겼습니다. 몇 분 뒤 다시 시도하세요.",
+  "plainerr.stopped": "끝나기 전에 멈췄습니다.",
+  "plainerr.timeout": "응답 시간이 너무 오래 걸렸습니다. 잠시 후 다시 시도하세요."
 }

@@ -21,5 +21,19 @@
   "look.useDesc": "Définit l'écran d'accueil et le mode d'ouverture de hivedesk.",
   "pal.group.mode": "Mode",
   "pal.toChat": "Passer en mode Chat",
-  "pal.toDev": "Passer en mode Dev"
+  "pal.toDev": "Passer en mode Dev",
+  "plainerr.badData": "La réponse est arrivée dans un format abîmé. Réessayez.",
+  "plainerr.busy": "Un autre programme l'utilise en ce moment. Patientez ou fermez l'autre programme, puis réessayez.",
+  "plainerr.checksum": "Le téléchargement est arrivé endommagé et n'a pas été utilisé. Réessayez pour le télécharger à nouveau.",
+  "plainerr.denied": "Le service n'a pas accepté la connexion. Vérifiez le compte ou la clé dans les Réglages.",
+  "plainerr.details": "Détails",
+  "plainerr.disk": "Le disque est plein. Libérez de l'espace et réessayez.",
+  "plainerr.internal": "Un problème est survenu dans hivedesk. Réessayez ; si cela continue, redémarrez l'application.",
+  "plainerr.memory": "L'ordinateur manque de mémoire. Fermez d'autres programmes ou choisissez un modèle plus petit, puis réessayez.",
+  "plainerr.network": "Impossible de joindre internet ou le service. Vérifiez la connexion et réessayez.",
+  "plainerr.notFound": "Le fichier ou le dossier est introuvable. Il a peut-être été déplacé, renommé ou supprimé.",
+  "plainerr.permission": "hivedesk n'a pas le droit d'ouvrir ceci. Vérifiez les autorisations du fichier ou du dossier.",
+  "plainerr.server": "Le service a eu un problème de son côté. Réessayez dans quelques minutes.",
+  "plainerr.stopped": "Arrêté avant la fin.",
+  "plainerr.timeout": "La réponse a pris trop de temps. Réessayez dans un instant."
 }

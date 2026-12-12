@@ -21,5 +21,19 @@
   "look.useDesc": "Define a tela inicial e o modo em que o hivedesk abre.",
   "pal.group.mode": "Modo",
   "pal.toChat": "Mudar para o modo Chat",
-  "pal.toDev": "Mudar para o modo Dev"
+  "pal.toDev": "Mudar para o modo Dev",
+  "plainerr.badData": "A resposta veio num formato quebrado. Tente de novo.",
+  "plainerr.busy": "Outro programa está usando isto agora. Espere um pouco ou feche o outro programa e tente de novo.",
+  "plainerr.checksum": "O download chegou corrompido e não foi usado. Tente de novo para baixar outra vez.",
+  "plainerr.denied": "O serviço não aceitou o login. Verifique a conta ou a chave nas Configurações.",
+  "plainerr.details": "Detalhes",
+  "plainerr.disk": "O disco está cheio. Libere espaço e tente de novo.",
+  "plainerr.internal": "Algo deu errado dentro do hivedesk. Tente de novo; se continuar, reinicie o app.",
+  "plainerr.memory": "O computador ficou sem memória. Feche outros programas ou escolha um modelo menor e tente de novo.",
+  "plainerr.network": "Não foi possível acessar a internet ou o serviço. Verifique a conexão e tente de novo.",
+  "plainerr.notFound": "O arquivo ou a pasta não foi encontrado. Pode ter sido movido, renomeado ou apagado.",
+  "plainerr.permission": "O hivedesk não tem permissão para abrir isto. Verifique as permissões do arquivo ou da pasta.",
+  "plainerr.server": "O serviço teve um problema do lado dele. Tente de novo em alguns minutos.",
+  "plainerr.stopped": "Parou antes de terminar.",
+  "plainerr.timeout": "Demorou demais para responder. Tente de novo daqui a pouco."
 }

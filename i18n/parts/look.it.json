@@ -21,5 +21,19 @@
   "look.useDesc": "Imposta la schermata iniziale e la modalità in cui si apre hivedesk.",
   "pal.group.mode": "Modalità",
   "pal.toChat": "Passa alla modalità Chat",
-  "pal.toDev": "Passa alla modalità Dev"
+  "pal.toDev": "Passa alla modalità Dev",
+  "plainerr.badData": "La risposta è arrivata in un formato non valido. Riprova.",
+  "plainerr.busy": "Un altro programma lo sta usando ora. Aspetta un momento o chiudi l'altro programma, poi riprova.",
+  "plainerr.checksum": "Il download è arrivato danneggiato e non è stato usato. Riprova per scaricarlo di nuovo.",
+  "plainerr.denied": "Il servizio non ha accettato l'accesso. Controlla l'account o la chiave nelle Impostazioni.",
+  "plainerr.details": "Dettagli",
+  "plainerr.disk": "Il disco è pieno. Libera spazio e riprova.",
+  "plainerr.internal": "Qualcosa è andato storto in hivedesk. Riprova; se continua, riavvia l'app.",
+  "plainerr.memory": "Il computer ha esaurito la memoria. Chiudi altri programmi o scegli un modello più piccolo, poi riprova.",
+  "plainerr.network": "Impossibile raggiungere internet o il servizio. Controlla la connessione e riprova.",
+  "plainerr.notFound": "Il file o la cartella non è stato trovato. Forse è stato spostato, rinominato o eliminato.",
+  "plainerr.permission": "hivedesk non ha il permesso di aprire questo. Controlla i permessi del file o della cartella.",
+  "plainerr.server": "Il servizio ha avuto un problema dalla sua parte. Riprova tra qualche minuto.",
+  "plainerr.stopped": "Interrotto prima della fine.",
+  "plainerr.timeout": "La risposta ha richiesto troppo tempo. Riprova tra poco."
 }

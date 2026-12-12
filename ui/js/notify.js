@@ -6,6 +6,7 @@ import { beeAvatar } from './bees.js';
 import { ui } from './store.js';
 import { play } from './sound.js';
 import { t } from './i18n.js';
+import { plainError } from './plain-error.js';
 
 const history = [];
 let host;
@@ -36,9 +37,14 @@ const TONE_ICON = { ok: 'check', bad: 'x', warn: 'approval', info: 'hive' };
 /**
  * @param {{ title: string, body?: string, tone?: 'ok'|'bad'|'warn'|'info', icon?: string,
  *   worker?: object, actions?: Array<{label: string, primary?: boolean, danger?: boolean, run: ()=>void}>,
- *   sound?: string, sticky?: boolean, timeout?: number, key?: string, quiet?: boolean }} n
+ *   sound?: string, sticky?: boolean, timeout?: number, key?: string, quiet?: boolean, detail?: string }} n
  */
 export function notify(n) {
+  // technical error text (ENOSPC, fetch failed, a TypeError) becomes a plain sentence; the original stays as a detail
+  if (n.body && (n.tone === 'bad' || n.tone === 'warn') && !n.detail) {
+    const p = plainError(n.body);
+    if (p) n = { ...n, body: t(p.key), detail: p.detail };
+  }
   const entry = { ...n, ts: Date.now(), read: false };
   if (n.key) {
     const i = history.findIndex((x) => x.key === n.key);
@@ -60,7 +66,7 @@ export function notify(n) {
     on: { click: () => { dismiss(); a.run(); } },
   }))) : null;
   const el = h('div', { class: 'ntoast', role: n.tone === 'bad' || n.tone === 'warn' ? 'alert' : 'status', dataset: n.key ? { key: n.key } : undefined },
-    lead, h('div', { class: 'grow' }, h('div', { class: 'ntoast-t', text: n.title }), n.body ? h('div', { class: 'ntoast-b', text: n.body }) : null, actions), closeBtn);
+    lead, h('div', { class: 'grow' }, h('div', { class: 'ntoast-t', text: n.title }), n.body ? h('div', { class: 'ntoast-b', text: n.body }) : null, detailEl(n.detail), actions), closeBtn);
   host.append(el);
   while (host.children.length > MAX_VISIBLE) host.firstElementChild.remove();
   let timer = null;
@@ -79,6 +85,12 @@ export function notify(n) {
   return entry;
 }
 
+/** The original technical text, folded, for whoever wants to report it. */
+function detailEl(detail) {
+  if (!detail) return null;
+  return h('details', { class: 'ntoast-d' }, h('summary', { class: 'tiny faint', text: t('plainerr.details') }), h('code', { class: 'tiny', text: detail }));
+}
+
 export function dismissKey(key) {
   host.querySelector(`[data-key="${CSS.escape(key)}"]`)?.remove();
 }
@@ -90,7 +102,7 @@ export function historyView(onAfter) {
     listEl.append(h('div', { class: 'noti' },
       h('div', { class: `ntoast-i ${n.tone || ''}` }, icon(n.icon || TONE_ICON[n.tone] || 'hive')),
       h('div', { class: 'grow' }, h('div', { class: 'row' }, h('b', { class: 'grow ellipsis', style: 'font-weight:600', text: n.title }), h('span', { class: 'tiny faint', text: fmtTime(n.ts) })),
-        n.body ? h('div', { class: 'small muted', text: n.body }) : null)));
+        n.body ? h('div', { class: 'small muted', text: n.body }) : null, detailEl(n.detail))));
   }
   markRead();
   onAfter?.();
