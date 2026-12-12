@@ -272,7 +272,9 @@ export function autoMask(img, region) {
       return Math.abs(r - ref[0]) + Math.abs(g - ref[1]) + Math.abs(b - ref[2]) < 90;
     }, seeds);
     const s = share();
-    if (s < 0.15 || s > 0.9) {
+    // a flood that reaches the middle of the frame found no clear subject (a busy or striped photo): use the oval
+    const mid = m[Math.round(h * 0.6) * w + Math.round(w / 2)];
+    if (s < 0.15 || s > 0.9 || mid) {
       m.fill(0);
       ellipse(w / 2, h * 0.62, w * 0.3, h * 0.5);
       for (let i = 0; i < m.length; i++) m[i] = m[i] ? 0 : 1;
