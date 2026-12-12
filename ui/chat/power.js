@@ -119,7 +119,8 @@ export function mountPower(X) {
   const onKey = (e) => { if (isQuickKey(e)) { e.preventDefault(); quick.isOpen ? quick.close() : quick.open(); } };
   document.addEventListener('keydown', onKey);
   const offLive = engine && X.backend.on ? X.backend.on('live', (f) => {
-    if (f?.type === 'live.hotkey' && f.data?.id === 'ask') quick.open();
+    // the global hotkey: the text selected in the other app comes along (src/live/selection.js)
+    if (f?.type === 'live.hotkey' && f.data?.id === 'ask') quick.open(typeof f.data.selection === 'string' ? f.data.selection : '');
     else if (f?.type === 'reminder.fired') reminderFired(f.data || {});
   }) : null;
 

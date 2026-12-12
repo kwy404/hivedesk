@@ -53,6 +53,12 @@ export const NATIVE_HELPERS = Object.freeze([
     id: 'linux-overlay', platform: 'linux-gtk', file: 'helpers/linux-overlay.py', runner: 'python3',
     sha256: 'bf58a15daf619afde0e8fec73620c989bcc744248d4b390021051266ba260a58',
     does: ['overlay'], license: 'MIT (ours)'
+  }),
+  // Global hotkeys on Linux X11 (src/live/hotkeys.js): quick ask, talk, stop and the widget. python3 + Xlib.
+  Object.freeze({
+    id: 'linux-hotkeys', platform: 'linux-x11', file: 'helpers/linux-hotkeys.py', runner: 'python3',
+    sha256: 'cb7747537c76f3d9bfa60723a080a37e3d4e7195fbd22296cc427057b3b7858a',
+    does: ['hotkey'], license: 'MIT (ours)'
   })
 ]);
 
