@@ -90,7 +90,8 @@ export function createSim(o) {
   }
 
   /* ---------- actions ---------- */
-  async function doPost(c, at) {
+  /** A new post by c; opts.kind ('text', 'image', 'poll', 'thread') skips the roll (the "post now" of the cast). */
+  async function doPost(c, at, opts = {}) {
     const trends = chirp.trends(5);
     const r = rnd();
     const useTrend = trends.length && r < 0.25;
@@ -104,7 +105,8 @@ export function createSim(o) {
     const kindRoll = rnd();
     let kind = 'text';
     let mediaSpec = null;
-    if (c.archetype === 'finance' && kindRoll < 0.35) mediaSpec = { type: 'chart', points: chartData(Math.floor(rnd() * 1e9)), label: pick(['$VINI', 'BTC', 'IBOV', '$HYPE', 'GOLD']) };
+    if (['text', 'image', 'poll', 'thread'].includes(opts.kind)) kind = opts.kind;
+    else if (c.archetype === 'finance' && kindRoll < 0.35) mediaSpec = { type: 'chart', points: chartData(Math.floor(rnd() * 1e9)), label: pick(['$VINI', 'BTC', 'IBOV', '$HYPE', 'GOLD']) };
     else if (kindRoll < 0.12 && ['anime', 'chef', 'custom', 'designer', 'musician', 'gamer', 'conspiracy', 'oldman'].includes(c.archetype)) kind = 'image';
     else if (kindRoll > 0.95) kind = 'poll';
     else if (kindRoll > 0.9 && c.traits.o > 0.6) kind = 'thread';

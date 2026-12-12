@@ -6,6 +6,7 @@
 //   chirp.thread { id }  chirp.post { text, replyTo?, quoteOf?, kind?, poll?, community?, tab?, media? }
 //   chirp.react { id, kind }  chirp.vote { id, option }  chirp.delete { id }  chirp.follow { id, on }
 //   chirp.profile { id }  chirp.characters {}  chirp.character.create { prompt? | preset? }  .update { id, patch }  .remove { id }
+//   chirp.character.post { id, kind? }  (that character posts now: text, image, poll or thread)
 //   chirp.archetypes {}  chirp.me.update { name?, handle?, bio? }  chirp.settings { ...patch }
 //   chirp.notifications {}  chirp.notifications.read {}  chirp.trends {}  chirp.search { q }  chirp.graph {}
 //   chirp.events {}  chirp.event.inject { text }  chirp.event.schedule { kind, at?, inMinutes?, title?, text? }  chirp.event.cancel { id }
@@ -67,10 +68,14 @@ export default async function chirpPlugin(o) {
     return id === 'main' ? path.join(home, 'chirp') : path.join(home, 'chirp', 'branches', id);
   }
 
-  async function openWorld(id = 'main', seed = null) {
+  /** Settings a new branch keeps from the world it comes from (Adult mode stays with its own confirmation). */
+  const carried = (s) => (s ? { running: s.running, speed: s.speed, tone: s.tone, light: s.light, brain: s.brain, lang: s.lang, background: s.background, world: s.world, budget: s.budget, langChosen: s.langChosen } : null);
+
+  async function openWorld(id = 'main', seed = null, settings = null) {
     if (W) { W.sim.close(); for (const m of [W.narrator, W.history]) m?.close?.(); W.chirp.close(); }
     const chirp = createChirp({ dir: worldDir(id), bus, scheduler, turn: o.turn, image: o.image, voice: o.voice, now: o.now });
     if (seed) { chirp.load(seed); chirp.store.set('opened', true); }
+    if (settings) { try { chirp.setSettings(settings); } catch { /* the branch keeps its defaults */ } }
     const media = createMedia({ chirp, image: o.image, now: o.now });
     const sim = createSim({ chirp, media, now: o.now });
     const narrator = createNarrator({ chirp, sim });
@@ -159,6 +164,12 @@ export default async function chirpPlugin(o) {
       sim.later(chirp.clock.now() + 60e3, () => sim.doPost(c, chirp.clock.now()));
       return summary(c);
     });
+    reg('chirp.character.post', async (d) => {
+      const c = chirp.characters.get(d.id);
+      if (!c || c.removed) throw fail('not_found', 'No such character.');
+      const p = await sim.doPost(c, chirp.clock.now(), { kind: ['text', 'image', 'poll', 'thread'].includes(d.kind) ? d.kind : 'text' });
+      return { post: chirp.getPost(p.id), pictures: media.status() };
+    });
     reg('chirp.character.get', (d) => { const c = chirp.characters.get(d.id); if (!c) throw fail('not_found', 'No such character.'); return c; });
     reg('chirp.character.update', (d) => chirp.characters.update(d.id, d.patch || {}));
     reg('chirp.character.remove', (d) => ({ removed: chirp.characters.remove(d.id) }));
@@ -204,8 +215,9 @@ export default async function chirpPlugin(o) {
       const id = `br_${Date.now().toString(36)}`;
       if (home) { fs.mkdirSync(worldDir(id), { recursive: true }); fs.writeFileSync(path.join(worldDir(id), 'branch.json'), JSON.stringify({ from: w.id, day, without: d.without || null, createdAt: Date.now() })); }
       chirp.flush();
-      await openWorld(id, s);
-      return { id, day, world: state() };
+      await openWorld(id, s, carried(chirp.settings));
+      // the state of the branch just opened (not of the world it came from)
+      return { id, day, world: W.handlers.get('chirp.state')({}) };
     });
     reg('chirp.worlds', () => ({ list: worlds() }));
     reg('chirp.world.open', async (d) => {
