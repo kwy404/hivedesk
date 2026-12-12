@@ -3,7 +3,7 @@
 // stop it. Everything goes over the same end to end encrypted session as the rest of the page (agent.* commands,
 // permission phone.agent, also off on the computer until the person turns on "Tasks from the phone" there).
 
-import { h, icon } from './dom.js?v=ead91153ca';
+import { h, icon } from './dom.js?v=c26e65b4a4';
 
 /**
  * @param {{ client: { cmd: (op: string, a?: object) => Promise<any> }, t: (k: string, p?: object) => string, toast: (text: string, tone?: string) => void }} o
