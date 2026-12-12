@@ -29,6 +29,8 @@ export function splitPages(text) {
     last = { page: +m[1], at: re.lastIndex };
   }
   if (last) out.push({ page: last.page, text: s.slice(last.at).trim() });
+  // text taken from a PDF by other tools often marks each new page with a form feed
+  else if (s.includes('\f')) s.split('\f').forEach((t, i) => out.push({ page: i + 1, text: t.trim() }));
   else if (s.trim()) out.push({ page: 1, text: s.trim() });
   return out.filter((p) => p.text);
 }
