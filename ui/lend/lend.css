@@ -47,7 +47,7 @@ body.lend-page {
   gap: 16px;
 }
 .lend-head h1 { margin: 0; font-size: 28px; letter-spacing: -0.01em; }
-.lend-head h2 { margin: 0; font-size: 18px; }
+.lend-head h2 { margin: 0; font-size: var(--fs-20); }
 .lend-head.is-small .lend-lead { font-size: 13px; }
 .lend-mascot { flex: none; }
 .lend-lead { margin: 4px 0 0; color: var(--lend-muted); max-width: 62ch; }
@@ -188,12 +188,12 @@ tr.is-refused .lend-pill, tr.is-failed .lend-pill, tr.is-rejected .lend-pill { c
 
 @media (max-width: 640px) {
   .lend-root { padding: 20px 16px 32px; }
-  .lend-head h1 { font-size: 22px; }
+  .lend-head h1 { font-size: var(--fs-24); }
   .lend-mascot { width: 40px; height: 40px; }
   .lend-share { flex-direction: column-reverse; align-items: stretch; }
   .lend-qr { width: 180px; align-self: center; }
   .lend-words, .lend-boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lend-words.is-big b { font-size: 17px; }
+  .lend-words.is-big b { font-size: var(--fs-16); }
   .lend-btn.is-danger { margin-left: 0; }
   .lend-log-table th:nth-child(3), .lend-log-table td:nth-child(3) { display: none; }
 }

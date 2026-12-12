@@ -1,22 +1,10 @@
 {
   "android/web/app.css": 6,
-  "ui/canvas/canvas.css": 1,
-  "ui/captions/captions.css": 2,
-  "ui/changelog/changelog.css": 3,
   "ui/chat/chat.css": 16,
   "ui/chat/power.css": 14,
   "ui/chat/shell.css": 3,
   "ui/docs/docs.css": 1,
-  "ui/editor/editor.css": 5,
   "ui/gif/gif.css": 2,
-  "ui/github/github.css": 8,
   "ui/js/widgets/player.css": 32,
-  "ui/legal/legal.css": 1,
-  "ui/lend/lend.css": 3,
-  "ui/models/models.css": 6,
-  "ui/remote/remote.css": 4,
-  "ui/themes/themes.css": 2,
-  "ui/video-studio/studio.css": 2,
-  "ui/widget.css": 5,
-  "ui/workbench/workbench.css": 21
+  "ui/video-studio/studio.css": 2
 }

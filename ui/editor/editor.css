@@ -22,7 +22,7 @@
   min-height: 0;
   background: var(--ed-bg);
   color: var(--ed-text);
-  font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: var(--fs-13)/1.4 var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
 }
 /* The editor's own light switch works inside a dark app too, so it carries the light palette of ui/css/tokens.css
    (the text used to be the accent ink, white on white when the app itself was light). */
@@ -55,7 +55,7 @@
 .ed-chev.is-open { transform: rotate(90deg); }
 .ed-folder { width: 14px; height: 11px; border-radius: 2px; background: var(--ed-muted); position: relative; flex: none; }
 .ed-folder::before { content: ""; position: absolute; left: 0; top: -2px; width: 6px; height: 3px; background: var(--ed-muted); border-radius: 1px 1px 0 0; }
-.ed-badge { font: 700 9.5px/1 ui-monospace, Consolas, monospace; min-width: 18px; text-align: center; flex: none; }
+.ed-badge { font: 700 9.5px/1 ui-monospace, Consolas, monospace; /* check-style: ok (text inside a tiny fixed size box or a miniature preview) */ min-width: 18px; text-align: center; flex: none; }
 .ed-mark { width: 6px; height: 6px; border-radius: 50%; background: var(--ed-honey); flex: none; }
 .ed-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--ed-bg); }
 .ed-new { margin: 4px 8px; width: calc(100% - 16px); box-sizing: border-box; background: var(--ed-bg); color: var(--ed-text); border: 1px solid var(--ed-honey); border-radius: 4px; padding: 3px 6px; font: inherit; }
@@ -113,7 +113,7 @@
 .ed-run-ok { color: var(--ed-ok); }
 .ed-run-bad { color: var(--ed-bad); }
 
-.ed-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; height: 24px; background: var(--ed-panel); border-top: 1px solid var(--ed-line); color: var(--ed-muted); font-size: 11.5px; overflow: hidden; }
+.ed-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 8px; height: 24px; background: var(--ed-panel); border-top: 1px solid var(--ed-line); color: var(--ed-muted); font-size: var(--fs-12); overflow: hidden; }
 .ed-status-l, .ed-status-r { display: flex; align-items: center; gap: 12px; min-width: 0; white-space: nowrap; }
 .ed-status-r { gap: 4px; }
 .ed-st { white-space: nowrap; }
@@ -122,8 +122,8 @@
 
 /* Other people's cursors and selections (colors come from a generated style element). */
 .ed-rcaret { position: relative; margin-left: -1px; }
-.ed-rcaret::after { position: absolute; left: -2px; top: -15px; padding: 0 4px; border-radius: 3px 3px 3px 0; font: 600 10px/14px system-ui, sans-serif; color: var(--honey-ink); white-space: nowrap; pointer-events: none; z-index: 3; }
-.ed-crew-tag { font-style: italic; font-size: 11.5px; opacity: .9; }
+.ed-rcaret::after { position: absolute; left: -2px; top: -15px; padding: 0 4px; border-radius: 3px 3px 3px 0; font: 600 10px/14px system-ui, sans-serif; /* check-style: ok (text inside a tiny fixed size box or a miniature preview) */ color: var(--honey-ink); white-space: nowrap; pointer-events: none; z-index: 3; }
+.ed-crew-tag { font-style: italic; font-size: var(--fs-12); opacity: .9; }
 
 /* Avatars: top bar, people lists, status bar. */
 .collab-av { display: inline-grid; place-items: center; border-radius: 50%; color: var(--honey-ink); font-weight: 700; flex: none; box-shadow: 0 0 0 2px var(--bg-2); user-select: none; }

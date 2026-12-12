@@ -4,9 +4,9 @@
   width: min(880px, calc(100vw - 16px)); max-width: calc(100vw - 16px); padding: 10px 10px 10px 6px; border: 1px solid var(--line-3); border-radius: var(--r-win, 10px);
   background: var(--panel); color: var(--text); box-shadow: var(--shadow-pop); }
 .capbar[hidden] { display: none; }
-.capbar-grip { flex: none; width: 28px; min-height: 44px; border: 0; border-radius: var(--r-sm, 4px); background: none; color: var(--muted-t); cursor: grab; font-size: 18px; touch-action: none; }
+.capbar-grip { flex: none; width: 28px; min-height: 44px; border: 0; border-radius: var(--r-sm, 4px); background: none; color: var(--muted-t); cursor: grab; font-size: var(--fs-20); touch-action: none; }
 .capbar-grip:active { cursor: grabbing; }
-.capbar-text { flex: 1; min-width: 0; font: 500 22px/1.35 var(--font-sans); overflow-wrap: anywhere; max-height: 40vh; overflow: auto; }
+.capbar-text { flex: 1; min-width: 0; font: 500 var(--fs-24)/1.35 var(--font-sans); overflow-wrap: anywhere; max-height: 40vh; overflow: auto; }
 .capbar-line { display: flex; flex-direction: column; gap: 2px; padding: 2px 0; }
 .capbar-line + .capbar-line { border-top: 1px solid var(--line-2); margin-top: 4px; padding-top: 6px; }
 .capbar-o { color: var(--text-2); }

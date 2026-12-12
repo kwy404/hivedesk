@@ -50,13 +50,13 @@
 .thp-wbar b { font-weight: var(--fw-semi); color: var(--text); overflow: hidden; text-overflow: ellipsis; }
 .thp-wbar i { font-style: normal; color: var(--muted-t); }
 .thp-glyph { width: 9px; height: 9px; border-radius: 2px; background: var(--honey); flex: none; }
-.thp-wbody { padding: 5px 8px; font-size: 9.5px; line-height: 1.35; display: grid; gap: 2px; }
+.thp-wbody { padding: 5px 8px; font-size: 9.5px; /* check-style: ok (text inside a tiny fixed size box or a miniature preview) */ line-height: 1.35; display: grid; gap: 2px; }
 .thp-wbody p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .thp-t { color: var(--text); }
 .thp-m { color: var(--muted-t); }
 .thp-row { display: flex; gap: 5px; align-items: center; margin-top: 3px; flex-wrap: wrap; }
 .thp-btn { padding: 1px 7px; border-radius: var(--r-ctl); background: var(--honey); color: var(--honey-ink); font-weight: var(--fw-semi); }
-.thp-chip { padding: 0 5px; border-radius: var(--r-sm); font-size: 9px; }
+.thp-chip { padding: 0 5px; border-radius: var(--r-sm); font-size: 9px; /* check-style: ok (text inside a tiny fixed size box or a miniature preview) */ }
 .thp-chip.ok { color: var(--ok); background: var(--ok-a); }
 .thp-chip.bad { color: var(--bad); background: var(--bad-a); }
 .thp-dock { position: relative; display: flex; justify-content: center; align-items: center; gap: 4%; }
