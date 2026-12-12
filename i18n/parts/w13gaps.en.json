@@ -1,0 +1,16 @@
+{
+  "docs.sheet.sort": "Sort",
+  "docs.sheet.sortAsc": "Sort A to Z, smallest first",
+  "docs.sheet.sortDesc": "Sort Z to A, largest first",
+  "docs.sheet.filter": "Filter the rows by this column",
+  "docs.sheet.filterCol": "Show rows where column {col} is",
+  "docs.sheet.filterEmpty": "(empty)",
+  "docs.sheet.filterAll": "Show all",
+  "docs.sheet.filterApply": "Apply",
+  "docs.sheet.filterOn": "{n, plural, one {# row hidden by the filter} other {# rows hidden by the filter}}: show all",
+  "docs.sheet.merge": "Merge or unmerge cells",
+  "docs.sheet.mergeHelp": "Select two or more cells to merge them.",
+  "docs.sheet.mergeKept": "Merged: only the top left value was kept (undo brings the others back).",
+  "docs.sheet.fillHandle": "Drag to fill: continues 1, 2, 3 or repeats the cells",
+  "docs.sheet.hints": "Functions that match"
+}

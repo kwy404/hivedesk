@@ -1,0 +1,16 @@
+{
+  "docs.sheet.sort": "Sortieren",
+  "docs.sheet.sortAsc": "Von A bis Z sortieren, kleinste zuerst",
+  "docs.sheet.sortDesc": "Von Z bis A sortieren, größte zuerst",
+  "docs.sheet.filter": "Zeilen nach dieser Spalte filtern",
+  "docs.sheet.filterCol": "Zeilen zeigen, in denen Spalte {col} gleich ist",
+  "docs.sheet.filterEmpty": "(leer)",
+  "docs.sheet.filterAll": "Alle zeigen",
+  "docs.sheet.filterApply": "Anwenden",
+  "docs.sheet.filterOn": "{n, plural, one {# Zeile durch den Filter ausgeblendet} other {# Zeilen durch den Filter ausgeblendet}}: alle zeigen",
+  "docs.sheet.merge": "Zellen verbinden oder trennen",
+  "docs.sheet.mergeHelp": "Wählen Sie zwei oder mehr Zellen zum Verbinden aus.",
+  "docs.sheet.mergeKept": "Verbunden: nur der Wert oben links bleibt (Rückgängig holt die anderen zurück).",
+  "docs.sheet.fillHandle": "Ziehen zum Ausfüllen: setzt 1, 2, 3 fort oder wiederholt die Zellen",
+  "docs.sheet.hints": "Passende Funktionen"
+}

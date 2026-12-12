@@ -1,0 +1,16 @@
+{
+  "docs.sheet.sort": "排序",
+  "docs.sheet.sortAsc": "升序（A 到 Z，从小到大）",
+  "docs.sheet.sortDesc": "降序（Z 到 A，从大到小）",
+  "docs.sheet.filter": "按此列筛选行",
+  "docs.sheet.filterCol": "显示 {col} 列为以下值的行",
+  "docs.sheet.filterEmpty": "（空）",
+  "docs.sheet.filterAll": "全部显示",
+  "docs.sheet.filterApply": "应用",
+  "docs.sheet.filterOn": "筛选隐藏了 {n} 行：全部显示",
+  "docs.sheet.merge": "合并或拆分单元格",
+  "docs.sheet.mergeHelp": "请选择两个或更多单元格进行合并。",
+  "docs.sheet.mergeKept": "已合并：只保留左上角的值（撤销可恢复其他值）。",
+  "docs.sheet.fillHandle": "拖动填充：延续 1, 2, 3 或重复单元格",
+  "docs.sheet.hints": "匹配的函数"
+}

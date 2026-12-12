@@ -1,0 +1,16 @@
+{
+  "docs.sheet.sort": "정렬",
+  "docs.sheet.sortAsc": "오름차순(A부터 Z, 작은 값부터)",
+  "docs.sheet.sortDesc": "내림차순(Z부터 A, 큰 값부터)",
+  "docs.sheet.filter": "이 열로 행 필터링",
+  "docs.sheet.filterCol": "{col} 열 값이 다음인 행 표시",
+  "docs.sheet.filterEmpty": "(비어 있음)",
+  "docs.sheet.filterAll": "모두 표시",
+  "docs.sheet.filterApply": "적용",
+  "docs.sheet.filterOn": "필터로 {n}개 행 숨김: 모두 표시",
+  "docs.sheet.merge": "셀 병합 또는 해제",
+  "docs.sheet.mergeHelp": "병합하려면 셀을 두 개 이상 선택하세요.",
+  "docs.sheet.mergeKept": "병합됨: 왼쪽 위 값만 남았습니다(실행 취소하면 나머지가 돌아옵니다).",
+  "docs.sheet.fillHandle": "끌어서 채우기: 1, 2, 3을 이어가거나 셀을 반복합니다",
+  "docs.sheet.hints": "일치하는 함수"
+}

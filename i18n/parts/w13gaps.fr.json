@@ -1,0 +1,16 @@
+{
+  "docs.sheet.sort": "Trier",
+  "docs.sheet.sortAsc": "Trier de A à Z, du plus petit au plus grand",
+  "docs.sheet.sortDesc": "Trier de Z à A, du plus grand au plus petit",
+  "docs.sheet.filter": "Filtrer les lignes selon cette colonne",
+  "docs.sheet.filterCol": "Afficher les lignes où la colonne {col} vaut",
+  "docs.sheet.filterEmpty": "(vide)",
+  "docs.sheet.filterAll": "Tout afficher",
+  "docs.sheet.filterApply": "Appliquer",
+  "docs.sheet.filterOn": "{n, plural, one {# ligne masquée par le filtre} other {# lignes masquées par le filtre}} : tout afficher",
+  "docs.sheet.merge": "Fusionner ou séparer les cellules",
+  "docs.sheet.mergeHelp": "Sélectionnez au moins deux cellules pour les fusionner.",
+  "docs.sheet.mergeKept": "Fusionné : seule la valeur en haut à gauche est conservée (annuler rétablit les autres).",
+  "docs.sheet.fillHandle": "Faites glisser pour remplir : continue 1, 2, 3 ou répète les cellules",
+  "docs.sheet.hints": "Fonctions correspondantes"
+}

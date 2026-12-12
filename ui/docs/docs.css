@@ -158,3 +158,22 @@
   .dk-list { width: 92px; }
   .dc-sel { max-width: 110px; }
 }
+
+/* spreadsheet: fill handle, merged cells, filter, function hints */
+.ds-fh { position: absolute; z-index: 4; width: 7px; height: 7px; box-sizing: border-box; background: var(--accent); border: 1px solid var(--panel); cursor: crosshair; touch-action: none; }
+.ds-fh[hidden] { display: none; }
+.ds-table td.fill { box-shadow: inset 0 0 0 1px var(--accent-line), inset 0 0 0 999px var(--accent-soft); }
+.ds-table td[hidden] { display: none; }
+.ds-table td[colspan], .ds-table td[rowspan] { vertical-align: middle; }
+.ds-hints { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.ds-hints:empty { display: none; }
+.ds-hint { font-family: var(--font-mono); font-size: var(--fs-11, 11px); padding: 1px 6px; color: var(--text-2); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: var(--r-sm, 4px); cursor: pointer; }
+.ds-hint:hover, .ds-hint:focus-visible { color: var(--text); border-color: var(--accent-line); outline: none; }
+.ds-filter-note { flex: none; align-self: flex-start; margin: 4px 6px; font: inherit; font-size: var(--fs-11, 11px); padding: 2px 8px; color: var(--accent); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-sm, 4px); cursor: pointer; }
+.ds-filter-note[hidden] { display: none; }
+.ds-filter { position: fixed; display: flex; flex-direction: column; gap: 6px; width: min(260px, 92vw); }
+.ds-filter-head { font-size: var(--fs-12, 12px); font-weight: var(--fw-medium, 500); color: var(--text-2); padding: 2px 4px; }
+.ds-filter-list { display: flex; flex-direction: column; max-height: 40vh; overflow: auto; }
+.ds-filter-row { display: flex; align-items: center; gap: 6px; padding: 3px 4px; font-size: var(--fs-12, 12px); color: var(--text); border-radius: var(--r-sm, 4px); overflow-wrap: anywhere; }
+.ds-filter-row:hover { background: var(--hover); }
+.ds-filter-acts { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }

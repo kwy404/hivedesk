@@ -1,0 +1,16 @@
+{
+  "docs.sheet.sort": "Ordenar",
+  "docs.sheet.sortAsc": "Ordenar de A a Z, menor primeiro",
+  "docs.sheet.sortDesc": "Ordenar de Z a A, maior primeiro",
+  "docs.sheet.filter": "Filtrar as linhas por esta coluna",
+  "docs.sheet.filterCol": "Mostrar linhas em que a coluna {col} é",
+  "docs.sheet.filterEmpty": "(vazio)",
+  "docs.sheet.filterAll": "Mostrar tudo",
+  "docs.sheet.filterApply": "Aplicar",
+  "docs.sheet.filterOn": "{n, plural, one {# linha escondida pelo filtro} other {# linhas escondidas pelo filtro}}: mostrar tudo",
+  "docs.sheet.merge": "Mesclar ou separar células",
+  "docs.sheet.mergeHelp": "Selecione duas ou mais células para mesclar.",
+  "docs.sheet.mergeKept": "Mesclado: só o valor do canto superior esquerdo ficou (desfazer traz os outros de volta).",
+  "docs.sheet.fillHandle": "Arraste para preencher: continua 1, 2, 3 ou repete as células",
+  "docs.sheet.hints": "Funções que combinam"
+}
