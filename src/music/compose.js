@@ -300,13 +300,13 @@ export function instrumentsFor(style) {
   }[style] || { chords: 'piano', melody: 'piano', bass: 'bass' };
 }
 
-function noiseGen(seed) {
+export function noiseGen(seed) {
   const r = rng(seed);
   return () => r() * 2 - 1;
 }
 
 /** Adds one note of an instrument into a mono buffer. */
-function voice(buf, rate, inst, n, noise) {
+export function voice(buf, rate, inst, n, noise) {
   const f = freq(n.midi);
   const start = Math.max(0, Math.floor(n.t * rate));
   const rel = inst === 'pad' || inst === 'strings' || inst === 'subpad' ? 0.6 : inst === 'piano' || inst === 'epiano' || inst === 'bell' ? 0.9 : 0.08;
@@ -370,7 +370,7 @@ function voice(buf, rate, inst, n, noise) {
   }
 }
 
-function drum(buf, rate, hit, noise) {
+export function drum(buf, rate, hit, noise) {
   const start = Math.max(0, Math.floor(hit.t * rate));
   const len = Math.min(buf.length - start, Math.floor({ kick: 0.45, snare: 0.25, hat: 0.06, open: 0.25, crash: 1.4 }[hit.kind] * rate));
   let ph = 0;
@@ -399,7 +399,7 @@ function drum(buf, rate, hit, noise) {
 }
 
 /** A light stereo reverb (Schroeder: four combs and two all passes per side), mixed in at `wet`. */
-function reverb(mono, rate, wet, seconds) {
+export function reverb(mono, rate, wet, seconds) {
   const L = new Float32Array(mono.length);
   const R = new Float32Array(mono.length);
   const k = rate / 44100;
