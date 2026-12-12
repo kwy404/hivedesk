@@ -156,11 +156,28 @@ export function engineClient(baseUrl, token, { log = () => {} } = {}) {
       ws.addEventListener('message', (e) => {
         let f;
         try { f = JSON.parse(typeof e.data === 'string' ? e.data : Buffer.from(e.data).toString('utf8')); } catch { return; }
+        if (f?.kind === 'reply') { const p = replies.get(f.id); if (p) { replies.delete(f.id); clearTimeout(p.timer); if (f.ok) p.resolve(f.result ?? {}); else p.reject(Object.assign(new Error(`${p.type}: ${f.error?.code || 'error'}: ${f.error?.message || ''}`), { code: f.error?.code || 'error' })); } return; }
         if (f?.kind !== 'live' && f?.kind !== 'event') return;
         const type = f.kind === 'live' ? f.type : f.event?.type;
         const data = f.kind === 'live' ? f.data : f.event?.data;
         for (const fn of listeners) { try { fn(type, data || {}, f.kind); } catch { /* a listener must not stop the others */ } }
       });
+    });
+  }
+
+  /**
+   * Runs an engine command over the WebSocket, as a window does: commands that belong to a window (a phone pipe
+   * rides on its socket) need this instead of REST. connect() must have opened the socket.
+   */
+  const replies = new Map();
+  let wsSeq = 0;
+  function wsCommand(type, data = {}, { timeoutMs = 120000 } = {}) {
+    if (!ws || wsState !== 'open') return Promise.reject(Object.assign(new Error(`${type}: the WebSocket is not open (${wsState})`), { code: 'no_socket' }));
+    const id = `s${++wsSeq}`;
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { replies.delete(id); reject(Object.assign(new Error(`${type}: no reply after ${Math.round(timeoutMs / 1000)} s`), { code: 'timeout' })); }, timeoutMs);
+      replies.set(id, { resolve, reject, timer, type });
+      ws.send(JSON.stringify({ kind: 'command', id, type, data }));
     });
   }
 
@@ -188,7 +205,7 @@ export function engineClient(baseUrl, token, { log = () => {} } = {}) {
   }
 
   return {
-    command, getJson, getBytes, request, connect, on, waitFor,
+    command, wsCommand, getJson, getBytes, request, connect, on, waitFor,
     get wsState() { return wsState; },
     close() { try { ws?.close(); } catch { /* closed */ } ws = null; }
   };

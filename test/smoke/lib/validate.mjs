@@ -165,8 +165,11 @@ export function zipEntries(buf) {
   return list;
 }
 
-/** The bytes of one zip entry (stored or deflate), checked against the size in the directory. */
-export function zipRead(buf, entry) {
+/** The bytes of one zip entry (stored or deflate), checked against the size in the directory. The entry is one
+ * from zipEntries or its name. */
+export function zipRead(buf, which) {
+  const entry = typeof which === 'string' ? zipEntries(buf).find((e) => e.name === which) : which;
+  if (!entry) throw new Error(`${which} is not in the zip`);
   const p = entry.offset;
   if (buf.readUInt32LE(p) !== 0x04034b50) throw new Error(`bad local header for ${entry.name}`);
   const start = p + 30 + buf.readUInt16LE(p + 26) + buf.readUInt16LE(p + 28);

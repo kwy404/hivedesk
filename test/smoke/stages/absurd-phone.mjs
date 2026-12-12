@@ -46,11 +46,11 @@ export default async function stage(ctx) {
     const inv = await cmd('phone.invite.create');
     const { secret, pin } = readInviteHash(new URL(inv.url).hash);
     const d = await deriveInvite(secret);
-    const { pipeId } = await cmd('phone.pipe.open');
+    const { pipeId } = await ctx.client.wsCommand('phone.pipe.open');
     let chain = Promise.resolve();
     const link = {
-      send: (text) => { wire.push(String(text)); chain = chain.then(() => cmd('phone.pipe.in', { pipeId, data: text })).catch((err) => log(`pipe in: ${err.message}`)); return true; },
-      close: (reason) => { cmd('phone.pipe.close', { pipeId, reason: String(reason || 'closed') }).catch(() => {}); },
+      send: (text) => { wire.push(String(text)); chain = chain.then(() => ctx.client.wsCommand('phone.pipe.in', { pipeId, data: text })).catch((err) => log(`pipe in: ${err.message}`)); return true; },
+      close: (reason) => { ctx.client.wsCommand('phone.pipe.close', { pipeId, reason: String(reason || 'closed') }).catch(() => {}); },
       onmessage: null,
       onclose: null
     };
