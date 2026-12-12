@@ -86,3 +86,25 @@ describe('where a failing check points', () => {
     expect(await failurePlaces('')).toEqual([]);
   });
 });
+
+describe('MCP tool failures in the error log', () => {
+  it('a protocol error of a server tool is recorded, the answer stays the tool error for the model', async () => {
+    const { createMcpManager } = await import('../../src/mcp/manager.js');
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'hd-err-mcp-'));
+    try {
+      const fake = {
+        on() {}, off() {}, status: () => ({ state: 'ready' }), logs: () => [], close: async () => {},
+        listTools: async () => [{ name: 'lookup', description: 'Looks up a word.', inputSchema: { type: 'object', properties: {} }, annotations: { readOnlyHint: true } }],
+        callTool: async () => ({ content: [{ type: 'text', text: 'server exploded' }], isError: true, rpcError: Object.assign(new Error('server exploded'), { code: -32603 }) })
+      };
+      const m = createMcpManager({ home, platform: 'linux', clientFactory: () => fake });
+      const s = m.add({ name: 'Words', command: 'words-server' });
+      const r = await m.callTool(`${s.id}__lookup`);
+      expect(r).toMatchObject({ ok: false, isError: true, text: 'server exploded' });
+      expect(r.rpcError).toBeUndefined();
+      const lines = fs.readFileSync(path.join(home, 'logs', 'errors.jsonl'), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+      expect(lines.at(-1)).toMatchObject({ where: 'tool lookup', error: { message: 'server exploded' }, context: { toolId: `${s.id}__lookup` } });
+      await m.close();
+    } finally { fs.rmSync(home, { recursive: true, force: true }); }
+  });
+});

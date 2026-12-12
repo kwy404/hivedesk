@@ -17,6 +17,7 @@ import { errorLog } from '../libs/errors.js';
 export const PERMISSIONS = ['auto', 'ask', 'readonly'];
 const SEP = '__';
 const LIST_TIMEOUT_MS = 90_000;
+const secs = (ms) => (ms < 10_000 ? String(Math.round(ms / 100) / 10) : String(Math.ceil(ms / 1000)));
 /** Default time limits of one tool call: the built in tools are local and quick, servers get longer. */
 export const TOOL_TIMEOUT_MS = { builtin: 60_000, server: 120_000 };
 
@@ -423,13 +424,14 @@ export function createMcpManager(o) {
       }
       let r;
       try {
-        r = await withDeadline(run, ms, { signal: x.signal, what: `tool ${name}`, message: `${name} took longer than ${Math.ceil(ms / 1000)} s` });
+        r = await withDeadline(run, ms, { signal: x.signal, what: `tool ${name}`, message: `${name} took longer than ${secs(ms)} s` });
       } catch (err) {
         // Failures and timeouts go to the engine's error log as structured records (a stop by the person does not).
         if (!x.signal?.aborted) await errorLog({ home: o.home }).record(`tool ${name}`, err, { toolId: id, timeoutMs: ms });
         if (!isTimeout(err)) throw err;
-        return { ok: false, isError: true, timedOut: true, via: err.via || null, text: `The tool ${tool.title || name} took longer than ${Math.ceil(ms / 1000)} seconds, so it was stopped.`, content: [] };
+        return { ok: false, isError: true, timedOut: true, via: err.via || null, text: `The tool ${tool.title || name} took longer than ${secs(ms)} seconds, so it was stopped.`, content: [] };
       }
+      if (r?.rpcError) await errorLog({ home: o.home }).record(`tool ${name}`, r.rpcError, { toolId: id });
       return { ok: !r.isError, isError: !!r.isError, text: textOf(r.content).slice(0, 100_000), content: r.content || [], ...(r.structuredContent !== undefined ? { structuredContent: r.structuredContent } : {}) };
     },
 

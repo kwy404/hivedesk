@@ -204,7 +204,8 @@ export class McpClient extends EventEmitter {
       const r = await this.peer.request('tools/call', { name, arguments: args || {} }, { timeoutMs: timeoutMs ?? this.o.callTimeoutMs ?? 120_000, signal });
       return { content: Array.isArray(r?.content) ? r.content : [], isError: r?.isError === true, ...(r?.structuredContent !== undefined ? { structuredContent: r.structuredContent } : {}) };
     } catch (err) {
-      if (err instanceof RpcError) return { content: [{ type: 'text', text: err.message }], isError: true };
+      // A protocol error is the tool's answer for the model; the error itself goes along for the error log.
+      if (err instanceof RpcError) return { content: [{ type: 'text', text: err.message }], isError: true, rpcError: err };
       throw err;
     }
   }
