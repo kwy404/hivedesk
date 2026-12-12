@@ -64,6 +64,7 @@
 .chp-navb:hover { background: var(--chp-hover); }
 .chp-navb.on { font-weight: var(--fw-semi); background: var(--chp-hover); }
 .chp-navb.on .ico { color: var(--chp-amber); }
+.chp-navb.on::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 2px; border-radius: 2px; background: var(--chp-amber); }
 .chp-navb:focus-visible, .chp-btn:focus-visible, .chp-ib:focus-visible, .chp-card:focus-visible, .chp-act:focus-visible, .chp-tab:focus-visible, .chp-mode:focus-visible { outline: 2px solid var(--chp-amber); outline-offset: 1px; }
 .chp-badge-n { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-pill); background: var(--chp-amber); color: var(--chp-amber-ink); font-size: var(--fs-11); font-weight: var(--fw-semi); display: inline-flex; align-items: center; justify-content: center; }
 .chp-post-btn { margin-top: var(--s-3); height: 40px; border: 0; border-radius: var(--r-pill); background: var(--chp-ink); color: var(--chp-bg) !important; font-weight: var(--fw-semi); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -382,6 +383,7 @@
   .chp-nav { grid-row: 2; flex-direction: row; overflow-x: auto; overflow-y: hidden; border-right: 0; border-top: 1px solid var(--chp-line); padding: 4px 6px calc(4px + var(--safe-b, 0px)); gap: 0; scrollbar-width: none; }
   .chp-brand, .chp-post-btn { display: none; }
   .chp-navb { flex: 0 0 auto; width: 52px; height: 44px; }
+  .chp-navb.on::before { top: 0; bottom: auto; left: 14px; right: 14px; width: auto; height: 2px; }
   .chp-head-r { padding: 6px var(--s-2); flex-wrap: wrap; }
   .chp-tab { padding: 0 10px; }
   .chp-card, .chp-compose { padding-left: var(--s-3); padding-right: var(--s-3); }
