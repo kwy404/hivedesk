@@ -1,7 +1,7 @@
 # The offline eval with a real small model on a CPU runner: math, reasoning, Portuguese writing, coding and
 # sloppy prompts scored per effort level (fast is the plain answer, the higher levels add the thinking plan
 # and test-time compute), plus the chat speed with one shared KV slot (before) and a slot per chat (after).
-# The numbers go into the release report. Run by hand, weekly, and when the eval or the chat engine changes.
+# The numbers go into the release report. Run by hand, weekly, and when the eval changes.
 name: Eval
 
 on:
@@ -14,11 +14,11 @@ on:
     - cron: '41 4 * * 0'
   push:
     branches: [main]
-    paths: ['eval/**', 'src/chat/**', '.github/workflows/eval.yml']
+    paths: ['eval/**', '.github/workflows/eval.yml']
 
 concurrency:
   group: eval-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
