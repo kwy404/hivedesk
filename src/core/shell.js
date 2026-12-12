@@ -17,7 +17,8 @@ const SRC = path.resolve(HERE, '..');
 export const PROVIDERS = Object.freeze({
   invite: 'p2p/cli.js',
   join: 'p2p/cli.js',
-  peers: 'p2p/cli.js'
+  peers: 'p2p/cli.js',
+  code: 'code/cli.js'
 });
 
 export const SUMMARIES = Object.freeze({
@@ -27,7 +28,8 @@ export const SUMMARIES = Object.freeze({
   join: 'join a friend\'s City with the six words',
   peers: 'known peers and what each may do here',
   share: 'what this machine shares with peers (off by default)',
-  doctor: 'check Node, GPU, RAM, disk, models, the project log and ports'
+  doctor: 'check Node, GPU, RAM, disk, models, the project log and ports',
+  code: 'the coding agent in the terminal: questions, plans, changes, tests, git and pull requests on this folder'
 });
 
 /** @type {Map<string, any>} subcommands registered in process (tests, plug-ins) */

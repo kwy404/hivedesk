@@ -21,6 +21,7 @@ Commands (no command means start):
   peers                 known peers and what each may do here
   share                 what this machine shares with peers (off by default)
   doctor [--p2p]        check Node, GPU, RAM, disk, models, the project log and ports
+  code ["<request>"]    the coding agent in the terminal (hivedesk code --help)
   help                  this help
 
 Options of start:
