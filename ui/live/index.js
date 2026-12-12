@@ -221,11 +221,11 @@ function settingsBox() {
   const box = h('details', { class: 'lv-settings' }, h('summary', { tx: 'live.ui.settings' }));
   box.addEventListener('toggle', () => {
     if (!box.open) return;
-    clear(box).append(h('summary', { tx: 'live.ui.settings' }),
+    clear(box).append(...[h('summary', { tx: 'live.ui.settings' }),
       row('live.ui.hk.talk', hk('talk')), row('live.ui.hk.stop', hk('stop')), row('live.ui.hk.widget', hk('widget')),
       check('live.ui.handsFree', 'handsFree'), check('live.ui.autostart', 'autostart'),
       support && !support.hotkeys ? h('p', { class: 'lv-muted', tx: 'live.ui.hk.appOnly' }) : null,
-      saved);
+      saved].filter(Boolean));
   });
   return box;
 }

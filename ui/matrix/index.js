@@ -241,7 +241,7 @@ function mountView(host, ctx, opts = {}) {
       h('a', { class: 'btn btn-xs btn-quiet', href: net.withToken(`/api/matrix/file?id=${encodeURIComponent(m.id)}&name=${encodeURIComponent(f.name)}&download=1`), download: f.name, ta: 'matrix.download', title: t('matrix.download') }, icon('download', 'ico-sm')))));
     const viewer = fileView ? h('section', { class: 'mx-out' }, h('h4', { text: fileView.name }),
       fileView.loading ? h('p', { class: 'tiny faint', tx: 'matrix.loading' }) : fileView.tooBig ? h('p', { class: 'tiny faint', tx: 'matrix.tooBig' }) : h('pre', { class: 'mx-pre', text: fileView.text ?? '' })) : null;
-    detail.replaceChildren(
+    detail.replaceChildren(...[
       h('header', { class: 'mx-dh' },
         h('div', { class: 'grow' }, h('h3', { class: 'mx-dt', text: m.title || m.goal }), h('p', { class: 'tiny faint mx-goal-t', text: m.goal })),
         chip(m.state, 'matrix.state')),
@@ -255,7 +255,7 @@ function mountView(host, ctx, opts = {}) {
         h('section', { class: 'mx-col' },
           h('h4', {}, h('span', { tx: stepSel ? 'matrix.logStep' : 'matrix.logAll' })), logBox,
           h('h4', { tx: 'matrix.files' }), (m.files || []).length ? files : h('p', { class: 'tiny faint', tx: 'matrix.noFiles' }), viewer)),
-      m.summary && m.state === 'done' ? h('section', { class: 'mx-out' }, h('h4', { tx: 'matrix.result' }), h('pre', { class: 'mx-pre', text: m.summary })) : null);
+      m.summary && m.state === 'done' ? h('section', { class: 'mx-out' }, h('h4', { tx: 'matrix.result' }), h('pre', { class: 'mx-pre', text: m.summary })) : null].filter(Boolean));
     logBox.scrollTop = logBox.scrollHeight;
   }
 
