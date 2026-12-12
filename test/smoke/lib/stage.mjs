@@ -25,10 +25,24 @@ export function tools(ctx) {
 export async function openPage(ctx) {
   try {
     const p = typeof ctx.page === 'function' ? await ctx.page() : ctx.page;
+    if (p) await closeSheets(p);
     return p ? { page: p, why: null } : { page: null, why: 'the driver started no browser' };
   } catch (err) {
     return { page: null, why: `the browser page did not open: ${String(err?.message || err).split('\n')[0]}` };
   }
+}
+
+/**
+ * Closes the large panels (mission control, the game player, the MCP store) an earlier stage left open on the
+ * shared page: they sit over the chat box and took every click on it. Escape does not reach the page while the
+ * game's sandboxed frame has the focus, so the stage presses each panel's close button, as a person does.
+ */
+export async function closeSheets(page) {
+  return page.evaluate(() => {
+    const open = [...document.querySelectorAll('section.mxs')];
+    for (const el of open) el.querySelector('.mxs-h button.ibtn')?.click();
+    return open.length;
+  }).catch(() => 0);
 }
 
 export const appFile = (ctx, rel) => pathToFileURL(path.join(ctx.app, ...rel.split('/'))).href;
@@ -105,6 +119,7 @@ export async function state(ctx) { return ctx.client.getJson('/api/state'); }
  */
 export async function ensureChat(page) {
   const visible = () => page.locator('textarea.cx-input').first().isVisible().catch(() => false);
+  await closeSheets(page);
   if (await visible()) { await closeVoicePanel(page); return true; }
   await page.evaluate(() => { try { window.hivedeskChat?.setMode?.('chat'); } catch { /* older shell */ } }).catch(() => {});
   for (let i = 0; i < 3 && !(await visible()); i++) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(300); }

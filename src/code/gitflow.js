@@ -4,6 +4,7 @@
 // allowed for this project), pull requests through the gh CLI or the GitHub or GitLab API with the
 // login the person already has, watching CI on the pull request, and its review comments.
 import { spawn } from 'node:child_process';
+import os from 'node:os';
 import { createGit, validBranch, GitError } from '../github/git.js';
 import { createApi } from '../github/api.js';
 import { runProgram } from './repo.js';
@@ -120,9 +121,23 @@ export function createGitFlow(o) {
     } catch { return fallbackMessage(files, task); }
   }
 
+  /**
+   * When git has no user.name or user.email (a computer where git was never set up), commit automatico would
+   * fail on every step. Then the commit is signed as the computer's user, the way git itself does when it can
+   * guess, and only for that commit (the person's git config is not changed).
+   */
+  async function fallbackIdentity() {
+    const id = await git.identity().catch(() => ({ name: '', email: '' }));
+    if (id.name && id.email) return null;
+    let user = '';
+    try { user = os.userInfo().username; } catch { /* no user record */ }
+    user = String(user || env.USER || env.USERNAME || 'hivedesk').replace(/[^\w.-]/g, '') || 'hivedesk';
+    return { name: id.name || user, email: id.email || `${user.toLowerCase()}@localhost` };
+  }
+
   async function commit({ message: msg, task } = {}) {
     const text = msg || await message({ task });
-    const r = await git.commitAll(text);
+    const r = await git.commitAll(text, await fallbackIdentity());
     return { sha: r.sha, files: r.files, message: text, branch: await git.branch() };
   }
 
