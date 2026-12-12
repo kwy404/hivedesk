@@ -29,6 +29,10 @@ const DATA = {
   'study.cite.styles': { picks: [{ id: 'associacao-brasileira-de-normas-tecnicas', label: 'ABNT', short: 'abnt' }, { id: 'apa', label: 'APA 7', short: 'apa' }], cached: [], attribution: { text: 'CSL' } },
   'captions.status': { stt: { ready: true, model: 'base' }, translate: true, languages: ['en', 'pt-BR'] },
   'captions.list': { sessions: [{ id: 'cap_abc123', title: 'Aula de biologia', started: 1, lines: 12, lang: 'pt-BR', to: 'en', preview: 'Bom dia' }] },
+  'notes.get': { note: { id: 'nt_abc123', title: 'Aula de biologia', kind: 'class', created: 1, state: 'done', duration: 600, source: { kind: 'record' },
+    notes: { summary: 'A aula explicou a fotossintese.', decisions: ['Prova na sexta'], tasks: [{ task: 'Ler o capitulo 3', when: 'segunda' }], terms: [{ term: 'Cloroplasto', meaning: 'Organela' }], flashcards: [{ front: 'Onde?', back: 'Nos cloroplastos' }], by: 'model' },
+    transcript: [{ t0: 0, t1: 3, text: 'Bom dia', spk: 1, speaker: 'Pessoa 1' }, { t0: 4, t1: 6, text: 'Professora?', spk: 2, speaker: 'Pessoa 2' }] } },
+  'notes.list': { notes: [{ id: 'nt_abc123', title: 'Aula de biologia', kind: 'class', created: 1, state: 'done', duration: 600, lines: 40, by: 'model', cards: 6 }] },
 };
 const calls = [];
 
@@ -89,6 +93,16 @@ const PANELS = [
   ['model search', '../../ui/models/hf.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['areas of study', '../../ui/kits/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['live captions', '../../ui/captions/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
+  ['classes and meetings', '../../ui/notes/index.js', async (m) => {
+    m.open();
+    await tick(); await tick();
+    // a finished note: summary, decisions, tasks, terms, flashcards and the transcript with who spoke
+    document.querySelector('.nt-open').click();
+    await tick(); await tick();
+    expect(document.querySelectorAll('.nt-sec').length).toBe(6);
+    expect(shown()).toContain('Pessoa 2');
+    return 0;
+  }],
 ];
 
 describe('panels opened in Chat mode with a stub engine', () => {

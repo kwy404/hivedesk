@@ -34,6 +34,7 @@ const TOOLS = [
     { id: 'references', icon: 'book', task: 'references' },
     { id: 'areas', icon: 'book', action: 'areas' },
     { id: 'review', icon: 'check', action: 'studyReview' },
+    { id: 'notes', icon: 'mic', action: 'notes' },
   ] },
   { group: 'write', items: [
     { id: 'formal', icon: 'pen', task: 'formal' },
@@ -55,6 +56,7 @@ const TOOLS = [
   { group: 'assist', items: [
     { id: 'talk', icon: 'speaker', action: 'talk' },
     { id: 'learned', icon: 'pin', action: 'learned' },
+    { id: 'captions', icon: 'globe', action: 'captions' },
     { id: 'browser', icon: 'globe', action: 'browser', dev: true },
     { id: 'matrix', icon: 'spark', action: 'matrix', dev: true },
     { id: 'mcp', icon: 'tools', action: 'mcp', dev: true },
