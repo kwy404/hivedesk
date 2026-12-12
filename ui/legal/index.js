@@ -12,8 +12,8 @@ const SITE = 'https://kwy404.github.io/hivedesk/';
 const REPO = 'https://github.com/kwy404/hivedesk/blob/main/';
 
 /** The sections of each text, in order (keys legal.t.<id>.h / .p and legal.p.<id>.h / .p). */
-export const TERMS = ['local', 'yours', 'copyright', 'blocks', 'forbidden', 'voice', 'mistakes', 'captcha', 'others', 'warranty', 'changes'];
-export const PRIVACY = ['local', 'downloads', 'updates', 'web', 'location', 'devices', 'addons', 'delete', 'contact'];
+export const TERMS = ['local', 'yours', 'copyright', 'blocks', 'forbidden', 'voice', 'mistakes', 'chirp', 'favo', 'markets', 'routines', 'evolve', 'captcha', 'others', 'warranty', 'changes'];
+export const PRIVACY = ['local', 'downloads', 'updates', 'web', 'markets', 'location', 'routines', 'chirp', 'evolve', 'devices', 'addons', 'delete', 'contact'];
 
 /** The site page of a text in the person's language. */
 export function siteUrl(kind, loc = locale()) {
