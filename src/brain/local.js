@@ -1,8 +1,8 @@
 // Local brain: node-llama-cpp with a GGUF file. Every schema becomes a grammar, so even small models
 // always answer with a valid tool call.
 import fs from 'node:fs';
-import os from 'node:os';
 import { simplifySchema, validate, extractJson } from './schema.js';
+import { availableMemory } from './hardware.js';
 
 /** Size of a GGUF file, adding the other parts of a split model (name-00001-of-00003.gguf). */
 export function fileSize(file) {
@@ -18,9 +18,21 @@ export function fileSize(file) {
   return total;
 }
 
-/** Free RAM needed before a load: little when the weights go to the GPU (memory mapped), the whole file plus room on the CPU. */
-export function ramNeeded(fileBytes, gpu) {
-  return gpu ? 2.5e9 : Math.max(4e9, fileBytes + 1.5e9);
+/**
+ * Available RAM needed before a load. On a discrete GPU the weights go to VRAM, so only the runtime and its
+ * buffers stay in RAM; on the CPU (and on Apple unified memory) the weights, the KV cache of the context and
+ * the runtime. The KV cache grows with the context and roughly with the size of the model (about 64 KB per
+ * token for a 7B model in f16). The old rule asked for 4 GB free even for a 0.4 GB model and 2.5 GB with a
+ * GPU, which most laptops with a browser open (and every Mac, whose os.freemem() is tiny) never had.
+ * @param {number} fileBytes
+ * @param {boolean} gpu
+ * @param {{ ctx?: number, unified?: boolean }} [o]
+ */
+export function ramNeeded(fileBytes, gpu, o = {}) {
+  const ctx = Number(o.ctx) || 4096;
+  const kv = ctx * 65536 * Math.min(1.5, Math.max(0.15, (fileBytes || 0) / 4.5e9));
+  if (gpu && !o.unified) return Math.round(0.6e9);
+  return Math.round((fileBytes || 0) + kv + 0.4e9);
 }
 
 /** The reply limit when the caller gives none: half the context, between 1024 and 8192 tokens. */
@@ -62,41 +74,50 @@ export async function createLocalBrain(opts) {
   const gpuWanted = opts.gpu !== false;
   const ctxSize = opts.contextSize || 4096;
   const fileBytes = fileSize(opts.modelPath);
-  const free = (opts.freeMem || os.freemem)();
-  const need = ramNeeded(fileBytes, gpuWanted);
+  const free = (opts.freeMem || availableMemory)();
+  const need = ramNeeded(fileBytes, gpuWanted, { ctx: ctxSize, unified: !!opts.unified });
   if (free < need) {
     throw new MemoryError(`Not enough free RAM to load the model: ${(free / 1e9).toFixed(1)} GB free, ${(need / 1e9).toFixed(1)} GB needed.`,
       'Close some apps and press Retry, or use a smaller model, or Ollama or LM Studio.');
   }
-  const llama = await getLlama({ gpu: gpuWanted ? 'auto' : false, logLevel: LlamaLogLevel?.error ?? 'error', build: 'never' })
-    .catch(async (err) => {
-      // No prebuilt binary for this GPU: let the runtime pick, which may build or fall back.
-      if (!gpuWanted) throw err;
-      return getLlama({ gpu: 'auto', logLevel: LlamaLogLevel?.error ?? 'error' });
-    });
+  // Prebuilt binaries only (build: 'never'): building llama.cpp from source needs a compiler and CMake that a
+  // normal PC does not have, and it used to run for many minutes before failing while the chat waited.
+  let llama;
+  try {
+    llama = await getLlama({ gpu: gpuWanted ? 'auto' : false, logLevel: LlamaLogLevel?.error ?? 'error', build: 'never' });
+  } catch (err) {
+    throw Object.assign(new Error(`${gpuWanted ? 'the GPU build' : 'the CPU build'} of the local runtime did not start: ${String(err?.message || err).slice(0, 300)}`),
+      { code: gpuWanted ? 'no_gpu' : 'runtime_broken' });
+  }
   if (gpuWanted && !llama.gpu) {
     await llama.dispose?.();
-    throw new Error('no GPU backend (CUDA, Vulkan or Metal) could be loaded');
+    throw Object.assign(new Error('no GPU backend (CUDA, Vulkan or Metal) could be loaded'), { code: 'no_gpu' });
   }
   const nSeq = Math.max(1, Math.min(8, Math.floor(Number(opts.sequences) || 1)));
   const exactLayers = Number.isInteger(opts.gpuLayers) && opts.gpuLayers >= 0 ? opts.gpuLayers : null;
-  const model = await llama.loadModel({
-    modelPath: opts.modelPath,
-    // 'max' puts every layer on the GPU (a small model on a 6 GB card); the default fits them next to the context.
-    // A number is the count the auto-tuner measured as fastest on this machine.
-    gpuLayers: gpuWanted ? (opts.gpuLayers === 'max' ? 'max' : exactLayers ?? { fitContext: { contextSize: ctxSize, ...(nSeq > 1 ? { sequences: nSeq } : {}) } }) : 0,
-    // On the GPU the weights are read once and uploaded, so nothing stays in RAM (measured: 0.45 GB resident
-    // for the 3B, against 2.4 GB with a memory map that keeps the file pages). On the CPU they are memory
-    // mapped, not copied.
-    useMmap: !gpuWanted,
-    onLoadProgress: opts.onLoadProgress
-  });
+  let model;
+  try {
+    model = await llama.loadModel({
+      modelPath: opts.modelPath,
+      // 'max' puts every layer on the GPU (a small model on a 6 GB card); the default fits them next to the context.
+      // A number is the count the auto-tuner measured as fastest on this machine.
+      gpuLayers: gpuWanted ? (opts.gpuLayers === 'max' ? 'max' : exactLayers ?? { fitContext: { contextSize: ctxSize, ...(nSeq > 1 ? { sequences: nSeq } : {}) } }) : 0,
+      // On the GPU the weights are read once and uploaded, so nothing stays in RAM (measured: 0.45 GB resident
+      // for the 3B, against 2.4 GB with a memory map that keeps the file pages). On the CPU they are memory
+      // mapped, not copied. Apple unified memory maps the file too.
+      useMmap: !gpuWanted || !!opts.unified,
+      onLoadProgress: opts.onLoadProgress
+    });
+  } catch (err) {
+    await llama.dispose?.();
+    throw Object.assign(err instanceof Error ? err : new Error(String(err)), { code: loadErrorCode(err, gpuWanted) });
+  }
   const totalLayers = (model.fileInfo?.architectureMetadata?.block_count ?? 0) + 1;
   if (gpuWanted && exactLayers == null && totalLayers > 1 && model.gpuLayers < totalLayers * (opts.minGpuShare ?? 0.5)) {
     const got = model.gpuLayers;
     await model.dispose();
     await llama.dispose?.();
-    throw new Error(`only ${got} of ${totalLayers} layers fit on the GPU`);
+    throw Object.assign(new Error(`only ${got} of ${totalLayers} layers fit on the GPU`), { code: 'vram' });
   }
   const { context, flash, kvCacheType } = await createContextWithFallback(model, { contextSize: ctxSize, sequences: nSeq, flashAttention: opts.flashAttention !== false, kvCacheType: opts.kvCacheType });
   const draft = await loadDraft(llama, opts, { contextSize: ctxSize, sequences: nSeq, gpu: gpuWanted });
@@ -271,6 +292,18 @@ export async function createLocalBrain(opts) {
   };
   brain.backend = backend;
   return brain;
+}
+
+/**
+ * What a failed model load means for the person: the file is damaged (download it again), the memory ran
+ * out (a smaller model), or the GPU refused it (the same model on the CPU).
+ */
+export function loadErrorCode(err, gpu) {
+  const m = String(err?.message || err);
+  if (err?.code === 'no_memory' || /out of memory|failed to allocate|cudaMalloc|ErrorOutOfDeviceMemory|ENOMEM|too large for the available/i.test(m)) return gpu ? 'vram' : 'no_memory';
+  if (/unknown (model )?architecture/i.test(m)) return 'unsupported';
+  if (/magic|invalid (gguf|file)|not a gguf|tensor .* (data|size)|corrupt|unexpected end|truncat|failed to read/i.test(m)) return 'bad_file';
+  return gpu ? 'no_gpu' : 'load_failed';
 }
 
 /**

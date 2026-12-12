@@ -68,6 +68,10 @@ export class BrainManager {
     this.scheduler = opts.scheduler;
     this.home = opts.home;
     this.flags = { ...(opts.flags || {}) };
+    // Smoke hooks (briefs/contracts.md "smoke hooks"): a CI run or a power user points the engine at a model
+    // without the first launch dialog. A flag on the command line wins over the environment.
+    this.smoke = smokeFlags(opts.env || process.env, this.flags);
+    Object.assign(this.flags, this.smoke.flags);
     this.log = opts.log || (() => {});
     this.progress = opts.progress || (() => {});
     this.fetch = opts.fetchImpl || fetch;
@@ -147,6 +151,7 @@ export class BrainManager {
     if (f.brain === 'lmstudio') return this._lmstudio(f.url || LMSTUDIO_URL, f.model, true);
     if (f.brain === 'openai' && (f.url || this.key)) return this._openai();
     if (PROVIDERS[f.brain]) return this._cloud(f.brain, f.model);
+    if (f.modelUrl && (!f.brain || f.brain === 'local') && !f.model && !f.modelId) return this._localFromUrl(f.modelUrl, f.modelSha256);
     if (f.model && (!f.brain || f.brain === 'local')) return this._localFromFlag(f.model);
     if (f.modelId) return this._localAuto(asPick(modelById(f.modelId)) || resolvePick(f.modelId) || undefined);
     // Auto: a running model server first.
@@ -211,6 +216,38 @@ export class BrainManager {
     const runtime = await this._runtime();
     if (!runtime) return;
     await this._load(runtime, p, path.basename(p), this.flags.gpu !== false, null);
+  }
+
+  /**
+   * HIVEDESK_MODEL_URL: a GGUF by URL. A catalog file is downloaded as its pick (pinned SHA-256); any other URL
+   * needs HIVEDESK_MODEL_SHA256, so nothing unverified is ever loaded. The download reports the same events.
+   */
+  async _localFromUrl(url, sha256) {
+    const known = resolvePick(url) || allPicks().find((p) => modelParts(p).some((x) => x.url === url));
+    if (known) { this.cliConsent.add(known.id); return this._localAuto(known); }
+    if (!/^[0-9a-f]{64}$/i.test(String(sha256 || ''))) {
+      this.status('error', { backend: 'local', code: 'no_checksum', detail: `HIVEDESK_MODEL_URL is not a catalog file and HIVEDESK_MODEL_SHA256 is missing: ${url}`, hint: 'Set HIVEDESK_MODEL_SHA256 to the SHA-256 of the file, or use HIVEDESK_MODEL_PATH with a file you have.' });
+      return;
+    }
+    let bytes = 0;
+    try {
+      const head = await this.fetch(url, { method: 'HEAD', redirect: 'follow' });
+      bytes = Number(head.headers?.get?.('content-length')) || 0;
+    } catch { /* the download below names the network error */ }
+    const file = decodeURIComponent(String(url).split(/[?#]/)[0].split('/').pop() || 'model.gguf').replace(/[^\w.-]+/g, '_');
+    const pick = { id: `url:${file}`, name: file.replace(/\.gguf$/i, ''), file, bytes, source: (() => { try { return new URL(url).host; } catch { return 'url'; } })(), files: [{ file, bytes, sha256: String(sha256).toLowerCase(), url }] };
+    if (!bytes) {
+      this.status('error', { backend: 'local', code: 'no_network', detail: `could not read the size of ${url}`, hint: 'Check the URL and the connection, then press Retry.', actions: [{ id: 'retry' }] });
+      return;
+    }
+    this.cliConsent.add(pick.id);
+    const target = path.join(modelsDir(this.home), file);
+    const have = (() => { try { return fs.statSync(target).size === bytes; } catch { return false; } })();
+    const out = have ? target : await this._ensureModel(pick, 'user');
+    if (!out) return;
+    const runtime = await this._runtime();
+    if (!runtime) return;
+    await this._load(runtime, out, pick.name, this.flags.gpu !== false && !!(await this.hw()).gpu, null);
   }
 
   /** The catalog picks already in the cache. */
@@ -284,7 +321,7 @@ export class BrainManager {
     } catch (err) {
       const code = `runtime_${err.code || 'install_failed'}`;
       this.bus.emit('brain.runtime', { state: 'failed', package: RUNTIME_PACKAGE, message: String(err.message), hint: err.hint, code });
-      this.status('error', { backend: 'local', code, detail: String(err.message), hint: err.hint || 'Run hivedesk --doctor, or use --brain ollama or --brain lmstudio.' });
+      this.status('error', { backend: 'local', code, detail: String(err.message), hint: err.hint || 'Run hivedesk --doctor, or use --brain ollama or --brain lmstudio.', actions: [{ id: 'retry' }, { id: 'models' }] });
       return null;
     }
   }
@@ -322,6 +359,9 @@ export class BrainManager {
         fetchImpl: this.fetch,
         freeBytes: freshFree(modelsDir(this.home), this.hardware?.diskFreeBytes),
         signal: this.downloadCtrl.signal,
+        // A dropped or stalled connection resumes by itself three times before the chat shows an error.
+        netRetries: 3,
+        onRetry: (r) => this.bus.live('brain.download.retry', { model: model.name, id: model.id, ...r }),
         onProgress: ({ received, total, bps, part, parts }) => {
           this.bus.live('brain.download.progress', { model: model.name, id: model.id, received, total, bps, ...(parts ? { part, parts } : {}) });
           this.progress(bar(model.name, received, total, bps));
@@ -340,7 +380,7 @@ export class BrainManager {
       }
       const facts = dlFacts(e);
       this.bus.emit('brain.download.failed', { model: model.name, id: model.id, code: e.code, message: e.message, hint: e.hint, ...facts });
-      this.status('error', { backend: 'local', model: model.name, code: e.code, detail: e.message, hint: e.hint, ...facts });
+      this.status('error', { backend: 'local', model: model.name, code: e.code, detail: e.message, hint: e.hint, ...facts, actions: this.fixActions(e.code, model) });
       return null;
     } finally {
       this.downloadCtrl = null;
@@ -349,9 +389,22 @@ export class BrainManager {
 
   async _load(runtime, file, name, gpu, model) {
     this.status('loading', { backend: 'local', model: name, detail: gpu ? 'GPU' : 'CPU' });
+    const known = model ? asPick(model) : resolvePick(String(file).split(/[\\/]/).pop());
     try {
-      this.currentPick = model ? asPick(model) : resolvePick(String(file).split(/[\\/]/).pop());
-      const brain = await this.createLocal({ mod: runtime.mod, modelPath: file, gpu, name, contextSize: this.flags.ctx || contextFor(this.hardware, file, gpu), id: 'local', ...(this.flags.gpuLayers ? { gpuLayers: this.flags.gpuLayers } : {}) });
+      this.currentPick = known;
+      let lastPct = -1;
+      const brain = await this.createLocal({
+        mod: runtime.mod, modelPath: file, gpu, name, contextSize: this.flags.ctx || contextFor(this.hardware, file, gpu), id: 'local',
+        unified: !!(gpu && this.hardware?.gpu?.unified),
+        ...(this.flags.gpuLayers ? { gpuLayers: this.flags.gpuLayers } : {}),
+        // The load of a big model takes a while on a slow disk: the chat shows "carregando o modelo 40%".
+        onLoadProgress: (p) => {
+          const pct = Math.max(0, Math.min(100, Math.round(Number(p) * 100)));
+          if (pct === lastPct) return;
+          lastPct = pct;
+          this.bus.live('brain.load.progress', { model: name, pct });
+        }
+      });
       const info = brain.info?.() || {};
       const onGpu = info.gpu && info.gpu !== 'cpu' && info.gpu !== false;
       const layers = info.totalLayers ? `${info.gpuLayers} of ${info.totalLayers}` : `${info.gpuLayers}`;
@@ -359,16 +412,31 @@ export class BrainManager {
       this.attach(this._rotating(brain, gpu, info.contextSize), { backend: 'local', model: name, detail: onGpu ? `${info.gpu}, ${layers} layers on the GPU` : 'CPU', ctx: info.contextSize, auto: this.router.data.auto });
       return true;
     } catch (err) {
-      if (err.code === 'no_memory' || !gpu) {
-        this.status('error', { backend: 'local', model: name, code: err.code === 'no_memory' ? 'no_memory' : 'load_failed', detail: `could not load the model: ${err.message}`, hint: err.hint || 'Try a smaller model, close other apps to free memory, or use Ollama or LM Studio.' });
+      const code = err.code || (gpu ? 'no_gpu' : 'load_failed');
+      if (code === 'bad_file') {
+        // A damaged or cut file: download it again once (resume is off for it: the file is deleted first).
+        this._dropFile(known);
+        if (known && !this._redownloaded?.has(known.id)) {
+          (this._redownloaded ||= new Set()).add(known.id);
+          this.log(`${name} is damaged (${err.message}); downloading it again`);
+          const again = await this._ensureModel(known, 'user');
+          if (again) return this._load(runtime, again, name, gpu, known);
+          return false;
+        }
+        this.status('error', { backend: 'local', model: name, code: 'bad_file', detail: `the model file is damaged: ${err.message}`, hint: 'Download the model again, or choose another model.', actions: this.fixActions('bad_file', known) });
+        return false;
+      }
+      if (!gpu || code === 'no_memory') {
+        const hint = code === 'no_memory' ? (err.hint || 'Close some apps and press Retry, or choose a smaller model.') : code === 'runtime_broken' ? 'Install the local runtime again, or use Ollama or LM Studio.' : code === 'unsupported' ? 'This model needs a newer runtime: choose another model.' : (err.hint || 'Try a smaller model, close other apps to free memory, or use Ollama or LM Studio.');
+        this.status('error', { backend: 'local', model: name, code, detail: `could not load the model: ${err.message}`, hint, actions: this.fixActions(code, known) });
         return false;
       }
       // The GPU works but the model does not fit in its VRAM: the next smaller model, still on the GPU.
-      const vramFull = /VRAM|layers fit|too large/i.test(String(err.message));
+      const vramFull = code === 'vram' || /VRAM|layers fit|too large/i.test(String(err.message));
       if (vramFull) {
-        const known = model ? asPick(model) : resolvePick(String(file).split(/[\\/]/).pop());
+        // Only one already downloaded: a download nobody chose would stop the chat behind a consent card.
         const smaller = known ? smallerPick(known, (p) => this.isCached(this.home, p)) : null;
-        if (smaller && smaller.bytes >= 1e9) {
+        if (smaller && smaller.bytes >= 1e9 && this.installedPicks().some((x) => x.id === smaller.id)) {
           this.bus.emit('brain.fallback', {
             from: { backend: 'local', model: name, gpu: true },
             to: { backend: 'local', model: smaller.name, gpu: true },
@@ -380,19 +448,82 @@ export class BrainManager {
           return this._load(runtime, f3, smaller.name, true, smaller);
         }
       }
-      // The GPU could not take the model: the 1.5B model on the CPU (small enough for most machines).
-      const small = asPick(modelById('qwen2.5-coder-1.5b'));
-      const same = model && model.id === small.id;
+      // The GPU build did not start or refused the model: the same file on the CPU. It used to switch to another
+      // model (the 1.5B coder) that was not downloaded, so the chat asked for a download nobody chose.
       this.bus.emit('brain.fallback', {
         from: { backend: 'local', model: name, gpu: true },
-        to: { backend: 'local', model: small.name, gpu: false },
+        to: { backend: 'local', model: name, gpu: false },
         reason: `the GPU could not load the model: ${String(err.message).slice(0, 200)}`
       });
-      this.log(`GPU failed (${err.message}); trying ${small.name} on the CPU`);
-      const f2 = same ? file : await this._ensureModel(small, 'fallback');
-      if (!f2) return false;
-      return this._load(runtime, f2, small.name, false, small);
+      this.log(`GPU failed (${err.message}); trying ${name} on the CPU`);
+      return this._load(runtime, file, name, false, model);
     }
+  }
+
+  /** Deletes the files of a pick (a damaged download), so the next download starts clean. */
+  _dropFile(p) {
+    if (!p) return;
+    for (const part of modelParts(p)) {
+      for (const f of [path.join(modelsDir(this.home), part.file), path.join(modelsDir(this.home), part.file + '.part')]) {
+        try { fs.rmSync(f, { force: true }); } catch { /* not there */ }
+      }
+    }
+  }
+
+  /**
+   * The buttons that fix a failure, in the order the chat shows them. Each is { id, model? }:
+   *   retry       start again (after closing apps, or when the network is back)
+   *   redownload  delete the file and download it again
+   *   smaller     the next smaller model of the same family (model: its catalog id)
+   *   cpu         the same model on the CPU (the GPU build failed)
+   *   models      open the model list
+   */
+  fixActions(code, p = this.currentPick) {
+    const out = [];
+    const smaller = p?.family ? smallerPick(p, (x) => this.isCached(this.home, x)) : null;
+    const add = (id, extra) => { if (!out.some((a) => a.id === id)) out.push({ id, ...(extra || {}) }); };
+    // The smaller model with its name and size: the button says what it downloads ("0.9 GB").
+    const small = smaller ? { model: smaller.id, name: smaller.name, bytes: smaller.bytes, installed: !!this.isCached(this.home, smaller) } : null;
+    if (['bad_file', 'checksum'].includes(code)) add('redownload', p ? { model: p.id, name: p.name, bytes: p.bytes } : undefined);
+    if (['no_memory', 'vram', 'no_disk'].includes(code) && small) add('smaller', small);
+    if (['no_gpu', 'vram'].includes(code) && this.flags.gpu !== false) add('cpu');
+    add('retry');
+    if (['load_failed', 'unsupported', 'no_memory', 'runtime_broken'].includes(code) && small) add('smaller', small);
+    add('models');
+    return out;
+  }
+
+  /**
+   * The command models.fix: runs one of the fixActions. { action: 'retry'|'redownload'|'smaller'|'cpu', model? }
+   * @returns {{ ok: boolean, action: string }}
+   */
+  fix(d = {}) {
+    const action = String(d.action || 'retry');
+    const p = d.model ? resolvePick(String(d.model)) : this.currentPick || (this.flags.modelId ? resolvePick(this.flags.modelId) : null);
+    if (action === 'cpu') {
+      this.flags = { ...this.flags, gpu: false };
+    } else if (action === 'redownload') {
+      if (!p) throw Object.assign(new Error('no model to download again'), { code: 'not_found' });
+      this._dropFile(p);
+      this._retriedChecksum = false;
+      this.consent.grant(p, 'card');
+      this.flags = { ...this.flags, brain: 'local', modelId: p.id, model: undefined, noDownload: false };
+    } else if (action === 'smaller') {
+      if (!p) throw Object.assign(new Error('no smaller model'), { code: 'not_found' });
+      // The id given is the smaller model itself (from fixActions); without one, the next size down.
+      const next = d.model ? p : smallerPick(p, (x) => this.isCached(this.home, x));
+      if (!next) throw Object.assign(new Error('no smaller model'), { code: 'not_found' });
+      this.consent.grant(next, 'card');
+      this.consent.select(next.id);
+      this.flags = { ...this.flags, brain: 'local', modelId: next.id, model: undefined, noDownload: false };
+    } else if (action !== 'retry') {
+      throw Object.assign(new Error('unknown action'), { code: 'bad_request' });
+    } else {
+      this._retriedChecksum = false;
+      this._redownloaded = null;
+    }
+    this.start();
+    return { ok: true, action };
   }
 
   /** A cloud provider as the main brain, with the key from the key store (or --key / HIVEDESK_API_KEY). */
@@ -574,7 +705,7 @@ export class BrainManager {
     const started = Date.now();
     try {
       await downloadModel(p, {
-        home: this.home, fetchImpl: this.fetch, signal: ctrl.signal,
+        home: this.home, fetchImpl: this.fetch, signal: ctrl.signal, netRetries: 3,
         onProgress: ({ received, total, bps, part, parts }) => {
           Object.assign(this.installing, { received, total, bps });
           this.bus.live('models.install.progress', { id: p.id, received, total, bps, ...(parts ? { part, parts } : {}) });
@@ -750,6 +881,29 @@ export class BrainManager {
   async close() {
     this.downloadCtrl?.abort();
   }
+}
+
+/**
+ * The smoke hooks read from the environment (never over a flag given on the command line):
+ *   HIVEDESK_MODEL_PATH    a GGUF file to load at once (no download, no dialog)
+ *   HIVEDESK_MODEL_ID      a catalog pick (qwen2.5-0.5b:Q4_K_M) downloaded with its pinned SHA-256, no dialog
+ *   HIVEDESK_MODEL_URL     a GGUF URL; a catalog file, or any file with HIVEDESK_MODEL_SHA256
+ *   HIVEDESK_GPU=0         the CPU only;  HIVEDESK_CTX=<tokens> the context size
+ * @returns {{ flags: object, source: string | null }}
+ */
+export function smokeFlags(env = {}, flags = {}) {
+  const out = {};
+  let source = null;
+  const explicit = flags.model || flags.modelId || (flags.brain && flags.brain !== 'local');
+  if (!explicit) {
+    if (env.HIVEDESK_MODEL_PATH) { out.model = String(env.HIVEDESK_MODEL_PATH); source = 'HIVEDESK_MODEL_PATH'; }
+    else if (env.HIVEDESK_MODEL_ID) { out.modelId = String(env.HIVEDESK_MODEL_ID); source = 'HIVEDESK_MODEL_ID'; }
+    else if (env.HIVEDESK_MODEL_URL) { out.modelUrl = String(env.HIVEDESK_MODEL_URL); out.modelSha256 = env.HIVEDESK_MODEL_SHA256 || ''; source = 'HIVEDESK_MODEL_URL'; }
+    if (source) out.brain = 'local';
+  }
+  if (flags.gpu === undefined && /^(0|false|off|no|cpu)$/i.test(String(env.HIVEDESK_GPU || ''))) out.gpu = false;
+  if (!flags.ctx && Number(env.HIVEDESK_CTX) >= 512) out.ctx = Math.min(131072, Math.floor(Number(env.HIVEDESK_CTX)));
+  return { flags: out, source };
 }
 
 /**
