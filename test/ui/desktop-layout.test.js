@@ -95,7 +95,7 @@ beforeAll(async () => {
   www = copyUi();
   const load = (rel) => import(pathToFileURL(path.join(www, rel)).href);
   // The vendored Voodoo.js (window.V) that the desktop modules read when they load.
-  new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.0.0.full.min.js'), 'utf8')).call(window);
+  new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.1.1.full.min.js'), 'utf8')).call(window);
   // Strings come from the merged i18n files, like the engine serves them.
   globalThis.fetch = async (url) => {
     const m = /\/i18n\/([\w-]+)\.json/.exec(String(url));

@@ -107,7 +107,7 @@ beforeAll(async () => {
 
   localStorage.setItem('hivedesk.profile', 'all');
   localStorage.setItem('hivedesk.mode', 'chat');
-  new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.0.0.full.min.js'), 'utf8')).call(window);
+  new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.1.1.full.min.js'), 'utf8')).call(window);
   const index = fs.readFileSync(path.join(UI, 'index.html'), 'utf8');
   document.head.innerHTML = /<head>([\s\S]*)<\/head>/.exec(index)[1].replace(/<script[\s\S]*?<\/script>/g, '');
   document.body.innerHTML = /<body>([\s\S]*)<\/body>/.exec(index)[1].replace(/<noscript[\s\S]*?<\/noscript>/g, '');

@@ -80,7 +80,7 @@ afterAll(() => { if (www) fs.rmSync(www, { recursive: true, force: true }); });
 beforeAll(async () => {
   www = copyUi();
   const load = (rel) => import(pathToFileURL(path.join(www, rel)).href);
-  new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.0.0.full.min.js'), 'utf8')).call(window);
+  new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.1.1.full.min.js'), 'utf8')).call(window);
   globalThis.fetch = async (url) => {
     const m = /\/i18n\/([\w-]+)\.json/.exec(String(url));
     const f = m && path.join(ROOT, 'i18n', `${m[1]}.json`);

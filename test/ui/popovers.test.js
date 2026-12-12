@@ -38,7 +38,7 @@ describe('a context menu at the corner of a small screen', () => {
   it('flips above the pointer, stays inside 853x480 and scrolls inside', async () => {
     www = copyUi();
     window.happyDOM.setViewport({ width: 853, height: 480 });
-    new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.0.0.full.min.js'), 'utf8')).call(window);
+    new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.1.1.full.min.js'), 'utf8')).call(window);
     const { contextMenu } = await import(pathToFileURL(path.join(www, 'workbench', 'dialogs.js')).href);
     // happy-dom lays nothing out: the menu measures 220 x 900 px (30 entries), taller than the screen.
     const real = Element.prototype.getBoundingClientRect;

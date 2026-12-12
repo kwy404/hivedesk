@@ -52,7 +52,7 @@ beforeAll(async () => {
   window.addEventListener('error', (e) => errors.push(`uncaught: ${e.error?.stack || e.message}`));
   window.addEventListener('unhandledrejection', (e) => errors.push(`unhandled rejection: ${e.reason?.stack || e.reason}`));
 
-  new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.0.0.full.min.js'), 'utf8')).call(window);
+  new Function(fs.readFileSync(path.join(UI, 'vendor', 'voodoo-1.1.1.full.min.js'), 'utf8')).call(window);
   const page = fs.readFileSync(path.join(UI, 'live', 'widget.html'), 'utf8');
   document.documentElement.className = 'lv-float';
   document.head.innerHTML = /<head>([\s\S]*)<\/head>/.exec(page)[1].replace(/<script[\s\S]*?<\/script>/g, '');
