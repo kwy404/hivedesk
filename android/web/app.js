@@ -14,7 +14,7 @@ import { systemPrompt, langName } from '../src/chat/prompts.js';
 import { checkContent } from '../src/policy/content.js';
 import * as N from './native.js';
 import * as M from './models.js';
-import { EFFORTS, TALK_STYLES, chatBackend, suggestMode, errorKey, dataUrlToFile, updateDue } from './logic.js';
+import { TALK_STYLES, chatBackend, suggestMode, errorKey, dataUrlToFile, updateDue } from './logic.js';
 import { createMakeFile, forChat } from './files.js';
 import { createConversation } from './voice.js';
 import { ComputerLink } from './remote.js';
@@ -70,7 +70,7 @@ async function boot() {
   chat = chatBackend({
     backend,
     systemPrompt: (o) => systemPrompt(o),
-    effort: () => S.effort,
+    effort: () => chatUi?.effort || S.effort,
     talk: () => S.talk,
     makeFile: async (spec) => forChat(await backend.makeFile(spec)),
     onProgress: progress,
@@ -171,7 +171,6 @@ function decorate(root) {
   const head = root.querySelector('.cx-head');
   if (head) {
     head.append(
-      h('button', { type: 'button', class: 'ad-x ad-effort', ta: 'android.effort.title', on: { click: () => effortSheet() } }, ic('sparkle'), h('span', { class: 'ad-effort-t', text: t(`android.effort.${S.effort}`) })),
       h('button', { type: 'button', class: 'ad-x cx-ib', ta: 'android.settings.title', on: { click: () => settingsSheet() } }, ic('settings')));
   }
   const row = root.querySelector('.cx-row');
@@ -439,18 +438,6 @@ function choice(items, current, onPick) {
     } } }, it.icon ? ic(it.icon) : null, h('span', { class: 'ad-choice-t' }, h('b', { text: it.title }), it.text ? h('small', { text: it.text }) : null)));
   }
   return box;
-}
-
-function effortSheet() {
-  const s = sheet('android.effort.title', [
-    h('p', { class: 'ad-note', tx: 'android.effort.note' }),
-    choice(EFFORTS.map((e) => ({ id: e, title: t(`android.effort.${e}`), text: t(`android.effort.${e}.d`) })), S.effort, (e) => {
-      S.effort = e;
-      N.setPref('effort', e);
-      decorate(chatUi.el);
-      setTimeout(() => s.close(), 160);
-    })
-  ]);
 }
 
 async function setMode(mode) {

@@ -6,6 +6,7 @@
 //   www/i18n/                           index.js and the locale files, with the android.* strings merged in
 //   www/assets/                         icons and illustrations (not the big marketing images)
 //   www/src/files, www/src/policy       the isomorphic file generators and the content check
+//   www/src/chat/prompts.js             the system prompts of the chat (the on-device model uses them)
 //   www/update/                         the update signing public key and version compare (desktop/update)
 //   www/android/vendor/capacitor-core.js  @capacitor/core (ESM) for registerPlugin
 // Folders that do not exist yet are skipped with a note. Run from anywhere: node android/scripts/assemble.mjs
@@ -31,6 +32,7 @@ export const MAP = [
   ['ui/lend/core', 'lend/core', true],
   ['ui/favicon.svg', 'favicon.svg', true],
   ['src/files', 'src/files', false],
+  ['src/chat/prompts.js', 'src/chat/prompts.js', true],
   ['src/policy/content.js', 'src/policy/content.js', true],
   ['desktop/update/pubkey.js', 'update/pubkey.js', true],
   ['desktop/update/version.js', 'update/version.js', true],
@@ -74,29 +76,44 @@ function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
 
-function main() {
-  fs.rmSync(WWW, { recursive: true, force: true });
-  fs.mkdirSync(WWW, { recursive: true });
+/**
+ * Fills `www` from the repository. `vendor: false` skips @capacitor/core (tests, where android/node_modules
+ * is not installed). Returns { version, added, has }.
+ * @param {{ www?: string, root?: string, vendor?: boolean, log?: (s: string) => void }} [o]
+ */
+export function assemble(o = {}) {
+  const www = o.www || WWW;
+  const root = o.root || ROOT;
+  const log = o.log || ((s) => console.log(s));
+  fs.rmSync(www, { recursive: true, force: true });
+  fs.mkdirSync(www, { recursive: true });
   for (const [from, to, required] of MAP) {
-    const abs = path.join(ROOT, from);
+    const abs = path.join(root, from);
     if (!fs.existsSync(abs)) {
       if (required) throw new Error(`assemble: ${from} is missing`);
-      console.log(`assemble: ${from} is not in this checkout yet, skipped`);
+      log(`assemble: ${from} is not in this checkout yet, skipped`);
       continue;
     }
-    copy(abs, path.join(WWW, to));
+    copy(abs, path.join(www, to));
   }
   // The entry page sits at the web root.
-  fs.renameSync(path.join(WWW, 'android', 'index.html'), path.join(WWW, 'index.html'));
-  const added = mergeStrings(path.join(ROOT, 'i18n'), path.join(WWW, 'i18n'));
-  const core = path.join(ANDROID, 'node_modules', '@capacitor', 'core', 'dist', 'index.js');
-  if (!fs.existsSync(core)) throw new Error('assemble: run npm ci in android/ first (@capacitor/core is missing)');
-  fs.mkdirSync(path.join(WWW, 'android', 'vendor'), { recursive: true });
-  fs.copyFileSync(core, path.join(WWW, 'android', 'vendor', 'capacitor-core.js'));
-  const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
-  const has = Object.fromEntries(['chat', 'files-out', 'imagine', 'screen', 'src/files'].map((d) => [d, fs.existsSync(path.join(WWW, d))]));
-  fs.writeFileSync(path.join(WWW, 'android', 'build.json'), JSON.stringify({ version, has }, null, 2) + '\n');
-  console.log(`assemble: android/www ready for ${version} (${added} android strings merged in, modules: ${JSON.stringify(has)})`);
+  fs.renameSync(path.join(www, 'android', 'index.html'), path.join(www, 'index.html'));
+  const added = mergeStrings(path.join(root, 'i18n'), path.join(www, 'i18n'));
+  if (o.vendor !== false) {
+    const core = path.join(ANDROID, 'node_modules', '@capacitor', 'core', 'dist', 'index.js');
+    if (!fs.existsSync(core)) throw new Error('assemble: run npm ci in android/ first (@capacitor/core is missing)');
+    fs.mkdirSync(path.join(www, 'android', 'vendor'), { recursive: true });
+    fs.copyFileSync(core, path.join(www, 'android', 'vendor', 'capacitor-core.js'));
+  }
+  const version = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).version;
+  const has = Object.fromEntries(['chat', 'files-out', 'imagine', 'screen', 'src/files'].map((d) => [d, fs.existsSync(path.join(www, d))]));
+  fs.writeFileSync(path.join(www, 'android', 'build.json'), JSON.stringify({ version, has }, null, 2) + '\n');
+  return { version, added, has };
+}
+
+function main() {
+  const r = assemble();
+  console.log(`assemble: android/www ready for ${r.version} (${r.added} android strings merged in, modules: ${JSON.stringify(r.has)})`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

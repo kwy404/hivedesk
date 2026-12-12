@@ -94,24 +94,27 @@ export function errorKey(code) {
  * The chat backend the chat UI sees (ui/chat/types.js Backend), on top of the Android backend
  * (ui/chat/backend-android.js). On the phone it builds the system prompt and the effort plan itself; in
  * connected mode the computer does that, so the focus, language and effort travel as options.
- * @param {{ backend: any, systemPrompt: (o: object) => string, effort: () => string, talk?: () => (null | { style: string, langName: string }),
+ * @param {{ backend: any, systemPrompt: (o: object) => string, effort?: () => string, talk?: () => (null | { style: string, langName: string }),
  *   makeFile?: Function, onProgress?: Function, describe?: (err: any) => string | null }} o
  */
 export function chatBackend(o) {
   const b = o.backend;
   return {
     kind: 'android-local',
+    // The chat shows its effort selector next to the input and remembers the choice per conversation.
+    effort: true,
     status: () => b.status(),
     async chat(req) {
+      const pick = EFFORTS.includes(req.effort) ? req.effort : o.effort?.() || 'auto';
       const history = (req.messages || []).map((m) => ({ role: m.role, content: String(m.content || ''), ...(m.images?.length ? { images: m.images } : {}) }));
       const last = [...history].reverse().find((m) => m.role === 'user');
       const talk = o.talk?.() || null;
-      const plan = effortPlan(o.effort(), last?.content);
+      const plan = effortPlan(pick, last?.content);
       try {
         if (b.mode === 'computer') {
           return await b.chat({
             messages: history, signal: req.signal, onToken: req.onToken,
-            options: { task: talk ? 'talk' : req.task, lang: req.lang, effort: EFFORTS.includes(o.effort()) ? o.effort() : 'auto', ...(talk ? { style: talk.style, maxTokens: 300 } : {}) }
+            options: { task: talk ? 'talk' : req.task, lang: req.lang, effort: EFFORTS.includes(pick) ? pick : 'auto', ...(talk ? { style: talk.style, maxTokens: 300 } : {}) }
           });
         }
         const system = talk ? talkPrompt(talk) : o.systemPrompt({ task: req.task, lang: req.lang, profile: req.profile, brief: true });
