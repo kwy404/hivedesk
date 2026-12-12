@@ -128,6 +128,30 @@ describe('the speed test service', () => {
     expect(svc.store.all()).toEqual({});
   });
 
+  it('a status asked while the test ends never says "not running" without the profile it just saved', async () => {
+    const home = tmp();
+    const file = path.join(home, 'w.gguf');
+    let slowDisk = null;
+    let hold = false;
+    const svc = createTuneService({
+      home,
+      target: async () => ({ file, name: 'w', bytes: 9, gpu: false, hw: HW }),
+      suspend: async () => {}, resume: async () => {},
+      load: fakeLoader(() => 12),
+      // Windows asks PowerShell for the disk kind: seconds, while the test may end.
+      diskKindImpl: () => (hold ? new Promise((resolve) => { hold = false; slowDisk = () => resolve({ kind: 'unknown' }); }) : Promise.resolve({ kind: 'unknown' }))
+    });
+    await svc.run({ budgetMs: 5000 });
+    hold = true;
+    const pending = svc.status();
+    await svc.wait();
+    await new Promise((r) => setTimeout(r, 0));
+    slowDisk();
+    const st = await pending;
+    expect(st.running).toBe(false);
+    expect(st.profile).toMatchObject({ tps: 12 });
+  });
+
   it('refuses to start without a loaded model', async () => {
     const svc = createTuneService({ home: tmp(), target: async () => null, suspend: async () => {}, resume: async () => {}, load: async () => null });
     await expect(svc.run()).rejects.toMatchObject({ code: 'no_model' });

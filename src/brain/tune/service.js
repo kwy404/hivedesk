@@ -106,9 +106,13 @@ export function createTuneService(o) {
   async function status() {
     const t = await o.target().catch(() => null);
     const key = t ? fileKey(t.file, t.bytes) : null;
-    const saved = t ? store.get(key, t.hw) : null;
-    let disk = saved?.disk || null;
+    let disk = t ? store.get(key, t.hw)?.disk || null : null;
     if (t && !disk) { try { disk = (await (o.diskKindImpl || diskKind)(path.dirname(t.file))).kind; } catch { disk = 'unknown'; } }
+    // The profile and the running flag are read after the disk check, together: reading the profile before it
+    // and the flag after (Windows asks PowerShell, seconds) said "not running, nothing saved" for a test that
+    // had just saved its profile.
+    const saved = t ? store.get(key, t.hw) : null;
+    if (saved?.disk) disk = saved.disk;
     return {
       model: t?.name || null, key, running: !!job, reason: job?.reason || null, progress: job ? { ...job.progress } : null,
       budgetMs: job?.budgetMs || DEFAULT_BUDGET_MS,
