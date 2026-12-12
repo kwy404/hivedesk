@@ -271,6 +271,6 @@ export function install() {
   for (const [id, r] of Object.entries(g.pendingTabs || {})) tabs.set(id, r);
   for (const [id, d] of Object.entries(g.pendingSections || {})) sections.set(id, d);
   // the social side (messages, groups, love, Carreira, Fotos) and the Favo bank, each from its own folder when there
-  for (const part of ['./social/index.js', './favo/index.js']) import(part).then((m) => m.install?.()).catch(() => {});
+  for (const part of ['./social/index.js', './favo/index.js', './society/index.js', './apps/index.js']) import(part).then((m) => m.install?.()).catch(() => {});
   for (const name of ['hivedesk-chirp-ready', 'hivedesk:chirp-ready']) { try { globalThis.dispatchEvent?.(new Event(name)); } catch { /* fine */ } }
 }
