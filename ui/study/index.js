@@ -1,14 +1,16 @@
 // Study: the daily flashcard review with spaced repetition, making cards from a topic or pasted text, quizzes
-// and simulados in the style of a banca with grading, the thesis and paper projects with their chapters (outline,
-// chunked draft, export to PDF and DOCX), and progress per subject. The engine side is src/study/plugin.js
+// and simulados in the style of a banca with grading, essay correction by the ENEM criteria, a study plan until the
+// exam (with a spreadsheet), the thesis and paper projects with their chapters (outline, chunked draft, export to
+// PDF and DOCX in ABNT, APA or MLA), and progress per subject. The engine side is src/study/plugin.js
 // (commands study.*). A lean view: one tab at a time, built again on each change.
 import { h, icon, clear } from '../js/dom.js';
 import * as net from '../js/net.js';
 import { t, onLocale, fmtNumber, locale } from '../js/i18n.js';
 import { notify } from '../js/notify.js';
 import { definePanel, openPanel, call, ask } from '../js/panel.js';
+import { renderMarkdown } from '../chat/markdown.js';
 
-const TABS = ['review', 'cards', 'quiz', 'projects', 'progress'];
+const TABS = ['review', 'cards', 'quiz', 'essay', 'plan', 'projects', 'progress'];
 const LONG = { timeout: 180000 };
 const GRADE_KEYS = { 1: 'again', 2: 'hard', 3: 'good', 4: 'easy' };
 
@@ -24,7 +26,7 @@ export function intervalText(days, tr = t) {
 
 function build(host, ctx, opts = {}) {
   host.classList.add('wp');
-  const S = { tab: TABS.includes(opts.tab) ? opts.tab : 'review', queue: null, stats: null, shown: false, quiz: null, answers: {}, graded: null, projects: null, project: null, busy: false, progress: null };
+  const S = { tab: TABS.includes(opts.tab) ? opts.tab : 'review', queue: null, stats: null, shown: false, quiz: null, answers: {}, graded: null, projects: null, project: null, busy: false, progress: null, essay: null, plan: null };
   const tabs = h('div', { class: 'wp-tabs', role: 'tablist' });
   const body = h('div', { class: 'wp-list' });
   host.append(tabs, body);
@@ -36,7 +38,7 @@ function build(host, ctx, opts = {}) {
     for (const id of TABS) tabs.append(h('button', { type: 'button', role: 'tab', class: 'wp-tab', 'aria-selected': String(S.tab === id), tx: `wiring.study.tab.${id}`, on: { click: () => go(id) } }));
     clear(body);
     if (S.busy) body.append(h('div', { class: 'wp-empty', role: 'status', tx: 'wiring.working' }));
-    else ({ review: paintReview, cards: paintCards, quiz: paintQuiz, projects: paintProjects, progress: paintProgress })[S.tab]();
+    else ({ review: paintReview, cards: paintCards, quiz: paintQuiz, essay: paintEssay, plan: paintPlan, projects: paintProjects, progress: paintProgress })[S.tab]();
   }
 
   function go(id) {
@@ -162,6 +164,46 @@ function build(host, ctx, opts = {}) {
       h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'wiring.study.quizAnother', on: { click: () => { S.quiz = null; S.graded = null; paint(); } } })));
   }
 
+  /* ---------- essay ---------- */
+  function paintEssay() {
+    const theme = h('input', { class: 'wp-in', tp: 'wiring.study.essayTheme' });
+    const text = h('textarea', { class: 'wp-area', rows: 10, tp: 'wiring.study.essayPh' });
+    if (S.essay) { theme.value = S.essay.theme; text.value = S.essay.text; }
+    body.append(h('div', { class: 'wp-card' }, h('h3', { tx: 'wiring.study.essayNew' }), h('p', { class: 'wp-muted', tx: 'wiring.study.essayText' }), theme, text,
+      h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'wiring.study.essayGrade', on: { click: async () => {
+        if (!text.value.trim()) return;
+        S.essay = { theme: theme.value, text: text.value, result: null };
+        const r = await busy(() => call('study.essay', { text: text.value, theme: theme.value.trim(), lang: locale() }, { timeout: 600000 }));
+        if (r?.refused) { notify({ title: r.message || t('wiring.failed'), tone: 'warn' }); return; }
+        if (r && S.essay) { S.essay.result = r; paint(); }
+      } } }))));
+    const r = S.essay?.result;
+    if (r) body.append(h('div', { class: 'wp-card' }, h('h3', { text: t('wiring.study.essayScore', { n: fmtNumber(r.total || 0) }) }), h('div', { class: 'wp-md', html: renderMarkdown(r.markdown || '') })));
+  }
+
+  /* ---------- plan ---------- */
+  function paintPlan() {
+    const subjects = h('textarea', { class: 'wp-area', rows: 4, tp: 'wiring.study.planSubjects' });
+    const exam = h('input', { class: 'wp-in', type: 'date', 'aria-label': t('wiring.study.planExam') });
+    const hours = h('input', { class: 'wp-in', type: 'number', min: 1, max: 12, value: 2, 'aria-label': t('wiring.study.planHours') });
+    body.append(h('div', { class: 'wp-card' }, h('h3', { tx: 'wiring.study.planNew' }), h('p', { class: 'wp-muted', tx: 'wiring.study.planText' }), subjects,
+      h('div', { class: 'wp-row' }, h('span', { class: 'wp-muted', tx: 'wiring.study.planExam' }), exam, h('span', { class: 'wp-muted', tx: 'wiring.study.planHours' }), hours),
+      h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'wiring.study.planMake', on: { click: async () => {
+        const list = subjects.value.split(/[\n,;]+/).map((x) => x.trim()).filter(Boolean);
+        if (!list.length) return;
+        const hrs = Math.max(1, Math.min(12, +hours.value || 2));
+        const r = await call('study.plan', { subjects: list, exam: exam.value || undefined, hours: [0, hrs, hrs, hrs, hrs, hrs, hrs], lang: locale() });
+        if (r) { S.plan = r; paint(); }
+      } } }))));
+    const p = S.plan;
+    if (!p) return;
+    const box = h('div', { class: 'wp-card' }, h('div', { class: 'wp-md', html: renderMarkdown(p.markdown || '') }));
+    const row = h('div', { class: 'wp-row' });
+    for (const f of p.files || []) row.append(h('a', { class: 'btn btn-sm btn-quiet', href: net.withToken(`${f.url}&download=1`), download: f.name }, icon('download'), h('span', { tx: 'wiring.study.planSheet' })));
+    box.append(row);
+    body.append(box);
+  }
+
   /* ---------- projects ---------- */
   async function loadProjects() {
     const r = await call('study.projects', {}, { quiet: true });
@@ -266,9 +308,9 @@ function build(host, ctx, opts = {}) {
   go(S.tab);
 }
 
-definePanel({ id: 'study', titleKey: 'wiring.study.title', icon: 'achievements', size: [760, 620], build });
+definePanel({ id: 'study', titleKey: 'wiring.study.title', icon: 'cap', size: [760, 620], build });
 
-/** Opens Study on a tab: review | cards | quiz | projects | progress. */
+/** Opens Study on a tab: review | cards | quiz | essay | plan | projects | progress. */
 export const open = (tab) => openPanel('study', { tab });
 
 let installed = false;
@@ -279,11 +321,11 @@ export function install() {
   (globalThis.hivedeskPalette ||= []).push(() => {
     const group = t('wiring.study.title');
     return [
-      { group, label: t('wiring.study.pal.review'), icon: 'achievements', chat: true, run: () => open('review') },
+      { group, label: t('wiring.study.pal.review'), icon: 'cap', chat: true, run: () => open('review') },
       { group, label: t('wiring.study.pal.quiz'), icon: 'qa', chat: true, run: () => open('quiz') },
       { group, label: t('wiring.study.pal.projects'), icon: 'playbook', chat: true, run: () => open('projects') },
     ];
   });
-  window.hivedeskChat?.addFeatures?.({ studyReview: () => open('review'), studyProjects: () => open('projects') });
+  window.hivedeskChat?.addFeatures?.({ studyReview: () => open('review'), paper: () => open('projects') });
   window.hivedeskStudy = { open };
 }

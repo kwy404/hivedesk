@@ -18,7 +18,8 @@ const DOC_EXT = /\.(pdf|docx|pptx|xlsx|odt|odp|ods|epub|rtf)$/i;
 const IMG_EXT = /\.(png|jpe?g|webp|gif|bmp)$/i;
 const MAX_ATTACH = 60 * 1024 * 1024;
 
-/** Tools of the composer menu. `task` sets the assistant's focus; `action` calls a feature of the shell. */
+/** Tools of the composer menu. `task` sets the assistant's focus; `action` calls a feature of the shell; `dev` tools
+ * show only for the profiles that program (like the code group). */
 const TOOLS = [
   { group: 'study', items: [
     { id: 'explain', icon: 'book', task: 'explain' },
@@ -33,7 +34,6 @@ const TOOLS = [
     { id: 'references', icon: 'book', task: 'references' },
     { id: 'areas', icon: 'book', action: 'areas' },
     { id: 'review', icon: 'check', action: 'studyReview' },
-    { id: 'thesis', icon: 'book', action: 'studyProjects' },
   ] },
   { group: 'write', items: [
     { id: 'formal', icon: 'pen', task: 'formal' },
@@ -53,10 +53,10 @@ const TOOLS = [
   ] },
   { group: 'assist', items: [
     { id: 'talk', icon: 'speaker', action: 'talk' },
-    { id: 'browser', icon: 'globe', action: 'browser' },
-    { id: 'matrix', icon: 'spark', action: 'matrix' },
     { id: 'learned', icon: 'pin', action: 'learned' },
-    { id: 'mcp', icon: 'tools', action: 'mcp' },
+    { id: 'browser', icon: 'globe', action: 'browser', dev: true },
+    { id: 'matrix', icon: 'spark', action: 'matrix', dev: true },
+    { id: 'mcp', icon: 'tools', action: 'mcp', dev: true },
   ] },
   { group: 'code', items: [{ id: 'code', icon: 'code', task: 'code' }] },
 ];
@@ -426,7 +426,8 @@ export function mountChat(o) {
 
   /* ---------- tools ---------- */
   function openTools(anchor) {
-    const groups = TOOLS.map((g) => ({ ...g, items: g.items.filter((x) => x.task || features[x.action]) })).filter((g) => g.items.length && (g.group !== 'code' || o.devFeatures !== false));
+    const dev = o.devFeatures !== false;
+    const groups = TOOLS.map((g) => ({ ...g, items: g.items.filter((x) => (x.task || features[x.action]) && (!x.dev || dev)) })).filter((g) => g.items.length && (g.group !== 'code' || dev));
     const box = h('div', { class: 'cx-tools', role: 'menu' });
     for (const g of groups) {
       box.append(h('div', { class: 'cx-tools-g', tx: `cx.group.tools.${g.group}` }));

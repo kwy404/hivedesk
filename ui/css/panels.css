@@ -22,6 +22,11 @@
 .wp-empty { padding: var(--s-5, 20px) var(--s-3, 12px); text-align: center; color: var(--muted-t); font-size: var(--fs-13, 13px); }
 .wp-err { color: var(--bad); font-size: var(--fs-12, 12px); }
 .wp-pre { margin: 0; max-height: 240px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--fs-12, 12px); color: var(--text-2); }
+.wp-md { font-size: var(--fs-13, 13px); line-height: 1.55; color: var(--text); overflow-wrap: anywhere; overflow-x: auto; }
+.wp-md h2, .wp-md h3 { font-size: var(--fs-14, 14px); margin: 10px 0 6px; }
+.wp-md p, .wp-md ul, .wp-md ol { margin: 0 0 8px; }
+.wp-md table { border-collapse: collapse; margin: 6px 0; }
+.wp-md th, .wp-md td { border: 1px solid var(--line-2); padding: 3px 8px; text-align: left; }
 .wp-bar { height: 4px; border-radius: 2px; background: var(--panel-4); overflow: hidden; }
 .wp-bar > i { display: block; height: 100%; background: var(--accent); transition: width var(--t, 180ms) var(--ease, ease); }
 .wp-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3, 12px); }
