@@ -11,6 +11,7 @@ import { planTurn, describePlan, normalizeEffort } from './effort.js';
 import { createThinkSplitter } from '../../ui/chat/think.js';
 import { chooseStrategy, runStrategy } from './ttc.js';
 import { checkContent } from '../policy/content.js';
+import { kitFor } from '../kits/prompt.js';
 
 export const CHAT_WORKER = 'assistant';
 const MAX_MESSAGES = 400;
@@ -30,7 +31,8 @@ export function thinkingModel(name) {
  *   models?: () => { small?: boolean, large?: boolean, thinking?: boolean, draft?: boolean },
  *   assisted?: (o: object) => Promise<{ text: string, sources?: any[], toolCalls?: any[], check?: any }>,
  *   toolset?: any, clock?: () => number, runJs?: (code: string) => Promise<{ ok: boolean, error?: string }>,
- *   ttc?: () => boolean }} o
+ *   ttc?: () => boolean, kits?: (ref: any, o: { text?: string, brief?: boolean }) => ({ extra: string, web: boolean } | null) }} o
+ *   kits: the knowledge kit of a turn (assist.send `kit`), src/kits/prompt.js kitFor by default
  *   assisted: the tool loop and self-check runner (src/assist/run.js runAssisted), used when the plan asks for them
  *   runJs: the sandbox (src/assist/sandbox.js) the test-time compute strategies use to run code in an answer
  *   ttc: the setting that allows test-time compute (default on); "Think more" and "Maximum" use it
@@ -81,7 +83,10 @@ export function createChat(o) {
       task: task === 'chat' ? undefined : task, ctx, models: machineModels(), maxTokens: Number(d.maxTokens) || undefined
     });
     const reply = Math.min(p.maxTokens, Math.floor(ctx / 2));
-    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096 });
+    // A knowledge kit (Areas): its instructions join the system prompt; law questions in a kit that asks for it use the web search.
+    const kit = d.kit ? (o.kits || kitFor)(d.kit, { text: last.content, brief: ctx < 4096 }) : null;
+    if (kit?.web && Array.isArray(p.signals) && !p.signals.includes('current_facts')) { p.signals = [...p.signals, 'current_facts']; p.tools = true; }
+    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096, extra: kit?.extra });
     const fit = fitContext({ system, messages, ctx, reply: reply + (p.reasoning ? Math.min(p.budget, Math.floor(ctx / 4)) : 0) });
     const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
     const temperature = typeof d.temperature === 'number' ? Math.min(1.5, Math.max(0, d.temperature)) : p.temperature;
@@ -247,7 +252,8 @@ export function createChat(o) {
     const messages = list.filter((m) => m && (m.role === 'user' || m.role === 'assistant')).map((m) => ({ role: m.role, content: String(m.content || '').slice(0, MAX_CHARS) }));
     const task = TASK_IDS.includes(d.task) ? d.task : 'chat';
     const ctx = ctxSize();
-    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096 });
+    const kit = d.kit ? (o.kits || kitFor)(d.kit, { brief: ctx < 4096 }) : null;
+    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096, extra: kit?.extra });
     const fit = fitContext({ system, messages, ctx, reply: 1024 });
     const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
     for (const slot of scheduler.brains?.values?.() || []) {
@@ -311,8 +317,8 @@ export function ttcLabel(st, lang) {
 }
 
 /** The plug-in: assist.* commands (chat.* belongs to the crew chat) for the person at this computer (never for peers). */
-export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc }) {
-  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc });
+export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits }) {
+  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits });
   const local = (fn) => (d, client, ctx) => {
     const kind = ctx?.origin?.kind || 'user';
     if (kind !== 'user') throw Object.assign(new Error('the chat is for the person at this computer'), { code: 'forbidden' });
