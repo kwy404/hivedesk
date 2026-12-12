@@ -86,9 +86,23 @@ export function minWidth(el, win, floats = []) {
     // Text directly inside a flex container becomes an anonymous item.
     content = kids.reduce((s, k) => s + k.w, 0) + gap * Math.max(0, kids.length - 1) + words;
   } else if (/grid/.test(cs.display) && cs.gridTemplateColumns && cs.gridTemplateColumns !== 'none') {
-    const tracks = String(cs.gridTemplateColumns).match(/minmax\([^)]*\)|repeat\([^)]*\)|\S+/g) || [];
+    const tracks = String(cs.gridTemplateColumns).match(/minmax\([^)]*\)|repeat\([^)]*\)|fit-content\([^)]*\)|\S+/g) || [];
     const fixed = tracks.reduce((s, tk) => s + (px(tk) || 0), 0);
-    content = Math.max(fixed + gap * Math.max(0, tracks.length - 1), ...kids.map((k) => k.w), words);
+    // Auto placed children fill the columns in order; a column sized by its content (auto, min-content, fr,
+    // fit-content, minmax(auto, ...)) is as wide as its widest child, so the columns add up. Spanning children
+    // and repeat() grids fall back to the widest child.
+    let cols = 0;
+    if (tracks.length > 1 && !tracks.some((tk) => /^repeat/.test(tk)) && kids.every((k) => !k.cs.gridColumn || /^auto/.test(k.cs.gridColumn))) {
+      const widths = tracks.map(() => 0);
+      kids.forEach((k, i) => { const c = i % tracks.length; widths[c] = Math.max(widths[c], k.w); });
+      cols = tracks.reduce((s, tk, c) => {
+        if (px(tk) != null) return s + px(tk);
+        const mm = /^minmax\(\s*([^,]+),/.exec(tk);
+        if (mm) return s + (px(mm[1]) ?? (/auto|content/.test(mm[1]) ? widths[c] : 0));
+        return s + widths[c];
+      }, 0) + gap * (tracks.length - 1);
+    }
+    content = Math.max(fixed + gap * Math.max(0, tracks.length - 1), cols, ...kids.map((k) => k.w), words);
   } else if ((cs.whiteSpace === 'nowrap' || cs.whiteSpace === 'pre') && !/flex|grid/.test(cs.display)) {
     // Inline content on one line: the pieces add up.
     content = kids.filter((k) => /inline/.test(k.cs.display)).reduce((s, k) => s + k.w, 0) + words;

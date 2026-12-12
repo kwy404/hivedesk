@@ -378,7 +378,7 @@ function sharingTab(box) {
       num(share.cpu, 'maxRamBytes', 1e9, Math.max(0, ((hw?.ramBytes || 0) - 4e9) / 1e9), T('models.share.ram')),
       num(share.cpu, 'maxMinutes', 1, 480, T('models.share.minutes')), num(share.cpu, 'maxJobs', 1, 4, T('models.share.jobs'))),
     h('label', { class: 'mx-num' }, h('b', { text: T('models.share.peers') }), h('span', { class: 'small muted', text: T('models.share.peersDesc') }),
-      h('input', { class: 'field-in', value: (s.peers || []).join(', '), placeholder: 'peer id, peer id', on: { change: (e) => save(undefined, e.target.value.split(/[\s,]+/).filter(Boolean)) } })),
+      h('input', { class: 'field-in', value: (s.peers || []).join(', '), placeholder: T('models.share.peersPlaceholder'), on: { change: (e) => save(undefined, e.target.value.split(/[\s,]+/).filter(Boolean)) } })),
     h('h4', { class: 'mx-sub', text: T('models.share.active') }),
     (s.active || []).length ? h('ul', { class: 'mx-meter-list' }, s.active.map((l) => h('li', {},
       h('span', { class: 'dot v' }), h('b', { text: `${l.peerId} (${l.kind.toUpperCase()})` }),

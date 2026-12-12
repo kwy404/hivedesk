@@ -607,5 +607,5 @@ function toast(text) {
 
 boot().catch((err) => {
   console.error(err);
-  document.getElementById('app').replaceChildren(h('div', { class: 'ad-fatal', role: 'alert' }, h('p', { text: 'HiveDesk could not start.' }), h('pre', { text: String(err?.message || err) })));
+  document.getElementById('app').replaceChildren(h('div', { class: 'ad-fatal', role: 'alert' }, h('p', { text: t('android.fatal') === 'android.fatal' ? 'HiveDesk could not start.' : t('android.fatal') }) /* i18n-ok: English when the strings never loaded */, h('pre', { text: String(err?.message || err) })));
 });

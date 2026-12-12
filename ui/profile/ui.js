@@ -116,7 +116,7 @@ function page(body, ctx) {
       h('div', { class: 'pf-who' },
         h('h2', { text: p.name || pt('profile.you') }),
         p.bio ? h('p', { class: 'pf-bio', text: p.bio }) : null,
-        h('div', { class: 'pf-meta' }, h('span', { text: pt('profile.memberSince', { date: date(p.createdAt) }) }), ui.demo ? h('span', { class: 'hchip hchip-info', text: 'Demo' }) : null)),
+        h('div', { class: 'pf-meta' }, h('span', { text: pt('profile.memberSince', { date: date(p.createdAt) }) }), ui.demo ? h('span', { class: 'hchip hchip-info', text: ti('top.demo') }) : null)),
       h('button', { type: 'button', class: 'btn btn-sm btn-quiet pf-edit', text: pt('profile.edit'), on: { click: () => { editing = true; Object.assign(draft, { name: p.name, bio: p.bio, avatar: p.avatar }); paint(); } } }));
     body.append(head);
     // identity rows

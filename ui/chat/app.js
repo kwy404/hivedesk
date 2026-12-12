@@ -2,7 +2,7 @@
 // at the bottom. Works on the desktop (the engine backend) and in the Android app (on-device or paired),
 // in every UI language. Developer features stay out of here; the desktop shell adds them through `features`.
 import { h } from '../js/dom.js';
-import { t, locale, onLocale, fmtBytes } from '../js/i18n.js';
+import { t, locale, onLocale, fmtBytes, fmtKeys } from '../js/i18n.js';
 import { renderMarkdown, plainText } from './markdown.js';
 import { ic } from './icons.js';
 import * as store from './store.js';
@@ -73,7 +73,7 @@ export function mountChat(o) {
   const search = h('input', { class: 'cx-search', type: 'search', tp: 'cx.side.search', on: { input: () => { S.query = search.value; paintList(); } } });
   const side = h('aside', { class: 'cx-side' },
     h('div', { class: 'cx-side-top' },
-      h('button', { type: 'button', class: 'cx-new', on: { click: () => newChat() } }, ic('plus'), h('span', { tx: 'cx.new' }), h('kbd', { text: 'Ctrl Shift O' })),
+      h('button', { type: 'button', class: 'cx-new', on: { click: () => newChat() } }, ic('plus'), h('span', { tx: 'cx.new' }), h('kbd', { text: fmtKeys('Ctrl Shift O').join(' ') })),
       h('button', { type: 'button', class: 'cx-ib', ta: 'cx.side.hide', on: { click: () => toggleSide(false) } }, ic('side'))),
     h('label', { class: 'cx-search-wrap' }, ic('search'), search),
     list,

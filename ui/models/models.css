@@ -28,7 +28,7 @@
 .mx-q { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
 .mx-q-i span { display: block; font-size: 11px; color: var(--muted-t); margin-bottom: 4px; }
 .mx-q-i.on span { color: var(--honey-2); font-weight: 600; }
-.mx-q-bar { height: 5px; border-radius: 5px; background: rgb(242 233 218 / .07); overflow: hidden; }
+.mx-q-bar { height: 5px; border-radius: 5px; background: var(--track, rgb(128 128 128 / .18)); overflow: hidden; }
 .mx-q-bar i { display: block; height: 100%; border-radius: inherit; background: var(--text-2); opacity: .55; }
 .mx-q-i.on .mx-q-bar i { background: var(--honey); opacity: 1; }
 
@@ -75,7 +75,7 @@
 .mx-meter-h { display: flex; align-items: center; gap: 7px; }
 .mx-meter-h .ico { color: var(--warn); }
 .mx-meter p { margin: 0; }
-.mx-meter-bar { position: relative; display: flex; height: 12px; border-radius: 6px; background: rgb(242 233 218 / .06); overflow: visible; }
+.mx-meter-bar { position: relative; display: flex; height: 12px; border-radius: 6px; background: var(--track, rgb(128 128 128 / .18)); overflow: visible; }
 .mx-meter-bar > i { display: block; height: 100%; }
 .mx-meter-bar > i:first-child { border-radius: 6px 0 0 6px; }
 .mx-meter-bar > i.v.me { background: var(--honey); }

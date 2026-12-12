@@ -5,15 +5,15 @@
 .hd-mascot { --m-size: 48px; --m-tip: 0deg; position: relative; display: inline-grid; place-items: center; width: var(--m-size); height: var(--m-size); flex: none; }
 .hd-m-svg { width: 100%; height: 100%; overflow: visible; display: block; }
 .hd-m-glow { transform-origin: 60px 60px; animation: hd-m-breathe 4.8s ease-in-out infinite; }
-.hd-m-track { fill: none; stroke: #fff; stroke-opacity: .16; stroke-width: 2; }
-.hd-m-ring { fill: none; stroke: var(--accent, #F2A93B); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 104.7 125.7; transform: rotate(-90deg); transform-origin: 60px 60px; transition: stroke-dasharray var(--t-slow, .3s) ease; }
+.hd-m-track { fill: none; stroke: var(--text, #ECEDEF); stroke-opacity: .16; stroke-width: 2; }
+.hd-m-ring { fill: none; stroke: var(--accent, #7C8CFF); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 104.7 125.7; transform: rotate(-90deg); transform-origin: 60px 60px; transition: stroke-dasharray var(--t-slow, .3s) ease; }
 .hd-m-ringg { transform-origin: 60px 60px; }
-.hd-m-core { fill: var(--accent, #F2A93B); transform-origin: 60px 60px; transition: opacity .2s ease; }
-.hd-m-body { stroke: #fff; stroke-opacity: .22; stroke-width: 1.2; }
+.hd-m-core { fill: var(--accent, #7C8CFF); transform-origin: 60px 60px; transition: opacity .2s ease; }
+.hd-m-body { stroke: var(--text, #ECEDEF); stroke-opacity: .22; stroke-width: 1.2; }
 .hd-m-tipg { transform-origin: 60px 60px; transform: rotate(var(--m-tip)); opacity: 0; transition: opacity .2s ease, transform .35s ease; }
-.hd-m-tip { fill: var(--accent, #F2A93B); stroke: #fff; stroke-opacity: .45; stroke-width: 1; stroke-linejoin: round; }
+.hd-m-tip { fill: var(--accent, #7C8CFF); stroke: var(--text, #ECEDEF); stroke-opacity: .45; stroke-width: 1; stroke-linejoin: round; }
 .hd-m-wave { opacity: 0; transition: opacity .2s ease; }
-.hd-m-bar { fill: var(--accent, #F2A93B); transform-box: fill-box; transform-origin: center; }
+.hd-m-bar { fill: var(--accent, #7C8CFF); transform-box: fill-box; transform-origin: center; }
 
 .hd-mascot[data-state=listening] .hd-m-glow { animation: hd-m-pulse 1.3s ease-in-out infinite; }
 .hd-mascot[data-state=listening] .hd-m-core { animation: hd-m-core 1.3s ease-in-out infinite; }

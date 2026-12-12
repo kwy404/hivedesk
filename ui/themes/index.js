@@ -165,11 +165,11 @@ export function previewCard(theme, { big = false } = {}) {
     h('div', { class: 'thp-desk' },
       h('div', { class: 'thp-bar' }, h('span', { class: 'thp-logo' }), h('span', { class: 'thp-ask' }), h('span', { class: 'thp-pill' })),
       h('div', { class: 'thp-win' },
-        h('div', { class: 'thp-wbar' }, h('span', { class: 'thp-glyph' }), h('b', { text: theme.name }), h('i', { text: 'Timeline' })),
+        h('div', { class: 'thp-wbar' }, h('span', { class: 'thp-glyph' }), h('b', { text: theme.name }), h('i', { text: tr('themes.preview.window') })),
         h('div', { class: 'thp-wbody' },
-          h('p', { class: 'thp-t', text: 'Dev wrote index.html' }),
-          h('p', { class: 'thp-m', text: 'QA is checking the links' }),
-          h('div', { class: 'thp-row' }, h('span', { class: 'thp-btn', text: 'Approve' }), h('span', { class: 'thp-chip ok', text: 'done' }), h('span', { class: 'thp-chip bad', text: '1 issue' })))),
+          h('p', { class: 'thp-t', text: tr('themes.preview.line1') }),
+          h('p', { class: 'thp-m', text: tr('themes.preview.line2') }),
+          h('div', { class: 'thp-row' }, h('span', { class: 'thp-btn', text: tr('themes.preview.approve') }), h('span', { class: 'thp-chip ok', text: tr('themes.preview.done') }), h('span', { class: 'thp-chip bad', text: tr('themes.preview.issue') })))),
       h('div', { class: 'thp-dock' }, h('span'), h('span'), h('span'), h('span'))));
   paintScoped(el, theme);
   return el;
