@@ -92,3 +92,16 @@ export async function waitUntil(fn, ms, every = 250) {
 
 /** The text of a GET as JSON (for /api/state and friends). */
 export async function state(ctx) { return ctx.client.getJson('/api/state'); }
+
+/**
+ * Closes the voice conversation panel when an earlier stage left it open (the read aloud and voice note checks
+ * of chatpower can open it): it sits over the chat box and took every click on it for a minute. A person sees
+ * the panel and closes it with its X; the stage does the same.
+ */
+export async function closeVoicePanel(page) {
+  const open = await page.evaluate(() => !!document.querySelector('.vo.on:not([hidden])')).catch(() => false);
+  if (!open) return false;
+  await page.locator('.vo.on .vo-x').click({ timeout: 5000 }).catch(() => {});
+  await page.waitForFunction(() => !document.querySelector('.vo.on:not([hidden])'), null, { timeout: 5000 }).catch(() => {});
+  return true;
+}

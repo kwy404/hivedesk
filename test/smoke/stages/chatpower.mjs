@@ -24,7 +24,7 @@
 // reported as not checked with the reason (the rest still has to pass).
 import fs from 'node:fs';
 import path from 'node:path';
-import { tools, openPage, collect, waitUntil, sleep } from '../lib/stage.mjs';
+import { tools, openPage, collect, waitUntil, sleep, closeVoicePanel } from '../lib/stage.mjs';
 import { checkPdf } from '../lib/validate.mjs';
 import { ensureSpeech, speak, fold } from '../lib/speech.mjs';
 
@@ -271,6 +271,8 @@ export default async function stage(ctx) {
   }
 
   await page.evaluate(() => window.hivedeskChat.chat.newChat());
+  // The voice checks may leave the voice panel open over the chat box: the next stages type there.
+  detail.voicePanelLeftOpen = await closeVoicePanel(page);
   if (bad.length) fail(bad.join(' | '), detail);
   return { ok: true, detail };
 }

@@ -8,7 +8,7 @@
 //   engine's own record of that turn (turn.prompt).
 //   Without a browser the chat turn is sent through assist.send with the kit, and the page part is reported as
 //   not checked with the reason.
-import { tools, openPage } from '../lib/stage.mjs';
+import { tools, openPage, closeVoicePanel } from '../lib/stage.mjs';
 
 const KIT = 'medicina';
 const MARK = 'Modo de área';
@@ -88,6 +88,7 @@ export default async function stage(ctx) {
   // a question in the chat box, answered in the kit
   const before = await page.locator('article.cx-msg.cx-a').count();
   const box = page.locator('textarea.cx-input');
+  await closeVoicePanel(page);
   await box.click();
   await box.fill('Como se calcula o IMC? Responda em duas frases.');
   await page.keyboard.press('Enter');
