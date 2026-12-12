@@ -14,6 +14,7 @@ import { BrainManager, smokeFlags } from '../../src/brain/manager.js';
 import { downloadModel } from '../../src/brain/models.js';
 import { resolvePick } from '../../src/brain/catalog/index.js';
 import { EventBus } from '../../src/bus.js';
+import { registerModelCommands } from '../../src/brain/catalog/commands.js';
 import { Scheduler } from '../../src/crew/scheduler.js';
 
 const dirs = [];
@@ -151,6 +152,13 @@ describe('GPU to CPU fallback', () => {
     expect(loads.at(-1)).toBe(false);
     expect(bus.state.brain.state).toBe('ready');
     expect(() => m.fix({ action: 'explode' })).toThrow(/unknown action/);
+    // The same through the command the chat buttons send.
+    const cmds = new Map();
+    class CommandError extends Error { constructor(code, msg) { super(msg); this.code = code; } }
+    registerModelCommands((type, fn) => cmds.set(type, fn), () => m, CommandError, bus);
+    await expect(cmds.get('models.fix')({ action: 'retry' })).resolves.toMatchObject({ ok: true, action: 'retry' });
+    await expect(cmds.get('models.fix')({ action: 'explode' })).rejects.toMatchObject({ code: 'bad_request' });
+    await m.running;
   });
 });
 

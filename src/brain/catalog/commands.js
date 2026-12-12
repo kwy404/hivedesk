@@ -9,6 +9,7 @@
 //   models.disk      {}                         installed files, total size, free space, the install queue
 //   models.switch    { id }                     load an installed model (or ask for the yes)
 //   models.delete    { id }                     delete a downloaded model that is not in use
+//   models.fix       { action, model? }         retry | redownload | smaller | cpu: the buttons of a failed model
 //   models.pool      { id, ctx? }               the pooled giant model meter for the City
 //   models.router.get {}                        automatic rotation: on or off, pins, overrides, loaded models, a preview per role
 //   models.router.set { auto?, maxResident?, pins?, overrides? }   null removes a pin or an override
@@ -77,6 +78,8 @@ export function registerModelCommands(command, getBrains, CommandError, bus) {
   }));
   command('models.disk', wrap(() => ({ ...need().disk(), queue: need().queueState() })));
   command('models.switch', wrap((d) => need().switchTo(d.id)));
+  // The fix buttons of a failed model (brain.status actions): retry, redownload, smaller, cpu.
+  command('models.fix', wrap((d) => need().fix({ action: typeof d.action === 'string' ? d.action : 'retry', model: typeof d.model === 'string' ? d.model : undefined })));
   command('models.delete', wrap((d) => need().deleteModel(d.id)));
   command('models.router.get', wrap(() => need().routerState()));
   command('models.router.set', wrap((d) => {
