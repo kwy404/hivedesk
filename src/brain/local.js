@@ -1,6 +1,7 @@
 // Local brain: node-llama-cpp with a GGUF file. Every schema becomes a grammar, so even small models
 // always answer with a valid tool call.
 import fs from 'node:fs';
+import os from 'node:os';
 import { simplifySchema, validate, extractJson } from './schema.js';
 import { availableMemory } from './hardware.js';
 
@@ -35,6 +36,21 @@ export function ramNeeded(fileBytes, gpu, o = {}) {
   return Math.round((fileBytes || 0) + kv + 0.4e9);
 }
 
+/**
+ * The CPU threads of a model that runs on the CPU when no speed profile says otherwise. The runtime's own
+ * default takes every logical CPU; with the window, the browser and the engine also wanting one, its threads
+ * wait on each other (measured on 4 thread CI machines: 0.1 to 1.7 tokens per second with all 4, 12 to 44
+ * with 3), so answers timed out and crew tasks failed. One logical CPU stays free, and no more threads than
+ * physical cores (hyper threads do not add speed to the evaluation).
+ * @param {{ logical?: number, cores?: number | null }} [o]
+ */
+export function cpuThreads(o = {}) {
+  const logical = Math.max(1, Math.floor(Number(o.logical) || os.cpus().length || 1));
+  if (logical <= 2) return logical;
+  const cores = Math.floor(Number(o.cores) || 0);
+  return Math.max(1, Math.min(logical - 1, cores > 0 ? Math.max(cores, Math.min(logical - 1, 3)) : logical - 1));
+}
+
 /** The reply limit when the caller gives none: half the context, between 1024 and 8192 tokens. */
 export function defaultMaxTokens(contextSize = 4096) {
   return Math.max(1024, Math.min(8192, Math.floor((contextSize || 4096) / 2)));
@@ -67,7 +83,8 @@ export class MemoryError extends Error {
  *   flashAttention?: boolean,      default on where supported; the context is created again without it when it fails
  *   draftModelPath?: string,       a small model of the same family for speculative decoding
  *   kvCacheType?: 'f16'|'q8_0'|'q4_0'  KV cache type (src/brain/tune picks it), f16 by default
- *   threads?: number,              CPU threads of the evaluation (the auto-tuner's measured best), the runtime's choice by default
+ *   threads?: number,              CPU threads of the evaluation (the auto-tuner's measured best); on the CPU cpuThreads() by default
+ *   cpuCores?: number | null,      physical cores (src/brain/hardware.js), for that default
  *   mmap?: boolean,                memory map the weights (the auto-tuner may turn it off); default as described below
  *   tuned?: boolean                the options come from a saved speed profile (reported by info())
  * }} opts
@@ -128,7 +145,9 @@ export async function createLocalBrain(opts) {
     await llama.dispose?.();
     throw Object.assign(new Error(`only ${got} of ${totalLayers} layers fit on the GPU`), { code: 'vram' });
   }
-  const threads = Number.isInteger(opts.threads) && opts.threads > 0 ? opts.threads : undefined;
+  // A measured count (the speed test) wins; on the CPU the safe default above, on a GPU the runtime's choice.
+  const onCpu = !gpuWanted || model.gpuLayers === 0;
+  const threads = Number.isInteger(opts.threads) && opts.threads > 0 ? opts.threads : onCpu ? cpuThreads({ cores: opts.cpuCores }) : undefined;
   const { context, flash, kvCacheType } = await createContextWithFallback(model, { contextSize: ctxSize, sequences: nSeq, flashAttention: opts.flashAttention !== false, kvCacheType: opts.kvCacheType, threads });
   const draft = await loadDraft(llama, opts, { contextSize: ctxSize, sequences: nSeq, gpu: gpuWanted });
   const slots = [];

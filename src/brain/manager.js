@@ -434,7 +434,7 @@ export class BrainManager {
       this.currentPick = known;
       let lastPct = -1;
       const brain = await this.createLocal({
-        mod: runtime.mod, modelPath: file, name, contextSize: this.flags.ctx || contextFor(this.hardware, file, onGpu), id: 'local',
+        mod: runtime.mod, modelPath: file, name, contextSize: this.flags.ctx || contextFor(this.hardware, file, onGpu), id: 'local', cpuCores: this.hardware?.cpu?.cores || null,
         unified: !!(onGpu && this.hardware?.gpu?.unified),
         ...(this.flags.gpuLayers ? { gpuLayers: this.flags.gpuLayers } : {}),
         ...tuned, gpu: onGpu, ...(profile ? { tuned: true } : {}),
@@ -571,7 +571,7 @@ export class BrainManager {
     const gpu = o.gpu === false ? false : L.gpu;
     const hw = this.hardware || {};
     return this.createLocal({
-      mod: L.runtime.mod, modelPath: L.file, name: L.name, id: 'local:tune', contextSize: this.flags.ctx || contextFor(hw, L.file, gpu),
+      mod: L.runtime.mod, modelPath: L.file, name: L.name, id: 'local:tune', contextSize: this.flags.ctx || contextFor(hw, L.file, gpu), cpuCores: hw.cpu?.cores || null,
       unified: !!(gpu && hw.gpu?.unified), ...o, gpu
     });
   }
@@ -1022,7 +1022,7 @@ export class BrainManager {
     if (!mod) throw new Error('the local runtime is not available');
     const profile = this._profile(file);
     const tuned = profile ? localOptions(profile.best) : {};
-    return this.createLocal({ mod, modelPath: file, name: p.name, contextSize: ctx, id: `local:${p.id}`, ...tuned, gpu: tuned.gpu === false ? false : gpu, ...(profile ? { tuned: true } : {}) });
+    return this.createLocal({ mod, modelPath: file, name: p.name, contextSize: ctx, id: `local:${p.id}`, cpuCores: this.hardware?.cpu?.cores || null, ...tuned, gpu: tuned.gpu === false ? false : gpu, ...(profile ? { tuned: true } : {}) });
   }
 
   /** The command models.router.set: automatic on or off, pins per role, overrides per task, models kept loaded. */
