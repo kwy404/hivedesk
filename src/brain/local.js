@@ -82,6 +82,7 @@ export class MemoryError extends Error {
  *                                  reused across its turns instead of evaluated again
  *   flashAttention?: boolean,      default on where supported; the context is created again without it when it fails
  *   draftModelPath?: string,       a small model of the same family for speculative decoding
+ *   promptLookup?: boolean,        n-gram speculation from the prompt when there is no draft model (code and edits)
  *   kvCacheType?: 'f16'|'q8_0'|'q4_0'  KV cache type (src/brain/tune picks it), f16 by default
  *   threads?: number,              CPU threads of the evaluation (the auto-tuner's measured best); on the CPU cpuThreads() by default
  *   cpuCores?: number | null,      physical cores (src/brain/hardware.js), for that default
@@ -156,6 +157,11 @@ export async function createLocalBrain(opts) {
     if (draft && opts.mod.DraftSequenceTokenPredictor) {
       try { tokenPredictor = new opts.mod.DraftSequenceTokenPredictor(draft.context.getSequence(), { minTokens: 0, maxTokens: 16, minConfidence: 0.6 }); } catch { tokenPredictor = undefined; }
     }
+    // prompt lookup (n-gram) speculation when there is no draft model: an edit repeats much of the file in
+    // the prompt, so the next tokens are often found there (src/fastcode/flags.js turns it on for code)
+    if (!tokenPredictor && opts.promptLookup && opts.mod.InputLookupTokenPredictor) {
+      try { tokenPredictor = new opts.mod.InputLookupTokenPredictor({ patternLength: { min: 2 }, predictionLength: { max: 12 } }); } catch { tokenPredictor = undefined; }
+    }
     slots.push({ seq: context.getSequence(tokenPredictor ? { tokenPredictor } : undefined), key: i === 0 ? '' : null, used: 0 });
   }
   const sequence = slots[0].seq;
@@ -200,7 +206,7 @@ export async function createLocalBrain(opts) {
     kind: 'local',
     info: () => ({
       backend: 'local', model: name, gpu: backend, gpuLayers: model.gpuLayers, totalLayers, contextSize: context.contextSize,
-      fileBytes, sequences: nSeq, flashAttention: flash, kvCacheType, draft: draft ? draft.name : null,
+      fileBytes, sequences: nSeq, flashAttention: flash, kvCacheType, draft: draft ? draft.name : null, promptLookup: !draft && !!opts.promptLookup && !!opts.mod.InputLookupTokenPredictor,
       threads: brain.threads(), mmap: model.useMmap ?? (typeof opts.mmap === 'boolean' ? opts.mmap : !gpuWanted || !!opts.unified), tuned: !!opts.tuned,
       ...(Number.isFinite(context.memoryUsage?.vram) ? { contextVram: context.memoryUsage.vram } : {})
     }),

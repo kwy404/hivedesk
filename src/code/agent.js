@@ -13,6 +13,9 @@ import { createCheckpoints } from './checkpoints.js';
 import { projectSettings, readInstructions, detectChecks, activeHooks, runHooks, a11yCheckFor } from './project.js';
 import { createGitFlow } from './gitflow.js';
 import { failurePlaces } from '../libs/errors.js';
+import { createDraftStream } from '../fastcode/stream.js';
+import { classifyCodeTask, profileOf } from '../fastcode/route.js';
+import { parallelLimit, runLimited } from '../fastcode/parallel.js';
 
 const MAX_RESULT = 6000;
 const DEFAULT_BUDGET = 28_000; // characters of history kept for the model
@@ -184,9 +187,11 @@ export async function createSession(o) {
     return messages;
   }
 
-  async function decide(messages, { signal, budget }) {
+  async function decide(messages, { signal, budget, profile }) {
     for (let attempt = 0; attempt < 3; attempt++) {
-      const r = await o.chat(fit(messages, budget), { schema: ACTION_SCHEMA, maxTokens: 2048, temperature: 0.2, signal });
+      // the file being written streams to the editor and preview while the model still writes it
+      const draft = createDraftStream({ onDraft: (d) => emit({ type: 'draft', path: d.path, tool: d.tool, field: d.field, text: d.text.slice(0, 400000), closed: d.closed }) });
+      const r = await o.chat(fit(messages, budget), { schema: ACTION_SCHEMA, maxTokens: 2048, temperature: 0.2, signal, onToken: (t) => draft.push(t), ...(profile ? { profile } : {}) });
       const j = r.json && typeof r.json === 'object' ? r.json : parseJsonAnswer(r.text);
       if (j && typeof j.tool === 'string') return { action: { thought: String(j.thought || ''), tool: j.tool, args: j.args && typeof j.args === 'object' ? j.args : {} }, raw: r.text };
       messages.push({ role: 'assistant', content: clip(r.text, 1000) }, { role: 'user', content: 'That was not one JSON object with thought, tool and args. Answer again with only the JSON object.' });
@@ -304,6 +309,8 @@ export async function createSession(o) {
     await index();
     const ctx = { role, scope, live, signal, step: 0, changed: parentCtx ? parentCtx.changed : new Set(), checkpointIds: parentCtx ? parentCtx.checkpointIds : [] };
     const messages = [{ role: 'system', content: systemPrompt(role, extra) }, { role: 'user', content: task }];
+    // a simple edit goes to a fast coder model, hard reasoning to the strongest one (src/fastcode/route.js)
+    const codeProfile = o.route === false ? null : profileOf(classifyCodeTask(task, { files: scope ? scope.length : 0 }));
     const budget = o.budgetChars ?? DEFAULT_BUDGET;
     const s = settingsStore.get();
     let fixRounds = 0;
@@ -312,7 +319,7 @@ export async function createSession(o) {
       if (signal?.aborted) return finish('Stopped by the person.', 'user');
       ctx.step = step;
       emit({ type: 'thinking', role, step });
-      const { action } = await decide(messages, { signal, budget });
+      const { action } = await decide(messages, { signal, budget, profile: codeProfile });
       emit({ type: 'step', role, step, tool: action.tool, thought: action.thought, args: summarizeArgs(action.args) });
       messages.push({ role: 'assistant', content: JSON.stringify(action) });
       if (action.tool === 'done') {
@@ -359,7 +366,9 @@ export async function createSession(o) {
         seen.add(f);
       }
     }
-    return Promise.all(list.map((t) => subagent(t, parent)));
+    // as many at once as the free RAM and the model's KV slots allow (src/fastcode/parallel.js)
+    const { limit } = parallelLimit({ freeRam: o.freeRam ? o.freeRam() : null, slots: o.slots ? o.slots() : list.length, max: 4 });
+    return runLimited(list, limit, (t) => subagent(t, parent));
   }
 
   /* ---------------------------------------------------------------- public */

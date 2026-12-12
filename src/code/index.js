@@ -42,6 +42,7 @@ import { readInstructions, detectChecks } from './project.js';
 import { resolveInside } from './repo.js';
 import { createLongRun } from '../longrun/index.js';
 import { checkContent } from '../policy/content.js';
+import { availableMemory } from '../brain/hardware.js';
 
 const WORKER = 'code';
 const CONFIRM_MS = 5 * 60_000;
@@ -125,7 +126,7 @@ export default function codePlugin(ctx) {
     let e = open.get(root);
     if (!e) {
       const session = await createSession({
-        root, home: config.home, chat, mcp: await mcpToolset(), runCommand: ctx.runCommand,
+        root, home: config.home, chat, mcp: await mcpToolset(), runCommand: ctx.runCommand, freeRam: () => availableMemory(),
         onEvent: (ev) => live('code.event', { root, ...ev }),
         allowOutside: (command, reasons) => ask('command', root, `Run "${command}"? It reaches outside the project: ${reasons.join('; ')}.`)
       });

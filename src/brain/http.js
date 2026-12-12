@@ -1,6 +1,7 @@
 // Brains over HTTP: Ollama (native API, schema as `format`), LM Studio and any OpenAI compatible endpoint.
 import { withSchema, estimateTokens, messagesChars } from './types.js';
 import { simplifySchema } from './schema.js';
+import { cacheFields } from '../fastcode/cache.js';
 
 export const OLLAMA_URL = 'http://127.0.0.1:11434';
 export const LMSTUDIO_URL = 'http://127.0.0.1:1234/v1';
@@ -113,6 +114,8 @@ export function createOpenAIBrain(opts) {
       stream: true,
       stream_options: { include_usage: true }
     };
+    // llama-server: keep the prompt in the KV cache and the same slot per chat or project (src/fastcode/cache.js)
+    if (opts.backend === 'llama-server') Object.assign(body, cacheFields({ cacheKey: options.cacheKey, slots: opts.slots }));
     if (options.schema && schemaSupported) {
       body.response_format = { type: 'json_schema', json_schema: { name: 'answer', schema: simplifySchema(options.schema), strict: false } };
     }

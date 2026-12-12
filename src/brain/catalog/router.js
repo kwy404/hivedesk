@@ -18,6 +18,8 @@ import { CONTEXTS } from './estimate.js';
 export const PROFILES = {
   plan: { task: 'reasoning', speed: 'quality', label: 'planning' },
   think: { task: 'reasoning', speed: 'quality', label: 'hard questions' },
+  // a simple edit (rename, change a text or a color): a fast coder model (src/fastcode/route.js)
+  edit: { task: 'coding', speed: 'fast', label: 'quick edits' },
   code: { task: 'coding', speed: 'balanced', label: 'code' },
   design: { task: 'coding', speed: 'balanced', label: 'design' },
   review: { task: 'coding', speed: 'fast', label: 'review' },

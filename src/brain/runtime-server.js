@@ -70,7 +70,7 @@ export async function startLlamaServer(o) {
     throw Object.assign(new Error(`${exited ? 'llama-server stopped' : 'llama-server did not load in time'}: ${tail.slice(-300)}`), { code: oom ? 'no_memory' : 'load', args });
   }
   const name = o.name || o.model.split(/[\\/]/).pop();
-  const inner = createOpenAIBrain({ url: `http://127.0.0.1:${port}/v1`, model: name, id: o.id || 'local-server', backend: 'llama-server', fetchImpl: o.fetchImpl });
+  const inner = createOpenAIBrain({ url: `http://127.0.0.1:${port}/v1`, model: name, id: o.id || 'local-server', backend: 'llama-server', fetchImpl: o.fetchImpl, slots: Math.max(1, (o.config || {}).slots || 1) });
   // Time to first token and tokens per second, the same numbers the in-process runtime gives.
   const brain = {
     ...inner,

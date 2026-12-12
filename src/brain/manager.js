@@ -435,6 +435,8 @@ export class BrainManager {
       let lastPct = -1;
       const brain = await this.createLocal({
         mod: runtime.mod, modelPath: file, name, contextSize: this.flags.ctx || contextFor(this.hardware, file, onGpu), id: 'local', cpuCores: this.hardware?.cpu?.cores || null,
+        // n-gram prompt lookup for code and edits when no draft model is set (src/fastcode/flags.js); HIVEDESK_PROMPT_LOOKUP=0 turns it off
+        promptLookup: process.env.HIVEDESK_PROMPT_LOOKUP !== '0',
         unified: !!(onGpu && this.hardware?.gpu?.unified),
         ...(this.flags.gpuLayers ? { gpuLayers: this.flags.gpuLayers } : {}),
         ...tuned, gpu: onGpu, ...(profile ? { tuned: true } : {}),
