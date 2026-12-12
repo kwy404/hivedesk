@@ -169,7 +169,12 @@ export function createChat(o) {
     // A knowledge kit (Areas): its instructions join the system prompt; law questions in a kit that asks for it use the web search.
     const kit = d.kit ? (o.kits || kitFor)(d.kit, { text: last.content, brief: ctx < 4096 }) : null;
     if (kit?.web && Array.isArray(p.signals) && !p.signals.includes('current_facts')) { p.signals = [...p.signals, 'current_facts']; p.tools = true; }
-    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096, extra: kit?.extra });
+    // A custom assistant (src/agents): its instructions and the best passages of its files, cited by file name.
+    // A project (ui/chat/projects.js): its shared instructions and files arrive as `instructions`.
+    const agent = d.agent && o.agents ? await Promise.resolve(o.agents(String(d.agent).slice(0, 64), { text: last.content, brief: ctx < 4096 })).catch(() => null) : null;
+    if (agent && Array.isArray(agent.tools) && !agent.tools.includes('web') && Array.isArray(p.signals)) p.signals = p.signals.filter((s) => s !== 'current_facts');
+    const extra = joinExtra(kit?.extra, agent?.extra, d.instructions, ctx);
+    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096, extra });
     const fit = fitContext({ system, messages, ctx, reply: reply + (p.reasoning ? Math.min(p.budget, Math.floor(ctx / 4)) : 0) });
     const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
     const temperature = typeof d.temperature === 'number' ? Math.min(1.5, Math.max(0, d.temperature)) : p.temperature;
@@ -338,6 +343,7 @@ export function createChat(o) {
         ...(thought ? { thought, thoughtMs: (turn.thoughtEnd || end) - started } : {}),
         ...(turn.answerNow ? { answeredNow: true } : {}),
         ...(assisted ? { sources: assisted.sources || [], check: assisted.check || null } : {}),
+        ...(agent ? { agent: { id: agent.id, name: agent.name }, cites: agent.cites || [] } : {}),
         ...(ttc ? { ttc } : {}),
         plan: { effort: p.effort, requested: p.requested, difficulty: p.difficulty, reasoning: p.reasoning, tools: p.tools, selfCheck: p.selfCheck },
         stats
@@ -402,7 +408,8 @@ export function createChat(o) {
     const task = TASK_IDS.includes(d.task) ? d.task : 'chat';
     const ctx = ctxSize();
     const kit = d.kit ? (o.kits || kitFor)(d.kit, { brief: ctx < 4096 }) : null;
-    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096, extra: kit?.extra });
+    const agent = d.agent && o.agents ? await Promise.resolve(o.agents(String(d.agent).slice(0, 64), { text: '', brief: ctx < 4096 })).catch(() => null) : null;
+    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096, extra: joinExtra(kit?.extra, agent?.extra, d.instructions, ctx) });
     const fit = fitContext({ system, messages, ctx, reply: 1024 });
     const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
     for (const slot of scheduler.brains?.values?.() || []) {
@@ -451,6 +458,17 @@ export function createChat(o) {
  * window's own 45 minute limit so the engine's clear message arrives first; waitModelMs: waiting for a model
  * that downloads or loads.
  */
+/**
+ * The extra system text of a turn: a knowledge kit, a custom assistant and a project's instructions, the last
+ * two capped so the question and the answer still fit a small context window.
+ */
+export function joinExtra(kit, agent, instructions, ctx = 4096) {
+  const cap = Math.max(1200, Math.floor(ctx * 1.2));
+  const proj = typeof instructions === 'string' && instructions.trim() ? `Context of the project this chat belongs to (shared instructions and files):\n${instructions.trim().slice(0, cap)}` : '';
+  const parts = [kit, typeof agent === 'string' ? agent.slice(0, cap * 2) : '', proj].filter((x) => typeof x === 'string' && x.trim());
+  return parts.length ? parts.join('\n\n') : undefined;
+}
+
 export const TIMEOUTS = { firstTokenMs: 300_000, idleMs: 120_000, totalMs: 40 * 60_000, waitModelMs: 60 * 60_000, pollMs: 500 };
 
 const TIMEOUT_TEXT = {
@@ -483,8 +501,8 @@ export function ttcLabel(st, lang) {
 }
 
 /** The plug-in: assist.* commands (chat.* belongs to the crew chat) for the person at this computer (never for peers). */
-export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits }) {
-  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits });
+export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents }) {
+  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents });
   const local = (fn) => (d, client, ctx) => {
     const kind = ctx?.origin?.kind || 'user';
     if (kind !== 'user') throw Object.assign(new Error('the chat is for the person at this computer'), { code: 'forbidden' });
