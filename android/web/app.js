@@ -24,7 +24,7 @@ import { openEditor } from './editor.js';
 import { followViewport } from './viewport.js';
 
 const S = {
-  version: '0.0.0',
+  version: '', // from android/build.json (package.json at build time), then the installed versionName
   mode: 'local',
   effort: 'auto',
   theme: 'system',

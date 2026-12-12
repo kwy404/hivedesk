@@ -1,4 +1,5 @@
 // About hivedesk: logo and Mel, the version, the author, the project, the license and credits.
+// The version is the one the engine sends in its hello frame (package.json); there is no made up fallback.
 
 import { h, icon } from './dom.js';
 import { ui } from './store.js';
@@ -19,7 +20,7 @@ export function openAbout() {
     h('div', { class: 'about-art' },
       h('span', { class: 'about-logo', html: LOGO }),
       h('span', { class: 'about-mel' }, orbEl({ size: 80 }))),
-    h('div', { class: 'about-name' }, h('strong', { text: 'hivedesk' }), h('span', { class: 'hchip hchip-mono', tx: 'about.version', txArgs: { version: ui.version || '0.1.0' } })),
+    h('div', { class: 'about-name' }, h('strong', { text: 'hivedesk' }), ui.version ? h('span', { class: 'hchip hchip-mono', tx: 'about.version', txArgs: { version: ui.version } }) : null),
     h('p', { class: 'about-lead', tx: 'about.lead' }),
     h('div', { class: 'about-by' },
       h('span', { tx: 'about.madeBy' }),

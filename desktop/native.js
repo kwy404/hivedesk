@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { EventEmitter } from 'node:events';
 import { connectWs } from './wsclient.js';
 import { MIN } from './state.js';
+import { VERSION } from '../src/version.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ICONS = path.join(HERE, 'app', 'resources', 'icons');
@@ -84,7 +85,7 @@ export function packagedHelperAllowed(relFromDesktop) {
 }
 
 /** The runtime config for one run (written to ~/.hivedesk/desktop/app/neutralino.config.json). */
-export function runtimeConfig({ url, title = 'hivedesk', state, frame = 'custom', hidden = false, version = '0.0.0' }) {
+export function runtimeConfig({ url, title = 'hivedesk', state, frame = 'custom', hidden = false, version = VERSION }) {
   const win = {
     title, icon: '/resources/icons/appIcon.png',
     width: state.width, height: state.height, minWidth: MIN.width, minHeight: MIN.height,

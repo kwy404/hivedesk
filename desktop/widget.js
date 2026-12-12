@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { launchNative } from './native.js';
 import { pickDisplay, validRect } from './workarea.js';
+import { VERSION } from '../src/version.js';
 
 export const SIZES = Object.freeze({ small: Object.freeze({ width: 84, height: 84 }), open: Object.freeze({ width: 320, height: 400 }) });
 export const SNAP = 72;
@@ -94,7 +95,7 @@ export class WidgetStore {
 }
 
 /** The runtime config of the widget window. */
-export function widgetConfig({ url, pos, size = SIZES.small, version = '0.0.0' }) {
+export function widgetConfig({ url, pos, size = SIZES.small, version = VERSION }) {
   return {
     applicationId: 'io.github.kwy404.hivedesk.widget', version, defaultMode: 'window', port: 0,
     documentRoot: '/resources/', url, enableServer: true, enableNativeAPI: true,
