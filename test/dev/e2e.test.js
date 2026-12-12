@@ -280,3 +280,18 @@ describe('a failed model is said in plain words, never replaced by a skeleton', 
     } finally { t.close(); }
   });
 });
+
+describe('a job whose tasks fail says why, not only how many', () => {
+  it('names the first failed task and its reason', async () => {
+    // A model that keeps listing files and never writes or finishes: the task ends with no result.
+    const respond = (messages, options) => common(messages, options) || { thought: 'look around', tool: 'list_files', args: {} };
+    const t = setup(respond);
+    try {
+      const { jobId, done } = t.hive.createJob({ request: 'A landing page for Crumb' });
+      await done;
+      const job = t.bus.state.jobs.find((j) => j.id === jobId);
+      expect(job.status).toBe('failed');
+      expect(job.error).toMatch(/^2 tasks failed \(Build the site: .+\)$/);
+    } finally { t.close(); }
+  });
+});

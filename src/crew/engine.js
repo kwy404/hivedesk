@@ -776,6 +776,7 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
         continue;
       }
       if (err) {
+        (st.failNotes ||= []).push(`${task.title}: ${String(err.message || err).slice(0, 200)}`);
         graph.setStatus(task.id, 'failed');
         this.bus.emit('task.status', { taskId: task.id, status: 'failed', note: String(err.message || err).slice(0, 300) }, ev);
         this.bus.emit('worker.status', { workerId: worker.id, status: 'idle' }, ev);
@@ -810,6 +811,7 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
         }
       } else {
         graph.setStatus(task.id, res.status);
+        if (res.status === 'failed') (st.failNotes ||= []).push(`${task.title}: ${String(res.summary || 'no reason given').slice(0, 200)}`);
         this.bus.emit('task.status', { taskId: task.id, status: res.status, note: res.summary }, ev);
         if (res.status === 'done') this._jobSay(job, worker.id, 'crew.say.taskDone', { summary: res.summary }, task.id);
         else if (res.modelError) {
@@ -836,7 +838,9 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
     const buildTasks = all.filter((t) => t.kind !== 'qa' && t.status !== 'skipped');
     if (buildTasks.length && buildTasks.every((t) => t.status === 'failed' || t.status === 'blocked')) {
       const reason = st.modelErrors?.length ? st.modelErrors[st.modelErrors.length - 1] : null;
-      this.bus.emit('job.failed', { error: reason ? `the model failed: ${reason}` : `${failed.length} tasks failed` }, ev);
+      // The reason of the first failed task, so the person (and a log) reads why, not only how many.
+      const why = st.failNotes?.[0] ? ` (${st.failNotes[0]})` : '';
+      this.bus.emit('job.failed', { error: reason ? `the model failed: ${reason}` : `${failed.length} tasks failed${why}` }, ev);
       if (st.quiet) return;
       if (st.dev) this._sayFailure(job, st, reason);
       else this._jobSay(job, 'mel', 'crew.say.jobFailed');
