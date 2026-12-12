@@ -98,8 +98,16 @@ export default async function stage(ctx) {
   log(`videoanalysis export: ${info.width}x${info.height} ${info.duration}s in ${detail.ms.export} ms`);
 
   // 6. b-roll
-  const br = await timed('broll', () => cmd('studio.broll', { project: ed.project, prompt: 'a calm green forest seen from above', seconds: 2 }, 900000));
-  if (br?.needsInstall) {
+  // A Mac runner is a virtual machine whose graphics chip cannot make pictures: the app says so in plain words
+  // (code virtual_gpu), which is the right answer there, so b-roll is recorded as skipped.
+  let br;
+  try { br = await timed('broll', () => cmd('studio.broll', { project: ed.project, prompt: 'a calm green forest seen from above', seconds: 2 }, 900000)); } catch (err) {
+    if (!/virtual_gpu|virtual machine/.test(`${err.code || ''} ${err.engineMessage || ''} ${err.message}`)) throw err;
+    br = { virtualGpu: true };
+  }
+  if (br?.virtualGpu) {
+    detail.brollSkipped = 'virtual Mac GPU: the app says the graphics chip cannot make pictures';
+  } else if (br?.needsInstall) {
     if (st.tools?.image) fail('studio.broll says the picture engine is missing but studio.status says it is ready', br);
     if (br.what !== 'image') fail('studio.broll asked for something other than the picture engine', br);
     detail.brollSkipped = 'the picture engine is not installed';

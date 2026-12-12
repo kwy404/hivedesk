@@ -44,7 +44,10 @@ export default async function stage(ctx) {
     const by = Object.fromEntries(rep.results.map((r) => [r.id, r]));
     for (const id of ['chat', 'files']) if (by[id]?.state !== 'ok') fail(`the ${id} check did not work offline`, detail);
     if (!sp.skip && by.voice?.state !== 'ok') fail('the voice check did not work offline', detail);
-    for (const id of ['image', 'wiki']) if (!['ok', 'missing'].includes(by[id]?.state)) fail(`the ${id} check failed offline`, detail);
+    // a virtual Mac's graphics chip cannot make pictures online or offline: the check says so, which is right
+    const virtualGpu = by.image?.state === 'failed' && /virtual machine/.test(String(by.image.detail || ''));
+    if (virtualGpu) detail.imageSkipped = 'virtual Mac GPU';
+    for (const id of ['image', 'wiki']) if (!(id === 'image' && virtualGpu) && !['ok', 'missing'].includes(by[id]?.state)) fail(`the ${id} check failed offline`, detail);
   } finally {
     await cmd('wow.airplane.set', { on: false }).catch(() => {});
   }
