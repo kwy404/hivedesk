@@ -1,0 +1,44 @@
+{
+ "version": "159.0.8154.59",
+ "published": "2026-12-11",
+ "source": "https://googlechromelabs.github.io/chrome-for-testing/",
+ "license": "BSD-3-Clause (Chromium) and the licenses listed in the archive",
+ "note": "SHA-256 computed by streaming each official archive once when this file was made; Chrome for Testing does not publish digests.",
+ "platforms": {
+  "win64": {
+   "name": "chrome-win64.zip",
+   "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.59/win64/chrome-win64.zip",
+   "bytes": 218201634,
+   "sha256": "111c3b64dde36b711af2b676d7a36ed224f7de9cce7f59690b272e5809b7716d",
+   "exe": "chrome-win64/chrome.exe"
+  },
+  "mac-arm64": {
+   "name": "chrome-mac-arm64.zip",
+   "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.59/mac-arm64/chrome-mac-arm64.zip",
+   "bytes": 201375010,
+   "sha256": "f5ee4cd641f1c3b0b15ec3f5126881fc08a9bf61a35c84b869379c842b6da0b4",
+   "exe": "chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+  },
+  "mac-x64": {
+   "name": "chrome-mac-x64.zip",
+   "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.59/mac-x64/chrome-mac-x64.zip",
+   "bytes": 212996302,
+   "sha256": "e1d5e822c1d4041ca189a316996476d88f1925169d6f8398e1d2234f55eece05",
+   "exe": "chrome-mac-x64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
+  },
+  "linux64": {
+   "name": "chrome-linux64.zip",
+   "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.59/linux64/chrome-linux64.zip",
+   "bytes": 208943154,
+   "sha256": "90a50ae501264dcba9ebacf3986475a8ca4fc42c455d06e431da85bea4cca423",
+   "exe": "chrome-linux64/chrome"
+  },
+  "linux-arm64": {
+   "name": "chrome-linux-arm64.zip",
+   "url": "https://storage.googleapis.com/chrome-for-testing-public/159.0.8154.59/linux-arm64/chrome-linux-arm64.zip",
+   "bytes": 207208211,
+   "sha256": "fe56e982b4c76a71884a0ebc624ad8c0e47a8b64675bca90e588036adfac3fe9",
+   "exe": "chrome-linux-arm64/chrome"
+  }
+ }
+}
