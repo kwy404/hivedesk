@@ -18,7 +18,7 @@ const MAX_PASSES = 10;
 
 export const SCRIPT_SCHEMA = {
   type: 'object',
-  properties: { lines: { type: 'array', items: { type: 'object', properties: { host: { type: 'string', enum: ['A', 'B'] }, text: { type: 'string' }, cites: { type: 'array', items: { type: 'integer' } } }, required: ['host', 'text', 'cites'] } } },
+  properties: { lines: { type: 'array', minItems: 2, items: { type: 'object', properties: { host: { type: 'string', enum: ['A', 'B'] }, text: { type: 'string', minLength: 3 }, cites: { type: 'array', items: { type: 'integer' } } }, required: ['host', 'text', 'cites'] } } },
   required: ['lines']
 };
 const ANSWER_SCHEMA = { type: 'object', properties: { text: { type: 'string' }, cites: { type: 'array', items: { type: 'integer' } } }, required: ['text', 'cites'] };
