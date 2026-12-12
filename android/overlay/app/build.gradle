@@ -66,6 +66,12 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+    sourceSets {
+        main {
+            // The voice runtime's two libraries go in the APK next to libhivevoice.so, which links them.
+            if (sherpaDir) jniLibs.srcDir("${sherpaDir}/jni")
+        }
+    }
     packaging {
         jniLibs {
             // The ggml CPU variants are loaded from nativeLibraryDir at run time, so they must be on disk;

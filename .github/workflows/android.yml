@@ -6,11 +6,15 @@ name: Android
 # The web assets are copied from this checkout at build time (android/scripts/assemble.mjs), the native
 # project is made by `npx cap add android` and finished from android/overlay (android/scripts/prepare-native.mjs),
 # and llama.cpp is built for arm64-v8a with the NDK from the pinned tag below (the on-device model).
+# Also in the APK: the sherpa-onnx voice runtime (pinned AAR), stable-diffusion.cpp's sd-cli as libhivesd.so
+# (pictures on the phone) and, when it builds, llama.cpp's Vulkan backend (android/scripts/ci-native.sh).
+# The e2e job builds an x86_64 debug APK and runs it on an emulator with the network off
+# (test/android/e2e): chat, speech to text, spoken reply, microphone, and one picture.
 
 on:
   push:
     branches: [wip-android, main]
-    paths: ['android/**', 'ui/chat/**', 'ui/css/**', 'ui/js/**', 'ui/imagine/**', 'i18n/**', 'src/files/**', 'src/policy/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'ui/chat/**', 'ui/css/**', 'ui/js/**', 'ui/imagine/**', 'i18n/**', 'src/files/**', 'src/policy/**', 'src/image/args.js', 'src/image/progress.js', 'test/android/e2e/**', '.github/workflows/android.yml']
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -33,6 +37,13 @@ env:
   LLAMA_CPP_COMMIT: 1579b02545274244eb159d204218d8dfab37baf0
   NDK_VERSION: 29.0.13113456
   CMAKE_VERSION: 3.31.6
+  SHERPA_VERSION: v2.0.4
+  SHERPA_AAR_SHA256: 1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc
+  SHERPA_CAPI_SHA256: 584fab7e0a2e5efc2655fcf181f5949bf2fb506fbec0994c042cdf57b3ed277b
+  SD_CPP_TAG: master-1226-8dfbec8
+  SD_CPP_COMMIT: 8dfbec8200d34ec3e2641155bc1d20944ffda62f
+  VULKAN_HEADERS_TAG: v1.4.371
+  VULKAN_HEADERS_COMMIT: 7ee1faee074b5ed810bef81c6744e4f98211c2b2
 
 jobs:
   apk:
@@ -72,6 +83,14 @@ jobs:
           npx cap add android
           node scripts/prepare-native.mjs
           npx cap sync android
+      - name: Voice runtime (sherpa-onnx, pinned AAR)
+        run: bash android/scripts/ci-native.sh deps arm64-v8a
+      - name: Pictures on the phone (stable-diffusion.cpp sd-cli)
+        run: bash android/scripts/ci-native.sh sd arm64-v8a
+      - name: GPU backend (llama.cpp Vulkan, optional)
+        id: vulkan
+        continue-on-error: true
+        run: bash android/scripts/ci-native.sh vulkan arm64-v8a
       - name: Signing key
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -110,6 +129,10 @@ jobs:
           v="$(node -p "require('./package.json').version")"
           "$BUILD_TOOLS/aapt2" dump badging "$apk" | grep -q "package: name='io.github.kwy404.hivedesk'.*versionName='$v'" || { echo "::error::wrong package name or version"; exit 1; }
           unzip -l "$apk" | grep -E "lib/arm64-v8a/.*\.so" || { echo "::error::no native libraries in the APK"; exit 1; }
+          for lib in libhivevoice.so libsherpa-onnx-c-api.so libonnxruntime.so libhivesd.so; do
+            unzip -l "$apk" | grep -q "lib/arm64-v8a/$lib" || { echo "::error::$lib is not in the APK"; exit 1; }
+          done
+          if unzip -l "$apk" | grep -q "lib/arm64-v8a/libggml-vulkan.so"; then echo "GPU backend: Vulkan"; else echo "::warning::no Vulkan backend in the APK (CPU only)"; fi
           unzip -l "$apk" | grep -q "assets/public/index.html" || { echo "::error::no web assets in the APK"; exit 1; }
           (cd dist && sha256sum *.apk)
       - uses: actions/upload-artifact@v7
@@ -117,3 +140,91 @@ jobs:
           name: android
           path: dist/*.apk
           if-no-files-found: error
+
+  e2e:
+    name: Android emulator test (offline chat, voice, picture)
+    if: ${{ !inputs.release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Android SDK packages
+        run: |
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK_VERSION}" "cmake;${CMAKE_VERSION}" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - name: llama.cpp at the pinned tag
+        run: |
+          git clone --depth 1 --branch "$LLAMA_CPP_TAG" https://github.com/ggml-org/llama.cpp android/llama.cpp
+          test "$(git -C android/llama.cpp rev-parse HEAD)" = "$LLAMA_CPP_COMMIT" || { echo "::error::llama.cpp $LLAMA_CPP_TAG is not commit $LLAMA_CPP_COMMIT"; exit 1; }
+          echo "LLAMA_DIR=$GITHUB_WORKSPACE/android/llama.cpp" >> "$GITHUB_ENV"
+      - name: Capacitor and plugins
+        working-directory: android
+        run: npm ci --no-audit --no-fund
+      - name: Web assets and native project
+        run: |
+          node android/scripts/assemble.mjs
+          cd android
+          command -v magick >/dev/null || command -v convert >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null; }
+          npx cap add android
+          node scripts/prepare-native.mjs
+          npx cap sync android
+      - name: Voice runtime and picture program for x86_64
+        run: |
+          bash android/scripts/ci-native.sh deps x86_64
+          bash android/scripts/ci-native.sh sd x86_64
+      - name: Build the x86_64 debug APK (WebView debugging on)
+        working-directory: android/native
+        env:
+          HIVEDESK_ABIS: x86_64
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleDebug
+          ls -la app/build/outputs/apk/debug
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -E "lib/x86_64/"
+      - name: Test models (cached by their pinned hashes)
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/hivedesk-e2e
+          key: e2e-models-${{ hashFiles('android/web/models.js', 'android/web/ondevice.js') }}
+      - name: Download and check the test models
+        run: node test/android/e2e/fetch.mjs ~/.cache/hivedesk-e2e "$RUNNER_TEMP/stage"
+      - name: KVM and a virtual microphone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq && sudo apt-get install -y -qq pulseaudio pulseaudio-utils >/dev/null
+          pulseaudio -D --exit-idle-time=-1 || true
+          pactl load-module module-null-sink sink_name=hdmic || true
+          pactl set-default-source hdmic.monitor || true
+          pactl info | grep -E "Default (Sink|Source)" || true
+      - name: Run on the emulator (network off)
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        env:
+          E2E_SINK: hdmic
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 8G
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -allow-host-audio
+          disable-animations: true
+          script: node test/android/e2e/drive.mjs android/native/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/stage" "$RUNNER_TEMP/e2e-out"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-e2e
+          path: ${{ runner.temp }}/e2e-out
+          if-no-files-found: warn
