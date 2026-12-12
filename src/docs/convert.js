@@ -51,7 +51,8 @@ export const kindOfName = (name) => OPENS[extOf(name)] || null;
  * Opens a file as an editor model.
  * @param {string} name file name (the extension decides the reader)
  * @param {Uint8Array} bytes
- * @param {{ as?: 'deck' }} [o] Markdown opens as a document unless as is 'deck'
+ * @param {{ as?: 'deck', column?: (values: string[]) => Array<number | null> }} [o] Markdown opens as a document unless as is
+ *   'deck'; column reads CSV numbers a whole column at a time (the engine passes numberparrot's)
  */
 export async function importFile(name, bytes, o = {}) {
   const ext = extOf(name);
@@ -64,7 +65,7 @@ export async function importFile(name, bytes, o = {}) {
     case 'ods': model = await readOds(bytes); break;
     case 'pptx': model = await readPptx(bytes); break;
     case 'odp': model = await readOdp(bytes); break;
-    case 'csv': case 'tsv': model = readCsv(bytes, { name: baseOf(name), ...(ext === 'tsv' ? { delimiter: '\t' } : {}) }); break;
+    case 'csv': case 'tsv': model = readCsv(bytes, { name: baseOf(name), ...(ext === 'tsv' ? { delimiter: '\t' } : {}), ...(o.column ? { column: o.column } : {}) }); break;
     case 'md': case 'markdown': model = o.as === 'deck' ? readMarkdownDeck(bytes) : readMarkdown(bytes); break;
     case 'html': case 'htm': model = readHtml(bytes); break;
     case 'txt': {

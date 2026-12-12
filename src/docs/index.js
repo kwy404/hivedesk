@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { importFile, exportModel, kindOfName, SAVES } from './convert.js';
 import { listTemplates, fromTemplate, themes } from './templates.js';
 import { normalize } from './model.js';
+import { columnReader } from '../libs/numbers.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DOC_ID = /^d[a-z0-9]{6,40}$/;
@@ -75,7 +76,9 @@ export default function docsPlugin({ server, config }) {
     else throw bad('bad_request', 'send the file as base64 bytes');
     if (bytes.length > MAX_IMPORT) throw bad('too_large', 'the file is too large to open here');
     if (!kindOfName(name)) throw bad('unsupported', `the editors cannot open ${path.extname(name) || 'this file'}`);
-    const model = await importFile(name, bytes, { as: d.as });
+    // CSV numbers by column with numberparrot ("1,234" next to "12,5" is 1.234; "R$ 1.234,56" is 1234.56).
+    const reader = /\.(csv|tsv)$/i.test(name) ? await columnReader({ lang: d.lang }) : null;
+    const model = await importFile(name, bytes, { as: d.as, ...(reader ? { column: (v) => reader.column(v) } : {}) });
     return { kind: model.kind, model, name };
   });
 

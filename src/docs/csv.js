@@ -71,19 +71,36 @@ export function csvNumber(s) {
 }
 
 /**
+ * Numbers per column with a reader that sees the whole column (the engine passes numberparrot's, see
+ * src/libs/numbers.js): [column][row] -> number | null. A reader that fails or answers oddly gives way to csvNumber.
+ */
+function readColumns(rows, column) {
+  const width = rows.reduce((w, r) => Math.max(w, r.length), 0);
+  const out = [];
+  for (let c = 0; c < width; c++) {
+    const vals = rows.map((r) => (/^=[A-Za-z(]/.test(r[c] ?? '') ? '' : r[c] ?? ''));
+    let got = null;
+    try { got = column(vals); } catch { got = null; }
+    out.push(Array.isArray(got) && got.length === vals.length ? got.map((v) => (typeof v === 'number' && Number.isFinite(v) ? v : null)) : vals.map((v) => csvNumber(v)));
+  }
+  return out;
+}
+
+/**
  * A workbook from CSV text.
  * @param {string|Uint8Array} input
- * @param {{ name?: string, delimiter?: string }} [o]
+ * @param {{ name?: string, delimiter?: string, column?: (values: string[]) => Array<number | null> }} [o]
  */
 export function readCsv(input, o = {}) {
   const text = typeof input === 'string' ? input : new TextDecoder('utf-8').decode(input);
   const rows = parseCsv(text, o.delimiter);
+  const byColumn = o.column ? readColumns(rows, o.column) : null;
   const cells = {};
   rows.forEach((r, ri) => r.forEach((f, ci) => {
     if (f === '') return;
     const k = addr(ci, ri);
     if (/^=[A-Za-z(]/.test(f)) { cells[k] = { f: f.slice(1) }; return; }
-    const n = csvNumber(f);
+    const n = byColumn ? byColumn[ci][ri] : csvNumber(f);
     cells[k] = n != null ? { v: n, ...(f.trim().endsWith('%') ? { s: { fmt: '0%' } } : {}) } : { v: f };
   }));
   const name = String(o.name || 'Sheet1').replace(/\.(csv|tsv|txt)$/i, '');
