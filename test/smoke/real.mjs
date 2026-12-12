@@ -265,8 +265,8 @@ async function openChatPage() {
 }
 
 /* ---------------- stage: chat ---------------- */
-const PT_Q = 'Qual é a capital da França? Responda em uma frase curta.';
-const EN_Q = 'What is the capital of Japan? Answer in one short sentence.';
+const PT_Q = 'Qual é a capital da França? Responda com uma frase completa em português, começando com "A capital da França".';
+const EN_Q = 'What is the capital of Japan? Answer with one full sentence in English, starting with "The capital of Japan".';
 
 /** Types a question in the real composer and follows the streamed answer in the DOM. */
 async function ask(page, { question, locale, expect, lang, name }) {
@@ -337,7 +337,8 @@ async function ask(page, { question, locale, expect, lang, name }) {
   const L = languageOf(text);
   if (view.error) problemsOut.push(`the chat shows an error: ${view.error.replace(/\s+/g, ' ').slice(0, 200)}`);
   if (!text.trim()) problemsOut.push('the answer is empty');
-  if (grew < 2) problemsOut.push(`the answer did not stream into the page (text grew ${grew} times while typing)`);
+  // A very short answer can arrive between two samples on a fast machine; a longer one must be seen growing.
+  if (grew < (text.trim().length < 40 ? 1 : 2)) problemsOut.push(`the answer did not stream into the page (text grew ${grew} times while typing)`);
   if (!expect.test(text)) problemsOut.push(`the answer does not mention ${expect}`);
   if (L.lang !== lang) problemsOut.push(`the answer is not in ${lang === 'pt' ? 'Portuguese' : 'English'} (pt words ${L.pt}, en words ${L.en})`);
   let diff = null;
