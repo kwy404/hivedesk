@@ -69,5 +69,13 @@
   "docs.doc.pgnum.none": "なし",
   "docs.doc.pgnum.topRight": "右上（ABNT）",
   "docs.doc.pgnum.bottomCenter": "下中央",
-  "docs.doc.hfSave": "適用"
+  "docs.doc.hfSave": "適用",
+  "canvas.restore": "この段階に戻す",
+  "canvas.restoreTip": "プロジェクトのファイルをこの段階の状態に戻します（バックアップが残るので元に戻せます）",
+  "canvas.restored": "{n} 個のファイルを段階 {step} の状態に戻しました。",
+  "canvas.restoreNone": "変更はありません：ファイルはすでにこの段階と同じです。",
+  "canvas.restoreUnknown": "このウィンドウを開く前のファイル {n} 個はそのままです。",
+  "canvas.restoreUndo": "元に戻す",
+  "canvas.restoreUndone": "ファイルを復元前の状態に戻しました。",
+  "canvas.restoreFail": "この段階に戻せませんでした。"
 }

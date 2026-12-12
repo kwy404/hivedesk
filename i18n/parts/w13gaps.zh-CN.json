@@ -69,5 +69,13 @@
   "docs.doc.pgnum.none": "无",
   "docs.doc.pgnum.topRight": "右上角（ABNT）",
   "docs.doc.pgnum.bottomCenter": "底部居中",
-  "docs.doc.hfSave": "应用"
+  "docs.doc.hfSave": "应用",
+  "canvas.restore": "恢复到这一步",
+  "canvas.restoreTip": "将项目文件恢复到这一步时的样子（会保留备份，可以撤销）",
+  "canvas.restored": "{n} 个文件已恢复到第 {step} 步。",
+  "canvas.restoreNone": "无需更改：文件已与这一步一致。",
+  "canvas.restoreUnknown": "打开此窗口之前的 {n} 个文件保持不变。",
+  "canvas.restoreUndo": "撤销",
+  "canvas.restoreUndone": "文件已回到恢复之前的样子。",
+  "canvas.restoreFail": "无法恢复到这一步。"
 }

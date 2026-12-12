@@ -69,5 +69,13 @@
   "docs.doc.pgnum.none": "Нет",
   "docs.doc.pgnum.topRight": "Вверху справа (ABNT)",
   "docs.doc.pgnum.bottomCenter": "Внизу по центру",
-  "docs.doc.hfSave": "Применить"
+  "docs.doc.hfSave": "Применить",
+  "canvas.restore": "Восстановить этот шаг",
+  "canvas.restoreTip": "Вернуть файлы проекта к состоянию на этом шаге (резервная копия сохраняется, можно отменить)",
+  "canvas.restored": "{n, plural, one {# файл возвращен} few {# файла возвращены} many {# файлов возвращено} other {# файла возвращено}} к шагу {step}.",
+  "canvas.restoreNone": "Менять нечего: файлы уже совпадают с этим шагом.",
+  "canvas.restoreUnknown": "{n, plural, one {# файл} few {# файла} many {# файлов} other {# файла}} из времени до открытия окна остались как есть.",
+  "canvas.restoreUndo": "Отменить",
+  "canvas.restoreUndone": "Файлы вернулись к состоянию до восстановления.",
+  "canvas.restoreFail": "Не удалось восстановить шаг."
 }

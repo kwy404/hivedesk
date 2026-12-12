@@ -69,5 +69,13 @@
   "docs.doc.pgnum.none": "None",
   "docs.doc.pgnum.topRight": "Top right (ABNT)",
   "docs.doc.pgnum.bottomCenter": "Bottom center",
-  "docs.doc.hfSave": "Apply"
+  "docs.doc.hfSave": "Apply",
+  "canvas.restore": "Restore this step",
+  "canvas.restoreTip": "Put the project files back as they were at this step (a backup is kept, so you can undo)",
+  "canvas.restored": "{n, plural, one {# file is} other {# files are}} back as at step {step}.",
+  "canvas.restoreNone": "Nothing to change: the files already match this step.",
+  "canvas.restoreUnknown": "{n, plural, one {# file} other {# files}} from before this window was open stayed as they are.",
+  "canvas.restoreUndo": "Undo",
+  "canvas.restoreUndone": "The files are back as before the restore.",
+  "canvas.restoreFail": "The step could not be restored."
 }

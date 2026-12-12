@@ -69,5 +69,13 @@
   "docs.doc.pgnum.none": "Aucun",
   "docs.doc.pgnum.topRight": "En haut à droite (ABNT)",
   "docs.doc.pgnum.bottomCenter": "En bas au centre",
-  "docs.doc.hfSave": "Appliquer"
+  "docs.doc.hfSave": "Appliquer",
+  "canvas.restore": "Restaurer cette étape",
+  "canvas.restoreTip": "Remet les fichiers du projet comme ils étaient à cette étape (une copie est gardée, vous pouvez annuler)",
+  "canvas.restored": "{n, plural, one {# fichier est revenu} other {# fichiers sont revenus}} à l'étape {step}.",
+  "canvas.restoreNone": "Rien à changer : les fichiers correspondent déjà à cette étape.",
+  "canvas.restoreUnknown": "{n, plural, one {# fichier} other {# fichiers}} d'avant l'ouverture de cette fenêtre sont restés tels quels.",
+  "canvas.restoreUndo": "Annuler",
+  "canvas.restoreUndone": "Les fichiers sont revenus comme avant la restauration.",
+  "canvas.restoreFail": "L'étape n'a pas pu être restaurée."
 }

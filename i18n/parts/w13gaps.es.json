@@ -69,5 +69,13 @@
   "docs.doc.pgnum.none": "Ninguno",
   "docs.doc.pgnum.topRight": "Arriba a la derecha (ABNT)",
   "docs.doc.pgnum.bottomCenter": "Abajo en el centro",
-  "docs.doc.hfSave": "Aplicar"
+  "docs.doc.hfSave": "Aplicar",
+  "canvas.restore": "Restaurar este paso",
+  "canvas.restoreTip": "Devuelve los archivos del proyecto a como estaban en este paso (se guarda una copia, puedes deshacer)",
+  "canvas.restored": "{n, plural, one {# archivo volvió} other {# archivos volvieron}} al paso {step}.",
+  "canvas.restoreNone": "Nada que cambiar: los archivos ya coinciden con este paso.",
+  "canvas.restoreUnknown": "{n, plural, one {# archivo} other {# archivos}} de antes de abrir esta ventana se quedaron como están.",
+  "canvas.restoreUndo": "Deshacer",
+  "canvas.restoreUndone": "Los archivos volvieron a como estaban antes de restaurar.",
+  "canvas.restoreFail": "No se pudo restaurar el paso."
 }

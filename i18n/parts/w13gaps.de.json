@@ -69,5 +69,13 @@
   "docs.doc.pgnum.none": "Keine",
   "docs.doc.pgnum.topRight": "Oben rechts (ABNT)",
   "docs.doc.pgnum.bottomCenter": "Unten mittig",
-  "docs.doc.hfSave": "Anwenden"
+  "docs.doc.hfSave": "Anwenden",
+  "canvas.restore": "Diesen Schritt wiederherstellen",
+  "canvas.restoreTip": "Setzt die Projektdateien auf den Stand dieses Schritts zurück (eine Sicherung bleibt, Rückgängig ist möglich)",
+  "canvas.restored": "{n, plural, one {# Datei ist} other {# Dateien sind}} wieder auf Schritt {step}.",
+  "canvas.restoreNone": "Nichts zu ändern: die Dateien entsprechen schon diesem Schritt.",
+  "canvas.restoreUnknown": "{n, plural, one {# Datei} other {# Dateien}} von vor dem Öffnen dieses Fensters blieben unverändert.",
+  "canvas.restoreUndo": "Rückgängig",
+  "canvas.restoreUndone": "Die Dateien sind wieder wie vor der Wiederherstellung.",
+  "canvas.restoreFail": "Der Schritt konnte nicht wiederhergestellt werden."
 }

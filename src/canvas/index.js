@@ -8,6 +8,9 @@
 //   canvas.timeline { jobId? }          -> { job, steps, agents, files, entry, jobs, origin, rootRel }
 //   canvas.ask { text, workerId?, jobId?, path?, target?: { css, n?, label?, text? }, targets?: [...], area?: { x, y, w, h } }
 //                                       -> { mode: 'note' | 'job', jobId, workerId }
+//   canvas.restore { jobId?, seq }      -> { backup, written, removed, unknown, same } (src/canvas/restore.js:
+//                                          the project's files as they were at that step, with a backup)
+//   canvas.restore.undo { backup }      -> { restored }
 // Live frames:
 //   canvas.step { step, agent }         every new step (agent: { id, name, role, color } of step.workerId)
 //   canvas.asked { jobId, workerId, path, target, text }
@@ -17,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { createCanvasModel } from './model.js';
 import { createFrameServer } from './frame-server.js';
 import { checkContent } from '../policy/content.js';
+import { restoreStep, undoRestore } from './restore.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -124,6 +128,12 @@ export default function canvasPlugin({ bus, hive, toolbox, server, config = {} }
     const jobId = typeof d.jobId === 'string' && d.jobId ? d.jobId : undefined;
     return { ...model.timeline(jobId), ...(await info()) };
   });
+  server.command('canvas.restore', (d = {}) => {
+    const r = restoreStep({ model, root: workspace(), resolve: (rel) => toolbox.ws.resolve(rel), jobId: typeof d.jobId === 'string' && d.jobId ? d.jobId : undefined, seq: d.seq });
+    bus.live('canvas.restored', { backup: r.backup, seq: Number(d.seq), files: r.written.length + r.removed.length });
+    return r;
+  });
+  server.command('canvas.restore.undo', (d = {}) => undoRestore({ root: workspace(), resolve: (rel) => toolbox.ws.resolve(rel), backup: d.backup }));
   server.command('canvas.ask', async (d = {}) => {
     const text = String(d.text || '').trim();
     if (!text) throw bad('say what should change');
