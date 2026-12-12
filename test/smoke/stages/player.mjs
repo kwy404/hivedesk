@@ -49,7 +49,8 @@ export default async function stage(ctx) {
   if (sp?.needsInstall) fail(`player.sprite says ${sp.what} is not installed`, sp);
   const plan = sp?.plan;
   detail.sprite = { plan, url: sp?.url };
-  if (!plan || plan.interval !== 0.5 || plan.count !== 80 || plan.cols !== 10 || plan.rows !== 8 || plan.tileW !== 160 || plan.tileH !== 90) fail('the seek preview plan is not 80 tiles of 160x90 every 0.5 s in 10 columns', detail.sprite);
+  // 80 tiles for 40 s (81 when the sound's padding makes the file a few ms longer)
+  if (!plan || plan.interval !== 0.5 || plan.count !== Math.ceil(plan.duration / 0.5) || ![80, 81].includes(plan.count) || plan.cols !== 10 || plan.rows !== Math.ceil(plan.count / 10) || plan.tileW !== 160 || plan.tileH !== 90) fail('the seek preview plan is not 80 tiles of 160x90 every 0.5 s in 10 columns', detail.sprite);
   const sheet = Buffer.from((await client.getBytes(sp.url)).bytes);
   fs.writeFileSync(path.join(dir, 'sprite.jpg'), sheet);
   const js = jpegSize(sheet);
