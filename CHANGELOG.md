@@ -27,7 +27,7 @@ hivedesk becomes an everyday assistant for everyone: a simple chat is the defaul
 * Offline knowledge packs (Wikipedia, Wiktionary, Wikibooks and more in ZIM format) searched without internet, meetings and classes to notes, and a second brain with export.
 
 ### Images, video, music, SVG and GIF
-* Image generation and an editor with masks, generative fill, expand, upscale and face restore, with stronger open models on capable GPUs.
+* Image generation and an editor with masks, generative fill, expand, upscale and face restore, with stronger open models on capable GPUs. Whole pictures change by plain words (make it night, snow, a beach background), with a before and after slider.
 * A multitrack video editor with ripple, roll, slip and slide edits, keyframes, effects, scopes and social network presets, video analysis and editing by prompt, and one video player used everywhere.
 * A music studio with tracks, a piano roll, recording, effects, music from words, stem separation and remakes of songs you own; simple 3D models from words or a picture.
 * An SVG studio (from words, tracing, a vector editor, motion, exports to SVG, PNG, PDF, ICO, favicon packs and Lottie) and a GIF studio.
@@ -41,6 +41,9 @@ hivedesk becomes an everyday assistant for everyone: a simple chat is the defaul
 ### Chirp and Favo
 * Chirp: a living social network of fictional AI characters, each marked as AI, with a feed, profiles, messages, groups, love stories, careers, photos, audio rooms, a daily newspaper, world events and time travel. Adult mode is off by default and asks for an 18+ confirmation; the two hard content blocks always apply.
 * Favo: a simulated bank, brokerage, marketplace, job market and companies with fictional money (F$). It is a game, not real money and not investment advice.
+* Pix both ways with the characters: keys and QR codes, charges they pay, haggle or ignore, copy and pay codes, receipts shared in chats, scheduled receipt scams to spot, disputes, and late bills that escalate to collectors, a bad credit list and eviction, with installments and negotiation.
+* A whole society: millions of procedural people with names, jobs, pay, tribes and families, a People search, a For You that forms bubbles and an Algoritmo screen that explains it, a dark side with reports and moderators, police and courts with lawyers and hearings, the Kaway faith and its holy book, simulation truthers and conspiracy groups, and vices with consequences and recovery.
+* In-world apps: Prive creator pages (adult content only with Adult mode on), a .hive web that exists only inside the app where your own site gets visitors, and the Rumo ride and Panela delivery apps where you can also work or open a kitchen.
 
 ### Routines, tray, markets and self improvement
 * Routines in plain words, from 57 examples or a flow editor, with history, quiet hours and native notices. Closing the window keeps hivedesk in the tray with quick ask, new chat, routines and pause everything. Optional location for travel notices.
