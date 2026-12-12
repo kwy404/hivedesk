@@ -1,0 +1,21 @@
+{
+  "set": "math",
+  "about": "Arithmetic, percentages, algebra and word problems in Portuguese and English. Scored by the final number (tolerance 0.01 or 0.1%).",
+  "items": [
+    { "id": "m01", "q": "Quanto e 17 x 23?", "answer": 391 },
+    { "id": "m02", "q": "Um produto custa R$ 250,00 e teve desconto de 18%. Qual o preco final em reais?", "answer": 205 },
+    { "id": "m03", "q": "Resolva: 3x + 7 = 31. Qual o valor de x?", "answer": 8 },
+    { "id": "m04", "q": "Joao tem o triplo da idade de Pedro. Juntos eles tem 48 anos. Quantos anos tem Joao?", "answer": 36 },
+    { "id": "m05", "q": "Qual a media de 7,5; 8,0; 6,5 e 9,0?", "answer": 7.75 },
+    { "id": "m06", "q": "R$ 1.000,00 aplicados a juros compostos de 2% ao mes por 3 meses. Qual o montante final em reais (duas casas)?", "answer": 1061.21 },
+    { "id": "m07", "q": "A train travels 180 km in 2.5 hours. What is its average speed in km/h?", "answer": 72 },
+    { "id": "m08", "q": "What is the sum of the interior angles of a hexagon, in degrees?", "answer": 720 },
+    { "id": "m09", "q": "Quantos numeros inteiros entre 1 e 100 (inclusive) sao multiplos de 3 ou de 5?", "answer": 47 },
+    { "id": "m10", "q": "Uma receita usa 3 ovos para 12 biscoitos. Quantos ovos para 40 biscoitos?", "answer": 10 },
+    { "id": "m11", "q": "Calcule a derivada de f(x) = 4x^3 - 2x no ponto x = 2.", "answer": 46 },
+    { "id": "m12", "q": "If 5 workers build a wall in 12 days, how many days do 8 workers need at the same rate?", "answer": 7.5 },
+    { "id": "m13", "q": "Qual e a hipotenusa de um triangulo retangulo com catetos 9 e 12?", "answer": 15 },
+    { "id": "m14", "q": "Um celular de R$ 1.200 sobe 10% e depois cai 10%. Qual o preco final em reais?", "answer": 1188 },
+    { "id": "m15", "q": "How many ways can 4 different books be arranged on a shelf?", "answer": 24 }
+  ]
+}

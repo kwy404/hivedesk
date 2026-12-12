@@ -1,0 +1,14 @@
+{
+  "set": "writing-pt",
+  "about": "Portuguese writing. Rubric checked without a model: Portuguese text, length range, required ideas (each group needs one of its words), paragraphs, no em or en dashes, no filler opener, no English leftovers. Score is the share of checks passed.",
+  "items": [
+    { "id": "w01", "q": "Escreva um paragrafo de 80 a 140 palavras explicando a fotossintese para um aluno do ensino medio.", "minWords": 70, "maxWords": 160, "paragraphs": 1, "ideas": [["luz", "solar"], ["agua", "água"], ["gas carbonico", "gás carbônico", "co2", "dióxido de carbono"], ["glicose", "açúcar", "acucar"], ["oxigenio", "oxigênio"]] },
+    { "id": "w02", "q": "Escreva um e-mail curto e educado ao professor pedindo mais um dia de prazo para entregar o trabalho de historia.", "minWords": 40, "maxWords": 180, "ideas": [["professor", "professora"], ["prazo", "entrega", "entregar"], ["obrigad", "agradeç", "agradec"], ["histori", "históri"]] },
+    { "id": "w03", "q": "Faca uma introducao de redacao do ENEM (um paragrafo) sobre o tema: os desafios da educacao digital no Brasil.", "minWords": 60, "maxWords": 170, "paragraphs": 1, "ideas": [["educação digital", "educacao digital", "ensino digital", "tecnologia"], ["brasil", "brasileir"], ["desigualdade", "acesso", "conectividade", "internet"]] },
+    { "id": "w04", "q": "Resuma em ate 3 frases a historia da independencia do Brasil.", "minWords": 25, "maxWords": 110, "ideas": [["1822"], ["dom pedro", "d. pedro", "pedro i"], ["portugal", "portugues", "português"]] },
+    { "id": "w05", "q": "Escreva uma mensagem de WhatsApp curta para um cliente avisando que o pedido vai atrasar dois dias, pedindo desculpas.", "minWords": 15, "maxWords": 90, "ideas": [["pedido", "encomenda"], ["atras", "dois dias", "2 dias"], ["desculp", "lamentamos", "sentimos"]] },
+    { "id": "w06", "q": "Explique em dois paragrafos a diferenca entre juros simples e juros compostos, com um exemplo numerico.", "minWords": 80, "maxWords": 260, "paragraphs": 2, "ideas": [["juros simples"], ["juros compostos"], ["exemplo", "por exemplo"], ["capital", "montante", "valor inicial"]] },
+    { "id": "w07", "q": "Escreva um pequeno texto (ate 120 palavras) convidando os colegas para uma feira de ciencias na escola no sabado.", "minWords": 30, "maxWords": 140, "ideas": [["feira de ciências", "feira de ciencias"], ["sábado", "sabado"], ["escola"]] },
+    { "id": "w08", "q": "Reescreva de forma formal: 'galera, a reuniao de amanha foi cancelada, depois a gnt marca outra'.", "minWords": 8, "maxWords": 70, "ideas": [["reunião", "reuniao"], ["cancelad"], ["amanhã", "amanha"]], "banned": ["galera", "gnt"] }
+  ]
+}

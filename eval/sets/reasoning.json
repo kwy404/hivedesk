@@ -1,0 +1,18 @@
+{
+  "set": "reasoning",
+  "about": "Logic and common sense with one short expected answer (accepted spellings listed). Scored by the final answer line.",
+  "items": [
+    { "id": "r01", "q": "Ana e mais alta que Bia. Bia e mais alta que Carla. Quem e a mais baixa? Responda so o nome.", "accept": ["carla"] },
+    { "id": "r02", "q": "Se hoje e quarta-feira, que dia da semana sera daqui a 10 dias? Responda so o dia.", "accept": ["sabado", "sábado"] },
+    { "id": "r03", "q": "Todo gato e mamifero. Alguns mamiferos voam. Podemos concluir que algum gato voa? Responda sim ou nao.", "accept": ["nao", "não"] },
+    { "id": "r04", "q": "A bat and a ball cost 1.10 in total. The bat costs 1.00 more than the ball. How much does the ball cost?", "accept": ["0.05", "0,05", "5 cents", "five cents"] },
+    { "id": "r05", "q": "Em uma corrida voce ultrapassa o segundo colocado. Em que posicao voce fica? Responda so a posicao.", "accept": ["segundo", "segunda", "2", "2o", "2º"] },
+    { "id": "r06", "q": "Qual numero vem a seguir: 2, 6, 12, 20, 30, ?", "accept": ["42"] },
+    { "id": "r07", "q": "If all bloops are razzies and all razzies are lazzies, are all bloops definitely lazzies? Answer yes or no.", "accept": ["yes", "sim"] },
+    { "id": "r08", "q": "Maria tem 3 irmaos. Cada irmao tem 2 irmas. Quantas filhas tem a familia? (Maria e uma delas.)", "accept": ["2", "duas", "dois"] },
+    { "id": "r09", "q": "Um relogio marca 3h15. Qual o menor angulo entre os ponteiros, em graus?", "accept": ["7.5", "7,5"] },
+    { "id": "r10", "q": "Which is heavier: a kilogram of feathers or a kilogram of iron? Answer feathers, iron or same.", "accept": ["same", "equal", "iguais", "mesmo"] },
+    { "id": "r11", "q": "Se 3 gatos pegam 3 ratos em 3 minutos, quantos minutos 100 gatos levam para pegar 100 ratos?", "accept": ["3"] },
+    { "id": "r12", "q": "Um lago tem uma mancha de plantas que dobra de tamanho todo dia. Em 48 dias cobre o lago todo. Em quantos dias cobria metade?", "accept": ["47"] }
+  ]
+}

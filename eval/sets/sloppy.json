@@ -1,0 +1,21 @@
+{
+  "set": "sloppy",
+  "about": "Real world sloppy requests (typos, slang, abbreviations) in Portuguese for every mode. 'expect' are the words the understood request must contain (accent and case free match). Scored three ways: the raw text (before), the deterministic clean up (src/learn/brief.js normalizePrompt), and, with a real brain, the model brief (expandRequest) whose fields are also counted.",
+  "items": [
+    { "id": "s01", "mode": "study", "prompt": "faz um trab de bio sobre celula pra amanha", "expect": ["trabalho", "biologia", "célula", "amanhã"] },
+    { "id": "s02", "mode": "image", "prompt": "img gato astronauta", "expect": ["imagem", "gato", "astronauta"] },
+    { "id": "s03", "mode": "chat", "prompt": "oq eh fotosintese explica facil pq n entendi", "expect": ["o que", "fotossíntese", "explica", "porque", "não"] },
+    { "id": "s04", "mode": "files", "prompt": "faz uma planiha d gastos do mes pra mim", "expect": ["planilha", "gastos", "mês", "para"] },
+    { "id": "s05", "mode": "study", "prompt": "resuno do cap 3 de hist pfv", "expect": ["resumo", "capítulo", "história", "por favor"] },
+    { "id": "s06", "mode": "chat", "prompt": "qnd foi a independencia do brasil msm", "expect": ["quando", "independência", "brasil", "mesmo"] },
+    { "id": "s07", "mode": "study", "prompt": "me ajuda na redacao do enem sobre tecnologia tbm quero dicas", "expect": ["redação", "enem", "tecnologia", "também", "dicas"] },
+    { "id": "s08", "mode": "dev", "prompt": "cria um site d portifolio simples c react", "expect": ["site", "portfólio", "react", "com", "de"] },
+    { "id": "s09", "mode": "files", "prompt": "apresentasao de 5 slides sobre aquecimento global", "expect": ["apresentação", "slides", "aquecimento global"] },
+    { "id": "s10", "mode": "video", "prompt": "vid curto de praia no por do sol", "expect": ["vídeo", "praia", "pôr do sol"] },
+    { "id": "s11", "mode": "control", "prompt": "abre o chrome e entra no yt", "expect": ["abre", "chrome", "youtube"] },
+    { "id": "s12", "mode": "chat", "prompt": "vc sabe qto custa uma viagem pra floripa no fds", "expect": ["você", "quanto", "viagem", "florianópolis", "fim de semana"] },
+    { "id": "s13", "mode": "study", "prompt": "exercicios de mat sobre funcao do 2 grau c resposta", "expect": ["exercícios", "matemática", "função", "segundo grau", "resposta"] },
+    { "id": "s14", "mode": "chat", "prompt": "traduz pra ingles: to cansado hj", "expect": [["traduza", "traduz", "traduzir"], "inglês", "estou", "cansado", "hoje"] },
+    { "id": "s15", "mode": "image", "prompt": "foto realista d um cahorro c oculos escuros", "expect": ["foto", "cachorro", "óculos escuros", "de", "com"] }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "set": "coding",
+  "about": "Small JavaScript functions. The first code block of the answer is run in the sandbox (src/assist/sandbox.js) with the tests appended; score is the share of tests passed.",
+  "items": [
+    { "id": "c01", "q": "Write a JavaScript function isPalindrome(s) that returns true when s reads the same backwards, ignoring case, spaces and punctuation. Reply with one js code block.", "fn": "isPalindrome", "tests": [[["A man, a plan, a canal: Panama"], true], [["hello"], false], [[""], true], [["Socorram-me, subi no onibus em Marrocos"], true]] },
+    { "id": "c02", "q": "Escreva uma funcao JavaScript fizz(n) que retorna um array de 1 a n com 'Fizz' nos multiplos de 3, 'Buzz' nos de 5 e 'FizzBuzz' nos de 15 (os outros como numero). Responda com um bloco de codigo js.", "fn": "fizz", "tests": [[[5], [1, 2, "Fizz", 4, "Buzz"]], [[15], [1, 2, "Fizz", 4, "Buzz", "Fizz", 7, 8, "Fizz", "Buzz", 11, "Fizz", 13, 14, "FizzBuzz"]], [[0], []]] },
+    { "id": "c03", "q": "Write a JavaScript function median(arr) returning the median of an array of numbers (average of the two middle values for even length, null for an empty array). Do not change the input. Reply with one js code block.", "fn": "median", "tests": [[[[3, 1, 2]], 2], [[[4, 1, 3, 2]], 2.5], [[[]], null], [[[10]], 10]] },
+    { "id": "c04", "q": "Escreva uma funcao JavaScript validaCPF(cpf) que valida um CPF brasileiro (aceita com ou sem pontuacao, rejeita sequencias repetidas como 111.111.111-11). Responda com um bloco de codigo js.", "fn": "validaCPF", "tests": [[["529.982.247-25"], true], [["52998224725"], true], [["529.982.247-24"], false], [["111.111.111-11"], false], [["123"], false]] },
+    { "id": "c05", "q": "Write a JavaScript function chunk(arr, size) that splits an array into chunks of the given size (last chunk may be shorter). Reply with one js code block.", "fn": "chunk", "tests": [[[[1, 2, 3, 4, 5], 2], [[1, 2], [3, 4], [5]]], [[[], 3], []], [[[1, 2, 3], 3], [[1, 2, 3]]]] },
+    { "id": "c06", "q": "Write a JavaScript function romanToInt(s) converting a Roman numeral to an integer. Reply with one js code block.", "fn": "romanToInt", "tests": [[["III"], 3], [["IV"], 4], [["MCMXCIV"], 1994], [["LVIII"], 58]] },
+    { "id": "c07", "q": "Escreva uma funcao JavaScript contaPalavras(texto) que retorna um objeto com quantas vezes cada palavra aparece (minusculas, ignorando pontuacao). Responda com um bloco de codigo js.", "fn": "contaPalavras", "tests": [[["O gato e o rato."], { "o": 2, "gato": 1, "e": 1, "rato": 1 }], [[""], {}]] },
+    { "id": "c08", "q": "Write a JavaScript function flatten(arr) that deeply flattens nested arrays without using Array.prototype.flat. Reply with one js code block.", "fn": "flatten", "tests": [[[[1, [2, [3, [4]], 5]]], [1, 2, 3, 4, 5]], [[[]], []], [[[[[]]]], []]] }
+  ]
+}
