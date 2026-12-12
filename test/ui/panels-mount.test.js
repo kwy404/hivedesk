@@ -44,6 +44,19 @@ const DATA = {
   'code.read': { path: 'main.js', text: "console.log('hello');\n" },
   'code.changes': { id: 'cs_1', title: 'greeting', applied: null, files: [{ path: 'main.js', kind: 'modified', added: 1, removed: 1, patch: '', hunks: [{ id: 0, oldStart: 1, newStart: 1, before: [], removed: ["console.log('hello');"], added: ["console.log('hi');"], after: [], state: 'pending' }] }] },
   'browser.adblock': { enabled: true, blocked: 3, page: 3, session: 3, rules: 110, builtin: 110, lists: [{ id: 'easylist', name: 'EasyList', license: 'GPL-3.0-or-later / CC BY-SA 3.0', approxBytes: 1900000, installed: false }, { id: 'easyprivacy', name: 'EasyPrivacy', license: 'GPL-3.0-or-later / CC BY-SA 3.0', approxBytes: 1400000, installed: false }] },
+  // the big helpers (ui/absurd)
+  'overnight.list': { tasks: [{ id: 'ot_1', text: 'Resumir os PDFs', kind: 'ask', state: 'waiting' }], settings: { at: '02:00', minBattery: 30, maxTempC: 85, needPlugged: true, allowControl: false }, running: null, runs: [{ id: 'ov_1', created: 1765000000000, state: 'done', done: 2, failed: 0, skipped: 0 }] },
+  'overnight.power': { battery: 80, plugged: true, tempC: 50 },
+  'teach.status': { recording: null, running: null, support: { ok: false, code: 'wayland' } },
+  'teach.list': { workflows: [{ id: 'tw_1', name: 'Enviar relatorio', created: 1765000000000, state: 'ready', steps: 4, variables: 1 }] },
+  'phoneagent.status': { enabled: false, paired: false, task: null, log: [] },
+  'exam.list': { exams: [{ id: 'ex_1', name: 'TCC de biologia', mode: 'thesis', created: 1765000000000, grade: { overall: 7.5 } }] },
+  'notebook.list': { notebooks: [{ id: 'nb_1', title: 'Aula de fisica', state: 'done', created: 1765000000000, cards: 4, diagrams: 1 }] },
+  'debate.list': { debates: [{ id: 'db_1', question: 'Alugar ou comprar?', effort: 'auto', state: 'done', created: 1765000000000, winner: 'Economista' }] },
+  'game.list': { games: [{ id: 'gm_1', title: 'Gato no espaco', state: 'done', created: 1765000000000 }] },
+  'wrap.workspace': { folders: [{ name: 'site', folder: '/home/ana/site' }], root: '/home/ana' },
+  'wrap.list': { apps: [] },
+  'nightly.status': { settings: { enabled: false, from: '01:00', to: '06:00', idleMin: 20, online: false }, running: false, last: null, history: [], offers: [] },
   'notes.list': { notes: [{ id: 'nt_abc123', title: 'Aula de biologia', kind: 'class', created: 1, state: 'done', duration: 600, lines: 40, by: 'model', cards: 6 }] },
   'wow.share': { urls: { local: 'http://127.0.0.1:5000/s/k1/', lan: [] }, lan: [], qr: { text: 'http://127.0.0.1:5000/s/k1/', svg: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>' }, stats: { viewers: 0 } },
   // the wow panels (ui/wow)
@@ -67,7 +80,7 @@ vi.mock('../../ui/js/net.js', async (importOriginal) => {
 });
 vi.mock('../../ui/js/store.js', () => ({ ui: {}, rev: {}, onLive: () => () => {} }));
 
-const RAW = /(?:wiring|kits|cx|kn|captions|notes|groups|devpro|devchat|wow)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
+const RAW = /(?:wiring|kits|cx|kn|captions|notes|groups|devpro|devchat|wow|ab)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 /** Text and the translated attributes of everything on the page. */
@@ -188,6 +201,16 @@ const PANELS = [
   ['wow: your voice in another language', '../../ui/wow/myvoice.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain(EN['wow.voice.honest']); return 0; }],
   ['wow: talking face', '../../ui/wow/avatar.js', async (m) => { m.open(); await tick(); expect(document.querySelector('.wow-face')).not.toBeNull(); return 0; }],
   ['wow: airplane mode', '../../ui/wow/airplane.js', async (m) => { m.open(); await tick(); await tick(); expect(document.querySelectorAll('.wow-check').length).toBe(5); return 0; }],
+  ['big helpers: overnight queue', '../../ui/absurd/overnight.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain('Resumir os PDFs'); return 0; }],
+  ['big helpers: watch me and learn', '../../ui/absurd/teach.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain(EN['ab.tw.support.wayland']); return 0; }],
+  ['big helpers: phone as remote control', '../../ui/absurd/phone.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain(EN['ab.ph.off']); return 0; }],
+  ['big helpers: thesis and interview', '../../ui/absurd/exam.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain('TCC de biologia'); return 0; }],
+  ['big helpers: notebook photo', '../../ui/absurd/notebook.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain('Aula de fisica'); return 0; }],
+  ['big helpers: expert debate', '../../ui/absurd/debate.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain(EN['ab.db.effort.think']); return 0; }],
+  ['big helpers: game maker', '../../ui/absurd/game.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain('Gato no espaco'); return 0; }],
+  ['big helpers: site to app', '../../ui/absurd/siteapp.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain(EN['ab.sa.target.android']); return 0; }],
+  ['big helpers: better at night', '../../ui/absurd/nightly.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain(EN['ab.nt.enable']); return 0; }],
+  ['big helpers: the nine in one window', '../../ui/absurd/index.js', async (m) => { m.openHub(); await tick(); expect(document.querySelectorAll('.ab-hub-item').length).toBe(9); return 0; }],
   ['wow: the eight in one window', '../../ui/wow/index.js', async (m) => { m.openHub(); await tick(); expect(document.querySelectorAll('.wow-hub-item').length).toBe(8); return 0; }],
 ];
 

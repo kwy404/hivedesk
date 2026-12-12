@@ -28,6 +28,7 @@
   "phone.grant.phone.remote": "Pedir para ver ou controlar esta tela (você responde a cada pedido)",
   "phone.grant.phone.input": "Usar este celular como mouse, teclado e controle de apresentação deste computador",
   "phone.grant.phone.alerts": "Mostrar aqui as notificações deste celular e respondê-las",
+  "phone.grant.phone.agent": "Enviar tarefas ao assistente deste computador, ver a tela dele e parar",
   "phone.list.title": "Seus celulares",
   "phone.list.empty": "Nenhum celular pareado ainda.",
   "phone.list.online": "Conectado agora",

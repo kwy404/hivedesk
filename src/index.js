@@ -319,6 +319,8 @@ export async function startHive(opts) {
   await load('notes', async () => (await import('./notes/plugin.js')).default({ bus, scheduler: styled, server: plug, config: { home }, voice }));
   // The wow features (src/wow): podcast from files, sketch to app, PC time machine, own voice, camera, lip sync, course, airplane mode.
   await load('wow', async () => (await import('./wow/plugin.js')).default({ bus, scheduler, server: plug, config: { home, workspace: paths.workspace }, voice, vision, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }), log }));
+  // The absurd level features (src/absurd): overnight queue, watch and learn, phone agent, examiners, notebook photo, debate, game maker, site to app, nightly tuning.
+  await load('absurd', async () => (await import('./absurd/plugin.js')).default({ bus, scheduler, server: plug, config: { home, workspace: paths.workspace }, voice, vision, control, phone, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }), log }));
   // Custom assistants and their gallery (src/agents); deep research and reminders of the chat (src/chat/power.js).
   await load('agents', async () => (await import('./agents/index.js')).default({ server: plug, config: { home } }));
   await load('chatpower', async () => (await import('./chat/power.js')).default({ bus, scheduler, server: plug, config: { home }, chat: assist, knowledge: () => extra.knowledge, webSearch: (await import('./assist/web.js')).webSearch, log }));
@@ -400,7 +402,7 @@ export async function startHive(opts) {
       await part('city', () => city?.close());
       extensions?.close();
       voice?.close();
-      for (const name of ['chatpower', 'agents', 'knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'studio', 'video', 'image']) await part(name, () => extra[name]?.close?.());
+      for (const name of ['absurd', 'chatpower', 'agents', 'knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'studio', 'video', 'image']) await part(name, () => extra[name]?.close?.());
       await part('groups', () => extra.groups?.close?.());
       await part('mcp', () => mcp?.close?.());
       try { live?.close(); control?.close(); vision?.close?.(); } catch { /* closing anyway */ }

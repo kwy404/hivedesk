@@ -3,12 +3,12 @@
 // the phone talks to its computer over WebRTC, which a service worker never sees).
 // ASSET_VERSION is stamped by scripts/stamp-site.mjs. The page asks for its scripts and styles with
 // ?v=ASSET_VERSION, so the cache name and the precached URLs change with them.
-const ASSET_VERSION = '917adcd9aa';
+const ASSET_VERSION = '4db7bc36e3';
 const VERSION = `hivedesk-remote-1.0.0-${ASSET_VERSION}`;
 const versioned = (path) => (/\.(js|css)$/.test(path) ? `${path}?v=${ASSET_VERSION}` : path);
 const SHELL = [
   './', 'index.html', 'app.css', 'viewer.css', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable.png',
-  'js/app.js', 'js/dom.js', 'js/i18n.js', 'js/store.js', 'js/viewer.js',
+  'js/app.js', 'js/dom.js', 'js/i18n.js', 'js/store.js', 'js/viewer.js', 'js/agent.js',
   'js/vendor/i18n/index.js',
   'js/vendor/lend/core/bytes.js', 'js/vendor/lend/core/emitter.js', 'js/vendor/lend/core/mqtt.js', 'js/vendor/lend/core/relay.js', 'js/vendor/lend/core/rtc.js',
   'js/vendor/lend/core/rendezvous.js', 'js/vendor/lend/core/pairing.js', 'js/vendor/lend/core/words.js', 'js/vendor/lend/core/wordlist.js',

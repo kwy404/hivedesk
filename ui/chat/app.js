@@ -52,6 +52,8 @@ const TOOLS = [
     { id: 'notes', icon: 'mic', action: 'notes' },
     { id: 'wowCourse', icon: 'video', action: 'wowCourse' },
     { id: 'wowPodcast', icon: 'speaker', action: 'wowPodcast' },
+    { id: 'abExam', icon: 'book', action: 'abExam' },
+    { id: 'abNotebook', icon: 'pen', action: 'abNotebook' },
   ] },
   { group: 'write', items: [
     { id: 'formal', icon: 'pen', task: 'formal' },
@@ -67,14 +69,18 @@ const TOOLS = [
     { id: 'model3d', icon: 'cube', action: 'model3d' },
     { id: 'videostudio', icon: 'video', action: 'videoStudio' },
     { id: 'wowSketch', icon: 'pen', action: 'wowSketch' },
+    { id: 'abGame', icon: 'spark', action: 'abGame' },
   ] },
   { group: 'screen', items: [
     { id: 'screenshot', icon: 'screen', action: 'screenshot' },
     { id: 'record', icon: 'video', action: 'record' },
     { id: 'live', icon: 'live', action: 'live' },
     { id: 'control', icon: 'spark', action: 'control' },
+    { id: 'phoneControl', icon: 'phone', action: 'phoneControl' },
     { id: 'wowCamera', icon: 'image', action: 'wowCamera' },
     { id: 'wowTimeMachine', icon: 'clock', action: 'wowTimeMachine' },
+    { id: 'abTeach', icon: 'screen', action: 'abTeach' },
+    { id: 'abPhone', icon: 'phone', action: 'abPhone' },
   ] },
   { group: 'assist', items: [
     { id: 'talk', icon: 'speaker', action: 'talk' },
@@ -89,8 +95,11 @@ const TOOLS = [
     { id: 'wowVoice', icon: 'mic', action: 'wowVoice' },
     { id: 'wowAvatar', icon: 'live', action: 'wowAvatar' },
     { id: 'wowAirplane', icon: 'gauge', action: 'wowAirplane' },
+    { id: 'abOvernight', icon: 'clock', action: 'abOvernight' },
+    { id: 'abDebate', icon: 'people', action: 'abDebate' },
+    { id: 'abNightly', icon: 'gauge', action: 'abNightly' },
   ] },
-  { group: 'code', items: [{ id: 'code', icon: 'code', task: 'code' }] },
+  { group: 'code', items: [{ id: 'code', icon: 'code', task: 'code' }, { id: 'abSiteApp', icon: 'code', action: 'abSiteApp', dev: true }] },
 ];
 
 const STARTERS = {

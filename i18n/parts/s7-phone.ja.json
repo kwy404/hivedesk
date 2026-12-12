@@ -28,6 +28,7 @@
   "phone.grant.phone.remote": "この画面の表示や操作を求める (リクエストごとに応答します)",
   "phone.grant.phone.input": "このスマホをこのコンピューターのマウス、キーボード、プレゼン用リモコンとして使う",
   "phone.grant.phone.alerts": "このスマホの通知をここに表示して返信する",
+  "phone.grant.phone.agent": "このコンピューターのアシスタントにタスクを送り、画面を見て、止める",
   "phone.list.title": "あなたのスマートフォン",
   "phone.list.empty": "ペアリングされたスマートフォンはまだありません。",
   "phone.list.online": "接続中",

@@ -389,8 +389,10 @@ feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-model
 feature('documents', '/docs/index.js', (m) => { m.install(); dockFor('docs', t('docs.title'), 'doc', () => m.open()); });
 feature('video editor', '/video-studio/index.js', (m) => { m.install(); dockFor('video-studio', t('vs.title'), 'film', () => m.open()); });
 feature('wow features', '/wow/index.js', (m) => { m.install(); dockFor('wow', t('wow.group'), 'sparkle', () => m.openHub()); });
+feature('big helpers', '/absurd/index.js', (m) => { m.install(); dockFor('absurd', t('ab.group'), 'star', () => m.openHub()); });
 feature('terms and privacy', '/legal/index.js', (m) => m.install());
 feature('live info and location', '/world/index.js', (m) => m.install());
+feature('phone control', '/phonectl/index.js', (m) => { m.install(); dockFor('phone-control', t('phonectl.title'), 'phone', () => m.open()); });
 feature('areas', '/kits/index.js', (m) => { m.install(); dock.addDockItem({ id: 'kits', label: t('kits.title'), content: h('span', { class: 'dk-hex' }, icon('compass')), onClick: () => m.open() }); });
 initOffice({ desk, barRight: bar.querySelector('.bar-right'), addDockItem: dock.addDockItem });
 initCity({ desk, addDockItem: dock.addDockItem, office: { addView, setMode, getMode } });

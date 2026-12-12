@@ -11,7 +11,8 @@ export const GRANTS = Object.freeze([
   { name: 'phone.notify', on: false },   // notifications while the page is open: job done, approval needed
   { name: 'phone.remote', on: false },   // ask for remote desktop; viewing and control are then granted per session (remote.view, remote.control)
   { name: 'phone.input', on: false },    // use the phone as this computer's mouse, keyboard, air mouse and presentation remote
-  { name: 'phone.alerts', on: false }    // show the phone's notifications on this computer and answer them here
+  { name: 'phone.alerts', on: false },   // show the phone's notifications on this computer and answer them here
+  { name: 'phone.agent', on: false }     // send tasks to the computer's assistant, watch its screen, answer it and stop it
 ]);
 
 export const GRANT_NAMES = Object.freeze(GRANTS.map((g) => g.name));
@@ -54,7 +55,13 @@ export const OPS = Object.freeze({
   'input.state': { grant: 'phone.input', rate: [30, 10_000], quiet: true },
   // The phone's notifications on the computer (src/phone/alerts.js)
   'alert.post': { grant: 'phone.alerts', rate: [120, 60_000], quiet: true },
-  'alert.remove': { grant: 'phone.alerts', rate: [120, 60_000], quiet: true }
+  'alert.remove': { grant: 'phone.alerts', rate: [120, 60_000], quiet: true },
+  // Tasks for the computer's assistant with a live view (src/absurd/phoneagent.js); also off on the computer by default.
+  'agent.status': { grant: 'phone.agent', rate: [60, 10_000], quiet: true },
+  'agent.task': { grant: 'phone.agent', rate: [10, 60_000] },
+  'agent.view': { grant: 'phone.agent', rate: [30, 10_000], quiet: true },
+  'agent.answer': { grant: 'phone.agent', rate: [30, 60_000] },
+  'agent.stop': { grant: 'phone.agent', rate: [30, 60_000] }
 });
 
 export const OP_NAMES = Object.freeze(Object.keys(OPS));

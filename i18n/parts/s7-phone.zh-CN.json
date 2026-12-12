@@ -28,6 +28,7 @@
   "phone.grant.phone.remote": "请求查看或控制此屏幕（每次请求由你回应）",
   "phone.grant.phone.input": "把这部手机用作这台电脑的鼠标、键盘和演示遥控器",
   "phone.grant.phone.alerts": "在这里显示这部手机的通知并回复",
+  "phone.grant.phone.agent": "向这台电脑的助手发送任务、查看它的屏幕并让它停下",
   "phone.list.title": "你的手机",
   "phone.list.empty": "还没有配对的手机。",
   "phone.list.online": "当前已连接",

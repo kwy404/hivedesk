@@ -28,6 +28,7 @@
   "phone.grant.phone.remote": "Chiedere di vedere o controllare questo schermo (rispondi a ogni richiesta)",
   "phone.grant.phone.input": "Usare questo telefono come mouse, tastiera e telecomando per presentazioni di questo computer",
   "phone.grant.phone.alerts": "Mostrare qui le notifiche di questo telefono e rispondere",
+  "phone.grant.phone.agent": "Inviare compiti all'assistente di questo computer, vederne lo schermo e fermarlo",
   "phone.list.title": "I tuoi telefoni",
   "phone.list.empty": "Ancora nessun telefono abbinato.",
   "phone.list.online": "Connesso ora",

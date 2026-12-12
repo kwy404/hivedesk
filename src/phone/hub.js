@@ -104,6 +104,8 @@ export class PhoneHub extends EventEmitter {
     // The phone as mouse and keyboard (input, src/phone/input.js) and its notifications here (alert.*, src/phone/alerts.js).
     this.input = o.input || null;
     this.alerts = o.alerts || null;
+    // Tasks for the computer's assistant (agent.*, src/absurd/phoneagent.js), attached by that plug-in.
+    this.agent = o.agent || null;
   }
 
   async start() {
@@ -492,6 +494,10 @@ export class PhoneHub extends EventEmitter {
       return w.id;
     };
     if (op.startsWith('ai.')) return this.ai.run(op, a, rec);
+    if (op.startsWith('agent.')) {
+      if (!this.agent) throw new PhoneError('old_desktop', 'this computer cannot take tasks from the phone yet');
+      return this.agent.run(op, a, { deviceId: rec.deviceId, name: phone.name });
+    }
     if (op === 'input' || op === 'input.state') {
       if (!this.input) throw new PhoneError('old_desktop', 'this computer cannot be controlled from the phone yet');
       if (op === 'input.state') return this.input.status().active.find((x) => x.deviceId === rec.deviceId) || { paused: false };

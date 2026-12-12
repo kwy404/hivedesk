@@ -28,6 +28,7 @@
   "phone.grant.phone.remote": "Ask to see or control this screen (you answer each request)",
   "phone.grant.phone.input": "Use this phone as the mouse, keyboard and presentation remote of this computer",
   "phone.grant.phone.alerts": "Show this phone's notifications here and answer them",
+  "phone.grant.phone.agent": "Send tasks to the assistant on this computer, see its screen and stop it",
   "phone.list.title": "Your phones",
   "phone.list.empty": "No phone is paired yet.",
   "phone.list.online": "Connected now",
