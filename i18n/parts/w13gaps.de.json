@@ -53,5 +53,21 @@
   "docs.slides.design.picture": "Bild neben den Punkten",
   "docs.slides.design.numbers": "große Zahlen",
   "docs.slides.design.columns": "zwei Spalten",
-  "docs.slides.design.quote": "Zitat"
+  "docs.slides.design.quote": "Zitat",
+  "docs.doc.selectFirst": "Markieren Sie zuerst etwas Text.",
+  "docs.doc.font": "Schriftart des markierten Texts",
+  "docs.doc.fontPick": "Schrift",
+  "docs.doc.fontSize": "Größe des markierten Texts",
+  "docs.doc.sizePick": "Größe",
+  "docs.doc.line": "Zeilenabstand",
+  "docs.doc.lineN": "Zeilen {n}",
+  "docs.doc.indent": "Einzug der ersten Zeile (1,25 cm) ein oder aus",
+  "docs.doc.headerFooter": "Kopf- und Fußzeile",
+  "docs.doc.header": "Text der Kopfzeile",
+  "docs.doc.footer": "Text der Fußzeile",
+  "docs.doc.pageNumbers": "Seitenzahlen",
+  "docs.doc.pgnum.none": "Keine",
+  "docs.doc.pgnum.topRight": "Oben rechts (ABNT)",
+  "docs.doc.pgnum.bottomCenter": "Unten mittig",
+  "docs.doc.hfSave": "Anwenden"
 }

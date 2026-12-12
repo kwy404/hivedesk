@@ -53,5 +53,21 @@
   "docs.slides.design.picture": "картинка рядом с пунктами",
   "docs.slides.design.numbers": "крупные числа",
   "docs.slides.design.columns": "две колонки",
-  "docs.slides.design.quote": "цитата"
+  "docs.slides.design.quote": "цитата",
+  "docs.doc.selectFirst": "Сначала выделите текст.",
+  "docs.doc.font": "Шрифт выделенного текста",
+  "docs.doc.fontPick": "Шрифт",
+  "docs.doc.fontSize": "Размер выделенного текста",
+  "docs.doc.sizePick": "Размер",
+  "docs.doc.line": "Межстрочный интервал",
+  "docs.doc.lineN": "Интервал {n}",
+  "docs.doc.indent": "Отступ первой строки (1,25 см): вкл. или выкл.",
+  "docs.doc.headerFooter": "Колонтитулы",
+  "docs.doc.header": "Текст верхнего колонтитула",
+  "docs.doc.footer": "Текст нижнего колонтитула",
+  "docs.doc.pageNumbers": "Номера страниц",
+  "docs.doc.pgnum.none": "Нет",
+  "docs.doc.pgnum.topRight": "Вверху справа (ABNT)",
+  "docs.doc.pgnum.bottomCenter": "Внизу по центру",
+  "docs.doc.hfSave": "Применить"
 }

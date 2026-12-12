@@ -41,7 +41,7 @@ export function docBlocks(d) {
       if (HEAD[b.style]) out.push({ type: 'heading', level: HEAD[b.style], text: text || ' ', ...(b.style === 'title' || b.style === 'subtitle' ? { toc: false } : {}) });
       else if (b.style === 'quote') out.push({ type: 'quote', blocks: [{ type: 'paragraph', text }] });
       else if (b.style === 'code') out.push({ type: 'code', text: runsText(b.runs) });
-      else out.push({ type: 'paragraph', text: text || ' ', ...(b.align ? { align: b.align === 'both' ? 'justify' : b.align } : {}) });
+      else out.push({ type: 'paragraph', text: text || ' ', ...(b.align ? { align: b.align === 'both' ? 'justify' : b.align } : {}), ...(b.line > 0 ? { lineSpacing: b.line } : {}), ...(b.indent > 0 ? { indentFirst: b.indent } : {}) });
     } else if (b.t === 'table') {
       const rows = b.rows.map((r) => r.map((c) => runsToMarkdown(c.runs)));
       out.push(b.header && rows.length > 1 ? { type: 'table', header: rows[0], rows: rows.slice(1) } : { type: 'table', rows });
@@ -70,7 +70,8 @@ export function docPdf(model, o = {}) {
   const t = mergeTheme({
     font: pdfFamily(theme.fonts.body), page: pageOf(d.page.size, d.page.landscape),
     margins: { top: m.t, right: m.r, bottom: m.b, left: m.l },
-    ...(justify ? { paragraph: { align: 'justify' } } : {})
+    ...(justify ? { paragraph: { align: 'justify' } } : {}),
+    ...(d.page.numbers === 'top-right' ? { pageNumbers: { position: 'top-right', size: 10 } } : {})
   });
   return documentPdf({ title: d.title, blocks: docBlocks(d) }, { theme: t, tocTitle: o.tocTitle });
 }

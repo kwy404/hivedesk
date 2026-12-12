@@ -60,7 +60,12 @@ export async function readDocx(bytes) {
       if (hx) {
         const hctx = { ...ctx, rels: pkg.rels(part) };
         const runs = [];
-        for (const p of findAll(hx, 'p')) { if (runs.length) runs.push({ text: '\n' }); runs.push(...readRuns(p, hctx)); }
+        for (const p of findAll(hx, 'p')) {
+          const instr = findAll(p, 'instrText').map(textOf).join('') + findAll(p, 'fldSimple').map((f) => at(f, 'instr') || '').join('');
+          if (/^\s*PAGE\b/.test(instr) && !readRuns(p, hctx).some((r) => /[^\d\s]/.test(r.text || ''))) { doc.page.numbers = key === 'header' ? 'top-right' : 'bottom-center'; continue; }
+          if (runs.length) runs.push({ text: '\n' });
+          runs.push(...readRuns(p, hctx));
+        }
         const merged = mergeRuns(runs.filter((r) => !r.image));
         if (runsText(merged).trim()) doc[key] = merged;
       }
@@ -144,6 +149,12 @@ function readParagraph(p, ctx, blocks) {
   const jc = at(kid(pPr, 'jc'), 'val');
   const align = { center: 'center', right: 'right', end: 'right', both: 'justify', distribute: 'justify' }[jc];
   if (align) block.align = align;
+  // Line spacing (auto rule: 240 is single) and the first line indent (twips; 567 per cm), kept when set.
+  const sp = kid(pPr, 'spacing');
+  const line = Number(at(sp, 'line'));
+  if (sp && line > 0 && (at(sp, 'lineRule') || 'auto') === 'auto' && Math.abs(line - 240) > 6 && Math.abs(line - 276) > 6) block.line = Math.round((line / 240) * 100) / 100;
+  const first = Number(at(kid(pPr, 'ind'), 'firstLine'));
+  if (first > 0) block.indent = Math.round((first / 567) * 100) / 100;
   const numPr = kid(pPr, 'numPr');
   const numId = at(kid(numPr, 'numId'), 'val');
   if (numPr && numId && numId !== '0') {
@@ -311,12 +322,15 @@ export async function writeDocx(model, opts = {}) {
   });
   const parts = [];
   let sectRefs = '';
+  // Page numbers: a PAGE field in its own paragraph of the header (top right) or the footer (bottom center).
+  const pageField = (align) => `<w:p><w:pPr><w:jc w:val="${align}"/></w:pPr><w:fldSimple w:instr=" PAGE "><w:r><w:t>1</w:t></w:r></w:fldSimple></w:p>`;
   for (const key of ['header', 'footer']) {
-    if (!doc[key]?.length) continue;
+    const num = doc.page.numbers === (key === 'header' ? 'top-right' : 'bottom-center') ? pageField(key === 'header' ? 'right' : 'center') : '';
+    if (!doc[key]?.length && !num) continue;
     const name = `${key}1.xml`;
     const id = w.rel(key, name);
     const tag = key === 'header' ? 'hdr' : 'ftr';
-    parts.push({ name: `word/${name}`, data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:${tag} ${W_NS}>${paraXml({ t: 'p', runs: doc[key], align: 'center' }, w)}</w:${tag}>` });
+    parts.push({ name: `word/${name}`, data: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:${tag} ${W_NS}>${doc[key]?.length ? paraXml({ t: 'p', runs: doc[key], align: 'center' }, w) : ''}${num}</w:${tag}>` });
     sectRefs += `<w:${key}Reference w:type="default" r:id="${id}"/>`;
   }
   const m = doc.page.margins;
@@ -396,6 +410,8 @@ function paraXml(b, w, extraPPr = '') {
   else if (b.list) pPr += '<w:pStyle w:val="ListParagraph"/>';
   if (b.list) pPr += `<w:numPr><w:ilvl w:val="${Math.max(0, Math.min(8, b.list.level || 0))}"/><w:numId w:val="${b.list.type === 'number' ? w.nums[w.nums.length - 1] || 2 : 1}"/></w:numPr>`;
   pPr += extraPPr;
+  if (b.line > 0) pPr += `<w:spacing w:line="${Math.round(Math.min(5, b.line) * 240)}" w:lineRule="auto"/>`;
+  if (b.indent > 0) pPr += `<w:ind w:firstLine="${Math.round(Math.min(10, b.indent) * 567)}"/>`;
   if (b.align) pPr += `<w:jc w:val="${{ left: 'left', center: 'center', right: 'right', justify: 'both' }[b.align] || 'left'}"/>`;
   return `<w:p>${pPr ? `<w:pPr>${pPr}</w:pPr>` : ''}${runsXml(b.runs, w)}</w:p>`;
 }

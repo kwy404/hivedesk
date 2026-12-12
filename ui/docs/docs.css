@@ -204,3 +204,16 @@
 @media (prefers-reduced-motion: reduce) {
   .dk-pslide > .dk-slide, .dk-pslide .dk-el { animation-duration: 1ms !important; }
 }
+
+/* document: header, footer and page numbers shown over the page, the header and footer dialog */
+.dd-sheet { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; }
+.dd-hf-show { position: absolute; left: 0; right: 0; z-index: 1; padding: 0 2cm; font-size: 9pt; color: var(--muted-t); text-align: center; pointer-events: none; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.dd-hf-show[hidden] { display: none; }
+.dd-hf-show.right { text-align: right; }
+.dd-hf-top { top: 0.9cm; }
+.dd-hf-bottom { bottom: 0.9cm; }
+.dd-hf { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.dd-hf-row { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-12, 12px); color: var(--text-2); }
+.dd-hf-in { font: inherit; font-size: var(--fs-13, 13px); padding: 6px 8px; color: var(--text); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-ctl, 6px); min-width: 0; }
+.dd-hf-in:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 1px; }
+.dd-hf-acts { display: flex; justify-content: flex-end; }

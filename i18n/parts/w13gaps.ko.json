@@ -53,5 +53,21 @@
   "docs.slides.design.picture": "요점 옆 그림",
   "docs.slides.design.numbers": "큰 숫자",
   "docs.slides.design.columns": "두 열",
-  "docs.slides.design.quote": "인용"
+  "docs.slides.design.quote": "인용",
+  "docs.doc.selectFirst": "먼저 텍스트를 선택하세요.",
+  "docs.doc.font": "선택한 텍스트의 글꼴",
+  "docs.doc.fontPick": "글꼴",
+  "docs.doc.fontSize": "선택한 텍스트의 크기",
+  "docs.doc.sizePick": "크기",
+  "docs.doc.line": "줄 간격",
+  "docs.doc.lineN": "줄 간격 {n}",
+  "docs.doc.indent": "첫 줄 들여쓰기(1.25cm) 켜기/끄기",
+  "docs.doc.headerFooter": "머리글 및 바닥글",
+  "docs.doc.header": "머리글 텍스트",
+  "docs.doc.footer": "바닥글 텍스트",
+  "docs.doc.pageNumbers": "페이지 번호",
+  "docs.doc.pgnum.none": "없음",
+  "docs.doc.pgnum.topRight": "오른쪽 위(ABNT)",
+  "docs.doc.pgnum.bottomCenter": "아래 가운데",
+  "docs.doc.hfSave": "적용"
 }

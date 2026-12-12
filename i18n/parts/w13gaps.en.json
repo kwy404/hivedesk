@@ -53,5 +53,21 @@
   "docs.slides.design.picture": "picture beside the points",
   "docs.slides.design.numbers": "big numbers",
   "docs.slides.design.columns": "two columns",
-  "docs.slides.design.quote": "quote"
+  "docs.slides.design.quote": "quote",
+  "docs.doc.selectFirst": "Select some text first.",
+  "docs.doc.font": "Font of the selected text",
+  "docs.doc.fontPick": "Font",
+  "docs.doc.fontSize": "Size of the selected text",
+  "docs.doc.sizePick": "Size",
+  "docs.doc.line": "Line spacing",
+  "docs.doc.lineN": "Lines {n}",
+  "docs.doc.indent": "First line indent (1.25 cm) on or off",
+  "docs.doc.headerFooter": "Header and footer",
+  "docs.doc.header": "Header text",
+  "docs.doc.footer": "Footer text",
+  "docs.doc.pageNumbers": "Page numbers",
+  "docs.doc.pgnum.none": "None",
+  "docs.doc.pgnum.topRight": "Top right (ABNT)",
+  "docs.doc.pgnum.bottomCenter": "Bottom center",
+  "docs.doc.hfSave": "Apply"
 }

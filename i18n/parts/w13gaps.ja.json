@@ -53,5 +53,21 @@
   "docs.slides.design.picture": "要点の横に画像",
   "docs.slides.design.numbers": "大きな数字",
   "docs.slides.design.columns": "2 段組み",
-  "docs.slides.design.quote": "引用"
+  "docs.slides.design.quote": "引用",
+  "docs.doc.selectFirst": "先に文字を選択してください。",
+  "docs.doc.font": "選択した文字のフォント",
+  "docs.doc.fontPick": "フォント",
+  "docs.doc.fontSize": "選択した文字のサイズ",
+  "docs.doc.sizePick": "サイズ",
+  "docs.doc.line": "行間",
+  "docs.doc.lineN": "行間 {n}",
+  "docs.doc.indent": "1 行目のインデント（1.25 cm）のオン・オフ",
+  "docs.doc.headerFooter": "ヘッダーとフッター",
+  "docs.doc.header": "ヘッダーの文字",
+  "docs.doc.footer": "フッターの文字",
+  "docs.doc.pageNumbers": "ページ番号",
+  "docs.doc.pgnum.none": "なし",
+  "docs.doc.pgnum.topRight": "右上（ABNT）",
+  "docs.doc.pgnum.bottomCenter": "下中央",
+  "docs.doc.hfSave": "適用"
 }

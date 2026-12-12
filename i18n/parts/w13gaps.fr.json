@@ -53,5 +53,21 @@
   "docs.slides.design.picture": "image à côté des points",
   "docs.slides.design.numbers": "grands chiffres",
   "docs.slides.design.columns": "deux colonnes",
-  "docs.slides.design.quote": "citation"
+  "docs.slides.design.quote": "citation",
+  "docs.doc.selectFirst": "Sélectionnez d'abord du texte.",
+  "docs.doc.font": "Police du texte sélectionné",
+  "docs.doc.fontPick": "Police",
+  "docs.doc.fontSize": "Taille du texte sélectionné",
+  "docs.doc.sizePick": "Taille",
+  "docs.doc.line": "Interligne",
+  "docs.doc.lineN": "Interligne {n}",
+  "docs.doc.indent": "Retrait de première ligne (1,25 cm) oui ou non",
+  "docs.doc.headerFooter": "En-tête et pied de page",
+  "docs.doc.header": "Texte de l'en-tête",
+  "docs.doc.footer": "Texte du pied de page",
+  "docs.doc.pageNumbers": "Numéros de page",
+  "docs.doc.pgnum.none": "Aucun",
+  "docs.doc.pgnum.topRight": "En haut à droite (ABNT)",
+  "docs.doc.pgnum.bottomCenter": "En bas au centre",
+  "docs.doc.hfSave": "Appliquer"
 }

@@ -2,9 +2,10 @@
 // editors in ui/docs. Import free so the browser loads the same file (served at /api/docs/lib/model.js).
 //
 // Run:   { text, b?, i?, u?, s? (strike), color?: '#rrggbb', hl?: '#rrggbb', size?: pt, font?, link?, sup?, sub? }
-// Doc:   { kind: 'doc', title, theme, page: { size: 'A4'|'Letter', landscape?, margins: { t, r, b, l } (cm) },
+// Doc:   { kind: 'doc', title, theme, page: { size: 'A4'|'Letter', landscape?, margins: { t, r, b, l } (cm), numbers?: 'top-right'|'bottom-center' },
 //          header?: Run[], footer?: Run[], blocks: Block[] }
-//   Block: { t: 'p', style?: 'normal'|'title'|'subtitle'|'h1'..'h6'|'quote'|'code', align?, list?: { type: 'bullet'|'number', level }, runs }
+//   Block: { t: 'p', style?: 'normal'|'title'|'subtitle'|'h1'..'h6'|'quote'|'code', align?, list?: { type: 'bullet'|'number', level }, runs,
+//            line?: line spacing multiple (1.5 for ABNT), indent?: first line indent in cm }
 //          { t: 'table', rows: Array<Array<{ runs, fill?, align?, colspan?, rowspan? }>>, header?: boolean, widths?: number[] }
 //          { t: 'image', src: 'data:...', w?, h? (pt), alt?, align? }
 //          { t: 'pagebreak' } | { t: 'hr' } | { t: 'toc' }
@@ -183,6 +184,9 @@ function normBlock(b) {
   }
 }
 
+/** Where page numbers go: the top right corner (ABNT) or the bottom center. */
+export const PAGE_NUMBERS = ['top-right', 'bottom-center'];
+
 /** A document with every field present and valid. */
 export function normDoc(d = {}) {
   const m = d.page?.margins || {};
@@ -190,7 +194,7 @@ export function normDoc(d = {}) {
     kind: 'doc',
     title: String(d.title || ''),
     theme: d.theme || 'classic',
-    page: { size: d.page?.size === 'Letter' ? 'Letter' : 'A4', landscape: !!d.page?.landscape, margins: { t: num(m.t, 2.5), r: num(m.r, 2.5), b: num(m.b, 2.5), l: num(m.l, 2.5) } },
+    page: { size: d.page?.size === 'Letter' ? 'Letter' : 'A4', landscape: !!d.page?.landscape, margins: { t: num(m.t, 2.5), r: num(m.r, 2.5), b: num(m.b, 2.5), l: num(m.l, 2.5) }, ...(PAGE_NUMBERS.includes(d.page?.numbers) ? { numbers: d.page.numbers } : {}) },
     ...(d.header ? { header: normRuns(d.header) } : {}),
     ...(d.footer ? { footer: normRuns(d.footer) } : {}),
     blocks: (d.blocks || []).map(normBlock).filter(Boolean)

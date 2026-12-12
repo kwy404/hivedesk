@@ -53,5 +53,21 @@
   "docs.slides.design.picture": "要点旁配图",
   "docs.slides.design.numbers": "醒目数字",
   "docs.slides.design.columns": "两栏",
-  "docs.slides.design.quote": "引用"
+  "docs.slides.design.quote": "引用",
+  "docs.doc.selectFirst": "请先选择一段文字。",
+  "docs.doc.font": "所选文字的字体",
+  "docs.doc.fontPick": "字体",
+  "docs.doc.fontSize": "所选文字的字号",
+  "docs.doc.sizePick": "字号",
+  "docs.doc.line": "行距",
+  "docs.doc.lineN": "行距 {n}",
+  "docs.doc.indent": "首行缩进（1.25 厘米）开或关",
+  "docs.doc.headerFooter": "页眉和页脚",
+  "docs.doc.header": "页眉文字",
+  "docs.doc.footer": "页脚文字",
+  "docs.doc.pageNumbers": "页码",
+  "docs.doc.pgnum.none": "无",
+  "docs.doc.pgnum.topRight": "右上角（ABNT）",
+  "docs.doc.pgnum.bottomCenter": "底部居中",
+  "docs.doc.hfSave": "应用"
 }

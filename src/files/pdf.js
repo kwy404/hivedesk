@@ -736,7 +736,12 @@ export function renderBlocks(L, blocks, theme, ctx = {}) {
         break;
       }
       case 'paragraph':
-        L.paragraph(parseInline(b.text), para(b.align ? { align: b.align, indentFirst: b.align === 'center' || b.align === 'right' ? 0 : para().indentFirst } : {}));
+        L.paragraph(parseInline(b.text), para({
+          ...(b.align ? { align: b.align, indentFirst: b.align === 'center' || b.align === 'right' ? 0 : para().indentFirst } : {}),
+          // A paragraph's own line spacing (a multiple) and first line indent (cm), from the document editor.
+          ...(b.lineSpacing > 0 ? { lineSpacing: b.lineSpacing } : {}),
+          ...(b.indentFirst > 0 && b.align !== 'center' && b.align !== 'right' ? { indentFirst: b.indentFirst * CM } : {})
+        }));
         break;
       case 'list': {
         const level = ctx.level || 0;

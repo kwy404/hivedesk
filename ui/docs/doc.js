@@ -2,13 +2,19 @@
 // colors) that you type on, with paragraph styles (title, subtitle, headings, quote, code), bold, italic,
 // underline, strike, text color, alignment, bullet and numbered lists with levels, tables (add and remove rows
 // and columns), pictures, rules, page breaks, a table of contents, undo and redo, page size and margins (ABNT in
-// one click) and a word count. The page and the document model (src/docs/model.js) convert both ways here.
+// one click), font and size of the selected text, line spacing and first line indent of paragraphs, header,
+// footer and page numbers, and a word count. The page and the document model (src/docs/model.js) convert both
+// ways here.
 import { h, clear } from '../js/dom.js';
 import { t, fmtNumber } from '../js/i18n.js';
+import { openDialog } from '../js/dialog.js';
 import { tb, choice, colorWell, sep, pickFile, fileDataUrl, popMenu } from './common.js';
 
 const BLOCK_TAGS = new Set(['P', 'DIV', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE', 'UL', 'OL', 'TABLE', 'HR', 'IMG', 'FIGURE']);
 const STYLES = ['normal', 'title', 'subtitle', 'h1', 'h2', 'h3', 'quote', 'code'];
+const LINES = ['1', '1.15', '1.5', '2'];
+const FONTS = ['Arial', 'Calibri', 'Georgia', 'Times New Roman', 'Helvetica', 'Verdana', 'Garamond', 'Courier New'];
+const SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48];
 
 /* ---------------- model to page ---------------- */
 
@@ -44,6 +50,8 @@ function paraEl(b) {
   const el = document.createElement(tag);
   if (b.style === 'title' || b.style === 'subtitle') el.dataset.style = b.style;
   if (b.align && b.align !== 'left') el.style.textAlign = b.align === 'both' ? 'justify' : b.align;
+  if (b.line > 0) el.style.lineHeight = String(b.line);
+  if (b.indent > 0) el.style.textIndent = `${b.indent}cm`;
   if (b.style === 'code') el.textContent = (b.runs || []).map((r) => r.text).join('');
   else el.append(...runsNodes(b.runs));
   if (!el.firstChild) el.append(document.createElement('br'));
@@ -254,7 +262,9 @@ export function domToBlocks(root) {
     else if (el.dataset?.style === 'title' || el.dataset?.style === 'subtitle') style = el.dataset.style;
     const align = alignOf(el);
     const runs = style === 'code' ? [{ text: el.textContent.replace(/\n$/, '') }] : runsOf(el);
-    out.push({ t: 'p', ...(style ? { style } : {}), ...(align ? { align } : {}), runs });
+    const line = Number(el.style?.lineHeight);
+    const indent = /^([\d.]+)cm$/.exec(el.style?.textIndent || '');
+    out.push({ t: 'p', ...(style ? { style } : {}), ...(align ? { align } : {}), ...(line > 0 && line <= 5 ? { line } : {}), ...(indent && Number(indent[1]) > 0 ? { indent: Number(indent[1]) } : {}), runs });
   };
   const node = (n) => {
     if (n.nodeType === 3) { if (n.nodeValue.trim()) inline.push(n); return; }
@@ -319,7 +329,7 @@ export function mountDoc(host, o) {
   const M = structuredClone(o.model);
   const bar = h('div', { class: 'dc-bar', role: 'toolbar', ta: 'docs.doc.toolbar' });
   const page = h('div', { class: 'dd-page', contentEditable: 'true', spellcheck: true, role: 'textbox', 'aria-multiline': 'true', ta: 'docs.doc.page' });
-  const scroll = h('div', { class: 'dd-scroll' }, page);
+  const scroll = h('div', { class: 'dd-scroll' });
   const status = h('div', { class: 'dc-status', role: 'status' });
   host.append(bar, scroll, status);
 
@@ -396,6 +406,93 @@ export function mountDoc(host, o) {
     syncBar();
   }
 
+  /** The paragraphs the selection touches (direct children of the page that hold text). */
+  function selectedParas() {
+    const sel = document.getSelection?.();
+    const out = [];
+    const r = sel?.rangeCount ? sel.getRangeAt(0) : null;
+    for (const p of page.querySelectorAll(':scope > p, :scope > h1, :scope > h2, :scope > h3, :scope > blockquote')) {
+      if (r ? r.intersectsNode?.(p) ?? p.contains(r.startContainer) : false) out.push(p);
+    }
+    if (!out.length) { const b = currentBlock(); if (b && b.parentNode === page && b.tagName !== 'TABLE') out.push(b); }
+    return out;
+  }
+
+  /** Line spacing (a multiple) for the selected paragraphs. */
+  function setLine(v) {
+    page.focus();
+    record();
+    for (const p of selectedParas()) p.style.lineHeight = v === '1.15' ? '' : v;
+    changed();
+  }
+
+  /** The first line indent (1.25 cm, the ABNT size) on or off for the selected paragraphs. */
+  function toggleIndent() {
+    page.focus();
+    record();
+    const ps = selectedParas();
+    const on = !ps.every((p) => p.style.textIndent);
+    for (const p of ps) p.style.textIndent = on ? '1.25cm' : '';
+    changed();
+  }
+
+  /** Wraps the selected text in a span with a style (font or size); a caret alone changes nothing. */
+  function styleSelection(css) {
+    page.focus();
+    const sel = document.getSelection?.();
+    if (!sel?.rangeCount || sel.isCollapsed) { o.notify?.(t('docs.doc.selectFirst')); return; }
+    const r = sel.getRangeAt(0);
+    if (!page.contains(r.commonAncestorContainer)) return;
+    record();
+    const span = document.createElement('span');
+    Object.assign(span.style, css);
+    span.append(r.extractContents());
+    // Inner spans lose the same property so the new one wins.
+    for (const inner of span.querySelectorAll('span, font')) for (const k of Object.keys(css)) inner.style[k] = '';
+    r.insertNode(span);
+    sel.removeAllRanges();
+    const nr = document.createRange();
+    nr.selectNodeContents(span);
+    sel.addRange(nr);
+    changed();
+  }
+
+  /** Header, footer and page numbers in a small dialog. */
+  function headerFooter() {
+    const text = (runs) => (runs || []).map((x) => x.text).join('');
+    const head = h('input', { class: 'dd-hf-in', type: 'text', value: text(M.header), ta: 'docs.doc.header' });
+    const foot = h('input', { class: 'dd-hf-in', type: 'text', value: text(M.footer), ta: 'docs.doc.footer' });
+    const nums = choice('docs.doc.pageNumbers', [['', t('docs.doc.pgnum.none')], ['top-right', t('docs.doc.pgnum.topRight')], ['bottom-center', t('docs.doc.pgnum.bottomCenter')]], M.page.numbers || '', () => {});
+    const save = h('button', { type: 'button', class: 'dc-btn dc-btn-p', tx: 'docs.doc.hfSave' });
+    const row = (key, input) => h('label', { class: 'dd-hf-row' }, h('span', { tx: key }), input);
+    const body = h('div', { class: 'dd-hf' }, row('docs.doc.header', head), row('docs.doc.footer', foot), row('docs.doc.pageNumbers', nums), h('div', { class: 'dd-hf-acts' }, save));
+    for (const i of [head, foot]) i.addEventListener('keydown', (e) => e.stopPropagation());
+    const dlg = openDialog({ titleKey: 'docs.doc.headerFooter', body });
+    save.addEventListener('click', () => {
+      record();
+      const runs = (v) => (v.trim() ? [{ text: v.trim() }] : undefined);
+      // Formatting of an imported header is kept while its text stays the same.
+      if (head.value !== text(M.header)) { if (runs(head.value)) M.header = runs(head.value); else delete M.header; }
+      if (foot.value !== text(M.footer)) { if (runs(foot.value)) M.footer = runs(foot.value); else delete M.footer; }
+      if (nums.value) M.page.numbers = nums.value; else delete M.page.numbers;
+      dlg.close();
+      paintHf();
+      changed();
+    });
+  }
+
+  /** The header and footer shown at the top and bottom of the page (not editable in place). */
+  const hfTop = h('div', { class: 'dd-hf-show dd-hf-top', 'aria-hidden': 'true' });
+  const hfBottom = h('div', { class: 'dd-hf-show dd-hf-bottom', 'aria-hidden': 'true' });
+  function paintHf() {
+    const text = (runs) => (runs || []).map((x) => x.text).join('');
+    hfTop.textContent = [text(M.header), M.page.numbers === 'top-right' ? '1' : ''].filter(Boolean).join('    ');
+    hfBottom.textContent = [text(M.footer), M.page.numbers === 'bottom-center' ? '1' : ''].filter(Boolean).join('    ');
+    hfTop.hidden = !hfTop.textContent;
+    hfBottom.hidden = !hfBottom.textContent;
+    hfTop.classList.toggle('right', M.page.numbers === 'top-right' && !text(M.header));
+  }
+
   function insertNode(node) {
     page.focus();
     record();
@@ -456,13 +553,19 @@ export function mountDoc(host, o) {
     record();
     M.theme = 'academic';
     M.page = { ...M.page, size: 'A4', landscape: false, margins: { ...MARGINS.abnt } };
-    for (const p of page.querySelectorAll(':scope > p:not([data-style]):not(.dd-imgp)')) p.style.textAlign = 'justify';
+    // ABNT NBR 14724: body text justified, 1.5 line spacing, 1.25 cm first line indent, page numbers top right.
+    for (const p of page.querySelectorAll(':scope > p:not([data-style]):not(.dd-imgp)')) { p.style.textAlign = 'justify'; p.style.lineHeight = '1.5'; p.style.textIndent = '1.25cm'; }
+    M.page.numbers = 'top-right';
+    paintHf();
     applyPage();
     changed();
     syncBar();
   }
 
   /* toolbar */
+  const fontSel = choice('docs.doc.font', [['', t('docs.doc.fontPick')], ...FONTS.map((f) => [f, f])], '', (v) => { if (v) styleSelection({ fontFamily: v }); fontSel.value = ''; }, 'dc-sel-w');
+  const fontSizeSel = choice('docs.doc.fontSize', [['', t('docs.doc.sizePick')], ...SIZES.map((n) => [String(n), String(n)])], '', (v) => { if (v) styleSelection({ fontSize: `${v}pt` }); fontSizeSel.value = ''; }, 'dc-sel-s');
+  const lineSel = choice('docs.doc.line', LINES.map((v) => [v, t('docs.doc.lineN', { n: v })]), '1.15', (v) => setLine(v), 'dc-sel-s');
   const styleSel = choice('docs.doc.style', STYLES.map((s) => [s, t(`docs.doc.style.${s}`)]), 'normal', (v) => setStyle(v), 'dc-sel-w');
   const sizeSel = choice('docs.doc.pageSize', [['A4', 'A4'], ['Letter', t('docs.doc.letter')]], M.page.size, (v) => setPage({ size: v }));
   const orientSel = choice('docs.doc.orientation', [['0', t('docs.doc.portrait')], ['1', t('docs.doc.landscape')]], M.page.landscape ? '1' : '0', (v) => setPage({ landscape: v === '1' }));
@@ -482,6 +585,8 @@ export function mountDoc(host, o) {
     tb('align-left', 'docs.align.left', () => exec('justifyLeft')), tb('align-center', 'docs.align.center', () => exec('justifyCenter')),
     tb('align-right', 'docs.align.right', () => exec('justifyRight')), tb('align-justify', 'docs.align.justify', () => exec('justifyFull')), sep(),
     tb('list', 'docs.doc.bullets', () => exec('insertUnorderedList')), tb('listnum', 'docs.doc.numbers', () => exec('insertOrderedList')), sep(),
+    fontSel, fontSizeSel, lineSel,
+    tb('arrow', 'docs.doc.indent', toggleIndent), sep(),
     tb('table', 'docs.doc.table', (e) => popMenu(e.currentTarget, [
       { label: t('docs.doc.table.insert'), glyph: 'table', run: () => insertTable() },
       { label: t('docs.doc.table.row'), glyph: 'plus', run: () => tableOp('row') },
@@ -496,6 +601,7 @@ export function mountDoc(host, o) {
       { label: t('docs.doc.toc'), run: () => insertNode(blocksToDom([{ t: 'toc' }], t('docs.doc.tocLabel')).firstChild) }
     ])), sep(),
     sizeSel, orientSel, marginSel, themeSel,
+    h('button', { type: 'button', class: 'dc-btn', tx: 'docs.doc.headerFooter', on: { click: headerFooter } }),
     h('button', { type: 'button', class: 'dc-btn', tx: 'docs.doc.abnt', title: t('docs.doc.abntHelp'), on: { click: abnt } }));
 
   function syncBar() {
@@ -503,6 +609,7 @@ export function mountDoc(host, o) {
     if (b) {
       const tag = b.tagName;
       styleSel.value = /^H[1-3]$/.test(tag) ? tag.toLowerCase() : tag === 'BLOCKQUOTE' ? 'quote' : tag === 'PRE' ? 'code' : b.dataset?.style || 'normal';
+      lineSel.value = LINES.includes(b.style?.lineHeight) ? b.style.lineHeight : '1.15';
     }
     for (const [k, cmd] of [['b', 'bold'], ['i', 'italic'], ['u', 'underline'], ['s', 'strikeThrough']]) {
       let on = false;
@@ -545,6 +652,8 @@ export function mountDoc(host, o) {
   });
 
   try { document.execCommand('styleWithCSS', false, false); document.execCommand('defaultParagraphSeparator', false, 'p'); } catch { /* fine */ }
+  scroll.append(h('div', { class: 'dd-sheet' }, hfTop, page, hfBottom));
+  paintHf();
   clear(page);
   page.append(blocksToDom(M.blocks, t('docs.doc.tocLabel')));
   if (!page.firstChild) page.append(h('p', {}, h('br')));
