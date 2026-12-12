@@ -223,6 +223,7 @@ describe('the chat engine with test-time compute', () => {
   });
   it('labels the steps in the language of the chat', () => {
     expect(ttcLabel({ step: 'sample', i: 2, n: 3 }, 'pt-BR')).toBe('tentativa 2/3');
-    expect(ttcLabel({ step: 'judge' }, 'de')).toBe('comparing the answers');
+    expect(ttcLabel({ step: 'judge' }, 'de')).toBe('Antworten vergleichen');
+    expect(ttcLabel({ step: 'judge' }, 'xx')).toBe('comparing the answers');
   });
 });
