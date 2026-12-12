@@ -17,7 +17,7 @@
 //   studio.cover { project, t?, title?, preset? } -> export record (JPG)   studio.social { project, networks, lang? } -> { posts, source }
 //   studio.probe { id } -> media
 // Routes: GET /api/studio/media?id=&v=proxy|thumb (Range), GET /api/studio/export?id=[&download=1] (Range),
-//         POST /api/studio/upload?name= (raw body), GET /api/studio/lib/model.js and presets.js (shared with the window)
+//         POST /api/studio/upload?name= (raw body), GET /api/studio/lib/model.js, presets.js, render.js and captions.js (shared with the window)
 // Live frames: studio.progress, studio.done, studio.error, studio.media
 import fs from 'node:fs';
 import path from 'node:path';
@@ -113,7 +113,7 @@ export function registerStudio({ server, engine, CommandErr = StudioError }) {
       fail(res, err.code === 'bad_request' ? 400 : 500, err.code === 'bad_request' ? 'bad_request' : 'internal', String(err.message || err));
     }
   });
-  for (const name of ['model', 'presets']) {
+  for (const name of ['model', 'presets', 'render', 'captions']) {
     server.route('GET', `/api/studio/lib/${name}.js`, (req, res) => {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
       res.end(fs.readFileSync(path.join(HERE, `${name}.js`)));
