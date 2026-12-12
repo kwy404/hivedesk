@@ -103,7 +103,7 @@ export async function citeTexts(cite, texts, records, o) {
     }
     notes.splice(0, notes.length, ...ordered);
   }
-  const abnt = r.style.name === 'associacao-brasileira-de-normas-tecnicas';
+  const abnt = r.style.name === 'associacao-brasileira-de-normas-tecnicas' || /(^|-)abnt(-|$)/.test(r.style.journal?.name || r.style.name);
   return { texts: outTexts, referenceLines: r.entries.map((e) => (abnt ? abntEntry(e.content) : e.content)), used: [...used], missing: [...missing], notes };
 }
 

@@ -61,7 +61,7 @@ export function createCite(o = {}) {
       const r = engine.process({ items, clusters, bibliography: req.bibliography === false ? false : 'all', format });
       let body = r.bibliography?.body || '';
       let entries = r.bibliography?.entries || [];
-      if (st.name === 'associacao-brasileira-de-normas-tecnicas') {
+      if (st.name === 'associacao-brasileira-de-normas-tecnicas' || /(^|-)abnt(-|$)/.test(st.journal?.name || st.name)) {
         // NBR 6023: every reference ends with a period and page ranges use a hyphen
         entries = entries.map((e) => {
           const content = abntEntry(e.content);
