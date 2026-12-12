@@ -286,7 +286,7 @@ describe('the voice catalog', async () => {
       for (const f of v.files) {
         expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
         expect(f.file).toMatch(/^[\w.-]+$/);
-        expect(f.url).toMatch(/^https:\/\/huggingface\.co\/rhasspy\/piper-voices\/resolve\/main\//);
+        expect(f.url).toMatch(/^https:\/\/huggingface\.co\/rhasspy\/piper-voices\/resolve\/[0-9a-f]{40}\//);
       }
     }
     expect(new Set(TTS_VOICES.map((v) => v.id)).size).toBe(TTS_VOICES.length);
