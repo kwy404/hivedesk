@@ -58,7 +58,8 @@ export function render(host, o = {}) {
     return VIEWS[view](main, go, arg);
   }
   const refresh = debounce(() => { if (['home', 'statement', 'card', 'dash'].includes(view) && !document.querySelector('.fv-sheet-back')) go(view, arg); }, 2500);
-  const offMoney = onMoney((type, d) => { if (type === 'chirp.notify' || d?.who === 'me' || d?.entry) refresh(); });
+  // the Chirp window may replace this view without telling us: a detached Favo stops listening on its next event
+  const offMoney = onMoney((type, d) => { if (!app.isConnected) { offMoney(); offLocale(); return; } if (type === 'chirp.notify' || d?.who === 'me' || d?.entry) refresh(); });
   const offLocale = onLocale(() => go(view, arg));
   clear(host).append(app);
   go(view);

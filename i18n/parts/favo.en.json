@@ -764,5 +764,6 @@
   "favo.work.st.ended": "ended",
   "favo.work.st.pending": "waiting for your signature",
   "favo.worth": "Net worth",
-  "favo.you": "You"
+  "favo.you": "You",
+  "chirp.notif.favo": "Favo bank update (simulation)"
 }
