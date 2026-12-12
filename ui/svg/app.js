@@ -992,14 +992,14 @@ export function build(host, ctx, opts = {}) {
     const gridOn = h('input', { type: 'checkbox', checked: S.grid, on: { change: (e) => { S.grid = e.target.checked; paintGrid(); } } });
     const snapOn = h('input', { type: 'checkbox', checked: S.snap, on: { change: (e) => { S.snap = e.target.checked; } } });
     E.side.append(
-      S.sel.length ? null : h('p', { class: 'sv-muted', tx: 'svg.pickHint' }),
+      ...[S.sel.length ? null : h('p', { class: 'sv-muted', tx: 'svg.pickHint' }),
       sec('svg.p.artboards', abList, h('div', { class: 'sv-acts' }, txtBtn('svg.addArtboard', addAb))),
       sec('svg.p.snapping', h('label', { class: 'sv-field sv-check' }, snapOn, h('span', { tx: 'svg.snapObjects' })),
         h('label', { class: 'sv-field sv-check' }, gridOn, h('span', { tx: 'svg.grid' })),
         fld('svg.gridSize', numIn(S.gridSize, (v) => { S.gridSize = Math.max(1, v); paintGrid(); }, { min: 1 }))),
       sec('svg.p.newStyle', h('div', { class: 'sv-row' },
         h('input', { type: 'color', value: hexOf(S.style.fill === 'none' ? '#3b5b7a' : S.style.fill), 'aria-label': t('svg.color'), on: { change: (e) => { S.style.fill = e.target.value; } } }),
-        h('label', { class: 'sv-field sv-check' }, h('input', { type: 'checkbox', checked: S.style.stroke !== 'none', on: { change: (e) => { S.style.stroke = e.target.checked ? '#1f2937' : 'none'; } } }), h('span', { tx: 'svg.strokeOn' })))));
+        h('label', { class: 'sv-field sv-check' }, h('input', { type: 'checkbox', checked: S.style.stroke !== 'none', on: { change: (e) => { S.style.stroke = e.target.checked ? '#1f2937' : 'none'; } } }), h('span', { tx: 'svg.strokeOn' }))))].filter((x) => x != null && x !== false));
   }
   function paintLayers() {
     const list = h('div', { class: 'sv-list' });
