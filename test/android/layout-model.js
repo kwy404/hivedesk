@@ -35,8 +35,10 @@ function intrinsic(el, cs) {
   const tag = el.tagName;
   const w = px(cs.width);
   if (tag === 'svg' || tag === 'SVG') {
-    // An SVG with no width attribute and no CSS width is 300 px wide (the replaced element default).
+    // An SVG with no width attribute and no CSS width is 300 px wide (the replaced element default); a width in %
+    // follows its parent.
     if (w != null) return w;
+    if (/%/.test(cs.width || '')) return 0;
     const a = px(`${el.getAttribute('width')}px`);
     return a != null ? a : 300;
   }
@@ -46,12 +48,21 @@ function intrinsic(el, cs) {
     return Number(el.getAttribute('width')) || 0;
   }
   if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
-    if (/%/.test(cs.width || '') || cs.width === 'auto' && cs.display === 'block') return 0;
+    if (/%/.test(cs.width || '') || /%/.test(cs.maxWidth || '') || cs.width === 'auto' && cs.display === 'block') return 0;
     if (w != null) return w;
     if (tag === 'SELECT') return Math.max(0, ...[...el.options].map((o) => o.textContent.length * glyph(cs))) + 32;
     return 0; // stretched by its parent in every phone layout here
   }
   return null;
+}
+
+/** True when an ancestor of `el` (below body) clips its overflow. */
+function clippedAbove(el, win) {
+  for (let n = el; n && n.nodeType === 1 && n.tagName !== 'BODY' && n.tagName !== 'HTML'; n = n.parentElement) {
+    const c = win.getComputedStyle(n);
+    if (CLIPS.has(c.overflowX || c.overflow)) return true;
+  }
+  return false;
 }
 
 /**
@@ -75,7 +86,9 @@ export function minWidth(el, win, floats = []) {
     if (n.nodeType !== 1) continue;
     const kcs = win.getComputedStyle(n);
     if (kcs.display === 'none' || n.hidden) continue;
-    if (kcs.position === 'fixed' || kcs.position === 'absolute') { floats.push(n); continue; }
+    if (kcs.position === 'fixed') { floats.push(n); continue; }
+    // An absolute box inside a box that clips its overflow is cut by it: it never makes the page wider.
+    if (kcs.position === 'absolute') { if (!CLIPS.has(cs.overflowX || cs.overflow) && !clippedAbove(el, win)) floats.push(n); continue; }
     kids.push({ w: minWidth(n, win, floats), cs: kcs, el: n });
   }
 
@@ -92,9 +105,12 @@ export function minWidth(el, win, floats = []) {
     // fit-content, minmax(auto, ...)) is as wide as its widest child, so the columns add up. Spanning children
     // and repeat() grids fall back to the widest child.
     let cols = 0;
-    if (tracks.length > 1 && !tracks.some((tk) => /^repeat/.test(tk)) && kids.every((k) => !k.cs.gridColumn || /^auto/.test(k.cs.gridColumn))) {
+    // A child placed in one column by number (grid-column: 3) goes there; the others fill the columns in order.
+    const colOf = (k) => { const m = /^(\d+)(?:\s*\/\s*(?:auto|span 1))?$/.exec(String(k.cs.gridColumn || '').trim()); return m ? Number(m[1]) - 1 : null; };
+    if (tracks.length > 1 && !tracks.some((tk) => /^repeat/.test(tk)) && kids.every((k) => !k.cs.gridColumn || /^auto/.test(k.cs.gridColumn) || colOf(k) != null)) {
       const widths = tracks.map(() => 0);
-      kids.forEach((k, i) => { const c = i % tracks.length; widths[c] = Math.max(widths[c], k.w); });
+      let next = 0;
+      kids.forEach((k) => { const n = colOf(k); const c = (n != null ? n : next++) % tracks.length; widths[c] = Math.max(widths[c], k.w); });
       cols = tracks.reduce((s, tk, c) => {
         if (px(tk) != null) return s + px(tk);
         const mm = /^minmax\(\s*([^,]+),/.exec(tk);

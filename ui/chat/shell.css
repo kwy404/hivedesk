@@ -18,6 +18,30 @@
 .app[data-mode=chat] .topbar .ask, .app[data-mode=chat] .topbar .strip { display: none; }
 .app[data-mode=chat] .topbar [data-ta="top.approvals"], .app[data-mode=chat] .topbar [data-ta="top.palette"], .app[data-mode=chat] .topbar .bar-right > .pill.model { display: none; }
 .app[data-mode=chat] .topbar::after { content: ""; }
+/* The top bar has five places, each part in its own by name: the switch this file adds after the brand
+   must not move the build box into the 0 px column of the hidden strip (up to 1280 px) or push the buttons
+   on the right to a second row under the bar (wider screens). Phones keep their own two row bar. */
+@media (min-width: 761px) {
+  .topbar { grid-template-columns: auto auto minmax(200px, 1fr) auto auto; }
+  .topbar > .row { grid-column: 1; }
+  .topbar > .mode-switch { grid-column: 2; }
+  .topbar > .ask { grid-column: 3; }
+  .topbar > .strip { grid-column: 4; }
+  .topbar > .bar-right { grid-column: 5; }
+  .app[data-mode=chat] .topbar { grid-template-columns: auto auto 1fr 0 auto; }
+}
+@media (max-width: 1280px) and (min-width: 761px) {
+  .topbar { grid-template-columns: auto auto minmax(160px, 1fr) 0 auto; }
+}
+/* 125 % and 150 % scaling of a 1280 px screen (1024 and 853 CSS px): the switch shows its icons, the version
+   number goes to About, so the build box keeps room. */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .mode-switch button span { display: none; }
+  .mode-switch button { padding: 0 9px; }
+  .topbar .brand small { display: none; }
+  .topbar { column-gap: var(--s-2); }
+  .topbar .bar-right { gap: 2px; }
+}
 
 /* first run */
 .ob-scrim { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 24px; background: var(--bg); opacity: 0; transition: opacity .22s ease; overflow-y: auto; }

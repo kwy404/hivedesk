@@ -31,6 +31,9 @@
 .pill.model .pill-txt { max-width: 170px !important; }
 @media (max-width: 1500px) and (min-width: 761px) {
   .strip-label { display: none; }
+  /* City, Office and Desktop show their icons (names in the tooltip and for screen readers): on a 1366 px
+     laptop the labels pushed the buttons on the right of the bar off the screen. */
+  .of-seg button span { display: none; }
   .pill.model .pill-txt { max-width: 110px !important; }
 }
 @media (max-width: 1280px) and (min-width: 761px) {
@@ -175,6 +178,8 @@
   transition: left var(--t-slow) var(--ease), top var(--t-slow) var(--ease), opacity var(--t); animation: bubblein var(--t-slow) var(--ease);
 }
 .tour-bubble:focus { outline: none; }
+/* A long step on a short screen (1280x720 at 150 % is 480 CSS px tall) scrolls inside the bubble. */
+.tour-bubble { max-height: calc(100dvh - 20px); overflow-y: auto; overscroll-behavior: contain; }
 @keyframes bubblein { from { opacity: 0; transform: translateY(6px); } }
 .tour-bubble.sheet { left: 10px !important; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 10px); top: auto !important; width: auto; }
 .tour-head { display: flex; gap: 10px; align-items: flex-start; }
