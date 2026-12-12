@@ -25,7 +25,7 @@ BRANDS = re.compile(r'\b(qwen|ollama|lm studio|llama\.cpp|node-llama|openai|chat
 # English that may stay in any language: names, commands, file names and labels of the app itself.
 ALLOW = {
     'hivedesk', 'Hive City', 'Code together', 'Windows, macOS, Linux', 'Alexandre Kohler', 'npx hivedesk', 'Mel',
-    'Monsoon', 'Voodoo.js', 'GitHub', 'LinkedIn', 'MIT',
+    'Monsoon', 'Voodoo.js', 'GitHub', 'LinkedIn', 'MIT', 'Dona Célia', 'Marina Reis',
 }
 # Words that are names in every language: they do not count toward an English sentence.
 NAMES = {'hivedesk', 'npx', 'mel', 'dev', 'designer', 'qa', 'writer', 'crew', 'code', 'together', 'hive', 'city', 'github',
