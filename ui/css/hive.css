@@ -762,3 +762,4 @@ dialog.dlg::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(2
 .ntoast-d > summary::-webkit-details-marker { display: none; }
 .ntoast-d > summary:hover { color: var(--text-2); }
 .ntoast-d > code { display: block; margin-top: 3px; max-height: 6.5em; overflow: auto; padding: 4px 6px; border-radius: var(--r-sm, 4px); background: var(--panel-3); color: var(--text-2); font-family: var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ntoast-go { cursor: pointer; }

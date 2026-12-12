@@ -37,7 +37,8 @@ const TONE_ICON = { ok: 'check', bad: 'x', warn: 'approval', info: 'hive' };
 /**
  * @param {{ title: string, body?: string, tone?: 'ok'|'bad'|'warn'|'info', icon?: string,
  *   worker?: object, actions?: Array<{label: string, primary?: boolean, danger?: boolean, run: ()=>void}>,
- *   sound?: string, sticky?: boolean, timeout?: number, key?: string, quiet?: boolean, detail?: string }} n
+ *   sound?: string, sticky?: boolean, timeout?: number, key?: string, quiet?: boolean, detail?: string,
+ *   open?: ()=>void }} n  open: what a click on the toast or on the system notification opens
  */
 export function notify(n) {
   // technical error text (ENOSPC, fetch failed, a TypeError) becomes a plain sentence; the original stays as a detail
@@ -55,8 +56,14 @@ export function notify(n) {
   if (history.length > 60) history.pop();
   ui.notifications = history.filter((x) => !x.read).length;
   if (n.sound) play(n.sound);
+  // a click on the system notification brings the window back and does what the toast's main button does
+  // (a Chirp message opens its conversation, a routine its result)
+  const main = n.open || n.actions?.find((a) => a.primary)?.run || n.actions?.[0]?.run || null;
   if (document.hidden && systemEnabled()) {
-    try { new Notification(n.title, { body: n.body || '', tag: n.key || undefined, silent: true }); } catch {}
+    try {
+      const sys = new Notification(n.title, { body: n.body || '', tag: n.key || undefined, silent: true });
+      sys.onclick = () => { try { window.focus(); } catch {} sys.close(); try { main?.(); } catch (err) { console.warn('[notify] open failed', err); } };
+    } catch {}
   }
   if (n.quiet) return entry;
   const lead = n.worker ? beeAvatar(n.worker, 28, { ring: true }) : h('div', { class: `ntoast-i ${n.tone || ''}` }, icon(n.icon || TONE_ICON[n.tone] || 'hive', 'ico-sm'));
@@ -65,8 +72,10 @@ export function notify(n) {
     type: 'button', class: `btn btn-xs ${a.primary ? 'btn-primary' : a.danger ? 'btn-bad' : 'btn-quiet'}`, text: a.label,
     on: { click: () => { dismiss(); a.run(); } },
   }))) : null;
-  const el = h('div', { class: 'ntoast', role: n.tone === 'bad' || n.tone === 'warn' ? 'alert' : 'status', dataset: n.key ? { key: n.key } : undefined },
+  const el = h('div', { class: `ntoast${n.open ? ' ntoast-go' : ''}`, role: n.tone === 'bad' || n.tone === 'warn' ? 'alert' : 'status', dataset: n.key ? { key: n.key } : undefined },
     lead, h('div', { class: 'grow' }, h('div', { class: 'ntoast-t', text: n.title }), n.body ? h('div', { class: 'ntoast-b', text: n.body }) : null, detailEl(n.detail), actions), closeBtn);
+  // n.open: a click on the toast itself opens what it is about
+  if (n.open) el.addEventListener('click', (e) => { if (e.target.closest('button, a, details')) return; dismiss(); n.open(); });
   host.append(el);
   while (host.children.length > MAX_VISIBLE) host.firstElementChild.remove();
   let timer = null;

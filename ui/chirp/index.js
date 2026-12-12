@@ -188,8 +188,9 @@ function build(host, ctx, opts = {}) {
     else if (type === 'chirp.notify') {
       S.unread++;
       paintNav();
-      if (['reply', 'mention', 'quote'].includes(d.kind) && document.visibilityState === 'visible') {
-        try { notify({ title: t(`chirp.notif.${d.kind}`, { name: person(d.from).name || d.name || '' }), body: d.text || '', timeout: 5000 }); } catch { /* no toast area */ }
+      // replies, mentions and quotes: a toast on screen, a system notification in the background; both open the post
+      if (['reply', 'mention', 'quote'].includes(d.kind)) {
+        try { notify({ title: t(`chirp.notif.${d.kind}`, { name: person(d.from).name || d.name || '' }), body: d.text || '', timeout: 5000, open: () => open(d.postId ? 'thread' : 'notifications', d.postId ? { id: d.postId } : {}) }); } catch { /* no toast area */ }
       }
     } else if (type === 'chirp.character') {
       if (d.character?.id) S.people.set(d.character.id, { ...person(d.character.id), ...d.character });
