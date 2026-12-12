@@ -32,3 +32,5 @@
 .dp-ctx { color: var(--text-2); }
 .dp-step { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 120px; }
 .dp-status { min-height: 1.2em; overflow-wrap: anywhere; }
+.dp-long[hidden] { display: none; }
+.dp-longopt { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-12, 12px); color: var(--text-2); min-width: 0; }

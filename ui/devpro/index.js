@@ -5,6 +5,8 @@
 // Accept and Reject, then Apply; code.changes, code.decide, code.apply, and Undo with code.undo). The box at the
 // bottom asks the assistant for a change: code.act with live: false, so nothing reaches the disk before review.
 // A command that reaches outside the project asks first (code.confirm frames, answered with code.answer).
+// "Big project" sends the request to the long project runner instead (code.longrun.*: a plan and a board built
+// task by task in the background); its progress comes as code.longrun frames, with Pause and Resume.
 import { h, icon, clear } from '../js/dom.js';
 import * as net from '../js/net.js';
 import { t, onLocale } from '../js/i18n.js';
@@ -43,12 +45,13 @@ function build(host, ctx, opts = {}) {
   const task = h('input', { class: 'wp-in wp-grow', tp: 'devpro.task', 'aria-label': t('devpro.task') });
   const status = h('div', { class: 'dp-status wp-muted', 'aria-live': 'polite' });
   const askRow = h('div', { class: 'wp-row' });
+  const longEl = h('div', { class: 'wp-row dp-long', 'aria-live': 'polite' });
   const main = h('div', { class: 'dp-main' }, treeEl, h('div', { class: 'dp-right' }, tabs, pane));
   const empty = h('p', { class: 'wp-muted dp-empty', tx: 'devpro.empty' });
 
   host.append(
     h('div', { class: 'wp-row' }, icon('folder'), folder, h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'devpro.open', on: { click: () => openRoot() } }), pick, recentSel),
-    empty, main, askRow, status);
+    empty, main, askRow, longEl, status);
   folder.addEventListener('keydown', (e) => { if (e.key === 'Enter') openRoot(); });
   task.addEventListener('keydown', (e) => { if (e.key === 'Enter') askChange(); });
 
@@ -73,7 +76,7 @@ function build(host, ctx, opts = {}) {
     if (!root) { folder.focus(); return; }
     const info = await call('code.open', { root }, { timeout: 120000 });
     if (!info) return;
-    Object.assign(S, { root: info.root, info, file: null, text: '', saved: '', out: [], exit: null, changes: null, open: new Set(), command: null });
+    Object.assign(S, { longrun: info.longrun || null, root: info.root, info, file: null, text: '', saved: '', out: [], exit: null, changes: null, open: new Set(), command: null });
     folder.value = info.root;
     remember(info.root);
     ctx.setSub?.(info.name || info.root);
@@ -177,6 +180,11 @@ function build(host, ctx, opts = {}) {
   async function askChange() {
     const what = task.value.trim();
     if (!what || !S.root || S.working) return;
+    if (S.long) {
+      const r = await call('code.longrun.start', { root: S.root, request: what, replace: true }, { timeout: 10 * 60000 });
+      if (r) { S.longrun = r; task.value = ''; paintLong(); }
+      return;
+    }
     S.working = true;
     S.step = '';
     paintAsk();
@@ -190,10 +198,26 @@ function build(host, ctx, opts = {}) {
     paint();
   }
 
+  function paintLong() {
+    clear(longEl);
+    const l = S.longrun;
+    longEl.hidden = !S.root || !l || l.status === 'none';
+    if (longEl.hidden) return;
+    const running = l.status === 'running';
+    longEl.append(icon('plan'), h('span', { class: `hchip${running ? ' hchip-info' : ''}`, ...(running ? { 'data-agent-active': 'true' } : {}), text: t('devpro.longProgress', { done: l.counts?.done || 0, total: l.counts?.total || 0 }) }),
+      h('span', { class: 'wp-muted dp-step', text: l.current ? `${l.current.id} ${l.current.title}` : (l.name || '') }),
+      running
+        ? h('button', { type: 'button', class: 'btn btn-xs btn-quiet', tx: 'devpro.pause', on: { click: async () => { const r = await call('code.longrun.pause', { root: S.root }); if (r) { S.longrun = r; paintLong(); } } } })
+        : ['paused', 'interrupted', 'done_with_failures'].includes(l.status)
+          ? h('button', { type: 'button', class: 'btn btn-xs btn-primary', tx: 'devpro.resume', on: { click: async () => { const r = await call('code.longrun.resume', { root: S.root }); if (r) { S.longrun = r; paintLong(); } } } })
+          : null);
+  }
+
   function paintAsk() {
     clear(askRow);
     askRow.hidden = !S.root;
-    askRow.append(task, S.working
+    const long = h('input', { type: 'checkbox', checked: !!S.long, on: { change: () => { S.long = long.checked; } } });
+    askRow.append(task, h('label', { class: 'dp-longopt' }, long, ' ', h('span', { tx: 'devpro.long' })), S.working
       ? h('button', { type: 'button', class: 'btn btn-sm btn-bad', tx: 'devpro.stop', on: { click: () => call('code.stop', { root: S.root }) } })
       : h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'devpro.ask', on: { click: askChange } }));
     if (S.working) askRow.append(h('span', { class: 'hchip hchip-info', 'data-agent-active': 'true', tx: 'devpro.working' }), h('span', { class: 'wp-muted dp-step', text: S.step }));
@@ -293,12 +317,19 @@ function build(host, ctx, opts = {}) {
     paintTabs();
     paintPane();
     paintAsk();
+    paintLong();
   }
 
   const off = net.on('live', (f) => {
     const d = f.data || {};
     if (f.type === 'code.confirm' && (!d.root || d.root === S.root)) {
       ask({ title: t('devpro.confirm'), text: d.text || '', yes: t('devpro.allow') }).then((yes) => call('code.answer', { id: d.id, yes: !!yes }, { quiet: true }));
+      return;
+    }
+    if (f.type === 'code.longrun' && d.root === S.root) {
+      S.longrun = d;
+      paintLong();
+      if (d.counts?.done !== S.longDone) { S.longDone = d.counts?.done; loadTree(); }
       return;
     }
     if (f.type !== 'code.event' || d.root !== S.root) return;

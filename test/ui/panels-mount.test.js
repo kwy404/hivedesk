@@ -39,7 +39,7 @@ const DATA = {
   'notes.get': { note: { id: 'nt_abc123', title: 'Aula de biologia', kind: 'class', created: 1, state: 'done', duration: 600, source: { kind: 'record' },
     notes: { summary: 'A aula explicou a fotossintese.', decisions: ['Prova na sexta'], tasks: [{ task: 'Ler o capitulo 3', when: 'segunda' }], terms: [{ term: 'Cloroplasto', meaning: 'Organela' }], flashcards: [{ front: 'Onde?', back: 'Nos cloroplastos' }], by: 'model' },
     transcript: [{ t0: 0, t1: 3, text: 'Bom dia', spk: 1, speaker: 'Pessoa 1' }, { t0: 4, t1: 6, text: 'Professora?', spk: 2, speaker: 'Pessoa 2' }] } },
-  'code.open': { root: '/home/ana/site', name: 'site', stats: { files: 3 }, checks: { test: 'npm test' }, git: { isRepo: false } },
+  'code.open': { root: '/home/ana/site', name: 'site', stats: { files: 3 }, checks: { test: 'npm test' }, git: { isRepo: false }, longrun: { status: 'paused', name: 'Pizza shop', counts: { total: 3, done: 1, failed: 0, todo: 2 }, current: null } },
   'code.tree': { name: 'site', dir: true, children: [{ name: 'src', dir: true, children: [{ name: 'app.js' }] }, { name: 'index.html' }, { name: 'main.js' }] },
   'code.read': { path: 'main.js', text: "console.log('hello');\n" },
   'code.changes': { id: 'cs_1', title: 'greeting', applied: null, files: [{ path: 'main.js', kind: 'modified', added: 1, removed: 1, patch: '', hunks: [{ id: 0, oldStart: 1, newStart: 1, before: [], removed: ["console.log('hello');"], added: ["console.log('hi');"], after: [], state: 'pending' }] }] },
@@ -123,6 +123,9 @@ const PANELS = [
     await tick();
     expect(document.querySelectorAll('.dp-hunk .dp-add').length).toBe(1);
     expect(shown()).toContain(EN['devpro.apply']);
+    // a long project of the folder, paused at 1 of 3, with Resume
+    expect(document.querySelector('.dp-long').textContent).toContain('1');
+    expect(shown()).toContain(EN['devpro.resume']);
     return 3;
   }],
   ['model search', '../../ui/models/hf.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
