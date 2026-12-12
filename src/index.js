@@ -299,11 +299,15 @@ export async function startHive(opts) {
   await load('video', async () => (extra.image ? (await import('./video/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice }) : null));
   // The video editor (src/video/studio): timeline projects, social presets, proxies, captions, silences, reframe.
   await load('studio', async () => (await import('./video/studio/plugin.js')).default({ bus, server: plug, config: { home }, image: extra.image, voice, video: extra.video, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler), vision }));
+  // The one video player (src/player), the GIF studio (src/gif) and the SVG studio (src/svg).
+  await load('player', async () => (await import('./player/plugin.js')).default({ bus, server: plug, config: { home }, studio: extra.studio, video: extra.video, voice, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
+  await load('gif', async () => (await import('./gif/plugin.js')).default({ bus, server: plug, config: { home }, player: extra.player, image: extra.image }));
+  await load('svg', async () => (await import('./svg/plugin.js')).default({ bus, server: plug, config: { home }, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
   // Music studio and music from words (src/music; MP3 through the video maker's ffmpeg) and 3D models (src/three).
   await load('music', async () => (await import('./music/plugin.js')).default({ bus, server: plug, config: { home }, video: extra.video, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
   await load('three', async () => (await import('./three/plugin.js')).default({ bus, server: plug, config: { home }, image: extra.image }));
   await load('files', async () => (await import('./files/plugin.js')).default({ server: plug, config: { home } }));
-  await load('docs', async () => (await import('./docs/index.js')).default({ server: plug, config: { home } }));
+  await load('docs', async () => (await import('./docs/index.js')).default({ server: plug, config: { home }, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
   // Prose the model writes outside the chat (study material, Areas answers, notes) gets the human writing style.
   const styled = (await import('./style/scheduler.js')).withHumanStyle(scheduler, { settings: () => learn?.settings?.() || {} });
   await load('study', async () => (await import('./study/plugin.js')).default({ bus, scheduler: styled, server: plug, config: { home } }));
