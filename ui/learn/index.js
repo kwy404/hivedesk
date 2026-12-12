@@ -100,7 +100,7 @@ function build(host, ctx) {
       h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'wiring.learn.kb.add', on: { click: () => file.click() } })));
     if (!st.kb.length) { body.append(h('div', { class: 'wp-empty', tx: 'wiring.learn.kb.empty' })); return; }
     for (const d of st.kb) {
-      body.append(h('div', { class: 'wp-item' }, icon(d.kind === 'chat' ? 'chat' : 'file'),
+      body.append(h('div', { class: 'wp-item' }, icon(d.kind === 'chat' ? 'chat' : 'words'),
         h('div', { class: 'wp-grow' }, h('b', { text: d.name }), h('span', { class: 'wp-muted', text: `${d.pages ? t('wiring.learn.kb.pages', { n: d.pages }) : t('wiring.learn.kb.chars', { n: d.chars || 0 })} · ${fmtDateTime(d.addedAt)}` })),
         h('button', { type: 'button', class: 'ibtn', ta: 'wiring.remove', title: t('wiring.remove'), on: { click: async () => { if (await call('learn.kb.remove', { id: d.id })) load(); } } }, icon('x'))));
     }
