@@ -1,7 +1,7 @@
 // The design system check (scripts/check-style.mjs): colors, radii and motion come from the tokens.
 // The last test runs it over the real stylesheets, so a new hardcoded color fails the suite.
 import { describe, it, expect } from 'vitest';
-import { scanStyle, literalColors, bigRadii, bouncy, bareValue, checkAll } from '../../scripts/check-style.mjs';
+import { scanStyle, literalColors, bigRadii, bouncy, bareValue, offScaleFonts, checkAll } from '../../scripts/check-style.mjs';
 
 describe('value helpers', () => {
   it('drops var() fallbacks, urls and strings before looking for colors', () => {
@@ -26,6 +26,15 @@ describe('value helpers', () => {
     expect(bouncy('opacity .2s cubic-bezier(.2, 0, 0, 1)')).toBe(false);
     expect(bouncy('transform .2s ease-out')).toBe(false);
   });
+  it('flags px font sizes off the type scale only', () => {
+    expect(offScaleFonts('12.5px')).toEqual([12.5]);
+    expect(offScaleFonts('13px')).toEqual([]);
+    expect(offScaleFonts('var(--fs-13, 13.5px)')).toEqual([]);
+    expect(offScaleFonts('clamp(24px, 7vw, 34px)')).toEqual([34]);
+    expect(offScaleFonts('1.2em')).toEqual([]);
+    expect(offScaleFonts('600 13px/18px var(--font-sans)', 'font')).toEqual([]);
+    expect(offScaleFonts('600 17px/1.4 var(--font-sans)', 'font')).toEqual([17]);
+  });
 });
 
 describe('scanStyle', () => {
@@ -40,6 +49,10 @@ describe('scanStyle', () => {
     expect(scanStyle('.x svg { stroke-width: 2.4; }').map((p) => p.kind)).toEqual(['icon']);
     expect(scanStyle('.x svg { stroke-width: 1.5; }')).toEqual([]);
     expect(scanStyle('.chart-edge { stroke-width: 3; }')).toEqual([]);
+  });
+  it('flags off-scale font sizes and accepts the tokens', () => {
+    expect(scanStyle('.x { font-size: 12.5px; } .y { font: 600 18px/1.3 serif; }').map((p) => [p.kind, p.prop])).toEqual([['font', 'font-size'], ['font', 'font']]);
+    expect(scanStyle('.x { font-size: var(--fs-13); } .y { font-size: 14px; } .z { font: inherit; }')).toEqual([]);
   });
   it('allows masks, forced colors, reasoned rules and tokens in token files', () => {
     expect(scanStyle('.m { -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }')).toEqual([]);

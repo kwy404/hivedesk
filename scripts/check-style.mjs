@@ -9,6 +9,8 @@
 //           wiggle, jiggle or shake.
 //   icon    an icon (a rule on svg, .ic, .ico, *-ic or *icon*) drawn with a stroke over 2 (cartoon thick
 //           lines): the icon set is 1.5 px lines in currentColor (ui/js/icons.js).
+//   font    a literal px font size (font-size or the font shorthand) off the type scale (FONT_SIZES, the
+//           --fs-* tokens): 12.5px, 17px or 34px drift from the scale; use var(--fs-*) instead.
 // A rule that really needs a literal (a video stage that is black in every theme, a page preview that is
 // white paper) carries a reason comment "check-style: ok (why)" inside the rule. Known problems of areas
 // still being built sit in scripts/style-baseline.json (file: count); a file may only go down.
@@ -24,6 +26,8 @@ export const TOPS = ['ui', 'android/web'];
 export const TOKEN_FILES = new Set(['ui/css/tokens.css', 'ui/themes/themes.css', 'ui/chat/chat.css', 'android/web/app.css', 'ui/css/orb.css']);
 export const MAX_RADIUS = 12;
 export const MAX_ICON_STROKE = 2;
+/** The type scale: the only literal px font sizes allowed (the values of the --fs-* tokens). */
+export const FONT_SIZES = new Set([11, 12, 13, 14, 15, 16, 20, 24, 28]);
 const ICON_SEL = /\bsvg\b|\.ico?\b|-ic\b|icon/i;
 const BASELINE = path.join(ROOT, 'scripts', 'style-baseline.json');
 
@@ -65,6 +69,15 @@ export function bigRadii(value, limit = MAX_RADIUS) {
   return [...bareValue(value).matchAll(/(?<![\w.-])(\d*\.?\d+)px/g)].map((m) => Number(m[1])).filter((n) => n > limit && n < 99);
 }
 
+/** The literal px font sizes of a font-size or font value that are off the type scale. */
+export function offScaleFonts(value, prop = 'font-size') {
+  const v = bareValue(value);
+  const all = [...v.matchAll(/(?<![\w.-])(\d*\.?\d+)px/g)].map((m) => Number(m[1]));
+  // the font shorthand: only the size (the first px value; a px line height after the slash is not a size)
+  const sizes = prop === 'font' ? all.slice(0, 1) : all;
+  return sizes.filter((n) => !FONT_SIZES.has(n));
+}
+
 /** True when a cubic-bezier() in the value overshoots (bouncy). */
 export function bouncy(value) {
   for (const m of String(value).matchAll(/cubic-bezier\(([^)]*)\)/gi)) {
@@ -78,7 +91,7 @@ export function bouncy(value) {
  * Scans one stylesheet.
  * @param {string} css
  * @param {{ file?: string }} [o]
- * @returns {Array<{ file: string, line: number, kind: 'color'|'radius'|'bounce'|'icon', selector: string, prop: string, value: string }>}
+ * @returns {Array<{ file: string, line: number, kind: 'color'|'radius'|'bounce'|'icon'|'font', selector: string, prop: string, value: string }>}
  */
 export function scanStyle(css, { file = '<css>' } = {}) {
   const tokenFile = TOKEN_FILES.has(file);
@@ -103,6 +116,7 @@ export function scanStyle(css, { file = '<css>' } = {}) {
       }
       if (/border(-[a-z]+)*-radius$/.test(d.prop) && !keyframes && bigRadii(d.value).length) report(rule, d, 'radius');
       if (/transition|animation|easing|^--ease/.test(d.prop) && bouncy(d.value)) report(rule, d, 'bounce');
+      if ((d.prop === 'font-size' || d.prop === 'font') && offScaleFonts(d.value, d.prop).length) report(rule, d, 'font');
       if (d.prop === 'stroke-width' && ICON_SEL.test(rule.prelude) && Number.parseFloat(d.value) > MAX_ICON_STROKE) report(rule, d, 'icon');
     }
   };
@@ -240,13 +254,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   } else if (process.argv.includes('--json')) {
     console.log(JSON.stringify(r, null, 2));
   } else {
-    const HINT = { color: 'use a token from ui/css/tokens.css (var(--text), var(--panel), var(--media-ink)...)', radius: `use var(--r-sm|--r-ctl|--r-win|--r-lg) (at most ${MAX_RADIUS}px) or var(--r-pill)`, bounce: 'use var(--ease) or var(--ease-out), no overshoot', icon: 'icons are 1.5 px lines (at most 2)' };
+    const HINT = { color: 'use a token from ui/css/tokens.css (var(--text), var(--panel), var(--media-ink)...)', radius: `use var(--r-sm|--r-ctl|--r-win|--r-lg) (at most ${MAX_RADIUS}px) or var(--r-pill)`, bounce: 'use var(--ease) or var(--ease-out), no overshoot', icon: 'icons are 1.5 px lines (at most 2)', font: `use var(--fs-11|12|13|14|15|16|20|24|28) (the type scale: ${[...FONT_SIZES].join(', ')} px)` };
     for (const f of r.failing) {
       for (const p of f.items) console.error(`${p.file}:${p.line}: ${p.kind}: ${p.selector} { ${p.prop}: ${p.value} } (${HINT[p.kind]})`);
       console.error(`${f.file}: ${f.count} design problems, ${f.allowed} allowed by scripts/style-baseline.json`);
     }
     for (const f of r.improved) console.log(`check-style: ${f.file} is down to ${f.count} (baseline ${f.allowed}); lower it with --update-baseline`);
-    if (r.failing.length) { console.error(`\ncheck-style: ${r.failing.length} files have new hardcoded colors, bubbly radii or bouncy motion`); process.exit(1); }
+    if (r.failing.length) { console.error(`\ncheck-style: ${r.failing.length} files have new hardcoded colors, bubbly radii, bouncy motion or off-scale font sizes`); process.exit(1); }
     console.log(`check-style: ${styleFiles().length} stylesheets read their colors, radii and motion from the tokens (${r.problems.length} known in the baseline)`);
   }
 }
