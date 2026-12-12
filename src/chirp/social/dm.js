@@ -165,17 +165,18 @@ export function createDms(ctx) {
       return { ...summary(th), messages: th.messages, memory: th.memory };
     },
     /** The user sends a DM. The reply comes later over chirp.dm. */
-    async send(id, { text = '', kind = 'text', media = null } = {}) {
+    async send(id, { text = '', kind = 'text', media = null, meta = null, quiet = false } = {}) {
       if (!sheetOf(chirp, id) || id === ME) throw fail('not_found', 'No such character.');
       const th = threadOf(id);
       if (th.blockedByMe) throw fail('conflict', 'You blocked this person.');
       const clean = cleanText(text, 2000);
       if (!clean && !media) throw fail('bad_request', 'Empty message.');
-      const m = { id: newId('dm'), from: ME, to: id, kind: ['text', 'photo', 'voice', 'sticker'].includes(kind) ? kind : 'text', text: clean, media, at: ctx.now(), readAt: null, delivered: !th.blockedByThem };
+      const m = { id: newId('dm'), from: ME, to: id, kind: ['text', 'photo', 'voice', 'sticker', 'pix'].includes(kind) ? kind : 'text', text: clean, media, meta: kind === 'pix' && meta ? meta : null, at: ctx.now(), readAt: null, delivered: !th.blockedByThem };
       push(th, m);
       await box.save();
       live('chirp.dm', { threadId: id, message: m });
-      if (!th.blockedByThem) ctx.later(() => replyTo(th));
+      // quiet: a Pix card from Favo, whose answer the economy writes itself
+      if (!th.blockedByThem && !quiet) ctx.later(() => replyTo(th));
       return m;
     },
     /** Waits for the reply being written (tests and the UI's send-and-wait). */

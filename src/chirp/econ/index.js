@@ -35,6 +35,10 @@ import { analyze, sma, ema, rsi, macd, bollinger, supportResistance } from './in
 import { payslip, decimoTerceiro, ferias, rescisao, pjInvoice, employerCost, SOURCES } from './clt.js';
 import { line, dmLine, hint, userLine } from './text.js';
 import { checkContent } from '../../policy/content.js';
+import { createPix, findPix, parseCode } from './pix.js';
+import { createDebt } from './debt.js';
+import { pixDm, pixPost } from './pixtext.js';
+import { dayOf } from './util.js';
 
 const ME = 'me';
 const fail = (code, message = code) => Object.assign(new Error(message), { code });
@@ -219,6 +223,77 @@ export default async function createEcon(a, b = {}) {
       }
     }
   });
+  /* ---------- Pix both ways, scams and debts (src/chirp/econ/pix.js, debt.js) ---------- */
+  const social = () => chirp.moduleList?.().find((m) => m.name === 'social')?.ctx || null;
+  const ddmm = (at) => { const x = new Date(at); return `${String(x.getDate()).padStart(2, '0')}/${String(x.getMonth() + 1).padStart(2, '0')}`; };
+  /** A character writes about money: a Pix card (receipt, ask, code) in the chat, or a plain DM. */
+  const pixSay = (id, kind, params = {}, card = null) => {
+    const ch = sheet(id);
+    if (!ch) return;
+    let text = pixDm(kind, params, lang());
+    if (card?.code) text = `${text}\n${card.code}`;
+    else if (card?.ask && !card.code) { const a = pix.P().asks.find((x) => x.id === card.ask); if (a && !a.code) text = `${text}\n${pix.keyOf(id)}`; }
+    if (!text && !card) return;
+    later(async () => {
+      const dms = social()?.dms;
+      if (!dms?.threadOf) { chirp.notify?.({ kind: 'dm', from: ch.id, name: ch.name, text, econ: `pix.${kind}` }); return; }
+      const th = dms.threadOf(ch.id);
+      if (card) await dms.deliver(th, { text: text || '', kind: 'pix', meta: { pix: { ...card, line: kind } } });
+      else if (canModel() && dms.characterWrites) await dms.characterWrites(th, `pix.${kind}`, `Money talk in the Chirp game (fictional F$). Say this in your own words, as a short DM: "${text}"`);
+      else await dms.deliver(th, { text, meta: { econ: `pix.${kind}` } });
+    });
+  };
+  /** A character posts about a Pix, scam or debt moment (template, or the model in its own words). */
+  const pixPostAs = (id, kind, params = {}) => {
+    const ch = sheet(id);
+    if (!ch) return;
+    const text0 = pixPost(kind, { ...params, me: chirp.me?.()?.handle || 'me' }, lang(), chirp.rnd || Math.random);
+    if (!text0) return;
+    later(async () => {
+      let text = text0;
+      if (canModel()) { try { text = (await chirp.say({ characterId: ch.id, kind: 'post', context: `Say this in your own words as a short post (Chirp game, fictional F$): "${text0}"`, maxTokens: 80 })) || text0; } catch { text = text0; } }
+      if (checkContent(text, { kind: 'text' }).blocked) return;
+      await chirp.post({ authorId: ch.id, text, kind: 'text', tab: 'feed', meta: { econ: `pix.${kind}` } });
+    });
+  };
+  const worldEvent = (type, data) => { try { chirp.emit?.(type, data); } catch { /* none */ } try { chirp.live?.(type, data); } catch { /* none */ } };
+  const pix = createPix(econ.E, {
+    sheet, cast,
+    feel: (id) => chirp.affection.get(id, ME),
+    bump: (id, d, why) => { if (sheet(id)) chirp.affection.bump(id, ME, d, `pix: ${why}`); },
+    dm: pixSay, post: pixPostAs,
+    crime: (d) => worldEvent('chirp.crime', d),
+    recentText: (id) => (social()?.dms?.threadOf?.(id, false)?.messages || []).filter((m) => m.from === ME).slice(-3).map((m) => m.text || '').join(' '),
+    love: (id) => social()?.love?.statusWith?.(id) || null,
+    handle: () => chirp.me?.()?.handle || 'me',
+    myName: () => chirp.me?.()?.name || 'Voce',
+    isShady: (id) => /hustl|golp|scam|shady|trader/i.test(`${sheet(id)?.job || ''} ${sheet(id)?.bio || ''}`)
+  });
+  econ.E.pix = pix;
+  const debt = createDebt(econ.E, {
+    dm: (id, kind, params) => pixSay(id, kind, params), post: pixPostAs, cast,
+    bump: (id, d, why) => { if (sheet(id)) chirp.affection.bump(id, ME, d, `debt: ${why}`); },
+    event: worldEvent,
+    landlord: () => {
+      const d = econ.S.debt || {};
+      if (!d.landlord || !sheet(d.landlord)) d.landlord = cast().sort((x, y) => (econ.S.wallets[y.id]?.balance || 0) - (econ.S.wallets[x.id]?.balance || 0))[0]?.id || null;
+      return d.landlord;
+    }
+  });
+  econ.E.debt = debt;
+  const pixDays = (at) => {
+    const target = dayOf(at);
+    if (!econ.S.pixDay || target - econ.S.pixDay > 31) econ.S.pixDay = target - 1;
+    while (econ.S.pixDay < target) { econ.S.pixDay += 1; try { pix.daily(); } catch (e) { console.warn('[chirp.pix]', e?.message); } try { debt.daily(); } catch (e) { console.warn('[chirp.debt]', e?.message); } }
+    pix.tick();
+  };
+  const shareLine = (type, d) => {
+    const pt = lang().toLowerCase().startsWith('pt');
+    if (type === 'receipt') return `${pt ? 'Comprovante Pix' : 'Pix receipt'} F$ ${d.amount.toFixed(2)}${d.scheduledFor ? ` (${pt ? 'agendado para' : 'scheduled for'} ${ddmm(d.scheduledFor)})` : ''}`;
+    if (type === 'statement') return pt ? 'Print do extrato' : 'Statement screenshot';
+    return d.text || '';
+  };
+
   /* ---------- world events move the in-world assets (never the real ones) ---------- */
   const worldSymbols = () => Object.keys(econ.S.world).filter((k) => !econ.S.world[k].delisted);
   const shock = (pct, reason, only = null) => { for (const k of worldSymbols()) if (!only || only(k)) econ.E.prices.moveWorld(k, pct * (0.5 + econ.E.rng()), reason); econ.S.worldEvents.push({ at: nowFn(), reason, pct }); if (econ.S.worldEvents.length > 60) econ.S.worldEvents.shift(); };
@@ -303,7 +378,66 @@ export default async function createEcon(a, b = {}) {
     'favo.state': done(() => ({ ...econ.home(), people: cast().map((c) => person(c.id)), online: !!econ.S.pricesOnline, sources: SOURCES })),
     'favo.statement': done((d) => ({ items: econ.statement({ month: d.month, cat: d.cat }) })),
     'favo.people': done(() => ({ people: cast().map((c) => ({ ...person(c.id), job: c.job })) })),
-    'favo.pix': done((d) => econ.pix(charOf(d.to).id, num(d.amount, 'amount'), d.note || '')),
+    'favo.pix': done((d) => { if (pix.frozen()) throw fail('frozen'); return econ.pix(charOf(d.to).id, num(d.amount, 'amount'), d.note || ''); }),
+    'favo.pix.state': done(() => ({ ...pix.state(), people: cast().map((c) => person(c.id)) })),
+    'favo.pix.keys.add': done((d) => pix.addKey(String(d.type || 'random'))),
+    'favo.pix.keys.remove': done((d) => pix.removeKey(str(d.key, 'key'))),
+    'favo.pix.review': done((d) => pix.review({ key: d.key, code: d.code, to: d.to, amount: d.amount })),
+    'favo.pix.pay': done((d) => pix.pay({ key: d.key, code: d.code, to: d.to, amount: d.amount, pin: d.pin, note: d.note, purpose: d.purpose })),
+    'favo.pix.pin': done((d) => pix.setPin(d.pin, d.old)),
+    'favo.pix.night': done((d) => pix.setNightLimit(num(d.limit, 'limit'))),
+    'favo.pix.schedule': done((d) => pix.schedule({ to: d.to, key: d.key, amount: num(d.amount, 'amount'), date: num(d.date, 'date'), note: d.note })),
+    'favo.pix.schedule.cancel': done((d) => pix.cancelScheduled(str(d.id, 'id'))),
+    'favo.pix.request': done((d) => pix.request({ to: charOf(d.to).id, amount: num(d.amount, 'amount'), reason: d.reason || '', text: d.text || '' })),
+    'favo.pix.request.answer': done((d) => pix.answerRequest(str(d.id, 'id'), String(d.action || ''))),
+    'favo.pix.ask.answer': done((d) => pix.answerAsk(str(d.id, 'id'), String(d.action || ''))),
+    'favo.pix.dispute': done((d) => pix.dispute(str(d.receipt, 'receipt'), d.reason || 'scam')),
+    'favo.pix.verify': done((d) => pix.verify(str(d.receipt, 'receipt'))),
+    'favo.pix.history': done((d) => ({ ...pix.history(str(d.id, 'id')), person: person(d.id) })),
+    'favo.pix.copy': done((d) => pix.copy(d.text)),
+    'favo.pix.parse': done((d) => ({ found: findPix(d.text), code: parseCode(d.text) })),
+    'favo.pix.card': done((d) => ({ receipt: d.receipt ? pix.receiptById(String(d.receipt)) : null, ask: d.ask ? pix.P().asks.find((a) => a.id === d.ask) || null : null, request: d.request ? pix.P().requests.find((q) => q.id === d.request) || null : null })),
+    'favo.pix.share': done(async (d) => {
+      const type = String(d.type || 'receipt');
+      const card = { type, mine: true };
+      let text = '';
+      if (type === 'receipt') {
+        const r = pix.receiptById(str(d.receipt, 'receipt'));
+        if (!r) throw fail('not_found');
+        card.receipt = r.id; card.snap = { amount: r.amount, from: r.from, to: r.to, fromName: r.fromName, toName: r.toName, at: r.at, status: r.status, scheduledFor: r.scheduledFor || null, e2e: r.e2e };
+        text = shareLine('receipt', r);
+      } else if (type === 'key') { card.key = pix.keyOf('me'); text = card.key; }
+      else if (type === 'qr') { card.code = pix.myCode(); text = card.code; }
+      else if (type === 'request') {
+        if (d.group) { card.code = pix.myCode(num(d.amount, 'amount')); text = card.code; } else {
+          const q = pix.request({ to: charOf(d.to).id, amount: num(d.amount, 'amount'), reason: d.reason || '', text: d.text || '' }).request;
+          card.request = q.id; card.code = q.code; text = `${String(d.reason || '').slice(0, 140)}\n${q.code}`.trim();
+        }
+      } else if (type === 'statement') { card.statement = (econ.S.statements.me || []).slice(-8).reverse().map((e) => ({ at: e.at, cat: e.cat, amount: e.amount, other: e.other || null })); text = shareLine('statement', {}); }
+      else throw fail('bad_request');
+      const so = social();
+      if (d.group) {
+        if (!so?.groups?.send) throw fail('not_found');
+        await so.groups.send(String(d.group), { kind: 'text', text });
+        return { ok: true, card };
+      }
+      const to = charOf(d.to).id;
+      if (!so?.dms?.send) throw fail('not_found');
+      const m = await so.dms.send(to, { text, kind: 'pix', meta: { pix: card }, quiet: true });
+      if (type !== 'request') {
+        const kind = pix.reactTo(to, card);
+        const r = card.receipt ? pix.receiptById(card.receipt) : null;
+        if (kind) setTimeout(() => pixSay(to, kind, { date: r?.scheduledFor ? ddmm(r.scheduledFor) : '' }), 1500).unref?.();
+      }
+      return { ok: true, message: m, card };
+    }),
+    'favo.debt.view': done(() => ({ ...debt.view(), landlord: person(econ.S.debt?.landlord) })),
+    'favo.debt.pay': done((d) => debt.payItem(str(d.id, 'id'), d.amount != null ? num(d.amount, 'amount') : null)),
+    'favo.debt.negotiate': done((d) => debt.negotiate(str(d.id, 'id'))),
+    'favo.debt.accept': done((d) => debt.accept(str(d.id, 'id'), { kind: d.kind === 'cash' ? 'cash' : 'plan', n: d.n })),
+    'favo.debt.card': done((d) => debt.settleCard({ kind: d.kind === 'plan' ? 'plan' : 'cash', n: d.n })),
+    'favo.debt.bankruptcy': done((d) => (d.confirm === true ? debt.bankruptcy() : debt.bankruptcyCheck())),
+    'favo.debt.plan': done((d) => debt.setPlan(str(d.id, 'id'), d.on === true)),
     'favo.card.pay': done((d) => econ.payInvoice(num(d.amount, 'amount'))),
     'favo.card.raise': done((d) => econ.askRaise(num(d.amount, 'amount'))),
     'favo.card.billsOnCard': done((d) => econ.setBillsOnCard(d.on === true)),
@@ -394,6 +528,7 @@ export default async function createEcon(a, b = {}) {
     async tick(sim, at) {
       checkBlackout(Number(at) || nowFn());
       const r = await econ.tick(Number(at) || nowFn());
+      if (econ.S.ready) pixDays(Number(at) || nowFn());
       save();
       return r;
     }
