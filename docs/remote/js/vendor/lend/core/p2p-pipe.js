@@ -8,10 +8,10 @@
 // It sees public handshake values and ciphertext, nothing else. Frames above one data channel
 // message are split in parts here and joined again in the other window.
 
-import { Emitter } from './emitter.js?v=c26e65b4a4';
-import { CodeCreator, CodeJoiner } from './pairing.js?v=c26e65b4a4';
-import { RtcLink } from './rtc.js?v=c26e65b4a4';
-import { fromBase64Url, randomId } from './bytes.js?v=c26e65b4a4';
+import { Emitter } from './emitter.js?v=8da8331b6c';
+import { CodeCreator, CodeJoiner } from './pairing.js?v=8da8331b6c';
+import { RtcLink } from './rtc.js?v=8da8331b6c';
+import { fromBase64Url, randomId } from './bytes.js?v=8da8331b6c';
 
 export const PART_CHARS = 60000;
 const MAX_PARTS = 32;
