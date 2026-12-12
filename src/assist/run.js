@@ -57,14 +57,18 @@ export function parseVerdict(text) {
  *   plan?: object, toolset?: { list: Function, run: Function } | null,
  *   onToken?: (t: string) => void, onReset?: () => void, onEvent?: (e: object) => void,
  *   signal?: AbortSignal, maxTokens?: number, temperature?: number,
- *   sources?: Array<object>   // sources found before the answer (documents retrieved up front), numbered [1], [2] first
+ *   sources?: Array<object>,  // sources found before the answer (documents retrieved up front), numbered [1], [2] first
+ *   ttc?: { name: string, run: (messages: any[], o: { onToken?: Function }) => Promise<{ text: string }> }  // test-time compute
  * }} o
  * @returns {Promise<{ text: string, sources: Array<object>, toolCalls: Array<object>, check: { rounds: number, revised: boolean, problems: string[] } }>}
  */
 export async function runAssisted(o) {
   const plan = normalizePlan(o.plan);
   const emit = (e) => { try { o.onEvent?.(e); } catch { /* the UI is optional */ } };
-  const tools = plan.tools && o.toolset ? o.toolset.list(plan) : [];
+  // Test-time compute (src/chat/ttc.js, "Think more" and "Maximum"): the strategy writes the answer with its own
+  // tool checks (recomputed math, code run in the sandbox) instead of the tool loop.
+  const ttc = o.ttc && typeof o.ttc.run === 'function' ? o.ttc : null;
+  const tools = plan.tools && o.toolset && !ttc ? o.toolset.list(plan) : [];
   const names = tools.map((t) => t.name);
   const base = o.messages.map((m) => ({ role: m.role, content: m.content }));
   if (tools.length) {
@@ -103,7 +107,12 @@ export async function runAssisted(o) {
   }
 
   let calls = 0;
-  for (let step = 0; step <= plan.maxCalls; step++) {
+  if (ttc) {
+    emit({ type: 'ttc', phase: 'start', strategy: ttc.name || '' });
+    const r = await ttc.run(convo, { onToken: (t) => { shown = true; o.onToken?.(t); } });
+    text = String(r?.text ?? '');
+  }
+  for (let step = 0; !ttc && step <= plan.maxCalls; step++) {
     const allow = tools.length > 0 && calls < plan.maxCalls;
     const out = await streamedTurn(convo, allow);
     const parsed = allow ? parseToolCalls(out, { known: names }) : { calls: [] };

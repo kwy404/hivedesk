@@ -147,4 +147,19 @@ describe('assisted answer', () => {
     expect(r.toolCalls.length).toBe(2);
     expect(r.text).toBe('Resposta: 2.');
   });
+
+  it('lets a test-time compute strategy write the answer instead of the tool loop', async () => {
+    const toolset = createToolset({ settings: () => ({}), kb: null });
+    const turn = scripted(['should not be used']);
+    const events = [];
+    let shown = '';
+    let seen = null;
+    const ttc = { name: 'self_consistency', run: async (msgs, o) => { seen = msgs; o.onToken?.('42'); return { text: '42' }; } };
+    const r = await runAssisted({ turn, toolset, ttc, plan: { tools: true }, messages: [{ role: 'user', content: '6*7?' }], onToken: (t) => { shown += t; }, onEvent: (e) => events.push(e) });
+    expect(r.text).toBe('42');
+    expect(shown).toBe('42');
+    expect(r.toolCalls).toEqual([]);
+    expect(seen.some((m) => /tool/i.test(m.content))).toBe(false);
+    expect(events[0]).toMatchObject({ type: 'ttc', strategy: 'self_consistency' });
+  });
 });

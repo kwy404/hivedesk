@@ -35,8 +35,8 @@ describe('dashes', () => {
   });
 
   it('never touches code blocks, inline code or display math', () => {
-    const code = `Veja:\n\n\`\`\`js\nconst a = 'x ${EM} y'; // ${EM} \u{1F389}\n\`\`\`\n\nDepois ${EM} pronto.`;
-    expect(h(code)).toBe(`Veja:\n\n\`\`\`js\nconst a = 'x ${EM} y'; // ${EM} \u{1F389}\n\`\`\`\n\nDepois, pronto.`);
+    const code = `Veja:\n\n\`\`\`js\nconst a = 'x ${EM} y'; // ${EM} \u{1f389}\n\`\`\`\n\nDepois ${EM} pronto.`;
+    expect(h(code)).toBe(`Veja:\n\n\`\`\`js\nconst a = 'x ${EM} y'; // ${EM} \u{1f389}\n\`\`\`\n\nDepois, pronto.`);
     expect(h(`Use \`a ${EM} b\` aqui ${EM} ok`)).toBe(`Use \`a ${EM} b\` aqui, ok`);
     expect(h(`$$a ${EN} b$$ e c ${EM} d`)).toBe(`$$a ${EN} b$$ e c, d`);
     expect(h(`~~~\n${EM}\n~~~\n${EM} x`)).toBe(`~~~\n${EM}\n~~~\n- x`);
@@ -45,35 +45,35 @@ describe('dashes', () => {
 
 describe('emoji and filler', () => {
   it('removes emoji unless allowed, keeping symbols used in text', () => {
-    expect(h('Pronto! \u{1F389}')).toBe('Pronto!');
-    expect(h('- \u{1F680} Rapido\n- \u2705 Simples')).toBe('- Rapido\n- Simples');
-    expect(h('Obrigado \u{1F44D}\u{1F3FD} de novo \u2764\uFE0F')).toBe('Obrigado de novo');
-    expect(h('Passo 1\uFE0F\u20E3 feito')).toBe('Passo 1 feito');
-    expect(h('\u{A9} 2026 Marca\u2122 A \u2192 B, \u2713 ok')).toBe('\u{A9} 2026 Marca\u2122 A \u2192 B, \u2713 ok');
-    expect(h('Bandeira \u{1F1E7}\u{1F1F7} aqui')).toBe('Bandeira aqui');
-    expect(h('Pronto! \u{1F389}', { emoji: true })).toBe('Pronto! \u{1F389}');
-    expect(isEmoji('\u{1F600}')).toBe(true);
-    expect(isEmoji('\u{A9}')).toBe(false);
+    expect(h('Pronto! \u{1f389}')).toBe('Pronto!');
+    expect(h('- \u{1f680} Rapido\n- \u2705 Simples')).toBe('- Rapido\n- Simples');
+    expect(h('Obrigado \u{1f44d}\u{1f3fd} de novo \u2764\ufe0f')).toBe('Obrigado de novo');
+    expect(h('Passo 1\ufe0f\u20e3 feito')).toBe('Passo 1 feito');
+    expect(h('© 2026 Marca\u2122 A → B, \u2713 ok')).toBe('© 2026 Marca\u2122 A → B, \u2713 ok');
+    expect(h('Bandeira \u{1f1e7}\u{1f1f7} aqui')).toBe('Bandeira aqui');
+    expect(h('Pronto! \u{1f389}', { emoji: true })).toBe('Pronto! \u{1f389}');
+    expect(isEmoji('\u{1f600}')).toBe(true);
+    expect(isEmoji('©')).toBe(false);
   });
 
   it('drops filler openers only when an answer follows', () => {
     expect(h('Claro! Aqui esta o resumo:')).toBe('Aqui esta o resumo:');
     expect(h('Otima pergunta! A resposta e 4.')).toBe('A resposta e 4.');
-    expect(h('Ótima pergunta! \u{1F60A} A resposta e 4.')).toBe('A resposta e 4.');
+    expect(h('Ótima pergunta! \u{1f60a} A resposta e 4.')).toBe('A resposta e 4.');
     expect(h('Com certeza, a capital e Paris.')).toBe('A capital e Paris.');
     expect(h('Great question! It is 4.')).toBe('It is 4.');
     expect(h('Claro!')).toBe('Claro!');
     expect(h('Claro e o nome de uma operadora.')).toBe('Claro e o nome de uma operadora.');
     expect(h('A resposta: claro! sim.')).toBe('A resposta: claro! sim.');
     expect(h('Claro! Aqui', { filler: false })).toBe('Claro! Aqui');
-    expect(humanize(`Claro! A ${EM} B \u{1F389}`).changes).toEqual({ dashes: 1, emoji: 1, filler: 1 });
+    expect(humanize(`Claro! A ${EM} B \u{1f389}`).changes).toEqual({ dashes: 1, emoji: 1, filler: 1 });
   });
 });
 
 describe('streaming', () => {
   const samples = [
-    `Claro! A fotossintese ${EM} nas folhas ${EM} produz glicose \u{1F331}.\n\n**RAM** ${EM} memoria\n\n\`\`\`py\nx = 'a ${EM} b'  # \u{1F389}\n\`\`\`\nPaginas 10${EN}20, \`c ${EM} d\` e $$x ${EN} y$$ fim ${EM}\n${EM} Oi`,
-    `Sure! Done \u{1F44D}\u{1F3FD} now.\n- \u{1F680} Fast ${EM} really\n~~~\n${EM}\n~~~`,
+    `Claro! A fotossintese ${EM} nas folhas ${EM} produz glicose \u{1f331}.\n\n**RAM** ${EM} memoria\n\n\`\`\`py\nx = 'a ${EM} b'  # \u{1f389}\n\`\`\`\nPaginas 10${EN}20, \`c ${EM} d\` e $$x ${EN} y$$ fim ${EM}\n${EM} Oi`,
+    `Sure! Done \u{1f44d}\u{1f3fd} now.\n- \u{1f680} Fast ${EM} really\n~~~\n${EM}\n~~~`,
     'Texto simples sem nada para mudar, com 10-20 e -3.'
   ];
   for (const [i, text] of samples.entries()) {
@@ -86,7 +86,7 @@ describe('streaming', () => {
   it('matches the whole pass on random texts and random chunking, and stays fast on long answers', () => {
     let seed = 7;
     const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
-    const parts = ['Claro! ', 'texto ', EM, EN, ' ', '\n', '\n```js\nx ' + EM + ' y\n```\n', '`a ' + EM + '`', '$$1' + EN + '2$$', '10', '-', '\u{1F389}', '\u{1F44D}\u{1F3FD}', '1\uFE0F\u20E3', '**B** ', '- item ', ', ', '.', 'é', '\u{1F1E7}\u{1F1F7}'];
+    const parts = ['Claro! ', 'texto ', EM, EN, ' ', '\n', '\n```js\nx ' + EM + ' y\n```\n', '`a ' + EM + '`', '$$1' + EN + '2$$', '10', '-', '\u{1f389}', '\u{1f44d}\u{1f3fd}', '1\ufe0f\u20e3', '**B** ', '- item ', ', ', '.', 'é', '\u{1f1e7}\u{1f1f7}'];
     for (let n = 0; n < 150; n++) {
       let text = '';
       for (let i = 0; i < 25; i++) text += parts[rnd(parts.length)];
@@ -94,7 +94,7 @@ describe('streaming', () => {
       expect(whole).not.toMatch(/[\u{1f389}\u{1f44d}]/u);
       expect(streamed(text, [1 + rnd(6), 1 + rnd(3)])).toBe(whole);
     }
-    const long = `Paragrafo com ${EM} travessao e 10${EN}20 e \`code\` \u{1F389}.\n`.repeat(500);
+    const long = `Paragrafo com ${EM} travessao e 10${EN}20 e \`code\` \u{1f389}.\n`.repeat(500);
     const t0 = Date.now();
     streamed(long, [4]);
     expect(Date.now() - t0).toBeLessThan(1500);

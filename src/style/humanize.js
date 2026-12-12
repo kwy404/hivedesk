@@ -19,7 +19,7 @@ export function styleRule(o = {}) {
 }
 
 const DASHES = new Set(['\u2014', '\u2013', '\u2015', '\u2012']);
-const ZW_JOIN = /[\u200D\uFE0F\uFE0E\u20E3]|[\u{1f3fb}-\u{1f3ff}]|[\u{e0020}-\u{e007f}]/u;
+const ZW_JOIN = /[\u200d\ufe0f\ufe0e\u20e3]|[\u{1f3fb}-\u{1f3ff}]|[\u{e0020}-\u{e007f}]/u;
 const PICTO = /\p{Extended_Pictographic}/u;
 const REGIONAL = /[\u{1f1e6}-\u{1f1ff}]/u;
 
@@ -157,8 +157,8 @@ export function createHumanizer(o = {}) {
       ateEmoji = true;
       return true;
     }
-    // "glicose \u{1F331}." : no space is left before the punctuation that followed a removed emoji.
-    // "Pronto! \u{1F389}" at the end of a line: the space before the removed emoji goes too.
+    // "glicose \u{1f331}." : no space is left before the punctuation that followed a removed emoji.
+    // "Pronto! \u{1f389}" at the end of a line: the space before the removed emoji goes too.
     if (ateEmoji && /[.,!?;:)\]\n]/.test(ch)) held = '';
     ateEmoji = false;
     put(ch); buf = buf.slice(ch.length);

@@ -34,6 +34,7 @@ export function createAssistant(o) {
    *   history?: Array<{ role: string, content: string, clarify?: boolean }>,   the whole conversation (for the brief)
    *   plan?: { tools?: boolean, selfCheck?: boolean, verify?: number, expand?: boolean, signals?: string[], maxTokens?: number, temperature?: number },
    *   mode?: string, lang?: string, chatId?: string, today?: string, brief?: object|null,
+ *   ttc?: { name: string, run: Function },   test-time compute from the chat engine (src/chat/ttc.js), see src/assist/run.js
    *   onToken?: Function, onReset?: Function, onEvent?: Function, signal?: AbortSignal, maxTokens?: number, temperature?: number
    * }} a
    */
@@ -101,7 +102,7 @@ export function createAssistant(o) {
       web: Array.isArray(plan.signals) && plan.signals.includes('current_facts')
     };
     const r = await runAssisted({
-      turn: a.turn, messages: msgs, plan: runPlan, toolset, sources,
+      turn: a.turn, messages: msgs, plan: runPlan, toolset, sources, ...(a.ttc ? { ttc: a.ttc } : {}),
       onToken, onReset, onEvent: emit, signal: a.signal,
       maxTokens: a.maxTokens ?? plan.maxTokens, temperature: a.temperature ?? plan.temperature
     });
