@@ -57,7 +57,9 @@ export function parseSketch(text) {
     parts.push({ kind: hit[0], text: quoted ? quoted[1] : line.replace(hit[1], '').replace(/^[\s:,-]+|[\s.:,-]+$/g, '').slice(0, 60), items: [] });
     if (parts.length >= 30) break;
   }
-  return parts.length ? { title: '', parts, from: 'words' } : null;
+  // a description that only names a picture is a photo, not a sketch of an app
+  const app = parts.length >= 2 || parts.some((p) => ['button', 'input', 'list', 'checkbox', 'nav'].includes(p.kind));
+  return app ? { title: '', parts, from: 'words' } : null;
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
