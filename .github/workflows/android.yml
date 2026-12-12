@@ -8,8 +8,10 @@ name: Android
 # and llama.cpp is built for arm64-v8a with the NDK from the pinned tag below (the on-device model).
 # Also in the APK: the sherpa-onnx voice runtime (pinned AAR), stable-diffusion.cpp's sd-cli as libhivesd.so
 # (pictures on the phone) and, when it builds, llama.cpp's Vulkan backend (android/scripts/ci-native.sh).
-# The e2e job builds an x86_64 debug APK and runs it on an emulator with the network off
-# (test/android/e2e): chat, speech to text, spoken reply, microphone, and one picture.
+# The e2e job builds an x86_64 debug APK and runs it on an emulator: first with the network on (a web request
+# and a real model download through the app, test/android/e2e/online.mjs), then with the network off
+# (test/android/e2e): chat, speech to text, spoken reply, microphone, one picture, the app's screens, and the
+# real phone and tablet display sizes with screenshots (artifact android-phone-screens).
 
 on:
   push:
@@ -218,7 +220,7 @@ jobs:
           pactl load-module module-null-sink sink_name=hdmic || true
           pactl set-default-source hdmic.monitor || true
           pactl info | grep -E "Default (Sink|Source)" || true
-      - name: Run on the emulator (network off)
+      - name: Run on the emulator (network on for the download stage, then off)
         uses: reactivecircus/android-emulator-runner@v2.38.0
         env:
           E2E_SINK: hdmic
@@ -237,4 +239,11 @@ jobs:
         with:
           name: android-e2e
           path: ${{ runner.temp }}/e2e-out
+          if-no-files-found: warn
+      - name: Phone and tablet screenshots (360x800, 393x873, 412x915, 320x640, 800x1280, 130% font)
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-phone-screens
+          path: ${{ runner.temp }}/e2e-out/phones
           if-no-files-found: warn

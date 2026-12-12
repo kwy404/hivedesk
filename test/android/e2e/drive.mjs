@@ -1,6 +1,8 @@
 // The Android emulator test (CI job "e2e" in .github/workflows/android.yml). With the debug APK installed
 // on an x86_64 emulator and the network switched off, it drives the real app through its WebView (Chrome
 // DevTools protocol over adb) and checks, offline:
+//   0. first, with the network on (online.mjs): a web request to an outside site and a real model download
+//      from Hugging Face through the app's own network path, with progress, resume and exact error texts
 //   1. the app starts and cannot reach the internet
 //   2. chat: the small model pushed with adb answers a question
 //   3. voice: a recorded sentence becomes text (Whisper), the model answers it, the answer is spoken
@@ -11,6 +13,8 @@
 //   6. the owner's journeys in the app's own screens (journeys.mjs): first run, the download state and an answer
 //      typed in the chat, light and dark, light Chirp with posts, a reply and a DM, Routines and Markets offline,
 //      every screen at 320 to 480 px with no sideways scroll and readable icons, and the pseudo-locale
+//   7. real phone and tablet display sizes (phones.mjs): a long conversation wraps inside its bubbles, nothing is
+//      wider than the screen, and a screenshot of every main screen at each size
 // Numbers printed are from an emulated x86_64 CPU, not from a phone.
 // usage: node test/android/e2e/drive.mjs <apk> <stage dir from fetch.mjs> <out dir>
 import fs from 'node:fs';
@@ -18,6 +22,8 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { MODELS } from '../../../android/web/models.js';
 import { runJourneys } from './journeys.mjs';
+import { runPhones } from './phones.mjs';
+import { runOnline } from './online.mjs';
 
 const PKG = 'io.github.kwy404.hivedesk';
 const PORT = 9333;
@@ -67,6 +73,9 @@ console.log(adb('push', stage, '/data/local/tmp/hd'));
 adb('shell', `run-as ${PKG} mkdir -p files && cd /data/local/tmp/hd && tar cf - models voice image e2e | run-as ${PKG} tar xf - -C files`);
 adb('shell', 'rm', '-rf', '/data/local/tmp/hd');
 console.log(adb('shell', `run-as ${PKG} ls -la files files/models files/voice files/image files/e2e`));
+
+// With the network still on: the app's own web requests and a real model download (online.mjs).
+await runOnline({ adb, adbTry, sleep, record, out });
 
 adbTry('shell', 'svc', 'wifi', 'disable');
 adbTry('shell', 'svc', 'data', 'disable');
@@ -232,6 +241,10 @@ await step('a picture is made on the phone', async () => {
 // ------------------------------------------------------------------ the app's screens, like a person taps them
 
 await runJourneys({ page, send, record, step, sleep, out, apk, adbTry, chatModelName: MODELS.find((m) => m.file === chatModel)?.name || MODELS[0].name });
+
+// ------------------------------------------------------------------ real phone and tablet sizes, with screenshots (phones.mjs)
+
+await runPhones({ port: PORT, record, step, sleep, out, adbTry, chatModelName: MODELS.find((m) => m.file === chatModel)?.name || MODELS[0].name });
 
 // ------------------------------------------------------------------ report
 
