@@ -294,9 +294,9 @@ export async function startHive(opts) {
   await load('image', async () => (await import('./image/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('video', async () => (extra.image ? (await import('./video/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice }) : null));
   // The video editor (src/video/studio): timeline projects, social presets, proxies, captions, silences, reframe.
-  await load('studio', async () => (await import('./video/studio/plugin.js')).default({ bus, server: plug, config: { home }, image: extra.image, voice, video: extra.video, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
+  await load('studio', async () => (await import('./video/studio/plugin.js')).default({ bus, server: plug, config: { home }, image: extra.image, voice, video: extra.video, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler), vision }));
   // Music studio and music from words (src/music; MP3 through the video maker's ffmpeg) and 3D models (src/three).
-  await load('music', async () => (await import('./music/plugin.js')).default({ bus, server: plug, config: { home }, video: extra.video }));
+  await load('music', async () => (await import('./music/plugin.js')).default({ bus, server: plug, config: { home }, video: extra.video, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
   await load('three', async () => (await import('./three/plugin.js')).default({ bus, server: plug, config: { home }, image: extra.image }));
   await load('files', async () => (await import('./files/plugin.js')).default({ server: plug, config: { home } }));
   await load('docs', async () => (await import('./docs/index.js')).default({ server: plug, config: { home } }));
