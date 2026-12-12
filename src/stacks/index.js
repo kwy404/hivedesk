@@ -22,13 +22,15 @@ import { ECOSYSTEMS } from '../research/registries.js';
 const TOOLCHAIN_TTL_MS = 5 * 60 * 1000;
 
 /**
- * @param {{ bus: any, hive: any, toolbox?: any, server?: { command: Function }, config?: { dir?: string, demo?: boolean },
+ * @param {{ bus: any, hive: any, toolbox?: any, server?: { command: Function }, config?: { dir?: string, workspace?: string, demo?: boolean },
  *   fetch?: Function, read?: Function, toolRunner?: Function, platform?: string }} o
  */
 export default function stacksPlugin(o) {
   const { bus, hive, server } = o;
   const config = o.config || {};
-  const cache = new ResearchCache({ file: config.dir && !config.demo ? path.join(config.dir, '.hivedesk', 'research.json') : null });
+  // Per project: the cache lives in the workspace (the project folder), next to the files it describes.
+  const projectDir = config.workspace || hive?.toolbox?.ws?.root || null;
+  const cache = new ResearchCache({ file: projectDir && !config.demo ? path.join(projectDir, '.hivedesk', 'research.json') : null });
   const online = () => bus?.state?.settings?.research !== false;
   let tools = null;
   const toolchains = (ids, fresh = false) => {

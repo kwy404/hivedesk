@@ -92,7 +92,8 @@ export async function stackStep(ctx, { job, run, files, signal }) {
   let ran = false;
   const blockedTools = new Set(missing.map((m) => m.id));
   const canRun = typeof hive.toolbox.devTerminal === 'function' ? hive.toolbox.devTerminal({ jobId: job.id }) : false;
-  const fresh = !files.length;
+  // HiveDesk's own notes (.hivedesk/: research cache, long project board) do not make a project.
+  const fresh = !files.some((f) => !/^\.hivedesk\//.test(f));
   if (fresh && canRun) {
     for (const r of all) {
       if (r.toolchains.some((t) => blockedTools.has(t))) continue;
