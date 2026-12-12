@@ -1,6 +1,6 @@
 // The Chirp plug-in: the living social world of AI characters (src/chirp/core), its social side (DMs, groups,
 // love life, Carreira, Fotos: src/chirp/social) and its economy (Favo bank, brokerage, marketplace, companies:
-// src/chirp/econ), loaded when present. Commands are for the person at this computer only.
+// src/chirp/econ) and its population (millions of procedural people, bubbles, families: src/chirp/people), loaded when present. Commands are for the person at this computer only.
 //   chirp.state {}                                   -> settings, clock, me, cast, presence, unread, trends, model, media
 //   chirp.feed { tab?, mode?, before?, limit?, authorId?, tag?, community?, kind? } -> { items, next }
 //   chirp.thread { id }  chirp.post { text, replyTo?, quoteOf?, kind?, poll?, community?, tab?, media? }
@@ -90,12 +90,12 @@ export default async function chirpPlugin(o) {
     coreCommands(W, register);
     chirp.bindCommands(register);
     // the social and econ parts of Chirp, each from its own folder when it is there
-    for (const part of ['social', 'econ']) {
+    for (const part of ['social', 'econ', 'people', 'apps', 'society']) {
       try {
         // literal paths, so the import also resolves under test runners that rewrite import.meta.url
-        const mod = await (part === 'social' ? import('./social/index.js') : import('./econ/index.js')).catch((err) => { if (err?.code === 'ERR_MODULE_NOT_FOUND' && String(err.message).includes(`/${part}/index.js`)) return null; throw err; });
+        const mod = await (part === 'social' ? import('./social/index.js') : part === 'econ' ? import('./econ/index.js') : part === 'people' ? import('./people/index.js') : part === 'society' ? import('./society/index.js') : import('./apps/index.js')).catch((err) => { if (err?.code === 'ERR_MODULE_NOT_FOUND' && String(err.message).includes(`/${part}/index.js`)) return null; throw err; });
         if (!mod) continue;
-        const r = await mod.default?.({ chirp, bus, scheduler, server: { command: register, route: server.route }, config: { home }, image: o.image, voice: o.voice, sim });
+        const r = await mod.default?.({ chirp, bus, scheduler, server: { command: register, route: server.route }, config: { home }, image: o.image, voice: o.voice, sim, handlers: W.handlers });
         if (r && typeof r === 'object' && r.name && !chirp.modules().includes(r.name)) chirp.use(r);
       } catch (err) { log(`chirp ${part} failed to load: ${err.message}`); }
     }
@@ -134,7 +134,8 @@ export default async function chirpPlugin(o) {
     reg('chirp.state', () => { if (!sim.running() || !chirp.characters.all().length) activate(w); chirp.updatePresence(); return state(); });
     // with the chirps the page quotes or answers, so cards can show them
     const withRefs = (r) => ({ ...r, refs: [...new Set(r.items.flatMap((p) => [p.quoteOf, p.replyTo]).filter(Boolean))].map((id) => chirp.getPost(id)).filter(Boolean) });
-    reg('chirp.feed', (d) => withRefs(chirp.feed(d)));
+    // the people part ranks For You by the person's bubble and adds the crowd's numbers when it is loaded
+    reg('chirp.feed', (d) => withRefs(chirp.people?.feed ? chirp.people.feed(d) : chirp.feed(d)));
     reg('chirp.thread', (d) => { const t = chirp.thread(d.id); if (!t) throw fail('not_found', 'That chirp is gone.'); return t; });
     reg('chirp.post', (d) => {
       const kind = ['text', 'poll', 'thread', 'image'].includes(d.kind) ? d.kind : 'text';
