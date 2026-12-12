@@ -39,10 +39,23 @@ beforeAll(async () => {
 });
 
 describe('chirp social tabs in the page', () => {
-  it('registers the five tabs with the Chirp window', () => {
+  it('registers Carreira and Fotos as tabs, Messages, Groups and Love as sections, and a profile extra', async () => {
     const got = [];
-    expect(ui.registerTabs({ registerTab: (id, render, meta) => got.push([id, typeof render, meta.icon]) })).toBe(true);
-    expect(got.map((x) => x[0])).toEqual(['carreira', 'fotos', 'dms', 'grupos', 'amor']);
+    const sections = [];
+    const extras = [];
+    expect(ui.registerTabs({ registerTab: (id, render) => got.push([id, typeof render]), registerSection: (id, def) => sections.push([id, def.labelKey]), addProfileExtra: (fn) => extras.push(fn) })).toBe(true);
+    expect(got.map((x) => x[0])).toEqual(['carreira', 'fotos']);
+    expect(sections.map((x) => x[0])).toEqual(['dms', 'grupos', 'amor']);
+    const el = await extras[0]('ana_lima');
+    expect(el.querySelector('button')).toBeTruthy();
+    const host = document.createElement('div');
+    let left = null;
+    const def = {};
+    ui.registerTabs({ registerTab: () => {}, registerSection: (id, d) => { def[id] = d; } });
+    def.dms.render(host, { onLeave: (fn) => { left = fn; } });
+    expect(host.querySelector('.cs-mount')).toBeTruthy();
+    expect(typeof left).toBe('function');
+    left();
   });
 
   it('DMs: open a chat, send, see the read receipt and the reply live, with a notification toast', async () => {
