@@ -2,14 +2,14 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { assemble } from '../../android/scripts/assemble.mjs';
 
 // update.js imports ../update/version.js as laid out in the APK, so it runs from an assembled copy.
 let www;
 let onBeta, newestWithApk, offerFromRelease, checkForUpdate;
 beforeAll(async () => {
-  const cache = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..', 'node_modules', '.cache');
+  const cache = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'node_modules', '.cache');
   fs.mkdirSync(cache, { recursive: true });
   www = fs.mkdtempSync(path.join(cache, 'hd-update-'));
   assemble({ www, vendor: false, log: () => {} });

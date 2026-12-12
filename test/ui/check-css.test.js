@@ -87,7 +87,7 @@ describe('scanPrefixes', () => {
   it('finds none in the app stylesheets (vendored monsoon.css aside)', async () => {
     const { scanPrefixes, cssFiles } = await import('../../scripts/check-css.mjs');
     const fs = await import('node:fs');
-    const bad = cssFiles().filter((f) => !f.endsWith('docs/assets/monsoon.css')).flatMap((f) => scanPrefixes(fs.readFileSync(f, 'utf8'), { file: f }));
+    const bad = cssFiles().filter((f) => !f.split('\\').join('/').endsWith('docs/assets/monsoon.css')).flatMap((f) => scanPrefixes(fs.readFileSync(f, 'utf8'), { file: f }));
     expect(bad).toEqual([]);
   });
 });

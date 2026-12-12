@@ -8,7 +8,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
 import { assemble } from '../../android/scripts/assemble.mjs';
 import { overflowing, iconPaints, parseColor } from './layout-model.js';
@@ -53,7 +53,7 @@ function snap(name) {
 
 beforeAll(async () => {
   // Inside the repository (node_modules/.cache): the test runner only loads modules from under its root.
-  const cache = path.resolve(import.meta.dirname || path.dirname(new URL(import.meta.url).pathname), '..', '..', 'node_modules', '.cache');
+  const cache = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'node_modules', '.cache');
   fs.mkdirSync(cache, { recursive: true });
   www = fs.mkdtempSync(path.join(cache, 'hd-screens-'));
   assemble({ www, vendor: false, log: () => {} });
