@@ -44,7 +44,8 @@ describe('chirp core', () => {
     const home = fs.mkdtempSync(path.join(os.tmpdir(), 'chirp-'));
     const c = createChirp({ home });
     const seen = [];
-    c.use({ name: 'm', onPost: (p) => seen.push(p.id), commands: (reg) => reg('chirp.x.y', () => 1) });
+    c.on('post', (p) => seen.push(p.id));
+    c.use({ name: 'm', commands: (reg) => reg('chirp.x.y', () => 1) });
     const cmds = [];
     c.bindCommands((n) => cmds.push(n));
     expect(cmds).toEqual(['chirp.x.y']);

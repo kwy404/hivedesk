@@ -188,7 +188,7 @@ function build(host, ctx, opts = {}) {
     else if (type === 'chirp.notify') {
       S.unread++;
       paintNav();
-      if (['reply', 'mention', 'quote', 'dm'].includes(d.kind) && document.visibilityState === 'visible') {
+      if (['reply', 'mention', 'quote'].includes(d.kind) && document.visibilityState === 'visible') {
         try { notify({ title: t(`chirp.notif.${d.kind}`, { name: person(d.from).name || d.name || '' }), body: d.text || '', timeout: 5000 }); } catch { /* no toast area */ }
       }
     } else if (type === 'chirp.character') {
@@ -260,6 +260,9 @@ export function install() {
     },
     registerSection(id, def) { sections.set(String(id), def); rebuildNav?.(); },
     addProfileExtra(fn) { profileExtras.push(fn); },
+    /** Repaints the side navigation (section badges such as unread messages). */
+    refreshNav: () => rebuildNav?.(),
+    rebuildNav: () => rebuildNav?.(),
     hasSection: (id) => sections.has(String(id)),
     profileExtras
   });

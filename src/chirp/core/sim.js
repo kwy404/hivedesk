@@ -279,13 +279,32 @@ export function createSim(o) {
   /* ---------- the agenda ---------- */
   function later(at, run, real = false) { agenda.push({ at, run, real }); }
 
+  const inflight = new Set();
+  function track(pr) {
+    const p2 = Promise.resolve(pr).catch(() => null).finally(() => inflight.delete(p2));
+    inflight.add(p2);
+    return p2;
+  }
+  /** Each module ticks on its own: one still busy (writing with the model) skips this tick, none holds the clock. */
+  const busyMods = new Set();
+  function tickModules(at) {
+    for (const m of chirp.moduleList()) {
+      if (!m.tick || busyMods.has(m)) continue;
+      busyMods.add(m);
+      track(Promise.resolve().then(() => m.tick(chirp, at)).finally(() => busyMods.delete(m)));
+    }
+  }
+  /** Waits until every action started so far is done (tests, fast forward). */
+  async function settle() { while (inflight.size) await Promise.all([...inflight]); }
+
   async function runDue() {
     const simAt = chirp.clock.now();
     const wall = realNow();
     const paused = chirp.clock.speed() === 0;
     const due = agenda.filter((a) => (a.real ? a.at <= wall && !paused : a.at <= simAt));
     agenda = agenda.filter((a) => !due.includes(a));
-    await Promise.all(due.map((a) => Promise.resolve().then(a.run).catch(() => null)));
+    // never awaited here: a slow model turn must not hold the clock (or the user's replies) back
+    for (const a of due) track(Promise.resolve().then(a.run));
   }
 
   /** One step: due actions, then each character rolls for actions over the simulated time that passed. */
@@ -298,7 +317,7 @@ export function createSim(o) {
     if (!dt || !chirp.settings.running) return;
     chirp.updatePresence();
     // a blackout: the network is dark, only the agenda runs
-    if ((chirp.store.get('blackoutUntil', 0) || 0) > at) { for (const m of chirp.moduleList()) { try { await m.tick?.(chirp, at); } catch { /* skip */ } } return; }
+    if ((chirp.store.get('blackoutUntil', 0) || 0) > at) { tickModules(at); return; }
     const jobs = [];
     const hours = dt / HOUR;
     for (const c of cast()) {
@@ -314,10 +333,10 @@ export function createSim(o) {
       for (let i = roll(RATES.quote); i > 0; i--) jobs.push(() => doQuote(c, at));
     }
     // at high speeds keep the number of writes per tick sane
-    for (const j of jobs.slice(0, 6)) await j().catch(() => null);
+    for (const j of jobs.slice(0, 6)) track(j());
     const day = chirp.day(at);
     if (day !== lastDay) { const prev = lastDay; lastDay = day; chirp.emit('day', { day, prev, at }); }
-    for (const m of chirp.moduleList()) { try { await m.tick?.(chirp, at); } catch { /* one module never stops the world */ } }
+    tickModules(at);
     chirp.emit('tick', { at, dt });
     if (stats.ticks % 10 === 0) chirp.saveClock();
   }
@@ -327,14 +346,14 @@ export function createSim(o) {
   const offPost = chirp.on('post', (p) => { if (p.authorId === ME) onUserPost(p); });
 
   return {
-    tick: safeTick, stats, realNow, agenda: () => agenda.length, mood, moods: () => ({ ...moods }), shiftMood,
+    tick: safeTick, settle, stats, realNow, agenda: () => agenda.length, mood, moods: () => ({ ...moods }), shiftMood,
     doPost, doReply, doLike, doRepost, doQuote, doFollow, later, sentiment,
     start() { if (!timer) timer = setTimer(safeTick, o.tickMs || TICK_MS); return true; },
     stop() { if (timer) clearTimer(timer); timer = null; },
     running: () => !!timer,
     /** Fast forward: n ticks of `simMs` each (tests and the "skip ahead" button). */
     async advance(simMs, n = 1) {
-      for (let i = 0; i < n; i++) { chirp.clock.setSim(chirp.clock.now() + simMs); await safeTick(); }
+      for (let i = 0; i < n; i++) { chirp.clock.setSim(chirp.clock.now() + simMs); await safeTick(); await settle(); }
     },
     close() { this.stop(); offPost(); }
   };

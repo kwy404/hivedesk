@@ -47,7 +47,8 @@ beforeAll(async () => {
     server: { command: (n, fn) => cmds.set(n, fn), route: () => {} }, config: { home }, autostart: false, now: () => wall
   });
   const orig = console.error;
-  console.error = (...a) => { errors.push(a.map(String).join(' ')); orig(...a); };
+  // happy-dom does not load stylesheets; that is not an error of the window
+  console.error = (...a) => { const s = a.map(String).join(' '); if (!/CSS file loading is disabled/.test(s)) errors.push(s); orig(...a); };
   ui = await import('../../ui/chirp/index.js');
   ui.install();
 });
@@ -72,7 +73,7 @@ describe('Chirp window', () => {
     mine.click();
     await ticks(10);
     expect(root.querySelector('.chp-thread')).toBeTruthy();
-    for (let i = 0; i < 15; i++) { wall += 10e3; await plugin.sim.tick(); await ticks(2); }
+    for (let i = 0; i < 15; i++) { wall += 10e3; await plugin.sim.tick(); await plugin.sim.settle(); await ticks(2); }
     const replies = root.querySelectorAll('.chp-replies .chp-card');
     expect(replies.length).toBeGreaterThan(0);
     expect(replies[0].querySelector('.chp-ai')).toBeTruthy();

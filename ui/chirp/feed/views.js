@@ -60,7 +60,7 @@ export async function profileView(host, { id = ME } = {}) {
   const show = (replies) => {
     for (const b of tabs.children) b.setAttribute('aria-selected', String((b.dataset.r === '1') === replies));
     list.replaceChildren();
-    if (replies) run('chirp.profile', { id, replies: true }).then((x) => { for (const q of x?.posts.items || []) list.append(card(q)); });
+    if (replies) run('chirp.profile', { id, replies: true }).then((x) => { for (const q of x?.posts.refs || []) remember(q); for (const q of x?.posts.items || []) list.append(card(q)); });
     else feedView(list, { authorId: id, noComposer: true });
   };
   for (const [r2, key] of [['0', 'chirp.prof.posts'], ['1', 'chirp.prof.replies']]) { const b = h('button', { type: 'button', role: 'tab', class: 'chp-mode', tx: key, on: { click: () => show(r2 === '1') } }); b.dataset.r = r2; tabs.append(b); }

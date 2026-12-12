@@ -24,7 +24,7 @@ describe('chirp plug-in', () => {
     expect(st.cast.length).toBeGreaterThanOrEqual(16);
     await expect(server.cmds.get('chirp.state')({}, null, { origin: { kind: 'peer' } })).rejects.toThrow();
     const mine = await server.run('chirp.post', { text: 'hello @kaito_rates, best anime this season?' });
-    for (let i = 0; i < 15; i++) { wall += 10e3; await p.sim.tick(); }
+    for (let i = 0; i < 15; i++) { wall += 10e3; await p.sim.tick(); await p.sim.settle(); }
     const th = await server.run('chirp.thread', { id: mine.id });
     expect(th.replies.length).toBeGreaterThan(0);
     // a day passes: a snapshot, a recap, then the morning paper

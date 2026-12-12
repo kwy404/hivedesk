@@ -42,7 +42,7 @@ describe('chirp simulation', () => {
   it('answers the user and lives without a model', async () => {
     const { chirp, sim, step } = world({ n: 5 });
     const mine = chirp.post({ authorId: ME, text: '@kaito_rates what is the best anime this season? love it' });
-    for (let i = 0; i < 20; i++) { step(10e3); await sim.tick(); }
+    for (let i = 0; i < 20; i++) { step(10e3); await sim.tick(); await sim.settle(); }
     const replies = chirp.posts().filter((p) => p.replyTo === mine.id);
     expect(replies.some((r) => r.authorId === 'kaito')).toBe(true);
     expect(chirp.notifications().some((n) => n.kind === 'reply')).toBe(true);

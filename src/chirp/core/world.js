@@ -170,7 +170,6 @@ export function createChirp(o = {}) {
     savePosts();
     emit('post', p);
     live('chirp.post', p);
-    for (const m of modules) { try { m.onPost?.(p); } catch { /* one module never breaks a post */ } }
     if (authorId !== ME) {
       if (parent?.authorId === ME) notify({ kind: 'reply', from: authorId, postId: p.id, text: p.text.slice(0, 140) });
       else if (quoted?.authorId === ME) notify({ kind: 'quote', from: authorId, postId: p.id, text: p.text.slice(0, 140) });

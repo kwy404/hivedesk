@@ -82,11 +82,8 @@ export function feedView(host, o = {}) {
     list.setAttribute('aria-busy', 'false');
     if (!r) return;
     next = r.next;
-    for (const p of r.items) remember(p);
-    // the chirps a reply or quote points at, so cards can show them
-    for (const p of r.items) {
-      if (p.quoteOf && !shown.has(p.quoteOf)) run('chirp.thread', { id: p.quoteOf }, { quiet: true }).then((th) => { if (th) { remember(th.post); } });
-    }
+    // the chirps a reply or quote points at come with the page, so cards can show them
+    for (const p of [...(r.refs || []), ...r.items]) remember(p);
     for (const p of r.items) { if (shown.has(p.id)) continue; shown.add(p.id); list.append(card(p)); }
     if (!list.children.length) list.append(h('div', { class: 'chp-empty' }, h('p', { tx: mode === 'following' ? 'chirp.empty.following' : 'chirp.empty.feed' })));
     more.replaceChildren(next ? h('button', { type: 'button', class: 'chp-btn chp-btn-q', tx: 'chirp.more', on: { click: () => load() } }) : null);

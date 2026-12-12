@@ -86,10 +86,10 @@ export default async function chirpPlugin(o) {
     chirp.bindCommands(register);
     // the social and econ parts of Chirp, each from its own folder when it is there
     for (const part of ['social', 'econ']) {
-      const file = new URL(`./${part}/index.js`, import.meta.url);
-      if (!fs.existsSync(file)) continue;
       try {
-        const mod = await import(file.href);
+        // literal paths, so the import also resolves under test runners that rewrite import.meta.url
+        const mod = await (part === 'social' ? import('./social/index.js') : import('./econ/index.js')).catch((err) => { if (err?.code === 'ERR_MODULE_NOT_FOUND' && String(err.message).includes(`/${part}/index.js`)) return null; throw err; });
+        if (!mod) continue;
         const r = await mod.default?.({ chirp, bus, scheduler, server: { command: register, route: server.route }, config: { home }, image: o.image, voice: o.voice, sim });
         if (r && typeof r === 'object' && r.name && !chirp.modules().includes(r.name)) chirp.use(r);
       } catch (err) { log(`chirp ${part} failed to load: ${err.message}`); }
@@ -127,7 +127,9 @@ export default async function chirpPlugin(o) {
     });
 
     reg('chirp.state', () => { if (!sim.running() || !chirp.characters.all().length) activate(w); chirp.updatePresence(); return state(); });
-    reg('chirp.feed', (d) => chirp.feed(d));
+    // with the chirps the page quotes or answers, so cards can show them
+    const withRefs = (r) => ({ ...r, refs: [...new Set(r.items.flatMap((p) => [p.quoteOf, p.replyTo]).filter(Boolean))].map((id) => chirp.getPost(id)).filter(Boolean) });
+    reg('chirp.feed', (d) => withRefs(chirp.feed(d)));
     reg('chirp.thread', (d) => { const t = chirp.thread(d.id); if (!t) throw fail('not_found', 'That chirp is gone.'); return t; });
     reg('chirp.post', (d) => {
       const kind = ['text', 'poll', 'thread', 'image'].includes(d.kind) ? d.kind : 'text';
@@ -144,7 +146,7 @@ export default async function chirpPlugin(o) {
       const others = [...chirp.characters.list().map((c) => c.id), ME].filter((x) => x !== id);
       const ties = others.map((x) => ({ id: x, out: chirp.affection.get(id, x), in: chirp.affection.get(x, id), feeling: chirp.affection.feeling(id, x) }))
         .sort((a, b) => (Math.abs(b.out.affection - 35) + b.out.irritation) - (Math.abs(a.out.affection - 35) + a.out.irritation)).slice(0, 8);
-      return { profile: p, toMe: id === ME ? null : chirp.affection.get(id, ME), fromMe: id === ME ? null : chirp.affection.get(ME, id), ties, followsMe: chirp.following(id).includes(ME), iFollow: chirp.following(ME).includes(id), mood: sim.mood(id), voice: id === ME ? null : voiceFor(chirp.characters.get(id), chirp.settings.lang), posts: chirp.feed({ authorId: id, limit: 30, replies: !!d.replies }) };
+      return { profile: p, toMe: id === ME ? null : chirp.affection.get(id, ME), fromMe: id === ME ? null : chirp.affection.get(ME, id), ties, followsMe: chirp.following(id).includes(ME), iFollow: chirp.following(ME).includes(id), mood: sim.mood(id), voice: id === ME ? null : voiceFor(chirp.characters.get(id), chirp.settings.lang), posts: withRefs(chirp.feed({ authorId: id, limit: 30, replies: !!d.replies })) };
     });
     reg('chirp.characters', () => ({ cast: chirp.characters.list().map(summary) }));
     reg('chirp.archetypes', () => ({ list: EXTRA_ARCHETYPES.map((a) => ({ id: a.id, job: a.job, topics: a.topics })) }));

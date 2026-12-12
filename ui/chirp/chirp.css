@@ -359,8 +359,8 @@
 @container (max-width: 980px) {
   .chp-rail { display: none; }
 }
-/* phone: one column, the navigation is a bottom bar */
-@media (max-width: 700px) {
+/* phone (the app's phone layout starts at 760px): one column, the navigation is a bottom bar */
+@media (max-width: 760px) {
   .chp { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .chp-main { grid-row: 1; border-right: 0; }
   .chp-nav { grid-row: 2; flex-direction: row; overflow-x: auto; overflow-y: hidden; border-right: 0; border-top: 1px solid var(--chp-line); padding: 4px 6px calc(4px + var(--safe-b, 0px)); gap: 0; scrollbar-width: none; }
@@ -374,6 +374,21 @@
   .chp-view > .chp-list, .chp-view > .chp-modes, .chp-view > .chp-compose, .chp-view > .chp-prof, .chp-view > .chp-thread, .chp-view > .chp-notifs, .chp-view > div:not([class]) { margin-left: 0 !important; margin-right: 0 !important; }
   .chp-clock-t { display: none; }
   .chp-whatif { position: static; align-self: flex-start; }
+  /* the post button floats over the feed, above the bottom bar */
+  .chp-post-btn { display: flex; position: absolute; right: var(--s-4); bottom: calc(64px + var(--safe-b, env(safe-area-inset-bottom, 0px))); z-index: 3; width: 52px; height: 52px; margin: 0; padding: 0; border-radius: 50%; box-shadow: var(--shadow-pop); }
+  .chp-post-btn span { display: none; }
+  /* fingers: actions and buttons at least 40px tall, fields at 16px so the phone does not zoom in */
+  .chp-act { height: 40px; padding: 0 10px; }
+  .chp-field, .chp textarea, .chp input { font-size: 16px; }
+  /* Chirp fills the phone: the panel over the chat takes the visible height, a desk card the space between the bars */
+  .mxs:has(.chp) { height: 100dvh; padding-top: env(safe-area-inset-top, 0px); box-sizing: border-box; }
+  .mxs:has(.chp) .mxs-h { padding-top: var(--s-2); padding-bottom: var(--s-2); }
+  .win:has(.chp-host) { height: calc(100dvh - var(--bar-h, 104px) - var(--dock-h, 70px) - 20px) !important; }
+}
+@media (max-width: 360px) {
+  .chp-navb { width: 46px; }
+  .chp-act { padding: 0 6px; }
+  .chp-act .chp-count:empty { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chp-dots i, .chp-shimmer, .chp-count.tick { animation: none; }

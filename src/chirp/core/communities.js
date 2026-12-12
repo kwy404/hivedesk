@@ -31,9 +31,12 @@ export function createCommunities({ chirp, sim }) {
   }
 
   /** Side conversations: now and then a member posts inside a community, others answer there. */
+  let lastAt = 0;
   async function tick(_c, at) {
-    const rate = 0.02 * Math.max(1, chirp.clock.speed() / 5);
-    if (chirp.rnd() > rate) return;
+    // about one side conversation every two simulated hours
+    const dt = lastAt ? Math.max(0, Math.min(at - lastAt, 2 * 3600e3)) : 0;
+    lastAt = at;
+    if (chirp.rnd() > 0.5 * (dt / 3600e3)) return;
     const cm = COMMUNITIES[Math.floor(chirp.rnd() * COMMUNITIES.length)];
     const members = membersOf(cm);
     if (!members.length) return;

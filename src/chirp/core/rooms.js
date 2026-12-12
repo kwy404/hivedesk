@@ -89,7 +89,7 @@ export function createRooms({ chirp, now = Date.now, gapMs = 7000 }) {
     for (const r of rooms.values()) if (r.live && now() >= r.nextAt) await next(r);
     // now and then an outgoing character goes live (one room at a time)
     const liveCount = [...rooms.values()].filter((r) => r.live).length;
-    if (!liveCount && chirp.settings.running && rnd() < 0.004 * Math.max(1, chirp.clock.speed() / 5)) {
+    if (!liveCount && chirp.settings.running && rnd() < 0.0005 * Math.max(1, chirp.clock.speed() / 5)) {
       const h = new Date(at).getHours();
       if (h >= 10 && h <= 23) { try { start({}); } catch { /* nobody */ } }
     }
