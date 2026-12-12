@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Compares every pinned download of the catalogs (chat models, voices, speech models, picture models) with what
-// Hugging Face publishes today: the size and, for files kept in Git LFS, the SHA-256. A file the publisher
+// Hugging Face publishes today: the size and, for files kept in Git LFS, the SHA-256. Files of the voice catalog that
+// come from a GitHub release (the natural voices: sherpa-onnx and its model packs) are compared with the release's
+// own size and SHA-256 digest (GitHub API). A file the publisher
 // replaced makes the download fail for everyone ("the server sent more than..."), so this runs in the smoke
 // workflow and on a schedule. Needs the network. Usage: node scripts/check-downloads.mjs [--json]
 import fs from 'node:fs';
@@ -20,6 +22,7 @@ async function pinned() {
   for (const m of MODELS) for (const f of modelParts(m)) add(m.id, f);
   const voice = await imp('src/voice/catalog.js');
   for (const list of Object.values(voice)) if (Array.isArray(list)) for (const e of list) for (const f of e.files || [e]) add(e.id || e.name, f);
+  for (const list of Object.values(voice)) if (Array.isArray(list)) for (const e of list) for (const f of e.files || [e]) if (/^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\//.test(f.url || '') && f.bytes) out.push({ id: e.id || e.name, url: f.url, bytes: f.bytes, sha256: f.sha256 || null, gh: true });
   const img = path.join(ROOT, 'src/image/models.json');
   if (fs.existsSync(img)) {
     const walk = (v, id) => {
@@ -41,13 +44,39 @@ async function head(url) {
   }
 }
 
+// GitHub release assets: one API call per release, then each file's published size and digest
+const releases = new Map();
+async function ghAsset(url) {
+  const m = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/download\/([^/]+)\/(.+)$/.exec(url);
+  if (!m) return { error: 'not a release asset link' };
+  const key = `${m[1]}@${m[2]}`;
+  if (!releases.has(key)) {
+    releases.set(key, (async () => {
+      for (let i = 0; i < 3; i++) {
+        try {
+          const r = await fetch(`https://api.github.com/repos/${m[1]}/releases/tags/${m[2]}`, { headers: { accept: 'application/vnd.github+json', 'user-agent': 'hivedesk-check-downloads' }, signal: AbortSignal.timeout(30000) });
+          if (r.status === 404) return { status: 404 };
+          if (!r.ok) throw new Error(`HTTP ${r.status}`);
+          return { assets: (await r.json()).assets || [] };
+        } catch (err) { if (i === 2) return { error: err.message }; }
+      }
+    })());
+  }
+  const rel = await releases.get(key);
+  if (rel.error) return { error: rel.error };
+  if (rel.status === 404) return { status: 404 };
+  const a = rel.assets.find((x) => x.name === decodeURIComponent(m[3]));
+  if (!a) return { status: 404 };
+  return { status: 200, size: a.size, lfs: String(a.digest || '').replace(/^sha256:/, '') };
+}
+
 const files = await pinned();
 const problems = [];
 let i = 0;
 await Promise.all(Array.from({ length: 6 }, async () => {
   while (i < files.length) {
     const f = files[i++];
-    const h = await head(f.url);
+    const h = f.gh ? await ghAsset(f.url) : await head(f.url);
     if (h.error) { problems.push({ ...f, problem: `not reachable: ${h.error}` }); continue; }
     if (h.status >= 400) { problems.push({ ...f, problem: `HTTP ${h.status}` }); continue; }
     if (h.size && h.size !== f.bytes) problems.push({ ...f, problem: `size ${f.bytes} in the catalog, ${h.size} published` });

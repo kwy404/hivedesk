@@ -7,6 +7,7 @@
 //   models/        ggml-*.bin
 //   runtime/<id>/  the unpacked whisper.cpp server or Piper
 //   voices/        Piper .onnx and .onnx.json
+//   engines/<id>/  an unpacked natural voice pack (Supertonic, Kokoro), shared by every voice of the pack
 //
 // Nothing downloads without a yes for that exact file (its size, source and license were shown in
 // the consent dialog of the Voice settings), the same rule as the chat models (src/brain/catalog/consent.js).
@@ -14,6 +15,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { downloadModel } from '../brain/models.js';
+import { ttsModel } from './catalog.js';
+
+/** The model pack a natural voice reads (itself for a pack), or null for a Piper voice, a model or a program. */
+export const packOf = (pkg) => (pkg?.kind === 'tts-model' ? pkg : pkg?.model ? ttsModel(pkg.model) : null);
 
 export class VoiceStore {
   constructor(home) {
@@ -26,6 +31,8 @@ export class VoiceStore {
   }
 
   dirFor(pkg) {
+    const pack = packOf(pkg);
+    if (pack) return path.join(this.dir, 'engines', pack.id);
     if (pkg.kind === 'stt') return path.join(this.dir, 'models');
     if (pkg.kind === 'tts') return path.join(this.dir, 'voices');
     return path.join(this.dir, 'runtime', pkg.id);
@@ -55,6 +62,8 @@ export class VoiceStore {
   /** True when every file is on disk with its size (the checksum was checked when it downloaded). */
   installed(pkg) {
     if (pkg.binary) return !!this.binaryOf(pkg);
+    const pack = packOf(pkg);
+    if (pack) return sizeOf(path.join(this.dirFor(pack), pack.folder, pack.marker)) > 0;
     const dir = this.dirFor(pkg);
     return filesOf(pkg).every((f) => sizeOf(path.join(dir, f.file)) === f.bytes);
   }
@@ -62,6 +71,12 @@ export class VoiceStore {
   /** The path of a model or voice file. */
   pathOf(pkg, i = 0) {
     return path.join(this.dirFor(pkg), filesOf(pkg)[i].file);
+  }
+
+  /** The unpacked folder of a natural voice pack (for a voice or the pack itself). */
+  packDir(pkg) {
+    const pack = packOf(pkg);
+    return pack ? path.join(this.dirFor(pack), pack.folder) : null;
   }
 
   /** The unpacked program of a runtime package (whisper-server, piper), or null. */
@@ -80,6 +95,15 @@ export class VoiceStore {
     const dir = this.dirFor(pkg);
     if (this.installed(pkg)) return dir;
     const file = await downloadModel({ name: pkg.name, bytes: pkg.bytes, files: filesOf(pkg) }, { home: this.dir, dir, onProgress: opts.onProgress, signal: opts.signal, fetchImpl: opts.fetchImpl });
+    const pack = packOf(pkg);
+    if (pack) {
+      // a natural voice pack: one verified archive, unpacked next to it, then the archive goes
+      const archive = typeof file === 'string' ? file : path.join(dir, filesOf(pkg)[0].file);
+      await (opts.untar || untar)(archive, dir);
+      fs.rmSync(archive, { force: true });
+      if (!this.installed(pkg)) throw Object.assign(new Error(`${pack.marker} is missing after unpacking ${pack.file}; an antivirus may have quarantined it.`), { code: 'quarantined', hint: 'Allow the hivedesk folder in the antivirus, then press Retry.' });
+      return dir;
+    }
     if (pkg.binary) {
       await (opts.untar || untar)(file, dir);
       fs.rmSync(file, { force: true });
@@ -92,7 +116,8 @@ export class VoiceStore {
 
   /** Deletes a downloaded package (and its yes, so it asks again next time). */
   remove(pkg) {
-    if (pkg.binary) fs.rmSync(this.dirFor(pkg), { recursive: true, force: true });
+    // a natural voice: the whole pack goes (it serves every voice of the pack)
+    if (pkg.binary || packOf(pkg)) fs.rmSync(this.dirFor(pkg), { recursive: true, force: true });
     else for (const f of filesOf(pkg)) fs.rmSync(path.join(this.dirFor(pkg), f.file), { force: true });
     this.revoke(pkg.id);
   }

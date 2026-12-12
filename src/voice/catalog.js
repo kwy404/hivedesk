@@ -64,8 +64,8 @@ const voice = (locale, dir, name, onnxSha, jsonBytes, jsonSha, bytes = 63201294,
  * European Portuguese accent; the low quality one (16 kHz) is the lighter fallback for weak computers.
  */
 export const TTS_VOICES = [
-  voice('en', 'en/en_US/lessac/medium', 'en_US-lessac-medium', '5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f', 4885, 'efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0', 63201294, { rev: '5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7', license: 'Blizzard 2013 Lessac license (non commercial)', redistribute: false, accent: 'en-US' }),
-  voice('pt-BR', 'pt/pt_BR/faber/medium', 'pt_BR-faber-medium', '858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7', 4855, '7e694de195ae3fc36dd732c445eb04fb49b649854893cb5506b978f0d50a1d6f', 63201294, { rev: 'ae9d8352b73c1b1750748843e753a504b00e05b0', license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Faber' }),
+  voice('en', 'en/en_US/lessac/medium', 'en_US-lessac-medium', '5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f', 4885, 'efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0', 63201294, { rev: '5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7', license: 'Blizzard 2013 Lessac license (non commercial)', redistribute: false, accent: 'en-US', score: { wer: 0.037, rtf: 0.49 } }),
+  voice('pt-BR', 'pt/pt_BR/faber/medium', 'pt_BR-faber-medium', '858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7', 4855, '7e694de195ae3fc36dd732c445eb04fb49b649854893cb5506b978f0d50a1d6f', 63201294, { rev: 'ae9d8352b73c1b1750748843e753a504b00e05b0', license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Faber', score: { wer: 0.059, rtf: 0.47 } }),
   voice('pt-BR', 'pt/pt_BR/cadu/medium', 'pt_BR-cadu-medium', '765f0809a6ea9035d4a6d0d008dbf8876e68b2dd32029312672fa8f405bdb535', 5040, '5fe03aa3d4901880554905b12075713cd552598c8a350455a1ec73f8b4e6be19', 62950044, { rev: 'e7229f7d33a10e145e109b886d661984201ac3c4', license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Cadu' }),
   voice('pt-BR', 'pt/pt_BR/jeff/medium', 'pt_BR-jeff-medium', '3a6f4c46355813c2b7bbc4d16b6d13d60ed72074b952a393baace82a7d0c94b5', 5041, '7bf8145b572b36806f5ce0f1d3322b6711975bc7d0473e8d36fced4a9ec0030d', 62950044, { rev: 'e7229f7d33a10e145e109b886d661984201ac3c4', license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Jeff' }),
   voice('pt-BR', 'pt/pt_BR/edresson/low', 'pt_BR-edresson-low', 'de4cecee38b30bb1a6378a337af605d59f0c377df702c6a6752870db8991cd84', 4168, 'f138992d2e777d1e3aa0bbb14c2d324307b0f342c1bcf20978765b3bea506c56', 63104526, { rev: '5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7', license: 'CC BY 4.0 (credit: Edresson Casanova, TTS-Portuguese-Corpus)', redistribute: true, accent: 'pt-BR', label: 'Edresson', quality: 'low' }),
@@ -77,6 +77,92 @@ export const TTS_VOICES = [
   voice('zh-CN', 'zh/zh_CN/huayan/medium', 'zh_CN-huayan-medium', '9929917bf8cabb26fd528ea44d3a6699c11e87317a14765312420be230be0f3d', 4822, 'd521dc45504a8ccc99e325822b35946dd701840bfb07e3dbb31a40929ed6a82b', 63201294, { rev: '5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7', license: 'unknown (not stated in the MODEL_CARD)', redistribute: false, accent: 'zh-CN' }),
   voice('ru', 'ru/ru_RU/irina/medium', 'ru_RU-irina-medium', '8ff38212d23da300bbe3705c645e6e5b9475f0bfde01558eb17813e22acaaaaa', 4765, 'c2ec28bb38e2b59e93b959b3e40348c1afebbd272f30fed5d41205d08e98a9d7', 63201294, { rev: 'b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25', license: 'unknown (not stated in the MODEL_CARD)', redistribute: false, accent: 'ru-RU' })
 ].map((v) => ({ ...v, bytes: v.files.reduce((n, f) => n + f.bytes, 0) }));
+
+// The natural voices: a second engine beside Piper, the sherpa-onnx text to speech program (Apache 2.0) running two
+// open models on the CPU. Pinned to sherpa-onnx v1.13.8, the last release with espeak-ng inside (2.0 dropped it, and
+// Kokoro reads Portuguese, Spanish, French and Italian through it). Checksums are the GitHub release digests.
+// Research, licenses and the measured scores: docs/dev/voices.md. Piper stays the lighter fallback.
+const GH_SHERPA = 'https://github.com/k2-fsa/sherpa-onnx/releases/download';
+const SHERPA_TAG = 'v1.13.8';
+export const SHERPA_RUNTIMES = [
+  { id: 'sherpa-linux-x64', platform: 'linux', arch: 'x64', file: 'linux-x64-shared', bytes: 28156791, sha256: 'c0bdb7907d3a74bba1d55d22bf4d9fa75586cf1530614ebe88a27b9118e015c4' },
+  { id: 'sherpa-linux-arm64', platform: 'linux', arch: 'arm64', file: 'linux-aarch64-shared-cpu', bytes: 28091778, sha256: '4e3734f82bc1379fd91f219f5869c7e9d03b7a4f7561907d8abca4849c51a789' },
+  // MT: the C runtime is inside the program, so no Visual C++ package is needed
+  { id: 'sherpa-win-x64', platform: 'win32', arch: 'x64', file: 'win-x64-shared-MT-Release', bytes: 24805859, sha256: '6dffdc715a4465b989446a6105265d2cb345e7101591a17d35534b6758f6e8df' },
+  { id: 'sherpa-win-arm64', platform: 'win32', arch: 'arm64', file: 'win-arm64-shared-MT-Release', bytes: 23341583, sha256: '455ea18dc44aea188b4f7976037dea3d77e3f8d7afe0760f34244a7a0db53c4c' },
+  { id: 'sherpa-mac-x64', platform: 'darwin', arch: 'x64', file: 'osx-x64-shared', bytes: 22846038, sha256: '54aad64acee9d2d596535a6080d6f22602a720af5460e1d50461b1e1b06bee40' },
+  { id: 'sherpa-mac-arm64', platform: 'darwin', arch: 'arm64', file: 'osx-arm64-shared', bytes: 20314448, sha256: 'b10e5c7e2c30ea03de9c442655d14860d9edc475c6251d58a8f5f06e913a1d56' }
+].map((r) => ({
+  ...r, file: `sherpa-onnx-${SHERPA_TAG}-${r.file}.tar.bz2`, url: `${GH_SHERPA}/${SHERPA_TAG}/sherpa-onnx-${SHERPA_TAG}-${r.file}.tar.bz2`,
+  kind: 'tts-runtime', engine: 'sherpa', name: 'sherpa-onnx', license: 'Apache 2.0 (with espeak-ng, GPL 3)', source: 'github.com/k2-fsa/sherpa-onnx', binary: 'sherpa-onnx-offline-tts'
+}));
+
+/**
+ * The model packs the natural voices read (one download serves every voice of the pack). folder: the folder inside
+ * the archive; marker: the file whose presence means the pack is unpacked.
+ */
+export const TTS_MODELS = [
+  {
+    id: 'supertonic-3', family: 'supertonic', name: 'Supertonic 3', folder: 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11', marker: 'vector_estimator.int8.onnx',
+    file: 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2', bytes: 128774318, sha256: '82fa96f91c4ef8abaae3a14a3f4153facf88bed821d1f7331cec2700f432c427',
+    license: 'OpenRAIL-M (model), MIT (code)', redistribute: true, source: 'huggingface.co/Supertone/supertonic-3 (sherpa-onnx export)', ram: 280e6
+  },
+  {
+    id: 'kokoro-1', family: 'kokoro', name: 'Kokoro 82M v1.0', folder: 'kokoro-int8-multi-lang-v1_0', marker: 'model.int8.onnx',
+    file: 'kokoro-int8-multi-lang-v1_0.tar.bz2', bytes: 132353410, sha256: '72c347230107ef8a31098ec4d468a605244beef5f1ed00db97efa13518800653',
+    license: 'Apache 2.0', redistribute: true, source: 'huggingface.co/hexgrad/Kokoro-82M (sherpa-onnx export)', ram: 330e6
+  }
+].map((m) => ({ ...m, kind: 'tts-model', url: `${GH_SHERPA}/tts-models/${m.file}` }));
+
+export const ttsModel = (id) => TTS_MODELS.find((m) => m.id === id) || null;
+
+// Supertonic writes the language code it was trained with; Kokoro reads through espeak-ng (pt-br, es, ...) or a lexicon.
+const SUPERTONIC_LANG = { en: 'en', 'pt-BR': 'pt', es: 'es', fr: 'fr', de: 'de', it: 'it', ja: 'ja', ko: 'ko', ru: 'ru' };
+const KOKORO_LANG = { en: 'en-us', 'pt-BR': 'pt-br', es: 'es', fr: 'fr-fr', it: 'it' };
+
+/**
+ * One natural voice: a speaker (sid) of a model pack. Its files are the pack's archive, so the consent dialog and the
+ * daily download check see the real file; installing one voice of a pack installs them all.
+ * score: what the voice benchmark measured (scripts/voice-bench.mjs on one CPU core with whisper base, the method of the
+ * smoke stage voicequality; docs/dev/voices.md): pooled word error rate and real time factor; null until measured.
+ */
+const natural = (model, locale, sid, label, extra = {}) => {
+  const m = ttsModel(model);
+  const id = `${m.family}-${locale}-${label.toLowerCase()}`;
+  return {
+    id, kind: 'tts', engine: 'sherpa', model: m.id, family: m.family, locale, sid, label, name: `${m.name} ${label}`, quality: 'natural',
+    lang: (m.family === 'kokoro' ? KOKORO_LANG : SUPERTONIC_LANG)[locale], license: m.license, redistribute: m.redistribute, source: m.source,
+    accent: locale, files: [{ file: m.file, bytes: m.bytes, sha256: m.sha256, url: m.url }], score: null, ...extra
+  };
+};
+
+/**
+ * Natural voices per language. Supertonic: F1..F5 are speakers 0..4, M1..M5 are 5..9 (the sorted style files).
+ * Kokoro v1.0 speakers: af_heart 3, am_michael 16, ef_dora 28, ff_siwis 30, if_sara 35, pf_dora 42, pm_alex 43.
+ * Kokoro gives Brazilian Portuguese the female voice Piper lacks; Supertonic adds Japanese and Korean.
+ */
+export const NATURAL_VOICES = [
+  natural('supertonic-3', 'pt-BR', 0, 'Clara', { score: { wer: 0.029, rtf: 0.68 } }),
+  natural('supertonic-3', 'pt-BR', 5, 'Bruno', { score: { wer: 0.044, rtf: 0.34 } }),
+  natural('kokoro-1', 'pt-BR', 42, 'Dora', { score: { wer: 0.074, rtf: 1.1 } }),
+  natural('kokoro-1', 'pt-BR', 43, 'Alex', { score: { wer: 0.088, rtf: 1.17 } }),
+  natural('supertonic-3', 'en', 0, 'Fiona', { score: { wer: 0.0, rtf: 0.36 } }),
+  natural('supertonic-3', 'en', 5, 'Mark'),
+  natural('kokoro-1', 'en', 3, 'Heart', { score: { wer: 0.0, rtf: 1.22 } }),
+  natural('kokoro-1', 'en', 16, 'Michael'),
+  natural('supertonic-3', 'es', 0, 'Lucia'),
+  natural('kokoro-1', 'es', 28, 'Dora'),
+  natural('supertonic-3', 'fr', 0, 'Camille'),
+  natural('kokoro-1', 'fr', 30, 'Siwis'),
+  natural('supertonic-3', 'de', 0, 'Greta'),
+  natural('supertonic-3', 'it', 0, 'Giulia'),
+  natural('kokoro-1', 'it', 35, 'Sara'),
+  natural('supertonic-3', 'ja', 0, 'Yui'),
+  natural('supertonic-3', 'ko', 0, 'Jiwoo'),
+  natural('supertonic-3', 'ru', 0, 'Anna')
+].map((v) => ({ ...v, bytes: v.files.reduce((n, f) => n + f.bytes, 0) }));
+
+export const sherpaRuntimeFor = (platform = process.platform, arch = process.arch) => SHERPA_RUNTIMES.find((r) => r.platform === platform && r.arch === arch) || null;
 
 /** whisper.cpp language codes for the ten UI locales. */
 export const WHISPER_LANG = { en: 'en', 'pt-BR': 'pt', es: 'es', fr: 'fr', de: 'de', it: 'it', ja: 'ja', ko: 'ko', 'zh-CN': 'zh', ru: 'ru' };
@@ -91,17 +177,23 @@ export const ttsVoicesFor = (locale) => TTS_VOICES.filter((v) => v.locale === lo
  * low quality voice where the language has one, and the system voice is the last fallback.
  * @param {string} locale
  * @param {{ cpus?: number, freeRamBytes?: number, ramBytes?: number }} [hw]
- * @returns {{ voice: string | null, engine: 'piper' | 'system', weak: boolean }}
+ * @returns {{ voice: string | null, engine: 'piper' | 'system', weak: boolean, natural: string | null }}
  */
 export function recommendTts(locale, hw = {}) {
   const list = ttsVoicesFor(locale);
   const free = Number(hw.freeRamBytes) || Number(hw.ramBytes) || 0;
   const weak = (Number(hw.cpus) || 4) <= 2 || (free > 0 && free < 700e6);
-  if (!list.length) return { voice: null, engine: 'system', weak };
+  // on a capable computer, the natural voice that measured clearest and runs at least in real time on one core
+  const fits = !weak && (Number(hw.cpus) || 4) >= 4 && (!free || free >= 1.5e9);
+  const best = fits ? NATURAL_VOICES.filter((v) => v.locale === locale && v.score && v.score.rtf < 1).sort((a, b) => a.score.wer - b.score.wer)[0] : null;
+  if (!list.length) return { voice: null, engine: 'system', weak, natural: best?.id || null };
   const pick = (weak && list.find((v) => v.quality === 'low')) || list[0];
-  return { voice: pick.id, engine: 'piper', weak };
+  // voice stays the Piper default (the first download, small); natural is what Settings marks as recommended
+  return { voice: pick.id, engine: 'piper', weak, natural: best?.id || null };
 }
-export const ttsVoiceById = (id) => TTS_VOICES.find((v) => v.id === id) || null;
+export const ttsVoiceById = (id) => TTS_VOICES.find((v) => v.id === id) || NATURAL_VOICES.find((v) => v.id === id) || null;
+/** Every voice of a language, Piper first, then the natural voices. */
+export const allVoicesFor = (locale) => [...ttsVoicesFor(locale), ...NATURAL_VOICES.filter((v) => v.locale === locale)];
 
 /** The published whisper.cpp server builds for this platform (CPU first). */
 export function sttRuntimesFor(platform = process.platform, arch = process.arch) {
@@ -113,7 +205,7 @@ export function ttsRuntimeFor(platform = process.platform, arch = process.arch) 
 }
 
 export function anyById(id) {
-  return STT_MODELS.find((m) => m.id === id) || STT_RUNTIMES.find((r) => r.id === id) || TTS_RUNTIMES.find((r) => r.id === id) || ttsVoiceById(id);
+  return STT_MODELS.find((m) => m.id === id) || STT_RUNTIMES.find((r) => r.id === id) || TTS_RUNTIMES.find((r) => r.id === id) || SHERPA_RUNTIMES.find((r) => r.id === id) || ttsModel(id) || ttsVoiceById(id);
 }
 
 /**

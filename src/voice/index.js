@@ -13,7 +13,8 @@
 //   talk.reply / talk.cancel / talk.history / talk.forget / talk.styles: talk mode (src/talk/engine.js)
 // Routes (the same token as every /api call; audio goes to this engine on 127.0.0.1 only):
 //   POST /api/voice/stt?lang=<locale>   body: 16 kHz mono WAV    -> { text, ms, model, device }
-//   POST /api/voice/tts                 body: { text, lang, rate?, voice?, prosody?, raw? } -> audio/wav from Piper
+//   POST /api/voice/tts                 body: { text, lang, rate?, voice?, prosody?, raw? } -> audio/wav from Piper or a
+//                                       natural voice (sherpa-onnx: Supertonic, Kokoro); header x-voice: the voice used
 //                                       (text normalized for speech unless raw; prosody from src/talk/prosody.js)
 // Live frames: voice.token { replyId, text }, voice.done { replyId }, voice.download { id, received, total, bps, done?, error? }
 import fs from 'node:fs';
@@ -21,10 +22,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { detectHardware, formatBytes } from '../brain/hardware.js';
 import { CODES } from '../../i18n/index.js';
-import { STT_MODELS, TTS_VOICES, WHISPER_LANG, anyById, recommendStt, recommendTts, sttModel, sttRuntimesFor, ttsRuntimeFor, ttsVoice, ttsVoiceById } from './catalog.js';
+import { STT_MODELS, TTS_VOICES, NATURAL_VOICES, WHISPER_LANG, anyById, recommendStt, recommendTts, sttModel, sttRuntimesFor, ttsRuntimeFor, sherpaRuntimeFor, ttsVoice, ttsVoiceById } from './catalog.js';
 import { VoiceStore } from './store.js';
 import { WhisperServer, systemWhisper } from './whisper.js';
 import { piperSpeak, MAX_TTS_CHARS } from './piper.js';
+import { sherpaSpeak, sherpaCanSay } from './sherpa.js';
 import { readWav, MAX_STT_BYTES } from './wav.js';
 import { VoiceReplies } from './reply.js';
 import { normalizeForSpeech } from '../talk/normalize.js';
@@ -72,13 +74,37 @@ export function createVoiceEngine(o) {
     return ['base', 'tiny', 'small'].map(sttModel).find((m) => store.installed(m)) || null;
   }
 
-  function ttsReady(locale, voiceId) {
+  // a letter of each language the natural voices must be able to receive (Windows code pages, src/voice/sherpa.js)
+  const SAMPLE = { 'pt-BR': 'ação é', es: 'año', fr: 'été', de: 'über', it: 'città', ja: '\u3042', ko: '\uac00', ru: '\u0434\u0430', en: 'a' };
+  const canSay = (v) => (o.canSay || sherpaCanSay)(SAMPLE[v.locale] || 'a');
+
+  /** What it takes to speak with one voice: { engine, ... } when it is all on disk, else null. */
+  function voiceReady(v) {
+    if (!v) return null;
+    if (v.engine === 'sherpa') {
+      const rt = sherpaRuntimeFor();
+      if (!rt || !store.installed(rt) || !store.installed(v) || !canSay(v)) return null;
+      return { engine: 'sherpa', binary: store.binaryOf(rt), dir: store.packDir(v), voice: v };
+    }
     const rt = ttsRuntimeFor();
+    if (!rt || !store.installed(rt) || !store.installed(v)) return null;
+    return { engine: 'piper', binary: store.binaryOf(rt), model: store.pathOf(v, 0), config: store.pathOf(v, 1), voice: v };
+  }
+
+  /**
+   * The voice that speaks a language: the one asked for, else the chosen one, else the default Piper voice. A natural
+   * voice that cannot speak here (not installed, or this computer cannot pass it the letters) falls back to Piper.
+   */
+  function ttsReady(locale, voiceId) {
     const asked = voiceId && ttsVoiceById(voiceId);
     const id = store.settings.tts?.voices?.[locale];
-    const v = (asked && asked.locale === locale && store.installed(asked) ? asked : null) || (id && ttsVoiceById(id)) || ttsVoice(locale);
-    if (!rt || !v || !store.installed(rt) || !store.installed(v)) return null;
-    return { binary: store.binaryOf(rt), model: store.pathOf(v, 0), config: store.pathOf(v, 1), voice: v.id };
+    const chosen = id && ttsVoiceById(id);
+    const tries = [asked && asked.locale === locale ? asked : null, chosen, ttsVoice(locale), ...TTS_VOICES.filter((v) => v.locale === locale), ...NATURAL_VOICES.filter((v) => v.locale === locale)];
+    for (const v of tries) {
+      const r = voiceReady(v);
+      if (r) return { ...r, voiceId: v.id, fallback: !!(asked || chosen) && v !== (asked && asked.locale === locale ? asked : chosen) };
+    }
+    return null;
   }
 
   const pkgInfo = (p, extra = {}) => ({
@@ -94,6 +120,7 @@ export function createVoiceEngine(o) {
     if (rt && !rt.gpu && rt.source === 'download') rec.gpuRuntime = recommendStt(h).gpuRuntime;
     const model = sttModelInstalled();
     const ttsRt = ttsRuntimeFor();
+    const sherpaRt = sherpaRuntimeFor();
     return {
       hardware: { cpus: h.cpus || null, ramBytes: h.ramBytes || null, freeRamBytes: h.freeRamBytes || null, gpu: h.gpu ? { name: h.gpu.name, backend: h.gpu.backend || null } : null, os: h.os || process.platform },
       stt: {
@@ -108,12 +135,20 @@ export function createVoiceEngine(o) {
       },
       tts: {
         runtime: ttsRt ? pkgInfo(ttsRt) : null,
-        voices: TTS_VOICES.map((v) => {
+        // the natural voices' program (sherpa-onnx), null where no build exists
+        engine: sherpaRt ? pkgInfo(sherpaRt) : null,
+        voices: [...TTS_VOICES, ...NATURAL_VOICES].map((v) => {
           const chosen = store.settings.tts?.voices?.[v.locale];
+          const rt = v.engine === 'sherpa' ? sherpaRt : ttsRt;
+          // what is still to download before this voice speaks: its program and its files
+          const needs = rt ? [rt, v].filter((p) => !store.installed(p)).map((p) => p.id) : null;
           return pkgInfo(v, {
             locale: v.locale, label: v.label || null, accent: v.accent || null, quality: v.quality, redistribute: !!v.redistribute,
+            engine: v.engine || 'piper', model: v.model || null, score: v.score || null, needs,
+            available: !!rt && (v.engine !== 'sherpa' || canSay(v)),
+            ready: !!voiceReady(v),
             selected: chosen ? chosen === v.id : ttsVoice(v.locale) === v,
-            recommended: recommendTts(v.locale, h).voice === v.id
+            recommended: (({ voice, natural }) => (natural || voice) === v.id)(recommendTts(v.locale, h))
           });
         }),
         recommended: Object.fromEntries(CODES.map((c) => [c, recommendTts(c, h)])),
@@ -188,10 +223,17 @@ export function createVoiceEngine(o) {
     const rate = Number(d.rate) || 1;
     const p = d.prosody && typeof d.prosody === 'object' ? d.prosody : {};
     const num = (v) => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : undefined);
-    return piperSpeak({
+    const lengthScale = (num(p.lengthScale) || 1) / rate;
+    if (ready.engine === 'sherpa') {
+      // the natural voices take speed and the pause; their expressiveness comes from the model itself
+      const wav = await sherpaSpeak({ binary: ready.binary, dir: ready.dir, voice: ready.voice, text, lengthScale, silenceMs: num(p.pauseMs), spawnImpl: o.spawnImpl, acp: o.acp });
+      return Object.assign(wav, { voiceId: ready.voiceId });
+    }
+    const wav = await piperSpeak({
       binary: ready.binary, model: ready.model, config: ready.config, text, spawnImpl: o.spawnImpl,
-      lengthScale: (num(p.lengthScale) || 1) / rate, noiseScale: num(p.noiseScale), noiseW: num(p.noiseW), silenceMs: num(p.pauseMs)
+      lengthScale, noiseScale: num(p.noiseScale), noiseW: num(p.noiseW), silenceMs: num(p.pauseMs)
     });
+    return Object.assign(wav, { voiceId: ready.voiceId });
   }
 
   return {
@@ -278,7 +320,7 @@ export function registerVoice({ server, engine, CommandErr = VoiceError }) {
     try {
       const body = JSON.parse(String(await readBody(req, 8192)) || '{}');
       const wav = await engine.speak(body);
-      res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': wav.length, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+      res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': wav.length, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...(wav.voiceId ? { 'x-voice': wav.voiceId } : {}) });
       res.end(wav);
     } catch (err) {
       sendJson(res, STATUS[err.code] || (err instanceof SyntaxError ? 400 : 500), { error: { code: err.code || 'internal', message: String(err.message || err) } });
