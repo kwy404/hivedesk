@@ -97,7 +97,7 @@ html[data-motion=reduce] .dc-spin, html[data-motion=minimal] .dc-spin { animatio
 .dc-view-preview > .cv, .dc-view-preview > * { flex: 1; min-height: 0; }
 .dc-frame { width: 100%; height: 100%; border: 0; background: var(--panel); display: block; }
 .dc-phone { flex: 1; display: grid; place-items: center; padding: var(--s-4); background: var(--well); }
-.dc-phone-screen { width: min(390px, 100%); height: min(780px, 100%); border: 10px solid var(--panel-4); border-radius: 34px; overflow: hidden; background: var(--panel); box-shadow: var(--shadow-win); }
+.dc-phone-screen { width: min(390px, 100%); height: min(780px, 100%); border: 10px solid var(--panel-4); border-radius: 34px; /* check-style: ok (the rounded corners of a real phone frame) */ overflow: hidden; background: var(--panel); box-shadow: var(--shadow-win); }
 .dc-editor { flex: 1; min-height: 0; width: 100%; resize: none; border: 0; padding: var(--s-3); background: var(--panel); color: var(--text); font: var(--fs-13)/1.55 var(--font-mono); tab-size: 2; outline: none; }
 .dc-path { padding: var(--s-1) var(--s-3); font: var(--fs-12) var(--font-mono); color: var(--muted-t); border-bottom: 1px solid var(--line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dc-mono { font-family: var(--font-mono); }

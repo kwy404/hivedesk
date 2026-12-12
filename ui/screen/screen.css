@@ -62,10 +62,10 @@
 .sc-thumb.on { border-color: var(--accent); }
 .sc-thumb:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .sc-thumb img { display: block; width: 132px; height: 76px; object-fit: cover; }
-.sc-thumb-t { position: absolute; right: 4px; bottom: 4px; font-size: 11px; padding: 1px 5px; border-radius: 3px; background: rgb(0 0 0 / .62); color: #FFFFFF; font-variant-numeric: tabular-nums; }
+.sc-thumb-t { position: absolute; right: 4px; bottom: 4px; font-size: 11px; padding: 1px 5px; border-radius: 3px; background: var(--media-scrim); color: var(--media-ink); font-variant-numeric: tabular-nums; }
 
 /* recording bar: always visible, red dot, timer */
-.sc-rec { position: fixed; z-index: 10000; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: var(--r-win, 10px); border: 1px solid var(--bad-line, var(--line-3)); background: var(--panel); color: var(--text); box-shadow: 0 8px 24px rgb(0 0 0 / .28); font-size: 13px; }
+.sc-rec { position: fixed; z-index: 10000; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 14px; border-radius: var(--r-win, 10px); border: 1px solid var(--bad-line, var(--line-3)); background: var(--panel); color: var(--text); box-shadow: var(--shadow-pop); font-size: 13px; }
 .sc-rec-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad, #E0695C); animation: sc-blink 1.2s ease-in-out infinite; }
 .sc-rec-msg { font-weight: 600; }
 .sc-rec-time { font-variant-numeric: tabular-nums; color: var(--text-2); min-width: 90px; }
@@ -77,7 +77,7 @@
 .sc-btn { display: inline-flex; align-items: center; gap: 6px; }
 .sc-btn-i { width: 16px; height: 11px; border: 1.6px solid currentColor; border-radius: 2px; position: relative; }
 .sc-btn-i::after { content: ""; position: absolute; left: 4px; right: 4px; bottom: -5px; height: 1.6px; background: currentColor; }
-.sc-menu { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 50; min-width: 220px; display: grid; gap: 2px; padding: 6px; border-radius: var(--r-ctl, 6px); border: 1px solid var(--line-2); background: var(--panel); box-shadow: 0 8px 24px rgb(0 0 0 / .22); }
+.sc-menu { position: absolute; bottom: calc(100% + 6px); left: 0; z-index: 50; min-width: 220px; display: grid; gap: 2px; padding: 6px; border-radius: var(--r-ctl, 6px); border: 1px solid var(--line-2); background: var(--panel); box-shadow: var(--shadow-pop); }
 .sc-menu[hidden] { display: none; }
 .sc-menu-i { text-align: left; font: inherit; font-size: 13px; padding: 7px 10px; border: 0; border-radius: var(--r-sm, 4px); background: transparent; color: var(--text); cursor: pointer; }
 .sc-menu-i:hover, .sc-menu-i:focus-visible { background: var(--hover); outline: none; }

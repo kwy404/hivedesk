@@ -70,7 +70,7 @@
 .ct-people { display: flex; gap: 4px; align-items: center; padding: 0 6px 0 4px; height: var(--h-md); border-radius: var(--r-ctl); background: var(--glass); border: 1px solid var(--glass-line); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
 .ct-people[hidden] { display: none; }
 .ct-person { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 4px; border-radius: var(--r-sm); font-size: var(--fs-12); font-weight: var(--fw-medium); background: var(--hover); }
-.ct-person i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px rgb(0 0 0 / .4); }
+.ct-person i { width: 14px; height: 14px; border-radius: 50%; box-shadow: 0 0 0 1px var(--outline); }
 .ct-me i { box-shadow: 0 0 0 1px var(--honey); }
 .ct-clock { gap: var(--s-2); color: var(--text-2); }
 .ct-clock b { font: var(--fw-medium) var(--fs-12) var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text); }

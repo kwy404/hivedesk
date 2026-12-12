@@ -21,14 +21,14 @@
 .wow-phrase { padding: var(--s-3, 12px); font-size: var(--fs-16, 16px); line-height: 1.5; color: var(--text); background: var(--panel-2); border: 1px solid var(--accent-line); border-radius: var(--r-win, 8px); }
 .wow-stage { position: relative; width: 100%; background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-ctl, 6px); overflow: hidden; aspect-ratio: 4 / 3; }
 .wow-stage video, .wow-stage img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.wow-label { position: absolute; transform: translate(-50%, -100%); max-width: 45%; padding: 2px 8px; font-size: var(--fs-12, 12px); color: var(--text); background: var(--panel); border: 1px solid var(--accent); border-radius: var(--r-sm, 4px); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); pointer-events: none; overflow-wrap: anywhere; }
+.wow-label { position: absolute; transform: translate(-50%, -100%); max-width: 45%; padding: 2px 8px; font-size: var(--fs-12, 12px); color: var(--text); background: var(--panel); border: 1px solid var(--accent); border-radius: var(--r-sm, 4px); box-shadow: var(--shadow-1); pointer-events: none; overflow-wrap: anywhere; }
 .wow-label::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; background: var(--accent); }
 .wow-steps { margin: 0; padding-left: 20px; font-size: var(--fs-13, 13px); display: flex; flex-direction: column; gap: 4px; }
 .wow-hits { display: flex; flex-direction: column; gap: 6px; }
 .wow-hit { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; text-align: left; font: inherit; font-size: var(--fs-13, 13px); color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); cursor: pointer; }
 .wow-hit:hover, .wow-hit:focus-visible { border-color: var(--accent-line); }
 .wow-hit small { color: var(--muted-t); font-size: var(--fs-11, 11px); }
-.wow-rec { position: fixed; right: 12px; bottom: 12px; z-index: 60; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100vw - 24px); padding: 4px 6px 4px 10px; font-size: var(--fs-12, 12px); color: var(--text); background: var(--panel); border: 1px solid var(--line-2); border-radius: 999px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.wow-rec { position: fixed; right: 12px; bottom: 12px; z-index: 60; display: inline-flex; align-items: center; gap: 6px; max-width: calc(100vw - 24px); padding: 4px 6px 4px 10px; font-size: var(--fs-12, 12px); color: var(--text); background: var(--panel); border: 1px solid var(--line-2); border-radius: 999px; box-shadow: var(--elev-1); }
 .wow-rec .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); flex: none; }
 .wow-rec.paused .dot { background: var(--warn); }
 .wow-rec button { font: inherit; padding: 2px 8px; color: var(--text); background: var(--panel-3); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
@@ -44,7 +44,7 @@
 .wow-face .eye.shut { transform: scaleY(0.1); }
 .wow-face .mouth { fill: var(--text-2); }
 .wow-face .ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0.6; }
-.wow-dock-face { position: fixed; left: 12px; bottom: 12px; z-index: 59; width: 72px; height: 72px; padding: 4px; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-win, 8px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); }
+.wow-dock-face { position: fixed; left: 12px; bottom: 12px; z-index: 59; width: 72px; height: 72px; padding: 4px; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-win, 8px); box-shadow: var(--elev-1); }
 .wow-dock-face .wow-face { width: 100%; max-width: 100%; }
 .wow-quiz-opt { display: block; width: 100%; text-align: left; }
 @media (max-width: 420px) { .wow-label { max-width: 60%; } .wow-dock-face { width: 56px; height: 56px; } }

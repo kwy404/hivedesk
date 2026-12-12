@@ -13,7 +13,7 @@
 .mx-hw-i span { display: block; font-size: 11.5px; color: var(--text-2); }
 
 .mx-card { border: 1px solid var(--line-2); border-radius: 12px; padding: 12px 14px; background: var(--panel-2); min-width: 0; }
-.mx-card-big { border-color: var(--honey-b); background: linear-gradient(180deg, var(--honey-a), transparent 70%), var(--panel-2); box-shadow: 0 0 0 1px rgb(255 181 49 / .06) inset; }
+.mx-card-big { border-color: var(--honey-b); background: linear-gradient(180deg, var(--honey-a), transparent 70%), var(--panel-2); box-shadow: 0 0 0 1px var(--accent-soft) inset; }
 .mx-card-h { display: flex; gap: 6px; align-items: center; }
 .mx-card-t { margin: 8px 0 2px; font-size: 16px; font-weight: 650; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
 .mx-card:not(.mx-card-big) .mx-card-t { font-size: 13.5px; }
@@ -48,7 +48,7 @@
 .mx-search { flex: 1 1 200px; min-width: 0; }
 .mx-ctx { display: inline-flex; align-items: center; gap: 6px; }
 .mx-filters { display: flex; flex-wrap: wrap; gap: 6px; }
-.mx-f { height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; transition: background-color var(--t-fast), border-color var(--t-fast); }
+.mx-f { height: 26px; padding: 0 10px; border-radius: var(--r-lg); border: 1px solid var(--line-2); background: transparent; color: var(--text-2); font: inherit; font-size: 12px; cursor: pointer; transition: background-color var(--t-fast), border-color var(--t-fast); }
 .mx-f:hover { border-color: var(--line-3); }
 .mx-f.on { background: var(--honey-a); border-color: var(--honey-b); color: var(--honey-2); }
 .mx-f:focus-visible, .mx-row-h:focus-visible { outline: 2px solid var(--honey); outline-offset: 2px; }

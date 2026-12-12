@@ -1,13 +1,13 @@
 /* Remote screen (ui/remote/). Uses the hive tokens of ui/css/hive.css. */
 
-.seg button[aria-checked=true] { background: var(--panel-3); color: var(--text); box-shadow: 0 1px 0 rgb(255 255 255 / .04) inset, 0 1px 2px rgb(0 0 0 / .3); }
+.seg button[aria-checked=true] { background: var(--panel-3); color: var(--text); box-shadow: var(--shadow-1); }
 
 /* While anyone may see this screen: a red frame around the whole window and the session bar on top. */
 html.rd-shared body::after { content: ''; position: fixed; inset: 0; border: 3px solid var(--bad); pointer-events: none; z-index: 2147483646; }
 .rd-banner {
   position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 2147483647;
   width: min(980px, calc(100vw - 16px)); margin-top: 6px; padding: 6px 10px; border-radius: 10px;
-  background: color-mix(in srgb, var(--bad) 16%, var(--panel, #141518)); border: 1px solid var(--bad); box-shadow: 0 8px 28px rgb(0 0 0 / .55); color: var(--text);
+  background: color-mix(in srgb, var(--bad) 16%, var(--panel, #141518)); border: 1px solid var(--bad); box-shadow: var(--shadow-pop); color: var(--text);
   display: flex; flex-direction: column; gap: 4px; font-size: 13px;
 }
 .rd-bar-head, .rd-bar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -21,14 +21,14 @@ html.rd-shared body::after { content: ''; position: fixed; inset: 0; border: 3px
 .rd-lockedtag { color: var(--warn); font-weight: 600; }
 .rd-pick select, .rd-sel { height: 25px; background: var(--bg-2); color: var(--text); border: 1px solid var(--line-2); border-radius: 6px; font-size: 12px; }
 .rd-ask-screen { display: inline-flex; gap: 6px; align-items: center; color: var(--honey-2); }
-.rd-pop { position: fixed; z-index: 2147483647; width: 340px; max-width: calc(100vw - 16px); max-height: 60vh; overflow: auto; padding: 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-3); box-shadow: 0 12px 34px rgb(0 0 0 / .5); }
+.rd-pop { position: fixed; z-index: 2147483647; width: 340px; max-width: calc(100vw - 16px); max-height: 60vh; overflow: auto; padding: 10px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line-3); box-shadow: var(--shadow-pop); }
 
 /* The accept dialog */
 .rd-ask { display: flex; flex-direction: column; gap: 10px; width: min(430px, 82vw); }
 .rd-who { display: flex; gap: 12px; align-items: center; }
 .rd-who-name { font-size: 15px; font-weight: 600; }
 .rd-self-chosen { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
-.rd-avatar { border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; flex: none; letter-spacing: .02em; }
+.rd-avatar { border-radius: 50%; display: grid; place-items: center; color: var(--on-color); font-weight: 700; flex: none; letter-spacing: .02em; }
 .rd-mono, .rd-address, .rd-address-in { font-family: var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
 .rd-words { padding: 6px 8px; border-radius: 8px; background: var(--honey-a); color: var(--honey-2); }
 .rd-perms { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 10px; }
@@ -56,15 +56,15 @@ html.rd-shared body::after { content: ''; position: fixed; inset: 0; border: 3px
 .rd-tb { flex-wrap: wrap; row-gap: 4px; }
 .rd-tb-ctl { font-size: 12px; }
 .rd-main { display: flex; flex: 1; min-height: 0; height: calc(100% - 44px); }
-.rd-stage { position: relative; flex: 1; min-width: 0; background: #000; outline: none; display: flex; }
+.rd-stage { position: relative; flex: 1; min-width: 0; background: var(--media-bg); outline: none; display: flex; }
 .rd-stage.rd-controlling { box-shadow: inset 0 0 0 2px var(--honey); }
 .rd-stage.rd-drop-on, .rd-drop.rd-drop-on { box-shadow: inset 0 0 0 2px var(--ok); }
 .rd-tiles { flex: 1; display: flex; min-width: 0; }
 .rd-tiles.side { gap: 2px; }
-.rd-video { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+.rd-video { flex: 1; min-width: 0; width: 100%; height: 100%; object-fit: contain; background: var(--media-bg); }
 .rd-stage.rd-controlling .rd-video { cursor: none; }
 .rd-note { position: absolute; inset: auto 0 12px 0; text-align: center; color: var(--text-2); font-size: 13px; pointer-events: none; }
-.rd-lock { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; background: rgb(14 13 11 / .78); color: var(--warn); font-weight: 600; }
+.rd-lock { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; background: var(--media-scrim); color: var(--warn); font-weight: 600; }
 .rd-drawer { width: 300px; flex: none; border-left: 1px solid var(--line); padding: 10px; overflow: auto; background: var(--panel); }
 .rd-chat { display: flex; flex-direction: column; gap: 8px; height: 100%; }
 .rd-chat .row { display: flex; gap: 6px; }

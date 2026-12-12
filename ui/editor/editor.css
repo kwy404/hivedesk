@@ -13,8 +13,8 @@
   --ed-muted: var(--muted-t);
   --ed-honey: var(--honey);
   --ed-ink: var(--honey-ink);
-  --ed-ok: #7fc98f;
-  --ed-bad: #ef7d6b;
+  --ed-ok: var(--ok);
+  --ed-bad: var(--bad);
   flex: 1;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -24,16 +24,21 @@
   color: var(--ed-text);
   font: 12.5px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+/* The editor's own light switch works inside a dark app too, so it carries the light palette of ui/css/tokens.css
+   (the text used to be the accent ink, white on white when the app itself was light). */
 .ed-root.ed-light {
-  --ed-bg: #fbf7f0;
-  --ed-panel: #f3ece1;
-  --ed-panel-2: #ebe2d4;
-  --ed-line: rgb(43 29 18 / .12);
-  --ed-text: var(--honey-ink);
-  --ed-text-2: #4a3a2b;
-  --ed-muted: #7a6a58;
-  --ed-honey: #c97a00;
-  --ed-ink: #fff;
+  /* check-style: ok (the light token values, for a light editor inside a dark app) */
+  --ed-bg: #F6F6F7;
+  --ed-panel: #FFFFFF;
+  --ed-panel-2: #EFEFF1;
+  --ed-line: rgb(22 24 29 / .14);
+  --ed-text: #16181D;
+  --ed-text-2: #3D414A;
+  --ed-muted: #5C616B;
+  --ed-honey: #4A56D4;
+  --ed-ink: #FFFFFF;
+  --ed-ok: #1D774D;
+  --ed-bad: #B3362A;
 }
 
 .ed-body { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 0; }
@@ -48,8 +53,8 @@
 .ed-name { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ed-chev { width: 0; height: 0; border-left: 4px solid var(--ed-muted); border-top: 4px solid transparent; border-bottom: 4px solid transparent; transition: transform .12s; }
 .ed-chev.is-open { transform: rotate(90deg); }
-.ed-folder { width: 14px; height: 11px; border-radius: 2px; background: #c9a25a; position: relative; flex: none; }
-.ed-folder::before { content: ""; position: absolute; left: 0; top: -2px; width: 6px; height: 3px; background: #c9a25a; border-radius: 1px 1px 0 0; }
+.ed-folder { width: 14px; height: 11px; border-radius: 2px; background: var(--ed-muted); position: relative; flex: none; }
+.ed-folder::before { content: ""; position: absolute; left: 0; top: -2px; width: 6px; height: 3px; background: var(--ed-muted); border-radius: 1px 1px 0 0; }
 .ed-badge { font: 700 9.5px/1 ui-monospace, Consolas, monospace; min-width: 18px; text-align: center; flex: none; }
 .ed-mark { width: 6px; height: 6px; border-radius: 50%; background: var(--ed-honey); flex: none; }
 .ed-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; box-shadow: 0 0 0 1px var(--ed-bg); }
@@ -96,7 +101,7 @@
 .ed-del { color: var(--ed-bad); font-family: ui-monospace, Consolas, monospace; }
 .ed-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ed-muted); padding: 24px; text-align: center; background: var(--ed-bg); }
 .ed-error { color: var(--ed-bad); }
-.ed-editing { position: absolute; right: 120px; top: 8px; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--ed-panel-2); border: 1px solid var(--ed-line); box-shadow: 0 4px 14px rgb(0 0 0 / .25); font-size: 12px; }
+.ed-editing { position: absolute; right: 120px; top: 8px; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--ed-panel-2); border: 1px solid var(--ed-line); box-shadow: var(--elev-1); font-size: 12px; }
 
 .ed-panel { border-top: 1px solid var(--ed-line); background: var(--ed-panel); display: flex; flex-direction: column; }
 .ed-panel-h { appearance: none; border: 0; background: none; color: var(--ed-muted); font: 600 11px/1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-align: left; padding: 7px 12px; cursor: pointer; }

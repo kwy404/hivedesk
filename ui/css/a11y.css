@@ -68,5 +68,5 @@ html[data-a11y-focus] .cx { grid-template-columns: minmax(0, 1fr) !important; }
 .set-a11y .a11y-sample { padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-ctl, 8px); background: var(--panel-2); color: var(--text); }
 
 @media (max-width: 480px) {
-  .a11y-focusbar { top: auto; bottom: 10px; flex-wrap: wrap; border-radius: 14px; }
+  .a11y-focusbar { top: auto; bottom: 10px; flex-wrap: wrap; border-radius: var(--r-lg); }
 }

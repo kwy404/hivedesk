@@ -4,6 +4,7 @@ import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { projectFiles, rel } from './files.mjs';
 import { checkAll as checkContrast } from './check-contrast.mjs';
+import { checkAll as checkStyle } from './check-style.mjs';
 
 const problems = [];
 const files = projectFiles();
@@ -30,6 +31,10 @@ for (const f of files.filter((x) => /\.(js|mjs|cjs|json|md|css|html|yml)$/.test(
 }
 // WCAG contrast of the color tokens in light and dark (scripts/check-contrast.mjs).
 for (const r of (await checkContrast()).failing) problems.push(`contrast: ${r.context}: ${r.label} ${r.error || `${r.ratio}:1, needs ${r.min}:1`}`);
+// Design system: no new hardcoded colors, bubbly radii or bouncy motion outside the tokens (scripts/check-style.mjs).
+for (const f of checkStyle().failing) {
+  for (const p of f.items) problems.push(`style: ${p.file}:${p.line}: ${p.kind}: ${p.selector} { ${p.prop}: ${p.value} }`);
+}
 if (problems.length) {
   console.error(problems.sort().join('\n'));
   console.error(`\n${problems.length} lint problems`);

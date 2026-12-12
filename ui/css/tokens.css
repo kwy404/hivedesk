@@ -107,6 +107,19 @@
   --ring: var(--honey);
   --code-fg: color-mix(in srgb, var(--text) 86%, var(--panel));
   --code-ln: color-mix(in srgb, var(--text) 52%, var(--panel));
+  --scrim-dim: rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .7));
+
+  /* ---------- fixed colors that do not follow the theme ---------- */
+  /* Over pictures and video (a black stage, a caption on a thumbnail) and on paper (a page or web preview,
+     a QR code): the same in light and dark, so a picture never sits on a gray or tinted stage. */
+  --media-bg: #000000;
+  --media-ink: #FFFFFF;
+  --media-scrim: rgb(0 0 0 / .62);
+  --media-line: rgb(255 255 255 / .24);
+  --paper: #FFFFFF;
+  --paper-ink: #16181D;
+  /* Text over a saturated per item color (an agent's cursor label, a person's avatar). */
+  --on-color: #FFFFFF;
 
   /* ---------- type: the system stack, one family ---------- */
   --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -151,6 +164,8 @@
   --r-ctl: 6px;
   --r-win: 8px;
   --r-lg: 12px;
+  /* The one larger radius: the chat composer and the user's message bubble (soft, never bubbly). */
+  --r-xl: 16px;
   --r-pill: 999px;
   --hair: 1px;
   --shadow-1: 0 1px 2px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .5));
@@ -159,6 +174,9 @@
   --elev-0: none;
   --elev-1: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .5)), 0 10px 24px -14px rgb(var(--shadow-rgb) / var(--shadow-a));
   --elev-2: var(--shadow-pop);
+  /* A drawer or a modal over the page: a deeper, softer shadow. */
+  --shadow-modal: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .6)), 0 24px 60px -20px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * 1.2));
+  --shadow-drawer: 0 0 48px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .8));
   --blur: blur(14px) saturate(1.1);
 
   /* ---------- layers ---------- */
