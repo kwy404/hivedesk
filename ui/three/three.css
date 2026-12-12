@@ -1,0 +1,21 @@
+/* 3D models: the panel and the viewer. Theme tokens only; fits 320 px. */
+
+.wp-three { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.wp-three .th-make { flex-wrap: wrap; gap: 6px; }
+.wp-three .th-prompt { flex: 1 1 200px; min-width: 0; max-width: 100%; }
+.wp-three .th-row2 { flex-wrap: wrap; align-items: center; gap: 8px; }
+.wp-three .th-check { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: var(--fs-13); }
+.wp-three .th-busy { margin: 0; color: var(--text); font-weight: 600; }
+.wp-three .th-stage { position: relative; border: 1px solid var(--line-2); border-radius: var(--r-ctl, 8px); background: var(--panel-2); overflow: hidden; }
+.wp-three .th-view { display: block; width: 100%; height: min(52vh, 420px); cursor: grab; touch-action: none; }
+.wp-three .th-view:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.wp-three .th-empty, .wp-three .th-nogl { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; pointer-events: none; }
+.wp-three .th-nogl { color: var(--text); }
+.wp-three .th-under { justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.wp-three .th-export { flex-wrap: wrap; gap: 6px; }
+.wp-three .th-export a { text-decoration: none; }
+.wp-three .th-h { margin: 8px 0 0; font-size: var(--fs-14); }
+.wp-three .th-item { display: flex; align-items: center; gap: 6px; padding: 2px 0; border-top: 1px solid var(--line-2); }
+.wp-three .th-item.on .th-open b { color: var(--accent); }
+.wp-three .th-open { flex: 1 1 auto; min-width: 0; padding: 6px 8px; border: 0; border-radius: var(--r-sm, 4px); background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.wp-three .th-open:hover { background: var(--hover-2, var(--panel-2)); }
