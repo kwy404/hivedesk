@@ -87,7 +87,7 @@ export const GLYPHS = {
   'align-right': '<path d="M3 6h18"/><path d="M9 10h12"/><path d="M3 14h18"/><path d="M9 18h12"/>',
   'align-justify': '<path d="M3 6h18"/><path d="M3 10h18"/><path d="M3 14h18"/><path d="M3 18h18"/>',
   shape: '<circle cx="6.5" cy="6.5" r="3.5"/><path d="M17.5 3l3.5 7h-7Z"/><rect x="8" y="14" width="8" height="8" rx="1.5"/>',
-  text: '<path d="M5 7V4h14v3"/><path d="M12 4v16"/><path d="M9 20h6"/>',
+  'text': '<path d="M5 7V4h14v3"/><path d="M12 4v16"/><path d="M9 20h6"/>',
   play: '<path d="M7 4v16l12-8Z"/>',
   chart: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17v-5"/><path d="M13 17V7"/><path d="M18 17v-8"/>',
   trash: '<path d="M5 6h14l-1.2 14.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8Z"/><path d="M3 6h18"/><path d="M9 6V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><path d="M10 11v6"/><path d="M14 11v6"/>',
