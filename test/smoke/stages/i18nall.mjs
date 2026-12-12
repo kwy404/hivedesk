@@ -95,6 +95,7 @@ export default async function stage(ctx) {
   const context = await viewContext(chat, { width: 1280, height: 800, lang: 'en' });
   const detail = { languages: codes.length, views: {}, plurals: { messages: plurals.length, checked: 0 }, dates: {} };
   const problems = [];
+  const englishAll = new Set();
   try {
     const page = await context.newPage();
     page.setDefaultTimeout(60000);
@@ -141,6 +142,8 @@ export default async function stage(ctx) {
         if (r.lang !== code) problems.push(`${name} ${code}: html lang is ${r.lang}`);
         for (const s of r.raw.slice(0, 5)) problems.push(`${name} ${code} raw key: ${s}`);
         for (const s of r.english.slice(0, 5)) problems.push(`${name} ${code} English: ${s}`);
+        // every distinct English text of every view once, so one run lists all there is to fix
+        for (const s of [...r.raw, ...r.english]) englishAll.add(`${name}: ${s}`);
         // the screen changed with the language (a view that keeps its first language did not follow)
         if (before && code !== 'en' && r.sample.length > 40 && r.sample === before.sample) problems.push(`${name} ${code}: the screen did not change from ${before.code}`);
         before = { code, sample: r.sample };
@@ -180,6 +183,7 @@ export default async function stage(ctx) {
     await context.close().catch(() => {});
   }
   detail.problems = problems.slice(0, 80);
+  detail.englishAll = [...englishAll].slice(0, 400);
   if (problems.length) fail(`${problems.length} language problems: ${problems.slice(0, 25).join(' | ').slice(0, 2500)}`, detail);
   ctx.log(`${codes.length} languages switched live on ${Object.keys(detail.views).length} views with no raw key or English left; ${detail.plurals.checked} plural forms and dates per language as Intl writes them`);
   return { ok: true, detail };

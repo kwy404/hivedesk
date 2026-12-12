@@ -156,7 +156,10 @@ export function installSkipLinks() {
 /** Names and roles of the big regions, so screen readers can jump between them. */
 export function labelLandmarks(root = doc()) {
   const set = (sel, attrs) => {
-    for (const el of root.querySelectorAll(sel)) for (const [k, v] of Object.entries(attrs)) if (!el.hasAttribute(k) || k === 'aria-label') el.setAttribute(k, k === 'aria-label' ? t(v) : v);
+    for (const el of root.querySelectorAll(sel)) for (const [k, v] of Object.entries(attrs)) {
+      if (k === 'aria-label') { el.dataset.ta = v; el.setAttribute(k, t(v)); } // data-ta: a live language switch renames it
+      else if (!el.hasAttribute(k)) el.setAttribute(k, v);
+    }
   };
   set('.topbar', { role: 'banner', 'aria-label': 'a11y.region.top' });
   set('.hdock', { role: 'navigation', 'aria-label': 'a11y.region.dock' });
