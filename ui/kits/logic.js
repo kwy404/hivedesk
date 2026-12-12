@@ -30,7 +30,7 @@ export function filterKits(kits, query) {
 /** Kits by category in the engine's order; the person's own kits form the last group ('mine'). */
 export function groupKits(kits, categories) {
   const out = [];
-  for (const c of categories) {
+  for (const c of categories || []) {
     const items = kits.filter((k) => !k.custom && k.category === c);
     if (items.length) out.push({ id: c, items });
   }

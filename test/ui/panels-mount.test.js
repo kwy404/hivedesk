@@ -1,0 +1,113 @@
+// @vitest-environment happy-dom
+// The panels of Study, What I learned about you, MCP servers and store, Just talk, the agent browser, the
+// Hugging Face model search and Areas of study, opened the way Chat mode opens them (a large panel over the chat)
+// with a stub in place of the engine: each one builds without an error and shows translated text, never a raw
+// key like "wiring.study.tab.review".
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const EN = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'en.json'), 'utf8'));
+
+const DATA = {
+  'study.cards.due': { queue: [{ card: { id: 'c1', front: 'Mitochondria', back: 'The cell power plant', subject: 'Biology' }, intervals: { 1: 0.007, 2: 1, 3: 3, 4: 8 } }], stats: { total: 4 } },
+  'study.projects': { projects: [{ id: 'p1', title: 'TCC', kind: 'tcc', done: 1, chapters: 5, words: 1200, references: 3, pct: 20 }] },
+  'study.progress': { streak: 2, today: { reviews: 3 }, total: { cards: 4, due: 1 }, subjects: [{ subject: 'Biology', accuracy: 80, questions: 5, cards: 4, due: 1 }] },
+  'learn.state': { memories: [{ id: 'm1', text: 'Likes short answers', kind: 'preference', source: 'chat' }], kb: [], feedback: [], styleOptions: { tone: ['neutral', 'formal'] }, style: { tone: 'neutral' }, styleSource: {}, settings: {}, feedbackStats: { up: 1, down: 0, edits: 0 } },
+  'mcp.list': { servers: [] },
+  'mcp.store.updates': { updates: [] },
+  'mcp.store.categories': { categories: [] },
+  'mcp.store.status': { count: 0 },
+  'mcp.store.list': { items: [], total: 0 },
+  'browser.status': { available: { found: false }, state: { mode: 'idle' } },
+  'models.hf.status': { hasToken: false },
+  'models.hf.jobs': { jobs: [] },
+  'models.hf.search': { models: [] },
+  'kits.list': { categories: ['saude', 'direito'], kits: [], hasModel: true },
+};
+const calls = [];
+
+vi.mock('../../ui/js/net.js', async (importOriginal) => {
+  const real = await importOriginal();
+  return {
+    ...real,
+    command: async (type, data) => { calls.push(type); return structuredClone(DATA[type] ?? {}); },
+    isOpen: () => true,
+  };
+});
+vi.mock('../../ui/js/store.js', () => ({ ui: {}, rev: {}, onLive: () => () => {} }));
+
+const RAW = /(?:wiring|kits|cx)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+/** Text and the translated attributes of everything on the page. */
+function shown() {
+  const parts = [document.body.textContent || ''];
+  for (const el of document.body.querySelectorAll('*')) for (const a of ['aria-label', 'placeholder', 'title']) if (el.getAttribute(a)) parts.push(el.getAttribute(a));
+  return parts.join('\n');
+}
+
+const errors = [];
+beforeAll(async () => {
+  globalThis.fetch = async (url) => {
+    const m = /\/i18n\/([\w-]+)\.json/.exec(String(url));
+    if (m) return new Response(fs.readFileSync(path.join(ROOT, 'i18n', `${m[1]}.json`), 'utf8'), { status: 200 });
+    return new Response('{}', { status: 404 });
+  };
+  localStorage.setItem('hivedesk.lang', 'en');
+  const i18n = await import('../../ui/js/i18n.js');
+  await i18n.init('en');
+  document.documentElement.dataset.appMode = 'chat';
+  window.addEventListener('error', (e) => errors.push(e.error || e.message));
+  window.addEventListener('unhandledrejection', (e) => errors.push(e.reason));
+});
+
+beforeEach(() => {
+  document.body.replaceChildren();
+  errors.length = 0;
+  calls.length = 0;
+});
+
+const PANELS = [
+  ['study, every tab', '../../ui/study/index.js', async (m) => {
+    m.open('review');
+    await tick(); await tick();
+    // the tabs the chat tools lead to: the flashcard review, quizzes, the essay, the plan and the ABNT paper projects
+    const labels = [...document.querySelectorAll('.wp-tab')].map((b) => b.textContent);
+    for (const k of ['review', 'quiz', 'essay', 'plan', 'projects']) expect(labels).toContain(EN[`wiring.study.tab.${k}`]);
+    return 7;
+  }],
+  ['what I learned', '../../ui/learn/index.js', async (m) => { m.open(); await tick(); await tick(); return 5; }],
+  ['mcp servers and store', '../../ui/mcp/index.js', async (m) => { m.open('servers'); await tick(); await tick(); return 0; }],
+  ['just talk', '../../ui/talk/index.js', async (m) => { m.open(); await tick(); return 0; }],
+  ['agent browser', '../../ui/browser/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
+  ['model search', '../../ui/models/hf.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
+  ['areas of study', '../../ui/kits/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
+];
+
+describe('panels opened in Chat mode with a stub engine', () => {
+  for (const [name, url, run] of PANELS) {
+    it(`${name}: builds, no error, no raw key`, async () => {
+      const m = await import(url);
+      expect(typeof m.open).toBe('function');
+      const tabs = await run(m);
+      await tick();
+      // every tab of the panel, each checked on its own (a tab repaints the whole body)
+      const n = document.querySelectorAll('.wp-tab').length;
+      for (let i = 0; i < n; i++) {
+        document.querySelectorAll('.wp-tab')[i].click();
+        await tick(); await tick();
+        expect(shown().match(RAW)?.[0] ?? null).toBeNull();
+      }
+      expect(errors).toEqual([]);
+      const text = shown();
+      expect(text.trim().length).toBeGreaterThan(10);
+      expect(text.match(RAW)?.[0] ?? null).toBeNull();
+      if (tabs) expect(document.querySelectorAll('.wp-tab').length).toBe(tabs);
+      if (url.includes('study')) expect(calls).toEqual(expect.arrayContaining(['study.cards.due', 'study.projects', 'study.progress']));
+    });
+  }
+
+});
