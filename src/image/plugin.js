@@ -22,7 +22,7 @@ import { createImageEngine, ImageError } from './engine.js';
 import { validId } from './gallery.js';
 import { enhancePrompt, enhanceEdit, schedulerTurn } from './enhance.js';
 
-const PASS = ['bad_request', 'not_found', 'conflict', 'forbidden', 'timeout', 'unavailable'];
+const PASS = ['virtual_gpu', 'bad_request', 'not_found', 'conflict', 'forbidden', 'timeout', 'unavailable'];
 
 /** Strips the in-process promise from a job answer before it goes to the window. */
 const plain = (r) => {
