@@ -65,7 +65,7 @@ export function createPlayerEngine(o) {
     if (/^https?:\/\//i.test(s) && !/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/i.test(s)) return s; // ffmpeg reads the network address itself
     let url;
     try { url = new URL(s, 'http://local'); } catch { throw new PlayerError('bad_request', 'not a video address'); }
-    url.searchParams.delete('token');
+    for (const k of ['t', 'token']) url.searchParams.delete(k);
     for (const r of resolvers) {
       try { const f = r(url); if (f && (fs.existsSync(f))) return f; } catch { /* the next one */ }
     }

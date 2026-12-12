@@ -115,6 +115,15 @@ export const GLYPHS = {
   bell: '<path d="M4 16c1.2-1.2 2-2.9 2-5V9a6 6 0 0 1 12 0v2c0 2.1 .8 3.8 2 5Z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   mouse: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>',
   power: '<path d="M7.5 5.2A9 9 0 1 0 16.5 5.2"/><path d="M12 2v9"/>',
+  // the video player's controls (HiveDesk's own, same 1.5 px line)
+  back10: '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.5v3.7h3.7"/><path d="M10 10v5"/><path d="M13 10h2.5v5H13z"/>',
+  fwd10: '<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 3.5v3.7h-3.7"/><path d="M9 10v5"/><path d="M12 10h2.5v5H12z"/>',
+  fullscreen: '<path d="M4 9V5a1 1 0 0 1 1-1h4"/><path d="M15 4h4a1 1 0 0 1 1 1v4"/><path d="M20 15v4a1 1 0 0 1-1 1h-4"/><path d="M9 20H5a1 1 0 0 1-1-1v-4"/>',
+  pip: '<rect x="2.5" y="4" width="19" height="16" rx="2"/><rect x="12" y="12" width="7" height="5.5" rx="1"/>',
+  cc: '<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M10.5 10.2a2.3 2.3 0 1 0 0 3.6"/><path d="M17 10.2a2.3 2.3 0 1 0 0 3.6"/>',
+  settings: '<path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/>',
+  theater: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10v4"/><path d="M18 10v4"/>',
+  mute: '<path d="M3 10a1 1 0 0 1 1-1h3l5-4.5v15L7 15H4a1 1 0 0 1-1-1Z"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/>',
 };
 
 const NS = 'http://www.w3.org/2000/svg';

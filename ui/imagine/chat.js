@@ -5,6 +5,7 @@
 // with "crie uma imagem dessa pessoa na praia" become reference pictures that keep the same person or product.
 // Videos: a plan the user can edit (scenes, captions, narration, shape), then progress and the MP4.
 import { h } from '../js/dom.js';
+import { createPlayer } from '../js/widgets/player.js';
 import { t, locale, fmtBytes } from '../js/i18n.js';
 import { openDialog } from '../js/dialog.js';
 import { place as placeFloating } from '../js/position.js';
@@ -390,7 +391,7 @@ async function startVideo(holder, entry, plan) {
 }
 
 function videoCard(entry) {
-  const v = h('video', { class: 'im-video', controls: true, preload: 'metadata', src: videoUrl(entry.id), playsInline: true });
+  const v = createPlayer({ src: videoUrl(entry.id), title: entry.id, compact: true }).el;
   const dl = h('a', { class: 'im-btn im-btn-t', href: videoUrl(entry.id, true), download: `${entry.id}.mp4` }, ii('download'), h('span', { tx: 'im.video.download' }));
   const meta = [entry.seconds ? `${Math.round(entry.seconds)} s` : '', entry.width ? `${entry.width} x ${entry.height}` : '', entry.bytes ? fmtBytes(entry.bytes) : ''].filter(Boolean).join(' · ');
   return h('figure', { class: 'im-card im-figure' }, v, h('div', { class: 'im-actions' }, dl, h('span', { class: 'im-muted im-small', text: meta })),

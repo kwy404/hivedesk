@@ -389,12 +389,20 @@ export function build(host, ctx, opts = {}) {
           h('span', { class: 'wp-muted', text: m.kind === 'lut' ? t('vs.kind.lut') : m.duration ? fmtTime(m.duration) : t(`vs.kind.${m.kind}`) }),
           m.kind === 'video' && !m.ready ? h('span', { class: 'vs-media-p', tx: 'vs.preparing' }) : null,
           m.kind !== 'lut' ? h('button', { type: 'button', class: 'ibtn', ta: 'vs.addToTimeline', tip: 'vs.addToTimeline', on: { click: () => addMediaClip(m) } }, icon('plus')) : null,
+          m.kind === 'video' ? h('button', { type: 'button', class: 'ibtn', ta: 'pl.play', tip: 'pl.play', on: { click: () => playMedia(m) } }, icon('play')) : null,
           h('button', { type: 'button', class: 'ibtn', ta: 'vs.remove', tip: 'vs.remove', on: { click: () => removeMedia(m) } }, icon('trash')));
         list.append(item);
       }
     }
     update();
     return { el, update };
+  }
+
+  /** A media video in the player window (the original, the light proxy as a second quality). */
+  function playMedia(m) {
+    const sources = [{ label: t('pl.original'), src: m.url }];
+    if (m.proxyUrl) sources.push({ label: t('pl.light'), src: m.proxyUrl });
+    import('../player/index.js').then((p) => p.open({ src: m.url, sources, title: m.name }));
   }
 
   async function importFiles(files) {

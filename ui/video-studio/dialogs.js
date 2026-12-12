@@ -8,6 +8,7 @@ import * as net from '../js/net.js';
 import { call } from '../js/panel.js';
 import { openDialog } from '../js/dialog.js';
 import { notify } from '../js/notify.js';
+import { createPlayer } from '../js/widgets/player.js';
 
 const LONG = { timeout: 900000 };
 const NETWORK_ORDER = ['instagram', 'tiktok', 'youtube', 'facebook', 'x', 'linkedin', 'whatsapp', 'pinterest', 'kwai', 'file'];
@@ -144,7 +145,7 @@ export function openExport(ctl) {
     const dl = net.withToken(e.downloadUrl);
     const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
     body.append(h('div', { class: 'vs-exp-done' },
-      h('video', { class: 'vs-exp-video', src: url, controls: true, playsInline: true, preload: 'metadata' }),
+      createPlayer({ src: e.url, title: e.name || e.id, download: dl, noResume: true }).el,
       h('div', { class: 'vs-exp-side' },
         h('h3', { tx: 'vs.exp.ready' }),
         h('p', { class: 'wp-muted', text: `${e.width}x${e.height} · ${e.seconds.toFixed(1)} s · ${fmtBytes(e.bytes)} · ${t('vs.exp.took', { t: fmtLeft(e.ms / 1000) })}` }),

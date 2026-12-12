@@ -214,3 +214,4 @@
 .vs-menu-keys { padding: 6px 8px; border-top: 1px solid var(--line); }
 .vs-menu-i[disabled] { opacity: .45; cursor: default; }
 @container (max-width: 880px) { .vs-side { border-left: 0; border-top: 1px solid var(--line); max-height: 280px; } }
+.vs-exp-done > .hp .hp-video { max-height: 60vh; }

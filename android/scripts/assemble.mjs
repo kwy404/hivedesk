@@ -7,6 +7,7 @@
 //   www/assets/                         icons and illustrations (not the big marketing images)
 //   www/src/files, www/src/policy       the isomorphic file generators and the content check
 //   www/src/chat/prompts.js             the system prompts of the chat (the on-device model uses them)
+//   www/src/player/sprite.js            the video player's pure helpers (subtitles, transcript search)
 //   www/update/                         the update signing public key and version compare (desktop/update)
 //   www/android/vendor/capacitor-core.js  @capacitor/core (ESM) for registerPlugin
 // Folders that do not exist yet are skipped with a note. Run from anywhere: node android/scripts/assemble.mjs
@@ -37,6 +38,7 @@ export const MAP = [
   ['src/policy/content.js', 'src/policy/content.js', true],
   ['src/image/args.js', 'src/image/args.js', true],
   ['src/image/progress.js', 'src/image/progress.js', true],
+  ['src/player/sprite.js', 'src/player/sprite.js', false],
   ['desktop/update/pubkey.js', 'update/pubkey.js', true],
   ['desktop/update/version.js', 'update/version.js', true],
   ['assets/icons', 'assets/icons', false],
