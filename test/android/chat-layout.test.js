@@ -58,6 +58,16 @@ describe('chat bubbles on phones', () => {
     expect(src).toMatch(/statusEl\.dataset\.wide = head\.dataset\.wide = s\.action \|\| s\.progress != null \? '1' : '0'/);
   });
 
+  it('sheets and desktop panels outside the chat get the chat colors, and their parts never shrink to nothing', () => {
+    const sel = '.ad-scrim, .vm, .ed, .mxs, .mxs-scrim, .fv-overlay, .ntoasts';
+    const vars = rules(app, sel);
+    for (const v of ['--cx-text', '--cx-bg', '--cx-panel-2', '--cx-line-2', '--cx-accent']) expect(prop(vars, v), v).toBeTruthy();
+    expect(prop(rules(app, '.ad-sheet-b > *'), 'flex-shrink')).toBe('0');
+    expect(prop(rules(app, '.ad-sheet'), 'box-sizing')).toBe('border-box');
+    const ev = read('android/web/everyday.css');
+    expect(prop(rules(ev, '.mxs .grow, .fv-overlay .grow'), 'flex')).toBe('1');
+  });
+
   it('every stylesheet the Android page imports is copied by assemble', async () => {
     const { MAP } = await import('../../android/scripts/assemble.mjs');
     /** The repository file a page URL is served from, after assemble (null when assemble does not copy it). */
