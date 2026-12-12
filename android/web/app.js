@@ -37,6 +37,7 @@ import { imageRoute, imageSeconds, imageSize, draftFor, chooseVoice } from './on
 import { tuneExtras, speedReport } from './speed.js';
 import PHONE from './phone-models.js';
 import { buildSdArgs } from '../src/image/args.js';
+import { parseEditRequest, classifyEdit, fallbackPlan } from '../src/image/wordedit.js';
 import { createProgressParser } from '../src/image/progress.js';
 import { initPerf, setCap } from '../js/perf.js';
 import * as chatStore from '../chat/store.js';
@@ -600,6 +601,13 @@ function confirmSheet(titleKey, text, yesKey) {
 
 /** After "Create an image" with an empty box, the next message describes the picture. */
 async function routePicture({ text, images, chat: api }) {
+  // "edita essa imagem: deixa de noite" with a picture attached: the whole picture changed by the words
+  const asked = images?.length && text ? parseEditRequest(text) : null;
+  if (asked) {
+    await api.addUser(text, { attachments: images.map((a) => ({ name: a.name })) });
+    await editInChat({ words: asked.instruction, photo: images[0].dataUrl, api });
+    return true;
+  }
   if (!S.pendingImage || images?.length || !text) return false;
   S.pendingImage = false;
   await api.addUser(text);
@@ -616,19 +624,78 @@ async function editPicture(src) {
   });
 }
 
-/** The editor's "change with words": on the phone (img2img) when it can, else on the computer, else none. */
+/**
+ * The editor's "change with words": on the phone when it can (one img2img pass with the English words and the
+ * strength for the kind of change, src/image/wordedit.js), else on the computer (its instruction editor or its
+ * close redraw with automatic masks: image.edit mode words), else none. The same two hard rules as everywhere.
+ */
 async function editRoute(src) {
   const where = await pictureRoute().catch(() => ({ where: 'none' }));
+  const policy = (prompt) => {
+    const pol = checkContent(prompt, { kind: 'image', withPhoto: true });
+    if (pol.blocked) throw Object.assign(new Error(t(`policy.refusal.${pol.rule}`)), { code: 'policy', rule: pol.rule });
+  };
   if (where.where === 'phone') {
-    return async (prompt) => {
-      const pol = checkContent(prompt, { kind: 'image', withPhoto: true });
-      if (pol.blocked) throw Object.assign(new Error(t(`policy.refusal.${pol.rule}`)), { code: 'policy', rule: pol.rule });
+    return async (prompt, o = {}) => {
+      policy(prompt);
       if (!(await ensurePictureModel(where.model))) throw Object.assign(new Error('cancelled'), { code: 'cancelled' });
-      return (await localImage.generate({ prompt, model: where.model, init: src, strength: where.model.defaults?.strength })).url;
+      const plan = fallbackPlan(classifyEdit(prompt), {});
+      return (await localImage.generate({ prompt: plan.prompt, model: where.model, init: src, strength: plan.strength, signal: o.signal, onProgress: o.onProgress })).url;
     };
   }
-  if (backend.mode === 'computer') return async (prompt) => (await backend.image({ prompt })).url;
+  if (backend.mode === 'computer') {
+    return async (prompt, o = {}) => {
+      policy(prompt);
+      return (await backend.image({ prompt, image: await shrinkPicture(src), signal: o.signal })).url;
+    };
+  }
   return null;
+}
+
+/** A JPEG data URL small enough for one message to the computer (the long side down to 1024, then lower quality). */
+async function shrinkPicture(src, max = 240 * 1024) {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  let side = Math.min(1024, Math.max(img.naturalWidth, img.naturalHeight));
+  for (let i = 0; i < 6; i++) {
+    const k = side / Math.max(img.naturalWidth, img.naturalHeight);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * k));
+    c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    const url = c.toDataURL('image/jpeg', i < 3 ? 0.86 : 0.7);
+    if (url.length <= max) return url;
+    side = Math.round(side * 0.8);
+  }
+  throw Object.assign(new Error(t('android.image.failed')), { code: 'too_big' });
+}
+
+/** "edita essa imagem: ..." in the chat: progress with cancel, then the changed picture as an answer. */
+async function editInChat({ words, photo, api }) {
+  const run = await editRoute(photo);
+  if (!run) { await api.addAssistant({ content: t('android.image.needComputer') }); return; }
+  const ctrl = new AbortController();
+  const started = Date.now();
+  const label = h('span', { text: t('android.image.making') });
+  const bar = h('progress', { class: 'ad-progress', max: 1, value: 0, 'aria-label': t('android.image.making') });
+  const card = h('div', { class: 'ad-making', role: 'status' }, h('span', { class: 'ad-spin', 'aria-hidden': 'true' }), h('div', { class: 'ad-grow' }, label, bar),
+    h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.cancel', on: { click: () => ctrl.abort() } }));
+  chatUi.el.querySelector('.cx-foot')?.prepend(card);
+  const tick = setInterval(() => { label.textContent = t('android.image.makingFor', { s: Math.round((Date.now() - started) / 1000) }); }, 1000);
+  try {
+    N.keepAwake(true);
+    const url = await run(words, { signal: ctrl.signal, onProgress: (p) => { bar.value = p.fraction || 0; } });
+    await api.addAssistant({ content: '', images: [{ url, prompt: words }] });
+    N.haptic('success');
+  } catch (err) {
+    if (ctrl.signal.aborted || err?.code === 'cancelled') return;
+    await api.addAssistant({ content: err?.code === 'policy' ? err.message : describe(err) || err?.message || t('android.image.failed') });
+  } finally {
+    clearInterval(tick);
+    N.keepAwake(false);
+    card.remove();
+  }
 }
 
 async function openPictureEditor() {

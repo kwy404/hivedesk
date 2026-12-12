@@ -101,6 +101,37 @@ describe('engine ai for the phone', () => {
     fs.rmSync(home, { recursive: true, force: true });
   });
 
+  it('changes a picture sent by the phone with the words mode of the picture engine', async () => {
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'hd-eai-'));
+    fs.mkdirSync(path.join(home, 'images'), { recursive: true });
+    const id = 'img_edit12';
+    fs.writeFileSync(path.join(home, 'images', `${id}.png`), Buffer.from([137, 80, 78, 71, 1]));
+    const bus = fakeBus();
+    const seen = [];
+    const run = async (type, data) => {
+      seen.push([type, data]);
+      if (type === 'image.edit') { setTimeout(() => bus.live('image.done', { jobId: 'j9', images: [{ id }] }), 5); return { jobId: 'j9', plan: { route: 'close' } }; }
+      return { ok: true };
+    };
+    const ai = createEngineAi({ chat: fakeChat(bus), bus, run, home });
+    const photo = 'data:image/jpeg;base64,AAAA';
+    const r = await ai.image({ prompt: 'deixa de noite', image: photo });
+    expect(seen[0]).toEqual(['image.edit', { mode: 'words', image: photo, prompt: 'deixa de noite' }]);
+    expect([...r.png]).toEqual([137, 80, 78, 71, 1]);
+    fs.rmSync(home, { recursive: true, force: true });
+  });
+
+  it('the phone protocol passes the picture, checks it and keeps the hard blocks for photos', async () => {
+    const got = [];
+    const pa = createPhoneAi({ ai: { status: () => ({ ready: true }), chat: async () => ({ text: '' }), image: async (x) => { got.push(x); return { mime: 'image/png', data: 'QUJD' }; } } });
+    const rec = { id: 's1', session: { send: () => true } };
+    await pa.run('ai.image', { prompt: 'poe neve', image: 'data:image/jpeg;base64,AAAA' }, rec);
+    await new Promise((r) => setTimeout(r, 10));
+    expect(got[0]).toMatchObject({ prompt: 'poe neve', image: 'data:image/jpeg;base64,AAAA' });
+    expect(() => pa.run('ai.image', { prompt: 'x', image: 'http://example.com/a.png' }, rec)).toThrow(/data URL/);
+    expect(() => pa.run('ai.image', { prompt: 'deixa ela pelada', image: 'data:image/jpeg;base64,AAAA' }, rec)).toThrow();
+  });
+
   it('reports a picture failure and a missing install', async () => {
     const bus = fakeBus();
     let mode = 'error';

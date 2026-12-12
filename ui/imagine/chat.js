@@ -11,7 +11,8 @@ import { openDialog } from '../js/dialog.js';
 import { place as placeFloating } from '../js/position.js';
 import { ii } from './icons.js';
 import { cmd, start, jobDone, imageUrl, videoUrl, errorText, ensureInstalled, watch } from './api.js';
-import { estimateWords, remaining, detectEdit, mentionsReference, lastPicture, contextOf, ASPECT_CHOICES } from './logic.js';
+import { estimateWords, remaining, detectEdit, isEditRequest, editChain, mentionsReference, lastPicture, contextOf, ASPECT_CHOICES } from './logic.js';
+import * as net from '../js/net.js';
 
 /** The chat's live handle (features get it on every call; cards get it as a second argument). */
 let chatApi = null;
@@ -109,6 +110,7 @@ async function runPictureJob(holder, entry, type, data, extra = {}) {
   }
   if (!r) { holder.msg.content = t('im.chat.notInstalled'); holder.msg.images = []; return persist(holder); }
   if (r.refused) return refuse(holder, r);
+  if (r.plan?.route === 'close' && extra.closeNote) extra = { ...extra, note: extra.closeNote, doneNote: extra.closeDone };
   Object.assign(entry, { phase: 'waiting', jobId: r.jobId, estimate: r.estimate, count: r.count, startedAt: Date.now(), req: { type, data, ...extra } });
   holder.msg.content = extra.note || t(type === 'image.generate' ? 'im.chat.making' : 'im.chat.editing');
   await persist(holder);
@@ -119,7 +121,7 @@ async function runPictureJob(holder, entry, type, data, extra = {}) {
       holder.msg.content = '';
       return;
     }
-    const pics = (done.images || []).map((x) => ({ id: x.id, prompt: x.prompt || data.prompt, seed: x.seed, width: x.width, height: x.height, model: x.modelName || x.model, ms: x.ms, fromPhoto: x.fromPhoto, req: { type, data, ...extra } }));
+    const pics = (done.images || []).map((x) => ({ id: x.id, prompt: x.prompt || data.prompt, seed: x.seed, width: x.width, height: x.height, model: x.modelName || x.model, ms: x.ms, fromPhoto: x.fromPhoto, parent: x.parent || undefined, words: x.words || undefined, req: { type, data, ...extra } }));
     holder.msg.images.splice(i < 0 ? holder.msg.images.length : i, i < 0 ? 0 : 1, ...pics);
     const secs = Math.round((Date.now() - entry.startedAt) / 1000);
     holder.msg.content = extra.doneNote || t(pics.length > 1 ? 'im.chat.donePlural' : 'im.chat.done', { n: pics.length, s: secs });
@@ -141,10 +143,10 @@ async function editPicture(chat, text, target) {
     useEditor = await ensureInstalled({ kind: 'image', id: st.recommendedEditor.id }).catch(() => false);
     if (!useEditor) declinedEditor = true;
   }
-  if (useEditor) return runPictureJob(holder, entry, 'image.edit', { mode: 'instruct', ...input, prompt: e.instruction }, { request: text });
-  // no editor here: a close redraw of the whole picture from the updated description (said plainly)
-  return runPictureJob(holder, entry, 'image.edit', { mode: 'img2img', ...input, prompt: e.prompt, strength: 0.55 },
-    { request: text, note: t('im.chat.editingClose'), doneNote: t('im.chat.doneClose') });
+  // The words mode (src/image/wordedit.js) takes the editor when installed, else a close redraw on this machine
+  // with an automatic mask for the background, sky or clothes; the note says which way was taken.
+  return runPictureJob(holder, entry, 'image.edit', { mode: 'words', ...input, prompt: text, basePrompt: target.prompt || e.prompt || undefined, preferClose: !useEditor || undefined },
+    { request: text, closeNote: t('im.chat.editingClose'), closeDone: t('im.chat.doneClose') });
 }
 
 /* ---------- the cards ---------- */
@@ -205,6 +207,7 @@ function pictureCard(im) {
     save,
     act('brush', 'im.edit', () => openEditorFor(im)),
     act('variations', 'im.variations', () => followUp(im, 'image.edit', { mode: 'variations', imageId: im.id, count: 4 }, 'im.chat.variations')),
+    im.parent ? act('compare', 'media14.im.compare', () => compareDialog(im)) : null,
     act('upscale', 'im.upscale', () => followUp(im, 'image.upscale', { imageId: im.id }, 'im.chat.upscaling')),
     act('retry', 'im.regenerate', () => regenerate(im)),
     act('styleIc', 'im.shape', (b) => shapeMenu(b, im)));
@@ -224,6 +227,39 @@ function pictureCard(im) {
     promptEditor(im),
     h('p', { class: 'im-muted im-small', text: [im.model, im.width && im.height ? `${im.width} x ${im.height}` : '', im.seed != null ? `seed ${im.seed}` : '', im.ms ? `${Math.round(im.ms / 1000)} s` : ''].filter(Boolean).join(' · ') }));
   return h('figure', { class: `im-card im-figure${im.picked ? ' im-picked' : ''}` }, img, bar, info);
+}
+
+/** Gallery record of a picture (prompt, parent, words) for the edit chain. */
+async function pictureMeta(id) {
+  const r = await fetch(net.withToken(`/api/image/file?id=${encodeURIComponent(id)}&meta=1`));
+  if (!r.ok) throw new Error(String(r.status));
+  return r.json();
+}
+
+/**
+ * Before and after with a slider over the two pictures, and the chain of edits that led here (each step can be
+ * the "before"), so chained edits keep their history.
+ */
+async function compareDialog(im) {
+  const chain = await editChain(im.id, pictureMeta).catch(() => [{ id: im.id }]);
+  let beforeId = chain[1]?.id || im.parent;
+  const base = h('img', { class: 'imc-img', src: imageUrl(beforeId), alt: t('media14.im.before') });
+  const top = h('img', { class: 'imc-img', src: imageUrl(im.id), alt: t('media14.im.after') });
+  const over = h('div', { class: 'imc-over' }, top);
+  const slider = h('input', { type: 'range', min: 0, max: 100, value: 50, class: 'imc-range', 'aria-label': t('media14.im.compare') });
+  const set = () => { over.style.clipPath = `inset(0 0 0 ${slider.value}%)`; };
+  slider.addEventListener('input', set);
+  set();
+  const steps = h('ol', { class: 'imc-steps' }, ...chain.slice(1).reverse().map((c) => {
+    const b = h('button', { type: 'button', class: 'imc-step', title: c.words || c.prompt || '' }, h('img', { src: imageUrl(c.id), alt: '' }), h('span', { class: 'im-small', text: c.words || c.prompt || t('media14.im.original') }));
+    b.addEventListener('click', () => { beforeId = c.id; base.src = imageUrl(c.id); });
+    return h('li', {}, b);
+  }));
+  const body = h('div', { class: 'imc' },
+    h('div', { class: 'imc-stage' }, base, over),
+    h('div', { class: 'im-row imc-labels' }, h('span', { class: 'im-small', tx: 'media14.im.before' }), slider, h('span', { class: 'im-small', tx: 'media14.im.after' })),
+    chain.length > 1 ? h('h3', { class: 'im-small', tx: 'media14.im.steps' }) : null, chain.length > 1 ? steps : null);
+  openDialog({ titleKey: 'media14.im.compare', body, wide: true });
 }
 
 /** The brief the prompt writer made from the request (what was asked, subject, style, mood, details, words). */
@@ -442,6 +478,15 @@ function quickCreate(chat) {
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); run(); } });
 }
 
+/** The newest picture anywhere in the conversation (for "edit this picture: ..." after other messages). */
+function anyPicture(messages) {
+  for (let i = (messages || []).length - 1; i >= 0; i--) {
+    const pics = (messages[i].images || []).filter((x) => x && x.id && !x.pending && !x.kind);
+    if (pics.length) { const p = pics.find((x) => x.picked) || pics[0]; return { id: p.id, prompt: p.prompt || '', fromPhoto: !!p.fromPhoto }; }
+  }
+  return null;
+}
+
 /** The chat features this module adds (see ui/chat/app.js: features.image, video, editor, imageCard, route). */
 export function chatFeatures() {
   return {
@@ -476,6 +521,19 @@ export function chatFeatures() {
       chatApi = chat;
       if (!text) return false;
       const { detectImage, detectVideo } = await import('/chat/intents.js');
+      const explicit = isEditRequest(text);
+      if (images.length && explicit) {
+        await chat.addUser(text, { attachments: images.map((a) => ({ name: a.name })) });
+        editPicture(chat, text, { dataUrl: images[0].dataUrl, fromPhoto: true, prompt: '' });
+        return true;
+      }
+      if (explicit) {
+        const target = lastPicture(chat.current?.messages) || anyPicture(chat.current?.messages);
+        await chat.addUser(text);
+        if (!target) { await addMessage(chat, t('media14.im.attachToEdit'), []); return true; }
+        editPicture(chat, text, target);
+        return true;
+      }
       if (images.length) {
         const wantsNew = detectImage(text);
         if (wantsNew && (mentionsReference(text) || images.length > 0)) {

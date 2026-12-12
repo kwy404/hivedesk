@@ -5,7 +5,9 @@
 //   cmd ai.chat  { messages, options: { maxTokens?, temperature?, task?, lang?, effort? } } -> { streamId }, then 'ai.delta' { streamId, text } ...,
 //                                         then 'ai.done' { streamId, text } or 'ai.error' { streamId, code, message }
 //   cmd ai.stop  { streamId? }         -> { stopped }
-//   cmd ai.image { prompt, parts? }    -> { streamId }, then 'ai.image' { streamId, mime, data (base64) } or 'ai.error'
+//   cmd ai.image { prompt, parts?, image? } -> { streamId }, then 'ai.image' { streamId, mime, data (base64) } or 'ai.error'
+//                                         image (a JPEG or PNG data URL under 256 KB): the phone's picture changed by the
+//                                         words in prompt on the computer (image.edit mode words: editor or close redraw)
 //                                         A phone that sends parts: true gets a large picture as 'ai.image.part' { streamId, i, n, data }
 //                                         frames of at most IMAGE_PART_CHARS, then 'ai.image' { streamId, mime, parts: n } (no data).
 //                                         One frame used to carry the whole picture, so pictures over about 1.1 MB never arrived.
@@ -127,11 +129,13 @@ export function createPhoneAi(o = {}) {
     if (!o.ai?.image) throw fail('no_image', 'this computer cannot make pictures yet');
     const prompt = typeof a.prompt === 'string' ? a.prompt.trim().slice(0, 2000) : '';
     if (!prompt) throw fail('bad_request', 'prompt is required');
-    const verdict = check(prompt, { kind: 'image' });
+    const image = typeof a.image === 'string' && a.image ? a.image : null;
+    if (image && !(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) && image.length <= AI_LIMITS.imageChars)) throw fail('bad_request', 'the picture must be a PNG, JPEG or WebP data URL');
+    const verdict = check(prompt, { kind: 'image', withPhoto: !!image });
     if (verdict.blocked) throw fail('policy', verdict.message);
     const { streamId, ctrl } = begin(rec);
     Promise.resolve()
-      .then(() => o.ai.image({ prompt, signal: ctrl.signal }))
+      .then(() => o.ai.image(image ? { prompt, image, signal: ctrl.signal } : { prompt, signal: ctrl.signal }))
       .then((r) => {
         const bytes = r?.png || r?.bytes;
         const data = typeof r?.data === 'string' ? r.data : bytes ? Buffer.from(bytes).toString('base64') : '';

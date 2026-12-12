@@ -247,9 +247,9 @@ export function remaining(fraction, elapsedMs) {
 
 const EDIT_VERBS = [
   // pt
-  /^(?:e\s+)?(?:agora\s+|entao\s+|ok\s+|beleza\s+|so\s+|tambem\s+)*(?:deixa|deixe|coloca|coloque|poe|ponha|bota|bote|muda|mude|troca|troque|tira|tire|remove|remova|apaga|apague|adiciona|adicione|acrescenta|acrescente|faz ele|faca ele|faz ela|faca ela|faz o|faz a|transforma|transforme|aumenta|aumente|diminui|diminua|escurece|escureca|clareia|clareie|pinta|pinte|vira|vire|veste|vista)\b/,
+  /^(?:e\s+)?(?:agora\s+|entao\s+|ok\s+|beleza\s+|so\s+|tambem\s+)*(?:deixa|deixe|coloca|coloque|poe|ponha|bota|bote|muda|mude|troca|troque|tira|tire|remove|remova|apaga|apague|adiciona|adicione|acrescenta|acrescente|faz ele|faca ele|faz ela|faca ela|faz o|faz a|transforma|transforme|aumenta|aumente|diminui|diminua|escurece|escureca|clareia|clareie|pinta|pinte|vira|vire|veste|vista|corrige|corrija|envelhece|envelheca|rejuvenesce|rejuvenesca|edita|edite)\b/,
   // en
-  /^(?:and\s+)?(?:now\s+|then\s+|ok\s+|also\s+|just\s+)*(?:make (?:it|him|her|them|the)|change|turn|put|add|remove|delete|erase|replace|swap|give (?:him|her|it|them)|paint|color|colour|dress|brighten|darken)\b/,
+  /^(?:and\s+)?(?:now\s+|then\s+|ok\s+|also\s+|just\s+)*(?:make (?:it|him|her|them|the)|change|turn|put|add|remove|delete|erase|replace|swap|give (?:him|her|it|them)|paint|color|colour|dress|brighten|darken|fix the (?:light|lighting|colors?)|age (?:him|her|them|me))\b/,
   // es
   /^(?:y\s+)?(?:ahora\s+)?(?:pon|ponle|cambia|quita|elimina|agrega|anade|haz que|hazlo|hazla|convierte|vuelve)\b/,
   // fr
@@ -272,6 +272,35 @@ export function detectEdit(text) {
   const f = fold(raw);
   if (EDIT_VERBS.some((re) => re.test(f))) return true;
   return EDIT_CJK.test(raw) || EDIT_RU.test(raw.toLowerCase());
+}
+
+// "edita essa imagem: ...", "edit this picture: ..." (the engine takes the instruction out, src/image/wordedit.js)
+const EDIT_PREFIX = /^(?:por favor,?\s+|please\s+|bitte\s+|per favore,?\s+)?(?:edita|edite|editar|edit|modifica|modifique|modify|retouch|retoca|altera|altere|bearbeite|modifie|edite|retouche)\s+(?:essa|esta|esa|this|the|my|minha|mi|cette|la|ma|dieses|das|mein|questa|mia|l')?\s*(?:imagem|imagen|image|picture|photo|foto|fotografia|pic|bild|immagine|figura)\b/;
+const EDIT_PREFIX_OTHER = /^(?:この(?:画像|写真)を編集|이\s*(?:이미지|사진)\s*(?:편집|수정)|(?:编辑|修改)(?:这张|这个)?(?:图片|照片|图)|(?:отредактируй|измени|поменяй)\s+(?:эту\s+|это\s+|мою\s+)?(?:картинку|фото|изображение))/;
+
+/** Whether a message starts with an explicit "edit this picture" (then it is an edit even with a long text). */
+export function isEditRequest(text) {
+  const raw = String(text || '').trim();
+  if (!raw || raw.length > 600) return false;
+  return EDIT_PREFIX.test(fold(raw)) || EDIT_PREFIX_OTHER.test(raw.toLowerCase());
+}
+
+/**
+ * The pictures of a conversation's edit chain, from the newest back to the first: [{ id, prompt, words }].
+ * Reads the gallery records through meta(id) (an async lookup), at most max steps.
+ */
+export async function editChain(id, meta, max = 12) {
+  const out = [];
+  const seen = new Set();
+  let cur = id;
+  while (cur && !seen.has(cur) && out.length < max) {
+    seen.add(cur);
+    const m = await meta(cur).catch(() => null);
+    if (!m) break;
+    out.push({ id: cur, prompt: m.prompt || '', words: m.words || '', route: m.route || '' });
+    cur = m.parent || null;
+  }
+  return out;
 }
 
 /** Whether a message asks for something from a reference picture ("this person", "esse produto"). */

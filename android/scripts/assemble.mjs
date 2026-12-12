@@ -45,6 +45,7 @@ export const MAP = [
   ['src/chat/prompts.js', 'src/chat/prompts.js', true],
   ['src/policy/content.js', 'src/policy/content.js', true],
   ['src/image/args.js', 'src/image/args.js', true],
+  ['src/image/wordedit.js', 'src/image/wordedit.js', true],
   ['src/image/progress.js', 'src/image/progress.js', true],
   ['src/player/sprite.js', 'src/player/sprite.js', false],
   ['desktop/update/pubkey.js', 'update/pubkey.js', true],

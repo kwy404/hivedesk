@@ -100,7 +100,7 @@ export function createEngineAi(o) {
     return chatText(req);
   }
 
-  async function image({ prompt, signal }) {
+  async function image({ prompt, image: photo, signal }) {
     if (!gallery) throw fail('no_image', 'this computer cannot make pictures yet');
     let jobId = null;
     let settle;
@@ -118,7 +118,8 @@ export function createEngineAi(o) {
     try {
       let r;
       try {
-        r = await run('image.generate', { prompt, count: 1 });
+        // a picture from the phone is changed by the words (image.edit mode words), else a new one is made
+        r = photo ? await run('image.edit', { mode: 'words', image: photo, prompt }) : await run('image.generate', { prompt, count: 1 });
       } catch (e) {
         if (/unknown command/.test(String(e?.message))) throw fail('no_image', 'this computer cannot make pictures yet');
         throw e;

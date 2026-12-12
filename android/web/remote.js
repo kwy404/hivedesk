@@ -344,8 +344,8 @@ export class ComputerLink extends Emitter {
         messages: messages.map((m) => ({ role: m.role, content: m.content, ...(m.images?.length ? { images: m.images } : {}) })),
         options: { maxTokens: options?.maxTokens, temperature: options?.temperature, task: options?.task, lang: options?.lang, effort: options?.effort }
       }, { signal, onDelta: onToken }),
-      image: async ({ prompt, signal }) => {
-        const r = await this._stream('ai.image', { prompt, parts: true }, { signal });
+      image: async ({ prompt, image, signal }) => {
+        const r = await this._stream('ai.image', image ? { prompt, image, parts: true } : { prompt, parts: true }, { signal });
         return { mime: r.mime || 'image/png', data: r.data, url: `data:${r.mime || 'image/png'};base64,${r.data}` };
       },
       stop: () => {
