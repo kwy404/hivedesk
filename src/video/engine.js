@@ -120,7 +120,7 @@ export function createVideoEngine(o) {
     const f = key ? release.platforms[key] : null;
     return {
       ffmpeg: {
-        installed: !!ffmpegBin(), available: !!key || !!o.ffmpeg, tag: release.tag, source: release.source,
+        installed: !!ffmpegBin(), available: !!key || !!o.ffmpeg, tag: f?.tag || release.tag, source: release.source,
         bytes: f?.bytes || 0, size: f ? formatBytes(f.bytes) : null, license: f?.license || null, downloading: downloads.get('ffmpeg')?.progress || null
       },
       ai: {
@@ -140,7 +140,7 @@ export function createVideoEngine(o) {
       if (ffmpegBin()) return { what, installed: true };
       if (!key) throw new VideoError('unavailable', 'there is no ffmpeg build for this computer');
       const f = release.platforms[key];
-      item = { id: 'ffmpeg', name: `ffmpeg (${release.tag})`, bytes: f.bytes, size: formatBytes(f.bytes), source: release.project || release.source, license: f.license, key, sha: [f.sha256] };
+      item = { id: 'ffmpeg', name: `ffmpeg (${f.tag || release.tag})`, bytes: f.bytes, size: formatBytes(f.bytes), source: release.project || release.source, license: f.license, key, sha: [f.sha256] };
     } else {
       const ai = await aiSupport();
       if (!ai.available) throw new VideoError('unavailable', `AI video clips are not available on this computer (${ai.reason})`, { reason: ai.reason });

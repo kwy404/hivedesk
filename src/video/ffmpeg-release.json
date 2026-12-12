@@ -14,19 +14,21 @@
   },
   "linux-x64": {
    "name": "ffmpeg-linux-x64.gz",
-   "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-x64.gz",
-   "bytes": 29354986,
-   "sha256": "bfe8a8fc511530457b528c48d77b5737527b504a3797a9bc4866aeca69c2dffa",
+   "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-linux-x64.gz",
+   "bytes": 28928723,
+   "sha256": "17c1ae10b52ac499180679fe6ba77e17642390c4eedb0f1e3b0ac045da55128f",
    "gzip": true,
-   "license": "GPL-3.0-or-later (johnvansickle.com static build)"
+   "license": "GPL-3.0-or-later (johnvansickle.com static build)",
+   "tag": "b6.0"
   },
   "linux-arm64": {
    "name": "ffmpeg-linux-arm64.gz",
-   "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.1.1/ffmpeg-linux-arm64.gz",
-   "bytes": 25568691,
-   "sha256": "754a678672298bc68156adff58aa7385a592c2b30b1d0ae8750c45c915c4bac0",
+   "url": "https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-linux-arm64.gz",
+   "bytes": 25131803,
+   "sha256": "2b708b2d15041d2a192c1db24c7a8a1d24f645a8242dce1c744ff2392b86ada1",
    "gzip": true,
-   "license": "GPL-3.0-or-later (johnvansickle.com static build)"
+   "license": "GPL-3.0-or-later (johnvansickle.com static build)",
+   "tag": "b6.0"
   },
   "darwin-x64": {
    "name": "ffmpeg-darwin-x64.gz",

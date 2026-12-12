@@ -18,8 +18,11 @@ export function ffmpegKey({ os = process.platform, arch = process.arch } = {}, r
   return release.platforms[key] ? key : null;
 }
 
-export function ffmpegDir(home, release = FFMPEG_RELEASE) {
-  return path.join(home, 'runtime', `ffmpeg-${release.tag}`);
+/** The tag of the build of a platform: a platform can pin another release than the rest (its own "tag"). */
+export const buildTag = (release = FFMPEG_RELEASE, key = ffmpegKey(undefined, release)) => release.platforms?.[key]?.tag || release.tag;
+
+export function ffmpegDir(home, release = FFMPEG_RELEASE, key = ffmpegKey(undefined, release)) {
+  return path.join(home, 'runtime', `ffmpeg-${buildTag(release, key)}`);
 }
 
 const exeName = (platform = process.platform) => (platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
@@ -40,7 +43,7 @@ export async function installFfmpeg(home, key, { consented, fetchImpl, onProgres
   if (!f) throw Object.assign(new Error(`no ffmpeg build for ${key}`), { code: 'no_build' });
   const have = ffmpegInstalled(home, release);
   if (have) return have;
-  const dir = ffmpegDir(home, release);
+  const dir = ffmpegDir(home, release, key);
   const dl = path.join(dir, 'download');
   fs.mkdirSync(dl, { recursive: true });
   await downloadModel({ id: `ffmpeg:${f.name}`, name: f.name, files: [{ file: f.name, bytes: f.bytes, sha256: f.sha256, url: f.url }], bytes: f.bytes }, { home, dir: dl, fetchImpl, onProgress, signal });
@@ -50,7 +53,7 @@ export async function installFfmpeg(home, key, { consented, fetchImpl, onProgres
   else fs.copyFileSync(path.join(dl, f.name), tmp);
   fs.renameSync(tmp, bin);
   if (process.platform !== 'win32') fs.chmodSync(bin, 0o755);
-  fs.writeFileSync(path.join(dir, '.verified'), JSON.stringify({ tag: release.tag, name: f.name, sha256: f.sha256 }));
+  fs.writeFileSync(path.join(dir, '.verified'), JSON.stringify({ tag: buildTag(release, key), name: f.name, sha256: f.sha256 }));
   fs.rmSync(dl, { recursive: true, force: true });
   return bin;
 }

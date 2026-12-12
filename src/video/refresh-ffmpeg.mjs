@@ -23,9 +23,21 @@ export const WANTED = {
   'darwin-arm64': { asset: 'ffmpeg-darwin-arm64.gz', license: 'LGPL-2.1-or-later or GPL-2.0-or-later, depending on the build options' }
 };
 
+/**
+ * Platforms held on another release. The Linux builds of FFmpeg 6.1 (b6.1.1) have no drawtext filter (since 6.1
+ * drawtext needs libharfbuzz, which those static builds leave out), so titles and captions had no font; the b6.0
+ * builds have it. b6.0 predates the API digests: the SHA-256 below is of the downloaded asset.
+ */
+export const PINNED = {
+  'linux-x64': { tag: 'b6.0', name: 'ffmpeg-linux-x64.gz', url: 'https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-linux-x64.gz', bytes: 28928723, sha256: '17c1ae10b52ac499180679fe6ba77e17642390c4eedb0f1e3b0ac045da55128f' },
+  'linux-arm64': { tag: 'b6.0', name: 'ffmpeg-linux-arm64.gz', url: 'https://github.com/eugeneware/ffmpeg-static/releases/download/b6.0/ffmpeg-linux-arm64.gz', bytes: 25131803, sha256: '2b708b2d15041d2a192c1db24c7a8a1d24f645a8242dce1c744ff2392b86ada1' }
+};
+
 export function pickAssets(rel) {
   const platforms = {};
   for (const [key, w] of Object.entries(WANTED)) {
+    const pin = PINNED[key];
+    if (pin) { platforms[key] = { name: pin.name, url: pin.url, bytes: pin.bytes, sha256: pin.sha256, gzip: true, license: w.license, tag: pin.tag }; continue; }
     const a = (rel.assets || []).find((x) => x.name === w.asset);
     if (!a || !/^sha256:[0-9a-f]{64}$/.test(a.digest || '')) return null;
     platforms[key] = { name: a.name, url: a.browser_download_url, bytes: a.size, sha256: a.digest.slice(7), gzip: true, license: w.license };
