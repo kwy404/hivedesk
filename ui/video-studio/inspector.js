@@ -5,12 +5,23 @@
 // the project: shape, frame rate and background.
 import { h, icon, clear } from '../js/dom.js';
 import { t } from '../js/i18n.js';
+import { proSections } from './pro.js';
 
 const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 const RANGES = {
   x: [-1, 1, 0.01], y: [-1, 1, 0.01], scale: [0.1, 4, 0.01], rotation: [-180, 180, 1], opacity: [0, 1, 0.01], volume: [0, 2, 0.01],
-  brightness: [-0.5, 0.5, 0.01], contrast: [0.5, 2, 0.01], saturation: [0, 2.5, 0.01], temperature: [-100, 100, 1]
+  brightness: [-0.5, 0.5, 0.01], contrast: [0.5, 2, 0.01], saturation: [0, 2.5, 0.01], temperature: [-100, 100, 1],
+  cropL: [0, 0.49, 0.01], cropR: [0, 0.49, 0.01], cropT: [0, 0.49, 0.01], cropB: [0, 0.49, 0.01], hue: [-180, 180, 1], blur: [0, 1, 0.01]
 };
+const ONE = new Set(['scale', 'opacity', 'volume', 'contrast', 'saturation']);
+/** The patch that sets a property's base (unkeyed) value on a clip. */
+function basePatch(c, prop, v) {
+  if (prop === 'volume') return { volume: v };
+  if (prop === 'brightness' || prop === 'contrast' || prop === 'saturation') return { color: { [prop]: v } };
+  if (prop === 'hue') return { fx: { ...(c.fx || {}), hsl: { ...(c.fx?.hsl || { saturation: 1, lightness: 0 }), hue: v } } };
+  if (prop === 'blur') return { fx: { ...(c.fx || {}), blur: v } };
+  return { transform: { [prop]: v } };
+}
 
 export function createInspector(host, ctl) {
   const S = ctl.S;
@@ -47,19 +58,23 @@ export function createInspector(host, ctl) {
         commitClip(c.id, { keyframes: { ...n.keyframes, [prop]: n.keyframes[prop] || [] } }, null);
         paint(true);
       } } });
+    const ease = atKey ? h('select', { class: 'vs-ease', 'aria-label': t('vs.pro.ease'), title: t('vs.pro.ease'), on: { change: (e) => {
+      const cur = ctl.project.clips.find((x) => x.id === c.id);
+      const n = M().setKeyframe(cur, prop, atKey.t, atKey.v, e.target.value, e.target.value === 'bezier' ? [0.42, 0, 0.58, 1] : null);
+      commitClip(c.id, { keyframes: { [prop]: n.keyframes[prop] } }, null);
+    } } }, M().EASES.map((x) => h('option', { value: x, selected: x === atKey.ease, text: t(`vs.pro.ease.${x}`) }))) : null;
     const s = slider(labelKey, value, RANGES[prop], (v) => {
       const cur = ctl.project.clips.find((x) => x.id === c.id);
       if (cur.keyframes?.[prop]?.length) {
         const n = M().setKeyframe(cur, prop, local, v);
         commitClip(c.id, { keyframes: { [prop]: n.keyframes[prop] } }, `kf:${c.id}:${prop}`);
-      } else if (prop === 'volume') commitClip(c.id, { volume: v }, `v:${c.id}:${prop}`);
-      else commitClip(c.id, { transform: { [prop]: v } }, `v:${c.id}:${prop}`);
-    }, dia);
+      } else commitClip(c.id, basePatch(cur, prop, v), `v:${c.id}:${prop}`);
+    }, h('span', { class: 'vs-kfx' }, dia, ease));
     s.reset.addEventListener('click', () => {
-      const def = prop === 'scale' || prop === 'opacity' || prop === 'volume' ? 1 : 0;
+      const def = ONE.has(prop) ? 1 : 0;
       const kf = { ...(ctl.project.clips.find((x) => x.id === c.id).keyframes || {}) };
       delete kf[prop];
-      commitClip(c.id, prop === 'volume' ? { volume: def, keyframes: { [prop]: [] } } : { transform: { [prop]: def }, keyframes: { [prop]: [] } }, null);
+      commitClip(c.id, { ...basePatch(ctl.project.clips.find((x) => x.id === c.id), prop, def), keyframes: { [prop]: [] } }, null);
       void kf;
       paint(true);
     });
@@ -90,12 +105,12 @@ export function createInspector(host, ctl) {
     const kind = c.kind;
     const len = M().clipLength(c);
     const visual = M().VISUAL.has(kind);
-    const audible = kind === 'video' || kind === 'audio' || kind === 'tone';
+    const audible = kind === 'video' || kind === 'audio' || kind === 'tone' || kind === 'nest';
     const out = [h('div', { class: 'vs-is-h' }, h('b', { text: c.kind === 'text' ? (c.text.value.split('\n')[0] || t('vs.kind.text')) : (c.name || ctl.media(c.media)?.name || t(`vs.kind.${kind}`)) }),
       h('span', { class: 'wp-muted', text: `${t(`vs.kind.${kind}`)} · ${len.toFixed(2)} s` }))];
     out.push(section('vs.is.clip',
       number('vs.f.start', c.start, {}, (v) => commitClip(c.id, { start: v }, null)),
-      kind === 'video' || kind === 'audio'
+      kind === 'video' || kind === 'audio' || kind === 'nest'
         ? select('vs.f.speed', c.speed, SPEEDS.map((s) => [s, `${s}x`]), (v) => commitClip(c.id, { speed: Number(v) }, null))
         : number('vs.f.length', len, { min: 0.1 }, (v) => commitClip(c.id, { in: 0, out: Math.max(0.1, v) }, null))));
     if (kind === 'text') {
@@ -119,7 +134,7 @@ export function createInspector(host, ctl) {
       else {
         const luts = [...ctl.S.media.values()].filter((m) => m.kind === 'lut');
         out.push(section('vs.is.color',
-          plain(c, 'color', 'brightness', 'vs.f.brightness'), plain(c, 'color', 'contrast', 'vs.f.contrast'), plain(c, 'color', 'saturation', 'vs.f.saturation'), plain(c, 'color', 'temperature', 'vs.f.temperature'),
+          keyed(c, 'brightness', 'vs.f.brightness'), keyed(c, 'contrast', 'vs.f.contrast'), keyed(c, 'saturation', 'vs.f.saturation'), plain(c, 'color', 'temperature', 'vs.f.temperature'),
           select('vs.f.lut', c.color.lut || '', [['', t('vs.lut.none')], ...luts.map((m) => [m.id, m.title || m.name])], (v) => commitClip(c.id, { color: { lut: v || null } }, null)),
           h('p', { class: 'wp-muted', tx: luts.length ? 'vs.lut.hint' : 'vs.lut.import' })));
       }
@@ -129,6 +144,7 @@ export function createInspector(host, ctl) {
         select('vs.f.transition', c.transition?.type || '', [['', t('vs.tr.none')], ...ctl.lib.model.TRANSITIONS.map((x) => [x, t(`vs.tr.${x}`)])], (v) => commitClip(c.id, { transition: v ? { type: v, duration: c.transition?.duration || 0.5 } : null }, null)),
         c.transition ? number('vs.f.trDuration', c.transition.duration, { min: 0.1, max: 3 }, (v) => commitClip(c.id, { transition: { ...c.transition, duration: v } }, null)) : null));
     }
+    out.push(...proSections(c, { ctl, section, slider, select, number, check, commitClip, keyed, paint }));
     if (audible) {
       out.push(section('vs.is.audio',
         keyed(c, 'volume', 'vs.f.volume'),

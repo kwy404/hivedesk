@@ -3,13 +3,13 @@
 // window edits and previews exactly what the export renders. Tests put the modules in globalThis.hivedeskStudioLib.
 let loading = null;
 
-/** { model, presets, render, captions } */
+/** { model, presets, render, captions, effects, edits, scopes, shortcuts } */
 export function lib() {
   if (globalThis.hivedeskStudioLib) return Promise.resolve(globalThis.hivedeskStudioLib);
   if (!loading) {
     const get = (n) => import(/* @vite-ignore */ `/api/studio/lib/${n}.js`);
-    loading = Promise.all([get('model'), get('presets'), get('render'), get('captions')])
-      .then(([model, presets, render, captions]) => ({ model, presets, render, captions }))
+    loading = Promise.all(['model', 'presets', 'render', 'captions', 'effects', 'edits', 'scopes', 'shortcuts'].map(get))
+      .then(([model, presets, render, captions, effects, edits, scopes, shortcuts]) => ({ model, presets, render, captions, effects, edits, scopes, shortcuts }))
       .catch((err) => { loading = null; throw err; });
   }
   return loading;

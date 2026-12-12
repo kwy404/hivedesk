@@ -12,11 +12,15 @@ import * as presets from '../../src/video/studio/presets.js';
 import * as render from '../../src/video/studio/render.js';
 import * as captions from '../../src/video/studio/captions.js';
 import { planByRules, OPS, LOOKS, MOODS } from '../../src/video/studio/plan.js';
+import * as effects from '../../src/video/studio/effects.js';
+import * as edits from '../../src/video/studio/edits.js';
+import * as scopes from '../../src/video/studio/scopes.js';
+import * as shortcuts from '../../src/video/studio/shortcuts.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PARTS = path.join(ROOT, 'i18n', 'parts');
 const CODES = ['en', 'pt-BR', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh-CN', 'ru'];
-const part = (code) => JSON.parse(fs.readFileSync(path.join(PARTS, `videostudio.${code}.json`), 'utf8'));
+const part = (code) => ({ ...JSON.parse(fs.readFileSync(path.join(PARTS, `videostudio.${code}.json`), 'utf8')), ...JSON.parse(fs.readFileSync(path.join(PARTS, `studiopro.${code}.json`), 'utf8')) });
 const EN = { ...JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'en.json'), 'utf8')), ...part('en') };
 
 const calls = [];
@@ -67,7 +71,7 @@ beforeAll(async () => {
     if (/\/i18n\/en\.json/.test(String(url))) return new Response(JSON.stringify(EN), { status: 200 });
     return new Response('{}', { status: 404 });
   };
-  globalThis.hivedeskStudioLib = { model, presets, render, captions };
+  globalThis.hivedeskStudioLib = { model, presets, render, captions, effects, edits, scopes, shortcuts };
   // happy-dom has no 2D canvas: a recording stand-in
   HTMLCanvasElement.prototype.getContext = function () {
     const noop = () => {};
@@ -138,6 +142,72 @@ describe('video editor window', () => {
     expect(shown().match(RAW)?.[0] ?? null).toBeNull();
     // saved as you work
     await until(() => calls.some(([t]) => t === 'studio.project.save'), 4000);
+    expect(errors).toEqual([]);
+  });
+
+  it('has the pro core: effects in the inspector, tools, markers, groups, scopes, mixer, history and GPU export', async () => {
+    handlers['studio.gpu'] = () => ({ listed: ['nvenc'], working: ['nvenc'], encoders: [{ id: 'nvenc', vendor: 'NVIDIA', codec: 'h264_nvenc' }] });
+    const m = await import('../../ui/video-studio/index.js');
+    m.open({ preset: 'youtube' });
+    await until(() => document.querySelector('.vs-ed'));
+    document.querySelector('.vs-media .ibtn').click();
+    document.querySelector('.vs-media .ibtn').click();
+    await tick();
+    expect(document.querySelectorAll('.vs-clip').length).toBe(2);
+    const sel = (i, extra = {}) => { document.querySelectorAll('.vs-clip')[i].dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, clientX: 30, clientY: 1, ...extra })); window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); };
+    sel(0);
+    await tick();
+    const insp = document.querySelector('.vs-insp').textContent;
+    for (const k of ['vs.pro.look', 'vs.pro.grade', 'vs.pro.keymask', 'vs.pro.speed', 'vs.pro.jl', 'vs.pro.clipAudio']) expect(insp).toContain(EN[k]);
+    // a blend mode from the inspector lands on the clip
+    const blend = [...document.querySelectorAll('.vs-insp select')].find((s) => [...s.options].some((o) => o.value === 'multiply'));
+    blend.value = 'screen'; blend.dispatchEvent(new Event('change', { bubbles: true }));
+    await tick();
+    // the edit tools
+    expect(document.querySelectorAll('.vs-tools [role=radio]').length).toBe(5);
+    document.querySelectorAll('.vs-tools [role=radio]')[2].click();
+    expect(document.querySelectorAll('.vs-tools [role=radio]')[2].getAttribute('aria-checked')).toBe('true');
+    // M adds a marker, Ctrl+G groups both clips
+    key('m');
+    await tick();
+    expect(document.querySelectorAll('.vs-mk').length).toBeGreaterThan(0);
+    sel(1, { shiftKey: true });
+    await tick();
+    key('g', { ctrlKey: true });
+    await tick();
+    expect(document.querySelectorAll('.vs-clip-g').length).toBe(2);
+    // the more menu, with the shortcut presets
+    document.querySelector('.vs-bar [data-ta="vs.pro.more"]').click();
+    await tick();
+    expect(document.querySelector('.vs-menu-keys select').options.length).toBe(5);
+    document.querySelector('.vs-menu').remove();
+    // side tabs: scopes, mixer, history
+    const tab = (id) => [...document.querySelectorAll('.vs-side-tab')].find((b) => b.textContent === EN[`vs.side.${id}`]);
+    tab('scopes').click();
+    await tick();
+    expect(document.querySelectorAll('.vs-scope').length).toBe(3);
+    tab('mixer').click();
+    await tick();
+    expect(document.querySelectorAll('.vs-chan').length).toBeGreaterThan(0);
+    tab('history').click();
+    await tick();
+    expect(document.querySelectorAll('.vs-hist-i').length).toBeGreaterThan(3);
+    document.querySelector('.vs-hist-i').click();
+    await tick();
+    expect(document.querySelectorAll('.vs-clip').length).toBe(0);
+    expect(shown().match(RAW)?.[0] ?? null).toBeNull();
+    // export: the encoder choice lists the working GPU, and the export sends it
+    key('z', { ctrlKey: true, shiftKey: true }); key('z', { ctrlKey: true, shiftKey: true });
+    await tick();
+    [...document.querySelectorAll('.vs-bar .btn-primary')].pop().click();
+    await until(() => [...document.querySelectorAll('.vs-exp-side option')].some((o) => o.value === 'nvenc'));
+    const enc = [...document.querySelectorAll('.vs-exp-side select')].find((s) => [...s.options].some((o) => o.value === 'nvenc'));
+    enc.value = 'nvenc'; enc.dispatchEvent(new Event('change', { bubbles: true }));
+    [...document.querySelectorAll('.vs-exp-side .btn-primary')].pop().click();
+    await until(() => calls.some(([t]) => t === 'studio.export'));
+    expect(calls.find(([t]) => t === 'studio.export')[1].encoder).toBe('nvenc');
+    expect(shown().match(RAW)?.[0] ?? null).toBeNull();
+    document.querySelector('.hd-dlg .ibtn')?.click();
     expect(errors).toEqual([]);
   });
 

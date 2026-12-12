@@ -189,6 +189,9 @@ describe('pro edits', () => {
     expect(clipLength(nc)).toBe(8);
     expect(Object.keys(norm.nested)).toEqual([nc.nest]);
     expect(mediaUsed(norm).sort()).toEqual(['med_vid001', 'med_vid002']);
+    const flat = X.flattenNested(norm);
+    expect(flat.clips.map((c) => [c.start, c.media]).sort()).toEqual([[0, 'med_vid001'], [4, 'med_vid002']]);
+    expect(flat.tracks.length).toBe(norm.tracks.length + 1);
     const back = X.unnestClip(norm, nc.id);
     expect(back.clips.length).toBe(2);
     expect(back.clips.map((c) => c.start).sort()).toEqual([0, 4]);

@@ -76,6 +76,8 @@ export function createTimeline(host, ctl) {
   /** Markers on the ruler: shots and best moments of the analysis (on the project), beats and best ranges while the analysed clip is unchanged. */
   function marks() {
     const out = [];
+    for (const r of ctl.project.regions || []) out.push(h('i', { class: 'vs-region', style: `left:${r.s * S.pps}px;width:${Math.max(2, (r.e - r.s) * S.pps)}px;--rc:${r.color}`, title: r.label || t('vs.pro.region') }));
+    if (S.inPoint != null && S.outPoint != null && S.outPoint > S.inPoint) out.push(h('i', { class: 'vs-io', style: `left:${S.inPoint * S.pps}px;width:${(S.outPoint - S.inPoint) * S.pps}px`, title: t('vs.pro.inout') }));
     for (const m of ctl.project.markers || []) {
       const [kind, n] = String(m.label).split(' ');
       const known = kind === 'shot' || kind === 'best';
@@ -105,18 +107,37 @@ export function createTimeline(host, ctl) {
     return h('svg', { class: 'vs-wave', attrs: { viewBox: `0 0 ${w} ${hgt}`, preserveAspectRatio: 'none', 'aria-hidden': 'true' } }, h('svg:path', { attrs: { d } }));
   }
 
+  /** Frames from the media's film strip across the clip, one tile per frame width, each at its source time. */
+  function filmstrip(c, m, w, hgt) {
+    const st = m.strip;
+    if (!st?.n || !m.duration) return null;
+    const tileW = Math.max(16, Math.round((hgt * st.w) / st.h));
+    const k = Math.min(80, Math.ceil(w / tileW));
+    const url = net.withToken(m.stripUrl);
+    const box = h('span', { class: 'vs-strip', 'aria-hidden': 'true' });
+    for (let i = 0; i < k; i++) {
+      const at = c.in + ((i + 0.5) * tileW / S.pps) * c.speed;
+      const j = Math.max(0, Math.min(st.n - 1, Math.floor((at / m.duration) * st.n)));
+      box.append(h('i', { style: `left:${i * tileW}px;width:${tileW}px;background-image:url("${url}");background-size:${st.n * tileW}px ${hgt}px;background-position:${-j * tileW}px 0` }));
+    }
+    return box;
+  }
+
   function clipEl(c, track) {
     const m = c.media ? ctl.media(c.media) : null;
     const len = M().clipLength(c);
     const w = Math.max(3, len * S.pps);
     const hgt = (ROW_H[track.kind] || 44) - 8;
-    const label = c.kind === 'text' ? (c.text.value || t('vs.kind.text')) : c.kind === 'color' ? t('vs.kind.color') : c.kind === 'tone' ? t('vs.kind.tone') : (c.name || m?.name || '');
+    const label = c.kind === 'text' ? (c.text.value || t('vs.kind.text')) : c.kind === 'color' ? t('vs.kind.color') : c.kind === 'tone' ? t('vs.kind.tone') : c.kind === 'nest' ? (c.name || ctl.project.nested?.[c.nest]?.name || t('vs.kind.nest')) : (c.name || m?.name || '');
     const el = h('div', {
       class: ['vs-clip', `vs-clip-${c.kind}`, S.sel.has(c.id) && 'sel', c.caption && 'vs-clip-cap', c.muted && 'muted'],
       style: `left:${c.start * S.pps}px;width:${w}px;${(c.kind === 'video' || c.kind === 'image') && m?.thumbUrl ? `background-image:url("${net.withToken(m.thumbUrl)}")` : ''}${c.kind === 'color' ? `;--fill:${c.fill}` : ''}`,
       dataset: { id: c.id }, tabindex: '0', role: 'button', 'aria-pressed': String(S.sel.has(c.id)), 'aria-label': `${label} ${len.toFixed(1)}s`
     },
+    c.kind === 'video' && m?.stripUrl ? filmstrip(c, m, w, hgt) : null,
     c.kind === 'audio' || (c.kind === 'video' && m?.hasAudio && track.kind !== 'text') ? waveform(c, m, w, hgt) : null,
+    c.group || c.link ? h('span', { class: 'vs-clip-g', title: t(c.link ? 'vs.pro.linked' : 'vs.pro.grouped') }, icon('link')) : null,
+    c.reverse ? h('span', { class: 'vs-clip-g', title: t('vs.pro.reverse') }, icon('undo')) : null,
     h('span', { class: 'vs-clip-n', text: `${c.speed !== 1 ? `${c.speed}x ` : ''}${label}` }),
     c.transition ? h('span', { class: 'vs-clip-tr', style: `width:${Math.max(6, c.transition.duration * S.pps)}px`, title: t(`vs.tr.${c.transition.type}`) }) : null,
     h('span', { class: 'vs-h vs-h-l', 'aria-hidden': 'true' }), h('span', { class: 'vs-h vs-h-r', 'aria-hidden': 'true' }));
@@ -134,8 +155,12 @@ export function createTimeline(host, ctl) {
     if (track?.locked) return;
     const r = el.getBoundingClientRect();
     const off = e.clientX - r.left;
-    const mode = off < EDGE ? 'start' : r.right - e.clientX < EDGE ? 'end' : 'move';
-    drag = { id: c.id, mode, x0: e.clientX, y0: e.clientY, orig: ctl.project, clip: c, key: `drag-${Date.now()}`, moved: false };
+    const edge = off < EDGE ? 'start' : r.right - e.clientX < EDGE ? 'end' : null;
+    const tool = e.altKey ? 'slip' : S.tool || 'select';
+    let mode = edge || 'move';
+    if (edge && (tool === 'ripple' || tool === 'roll')) mode = `${tool}-${edge}`;
+    else if (!edge && (tool === 'slip' || tool === 'slide')) mode = tool;
+    drag = { id: c.id, mode, x0: e.clientX, y0: e.clientY, orig: ctl.project, clip: c, key: `drag-${Date.now()}`, moved: false, group: ctl.lib.edits.groupOf(ctl.project, c.id) };
     // on the window: every move repaints the timeline, so the clip element under the pointer is a new one
     const move = (ev) => onDrag(ev);
     const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); drag = null; update(); };
@@ -151,11 +176,30 @@ export function createTimeline(host, ctl) {
     drag.moved = true;
     const m = M();
     const c = drag.clip;
-    const pts = [...m.snapPoints(drag.orig, c.id), S.t];
-    const tol = 8 / S.pps;
+    const pts = [...m.snapPoints(drag.orig, c.id), S.t, ...(drag.orig.regions || []).flatMap((r) => [r.s, r.e])];
+    const tol = S.snap === false ? 0 : 8 / S.pps;
+    const X = ctl.lib.edits;
+    const srcLen = (cl) => (cl.media ? ctl.media(cl.media)?.duration || Infinity : cl.kind === 'nest' ? m.nestedDuration(drag.orig, cl.nest) : Infinity);
+    const lengths = Object.fromEntries([...ctl.S.media.values()].map((x) => [x.id, x.duration || Infinity]));
     let p;
     try {
-      if (drag.mode === 'move') {
+      if (drag.mode === 'move' && drag.group.length > 1) {
+        let start = Math.max(0, c.start + dx / S.pps);
+        const a = m.snap(pts, start, tol); if (a !== start) start = a;
+        p = X.moveClipsBy(drag.orig, drag.group, start - c.start);
+      } else if (drag.mode === 'ripple-start' || drag.mode === 'ripple-end') {
+        p = X.rippleTrim(drag.orig, c.id, drag.mode.slice(7), drag.mode === 'ripple-end' ? dx / S.pps : -dx / S.pps, srcLen(c));
+      } else if (drag.mode === 'roll-end') {
+        p = X.rollEdit(drag.orig, c.id, dx / S.pps, lengths);
+      } else if (drag.mode === 'roll-start') {
+        const before = X.neighbors(drag.orig, c).before;
+        if (!before) return;
+        p = X.rollEdit(drag.orig, before.id, dx / S.pps, lengths);
+      } else if (drag.mode === 'slip') {
+        p = X.slipEdit(drag.orig, c.id, -dx / S.pps, srcLen(c));
+      } else if (drag.mode === 'slide') {
+        p = X.slideEdit(drag.orig, c.id, dx / S.pps, lengths);
+      } else if (drag.mode === 'move') {
         let start = Math.max(0, c.start + dx / S.pps);
         const len = m.clipLength(c);
         const a = m.snap(pts, start, tol), b = m.snap(pts, start + len, tol);
@@ -165,8 +209,7 @@ export function createTimeline(host, ctl) {
         p = m.moveClip(drag.orig, c.id, { start, track });
       } else {
         const edgeT = drag.mode === 'start' ? c.start + dx / S.pps : c.start + m.clipLength(c) + dx / S.pps;
-        const src = c.media ? ctl.media(c.media)?.duration || Infinity : Infinity;
-        p = m.trimClip(drag.orig, c.id, drag.mode, m.snap(pts, edgeT, tol), src);
+        p = m.trimClip(drag.orig, c.id, drag.mode, m.snap(pts, edgeT, tol), srcLen(c));
       }
     } catch { return; }
     ctl.commit(p, { coalesce: drag.key });
@@ -185,6 +228,7 @@ export function createTimeline(host, ctl) {
       h('span', { class: 'vs-head-i' }, icon(kindIcon)),
       h('span', { class: 'vs-head-n', text: track.name === 'captions' ? t('vs.track.captions') : track.name || t(`vs.track.${track.kind}`) }),
       track.kind !== 'text' ? tb(track.kind === 'audio' ? 'vs.track.mute' : 'vs.track.muteVideo', 'volume', track.muted, () => trackPatch(track.id, { muted: !track.muted })) : null,
+      track.kind === 'audio' ? tb('vs.mix.solo', 'star', track.solo, () => trackPatch(track.id, { solo: !track.solo })) : null,
       track.kind !== 'audio' ? tb('vs.track.hide', 'eye', track.hidden, () => trackPatch(track.id, { hidden: !track.hidden })) : null,
       tb('vs.track.lock', 'lock', track.locked, () => trackPatch(track.id, { locked: !track.locked })),
       empty && ctl.project.tracks.length > 1 ? tb('vs.track.remove', 'x', false, () => removeTrack(track.id)) : null);
@@ -243,5 +287,5 @@ export function createTimeline(host, ctl) {
     scroll.scrollLeft = Math.max(0, HEAD_W + at * S.pps - before);
   }, { passive: false });
 
-  return { update, playhead, dispose() {} };
+  return { update, playhead, zoomBy: (k) => zoom(S.pps * k), dispose() {} };
 }

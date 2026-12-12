@@ -472,7 +472,12 @@ export function createStudioEngine(o) {
    */
   async function exportStart(d = {}) {
     const p = projectOf(d);
-    const preset = presetById(d.preset) || (d.preset ? null : presetById(p.preset));
+    let preset = presetById(d.preset) || (d.preset ? null : presetById(p.preset));
+    if (d.preset === 'custom' && d.custom && typeof d.custom === 'object') {
+      // the person's own: size, frame rate and bitrate (HDR stays off: everything is 8 bit SDR)
+      const ev = (v, lo, hi, def) => Math.round(Math.min(hi, Math.max(lo, Number(v) || def)) / 2) * 2;
+      preset = { id: 'custom', network: 'file', name: 'Custom', width: ev(d.custom.width, 128, 4096, 1920), height: ev(d.custom.height, 128, 4096, 1080), fps: Math.min(60, Math.max(10, Number(d.custom.fps) || 30)), vbr: Math.min(80000, Math.max(300, Number(d.custom.vbr) || 8000)), abr: Math.min(320, Math.max(64, Number(d.custom.abr) || 192)), maxSeconds: 0, safe: null };
+    }
     if (d.preset && !preset) throw new StudioError('bad_request', 'unknown preset');
     const format = FORMATS[d.format] ? d.format : 'mp4';
     const c = await caps();

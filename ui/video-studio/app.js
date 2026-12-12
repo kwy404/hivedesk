@@ -12,6 +12,7 @@ import { createPreview } from './preview.js';
 import { createTimeline } from './timeline.js';
 import { createInspector } from './inspector.js';
 import { openExport, openTool, installCard } from './dialogs.js';
+import { createSide, TOOLS, KEY_PRESETS, keyPreset, setKeyPreset } from './pro.js';
 
 const SAVE_MS = 1500;
 const HISTORY = 100;
@@ -34,6 +35,7 @@ export function build(host, ctx, opts = {}) {
   const S = {
     view: 'home', lib: null, status: null, project: null, history: [], future: [], coalesce: null, dirty: false,
     media: new Map(), sel: new Set(), t: 0, playing: false, rate: 1, pps: 60, safe: true, error: null, saving: null, projects: null,
+    labels: [], tool: 'select', snap: true, inPoint: null, outPoint: null, clipboard: null, keys: keyPreset(),
     analysis: null // the last analysis (beats and best moments drawn on the ruler while its clip is unchanged)
   };
   const offs = [];
@@ -48,13 +50,14 @@ export function build(host, ctx, opts = {}) {
     get project() { return S.project; },
     media: (id) => S.media.get(id),
     /** Replaces the project; a new history step unless coalesce matches the last one (slider drags). */
-    commit(p, { coalesce = null, history = true } = {}) {
+    commit(p, { coalesce = null, history = true, label = null } = {}) {
       if (!p || p === S.project) return;
       if (history) {
         const now = Date.now();
         if (!(coalesce && S.coalesce && S.coalesce.key === coalesce && now - S.coalesce.at < 900)) {
           S.history.push(S.project);
-          if (S.history.length > HISTORY) S.history.shift();
+          S.labels.push(label || (coalesce ? 'adjust' : 'edit'));
+          if (S.history.length > HISTORY) { S.history.shift(); S.labels.shift(); }
           S.future = [];
         }
         S.coalesce = coalesce ? { key: coalesce, at: now } : null;
@@ -67,6 +70,9 @@ export function build(host, ctx, opts = {}) {
     edit(fn, o) {
       try { ctl.commit(fn(S.project), o); } catch (err) { notify({ title: t('vs.cant'), body: String(err.message || err), tone: 'warn' }); }
     },
+    /** Goes back to the state before history step i (several undos at once). */
+    undoTo(i) { while (S.history.length > i) undo(); },
+    redoN(n) { for (let k = 0; k < n; k++) redo(); },
     select(ids, { add = false } = {}) {
       if (!add) S.sel.clear();
       for (const id of [].concat(ids || [])) { if (add && S.sel.has(id)) S.sel.delete(id); else if (id) S.sel.add(id); }
@@ -78,6 +84,7 @@ export function build(host, ctx, opts = {}) {
       S.t = Math.max(0, Math.min(Number(time) || 0, duration() + 0.0001));
       if (S.playing) clock = { at: performance.now(), t: S.t };
       parts?.preview.draw(S.t, S.playing);
+      parts?.side.frame();
       parts?.timeline.playhead();
       parts?.inspector.time();
       paintTime();
@@ -176,7 +183,7 @@ export function build(host, ctx, opts = {}) {
   async function newProject(preset) {
     const r = await call('studio.project.new', { preset, name: '' });
     if (!r?.project) return;
-    S.history = []; S.future = [];
+    S.history = []; S.future = []; S.labels = []; S.futureLabels = [];
     await enterEditor(r.project);
     scheduleSave();
   }
@@ -184,7 +191,7 @@ export function build(host, ctx, opts = {}) {
   async function openProject(id) {
     const r = await call('studio.project.open', { id });
     if (!r?.project) return home();
-    S.history = []; S.future = [];
+    S.history = []; S.future = []; S.labels = []; S.futureLabels = [];
     await enterEditor(r.project);
   }
 
@@ -206,6 +213,7 @@ export function build(host, ctx, opts = {}) {
 
   let timeEl = null;
   let nameEl = null;
+  let toolsEl = null;
   let bin = null;
   function paintEditor() {
     disposeEditor();
@@ -221,6 +229,10 @@ export function build(host, ctx, opts = {}) {
       h('span', { class: 'vs-sep' }),
       tb('vs.split', 'scissors', split, 'S'), tb('vs.delete', 'trash', () => removeSel(false), 'Delete'),
       h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'vs.ripple', tip: 'vs.rippleTip', kb: 'Shift+Delete', on: { click: () => removeSel(true) } }),
+      h('span', { class: 'vs-sep' }),
+      toolsEl = h('div', { class: 'vs-tools', role: 'radiogroup', 'aria-label': t('vs.pro.tools') }),
+      h('button', { type: 'button', class: ['ibtn', 'vs-tb', S.snap && 'on'], 'aria-pressed': String(S.snap), ta: 'vs.pro.snap', tip: 'vs.pro.snap', on: { click: (e) => { S.snap = !S.snap; e.currentTarget.classList.toggle('on', S.snap); e.currentTarget.setAttribute('aria-pressed', String(S.snap)); } } }, icon('link')),
+      h('button', { type: 'button', class: 'ibtn vs-tb', ta: 'vs.pro.more', tip: 'vs.pro.more', on: { click: (e) => moreMenu(e.currentTarget) } }, icon('more')),
       h('span', { class: 'wp-grow' }),
       h('button', { type: 'button', class: 'btn btn-sm', on: { click: (e) => toolsMenu(e.currentTarget) } }, icon('wand'), h('span', { tx: 'vs.tools' })),
       h('button', { type: 'button', class: 'btn btn-sm btn-primary', on: { click: () => openExport(ctl) } }, icon('download'), h('span', { tx: 'vs.export' })));
@@ -232,13 +244,15 @@ export function build(host, ctx, opts = {}) {
     bin = createBin();
     const inspectorHost = h('div', { class: 'vs-insp' });
     const timelineHost = h('div', { class: 'vs-tl-host' });
+    const side = createSide(ctl, inspectorHost);
     host.append(h('div', { class: 'vs-ed' }, bar,
-      h('div', { class: 'vs-mid' }, bin.el, h('div', { class: 'vs-center' }, previewHost, transport), inspectorHost),
+      h('div', { class: 'vs-mid' }, bin.el, h('div', { class: 'vs-center' }, previewHost, transport), side.el),
       timelineHost));
     const preview = createPreview(previewHost, ctl);
     const timeline = createTimeline(timelineHost, ctl);
     const inspector = createInspector(inspectorHost, ctl);
-    parts = { preview, timeline, inspector, bin, playBtn };
+    parts = { preview, timeline, inspector, bin, playBtn, side };
+    paintTools();
     preview.safe(S.safe);
     host.tabIndex = -1;
     host.addEventListener('keydown', onKey);
@@ -258,7 +272,91 @@ export function build(host, ctx, opts = {}) {
     parts.timeline.update();
     parts.inspector.update();
     parts.preview.draw(S.t, S.playing);
+    parts.side.update();
     paintTime();
+  }
+
+  function paintTools() {
+    if (!toolsEl) return;
+    clear(toolsEl);
+    const glyphs = { select: 'mouse', ripple: 'arrow', roll: 'compare', slip: 'film', slide: 'loop' };
+    for (const tool of TOOLS) {
+      toolsEl.append(h('button', { type: 'button', role: 'radio', 'aria-checked': String(S.tool === tool), class: ['ibtn', 'vs-tb', S.tool === tool && 'on'], ta: `vs.tool.${tool}`, tip: `vs.tool.${tool}`,
+        on: { click: () => { S.tool = tool; paintTools(); } } }, icon(glyphs[tool])));
+    }
+  }
+
+  /** The editing menu: markers, regions, groups, nesting, sound apart, copy and paste, the shortcut preset. */
+  function moreMenu(anchor) {
+    const X = S.lib.edits;
+    const ids = [...S.sel];
+    const one = ctl.selected();
+    const items = [
+      ['marker', () => act('marker')], ['region', () => act('region')], ['group', () => act('group'), ids.length > 1], ['ungroup', () => act('ungroup'), ids.length > 0],
+      ['nest', () => act('nest'), ids.length > 0], ['detachAudio', () => act('detachAudio'), one?.kind === 'video' && !one.link], ['reverse', () => act('reverse'), !!one && S.lib.model.SOURCED.has(one.kind)],
+      ['copy', () => act('copy'), ids.length > 0], ['paste', () => act('paste'), !!S.clipboard], ['duplicate', () => act('duplicate'), ids.length > 0]
+    ];
+    void X;
+    const keysSel = h('select', { 'aria-label': t('vs.pro.keys'), on: { change: (e) => { S.keys = e.target.value; setKeyPreset(S.keys); } } }, KEY_PRESETS.map((k) => h('option', { value: k, selected: k === S.keys, text: t(`vs.keys.${k}`) })));
+    const menu = h('div', { class: 'vs-menu', role: 'menu' },
+      items.map(([id, fn, ok = true]) => h('button', { type: 'button', role: 'menuitem', class: 'vs-menu-i', disabled: !ok, on: { click: () => { close(); fn(); } } },
+        h('span', { class: 'vs-menu-t' }, h('b', { tx: `vs.act.${id}` }), h('span', { class: 'wp-muted', text: (S.lib.shortcuts.keysFor(S.keys, id)[0] || '').toUpperCase() })))),
+      h('div', { class: 'vs-f vs-menu-keys' }, h('label', { class: 'vs-f-l', tx: 'vs.pro.keys' }), keysSel));
+    const r = anchor.getBoundingClientRect();
+    Object.assign(menu.style, { top: `${Math.round(r.bottom + 4)}px`, left: `${Math.max(8, Math.round(Math.min(r.left, window.innerWidth - 300)))}px` });
+    const close = () => { menu.remove(); document.removeEventListener('pointerdown', away, true); };
+    const away = (e) => { if (!menu.contains(e.target)) close(); };
+    document.body.append(menu);
+    setTimeout(() => document.addEventListener('pointerdown', away, true), 0);
+    menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    menu.querySelector('button:not([disabled])')?.focus();
+  }
+
+  /** Runs an editing action by name (from the keyboard preset or the menu). */
+  function act(name) {
+    const M = S.lib.model, X = S.lib.edits;
+    const frame = 1 / (S.project?.fps || 30);
+    const ids = [...S.sel];
+    const one = ctl.selected();
+    const label = { label: name };
+    const fns = {
+      play: () => ctl.toggle(), stop: () => pause(), shuttleBack: () => shuttle(-1), shuttleForward: () => shuttle(1), split: () => split(),
+      delete: () => removeSel(false), rippleDelete: () => removeSel(true), undo, redo, selectAll: () => ctl.select(S.project.clips.map((c) => c.id)),
+      frameBack: () => ctl.seek(S.t - frame), frameForward: () => ctl.seek(S.t + frame), secondBack: () => ctl.seek(S.t - 1), secondForward: () => ctl.seek(S.t + 1),
+      toStart: () => ctl.seek(0), toEnd: () => ctl.seek(duration()),
+      marker: () => ctl.edit((p) => X.addMarker(p, S.t, ''), label),
+      region: () => {
+        const a = S.inPoint ?? (one ? one.start : null), b = S.outPoint ?? (one ? M.clipEnd(one) : null);
+        if (a == null || b == null) { notify({ title: t('vs.pro.regionHow'), tone: 'info' }); return; }
+        ctl.edit((p) => X.addRegion(p, a, b, ''), label);
+      },
+      markIn: () => { S.inPoint = S.t; parts?.timeline.update(); }, markOut: () => { S.outPoint = S.t; parts?.timeline.update(); },
+      nextEdit: () => ctl.seek(X.nextStop(S.project, S.t, 1)), prevEdit: () => ctl.seek(X.nextStop(S.project, S.t, -1)),
+      group: () => ctl.edit((p) => X.groupClips(p, ids), label), ungroup: () => ctl.edit((p) => X.ungroupClips(p, ids), label),
+      nest: () => ctl.edit((p) => X.nestClips(p, ids, ''), label), detachAudio: () => one && ctl.edit((p) => X.detachAudio(p, one.id), label),
+      reverse: () => one && ctl.edit((p) => X.toggleReverse(p, one.id), label),
+      zoomIn: () => parts?.timeline.zoomBy?.(1.5), zoomOut: () => parts?.timeline.zoomBy?.(1 / 1.5),
+      toolSelect: () => { S.tool = 'select'; paintTools(); }, toolRipple: () => { S.tool = 'ripple'; paintTools(); }, toolRoll: () => { S.tool = 'roll'; paintTools(); },
+      toolSlip: () => { S.tool = 'slip'; paintTools(); }, toolSlide: () => { S.tool = 'slide'; paintTools(); },
+      copy: () => { S.clipboard = S.project.clips.filter((c) => S.sel.has(c.id)).map((c) => JSON.parse(JSON.stringify(c))); },
+      paste: () => paste(S.clipboard, S.t),
+      duplicate: () => { const list = S.project.clips.filter((c) => S.sel.has(c.id)); if (list.length) paste(list, Math.max(...list.map((c) => M.clipEnd(c)))); },
+      snap: () => { S.snap = !S.snap; }, scopes: () => parts?.side.show('scopes'), mixer: () => parts?.side.show('mixer'), history: () => parts?.side.show('history')
+    };
+    const fn = fns[name];
+    if (fn) fn();
+  }
+
+  function paste(list, at) {
+    if (!list?.length) return;
+    const M = S.lib.model;
+    const t0 = Math.min(...list.map((c) => c.start));
+    const tracks = new Set(S.project.tracks.map((x) => x.id));
+    ctl.edit((p) => list.reduce((acc, c) => {
+      const { id, group, link, ...rest } = c;
+      void id; void group; void link;
+      return tracks.has(c.track) ? M.addClip(acc, { ...rest, start: at + (c.start - t0) }) : acc;
+    }, p), { label: 'paste' });
   }
 
   function paintTime() {
@@ -351,6 +449,7 @@ export function build(host, ctx, opts = {}) {
     if (!S.history.length) return;
     S.future.push(S.project);
     S.project = S.history.pop();
+    (S.futureLabels ||= []).push(S.labels.pop());
     S.coalesce = null;
     scheduleSave();
     refresh();
@@ -358,6 +457,7 @@ export function build(host, ctx, opts = {}) {
   function redo() {
     if (!S.future.length) return;
     S.history.push(S.project);
+    S.labels.push((S.futureLabels || []).pop() || 'edit');
     S.project = S.future.pop();
     scheduleSave();
     refresh();
@@ -424,6 +524,7 @@ export function build(host, ctx, opts = {}) {
       if (tt <= 0 && S.rate < 0) { S.t = 0; pause(); ctl.seek(0); return; }
       S.t = tt;
       parts?.preview.draw(S.t, true, S.rate);
+      parts?.side.frame();
       parts?.timeline.playhead(true);
       paintTime();
       raf = requestAnimationFrame(tick);
@@ -452,6 +553,9 @@ export function build(host, ctx, opts = {}) {
     if (S.view !== 'edit' || e.defaultPrevented) return;
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+    const name = S.lib.shortcuts.keyName(e);
+    const action = S.lib.shortcuts.actionFor(S.keys, name);
+    if (action) { e.preventDefault(); act(action); return; }
     const k = e.key;
     const mod = e.ctrlKey || e.metaKey;
     const frame = 1 / (S.project?.fps || 30);

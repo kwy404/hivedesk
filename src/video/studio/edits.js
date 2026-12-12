@@ -381,3 +381,34 @@ export function pictureInPicture(p, id, place = 'bottom_right', scale = 0.3) {
 
 /** Whether a clip may go on a track (re-exported for the window). */
 export { fits, AUDIBLE };
+
+/**
+ * The project with its nested clips opened in place, for the preview: each nested clip's own clips (the part it
+ * shows) on copies of its tracks right above the nested clip's track, at their place on the main timeline.
+ * Nested clips with a speed other than 1 or played backwards stay closed (the export renders them).
+ */
+export function flattenNested(p, depth = 0) {
+  if (!p.nested || depth > 4 || !p.clips.some((c) => c.kind === 'nest')) return p;
+  const tracks = [];
+  const clips = p.clips.filter((c) => c.kind !== 'nest' || c.speed !== 1 || c.reverse);
+  for (const t of p.tracks) {
+    for (const c of p.clips.filter((x) => x.kind === 'nest' && x.track === t.id && x.speed === 1 && !x.reverse)) {
+      const seq = p.nested[c.nest];
+      if (!seq) continue;
+      const inner = flattenNested({ ...seq, nested: { ...(p.nested || {}), ...(seq.nested || {}) } }, depth + 1);
+      const tid = (id) => `${c.id}~${id}`;
+      for (const st of inner.tracks) tracks.push({ ...st, id: tid(st.id) });
+      for (const x of inner.clips) {
+        const s = x.start, e = s + clipLength(x);
+        if (e <= c.in + 0.0005 || s >= c.out - 0.0005) continue;
+        const cutL = Math.max(0, c.in - s), cutR = Math.max(0, e - c.out);
+        const nc = { ...x, id: `${c.id}~${x.id}`, track: tid(x.track), start: r3(c.start + Math.max(0, s - c.in)) };
+        if (SOURCED.has(x.kind)) { nc.in = r3(x.in + cutL * x.speed); nc.out = r3(x.out - cutR * x.speed); } else { nc.in = 0; nc.out = r3(clipLength(x) - cutL - cutR); }
+        if (cutL > 0) delete nc.transition;
+        clips.push(nc);
+      }
+    }
+    tracks.push(t);
+  }
+  return { ...p, tracks, clips };
+}

@@ -19,6 +19,13 @@ export function createPreview(host, ctl) {
   let lastSize = '';
 
   const lib = () => ctl.lib;
+  // the project with nested sequences opened in place (cached while the project object is the same)
+  let flatOf = null, flat = null;
+  const view = () => {
+    const p = ctl.project;
+    if (flatOf !== p) { flatOf = p; flat = lib().edits?.flattenNested ? lib().edits.flattenNested(p) : p; }
+    return flat;
+  };
 
   function size() {
     const p = ctl.project;
@@ -77,7 +84,7 @@ export function createPreview(host, ctl) {
 
   /** Keeps the media elements in step with time t. */
   function sync(t, playing, rate) {
-    const p = ctl.project;
+    const p = view();
     const M = lib().model;
     const muted = new Set(p.tracks.filter((x) => x.muted).map((x) => x.id));
     const live = new Set();
@@ -109,9 +116,22 @@ export function createPreview(host, ctl) {
     return live;
   }
 
-  function filterOf(col) {
-    if (!col) return 'none';
+  function filterOf(col, c = null, local = 0) {
     const f = [];
+    const M = lib().model;
+    if (c) {
+      const K = c.keyframes || {};
+      const blur = M.valueAt(K.blur, local, c.fx?.blur || 0);
+      if (blur > 0) f.push(`blur(${(blur * 24 * (canvas.width / Math.max(1, ctl.project.width))).toFixed(2)}px)`);
+      const hue = M.valueAt(K.hue, local, c.fx?.hsl?.hue || 0);
+      if (hue) f.push(`hue-rotate(${hue.toFixed(1)}deg)`);
+      if (c.fx?.hsl && c.fx.hsl.saturation !== 1) f.push(`saturate(${c.fx.hsl.saturation.toFixed(3)})`);
+      if (c.fx?.glow > 0) f.push(`brightness(${(1 + c.fx.glow * 0.15).toFixed(3)})`);
+      if (K.brightness || K.contrast || K.saturation) {
+        col = { ...col, brightness: M.valueAt(K.brightness, local, col?.brightness || 0), contrast: M.valueAt(K.contrast, local, col?.contrast ?? 1), saturation: M.valueAt(K.saturation, local, col?.saturation ?? 1) };
+      }
+    }
+    if (!col) return f.length ? f.join(' ') : 'none';
     if (col.brightness) f.push(`brightness(${(1 + col.brightness).toFixed(3)})`);
     if (col.contrast !== 1) f.push(`contrast(${col.contrast.toFixed(3)})`);
     if (col.saturation !== 1) f.push(`saturate(${col.saturation.toFixed(3)})`);
@@ -133,7 +153,10 @@ export function createPreview(host, ctl) {
     const tr = c.transition;
     if (tr && local < tr.duration) {
       const k = local / tr.duration;
-      if (tr.type === 'fade' || tr.type === 'zoomin' || tr.type.startsWith('slide')) alpha *= c.start > 0.001 ? k : 1;
+      if (tr.type === 'fade' || tr.type === 'zoomin' || tr.type.startsWith('slide') || tr.type === 'zoomout' || tr.type === 'spin') alpha *= c.start > 0.001 ? k : 1;
+      if (lib().effects?.MASK_TRANSITIONS?.includes(tr.type) && c.start > 0.001) alpha *= k;
+      if (tr.type === 'zoomout') scale *= 1.6 - 0.6 * k;
+      if (tr.type === 'spin') scale *= 0.4 + 0.6 * k;
       if (tr.type === 'fadeblack') alpha *= k;
       if (tr.type === 'slideleft') dx += W * (1 - k);
       if (tr.type === 'slideright') dx -= W * (1 - k);
@@ -143,7 +166,8 @@ export function createPreview(host, ctl) {
     }
     g.save();
     g.globalAlpha = alpha;
-    g.filter = filterOf(c.color);
+    g.filter = filterOf(c.color, c, local);
+    if (c.fx?.blend) g.globalCompositeOperation = BLEND[c.fx.blend] || 'source-over';
     if (c.kind === 'color') {
       g.fillStyle = c.fill;
       g.translate(W / 2 + dx, H / 2 + dy);
@@ -170,6 +194,23 @@ export function createPreview(host, ctl) {
     g.translate(W / 2 + dx, H / 2 + dy);
     g.rotate((v('rotation') * Math.PI) / 180);
     g.scale(scale, scale);
+    // crop edges and the mask shape (the soft edge is in the export)
+    const cl = v('cropL') || 0, cr = v('cropR') || 0, ct = v('cropT') || 0, cb = v('cropB') || 0;
+    if (cl || cr || ct || cb || c.fx?.mask) {
+      g.beginPath();
+      if (c.fx?.mask) {
+        const mk = c.fx.mask;
+        const mx = -W / 2 + mk.x * W, my = -H / 2 + mk.y * H;
+        if (mk.invert) g.rect(-W / 2, -H / 2, W, H);
+        if (mk.shape === 'ellipse') g.ellipse(mx, my, (mk.w / 2) * W, (mk.h / 2) * H, 0, 0, Math.PI * 2, !!mk.invert);
+        else if (mk.invert) { g.moveTo(mx - (mk.w / 2) * W, my - (mk.h / 2) * H); g.lineTo(mx - (mk.w / 2) * W, my + (mk.h / 2) * H); g.lineTo(mx + (mk.w / 2) * W, my + (mk.h / 2) * H); g.lineTo(mx + (mk.w / 2) * W, my - (mk.h / 2) * H); g.closePath(); }
+        else g.rect(mx - (mk.w / 2) * W, my - (mk.h / 2) * H, mk.w * W, mk.h * H);
+        g.clip('evenodd');
+        g.beginPath();
+      }
+      g.rect(-W / 2 + cl * W, -H / 2 + ct * H, W * (1 - cl - cr), H * (1 - ct - cb));
+      g.clip();
+    }
     try { g.drawImage(el, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh); } catch { /* not decodable yet */ }
     g.restore();
     // a dip to black at the end, before a clip that fades from black
@@ -222,8 +263,8 @@ export function createPreview(host, ctl) {
   }
 
   function draw(t, playing = false, rate = 1) {
-    const p = ctl.project;
-    if (!p || !g || !lib()) return;
+    if (!ctl.project || !g || !lib()) return;
+    const p = view();
     const { W, H } = size();
     sync(t, playing, rate);
     g.save();
@@ -254,6 +295,8 @@ export function createPreview(host, ctl) {
     dispose() { for (const id of [...pool.keys()]) drop(id); }
   };
 }
+
+const BLEND = { multiply: 'multiply', screen: 'screen', overlay: 'overlay', softlight: 'soft-light', hardlight: 'hard-light', add: 'lighter', subtract: 'difference', darken: 'darken', lighten: 'lighten', difference: 'difference', exclusion: 'exclusion' };
 
 function hexA(hex, a) {
   const n = parseInt(String(hex || '#000000').slice(1), 16);

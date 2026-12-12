@@ -50,15 +50,21 @@ export function openExport(ctl) {
   let chosen = P.presetById(ctl.project.preset) || presets[0];
   let format = 'mp4';
   let reframe = 'blur';
+  let encoder = 'cpu';
+  let loudness = ctl.project.loudness || '';
+  let custom = { width: ctl.project.width, height: ctl.project.height, fps: ctl.project.fps, vbr: 8000 };
+  let gpu = S.status?.gpu ? { working: S.status.gpu } : null;
+  if (!gpu) call('studio.gpu', {}, { quiet: true, timeout: 60000 }).then((r) => { gpu = r || { working: [] }; if (!job) paint(); });
   let job = null;
   let off = null;
   const formats = S.status?.formats || ['mp4', 'mov'];
+  const CUSTOM = () => ({ id: 'custom', network: 'file', name: t('vs.exp.custom'), width: custom.width, height: custom.height, fps: custom.fps, vbr: custom.vbr, abr: 192, maxSeconds: 0, safe: null });
   const body = h('div', { class: 'vs-exp' });
   const dlg = openDialog({ titleKey: 'vs.export', body, wide: true, onClose: () => { off?.(); } });
 
   function paint() {
     clear(body);
-    const groups = NETWORK_ORDER.map((n) => [n, presets.filter((x) => x.network === n)]).filter(([, l]) => l.length);
+    const groups = NETWORK_ORDER.map((n) => [n, [...presets.filter((x) => x.network === n), ...(n === 'file' ? [CUSTOM()] : [])]]).filter(([, l]) => l.length);
     const list = h('div', { class: 'vs-exp-list', role: 'radiogroup', 'aria-label': t('vs.exp.where') });
     for (const [n, items] of groups) {
       list.append(h('div', { class: 'vs-exp-g', text: t(`vs.net.${n}`) }));
@@ -85,6 +91,16 @@ export function openExport(ctl) {
         h('select', { on: { change: (e) => { reframe = e.target.value; } } }, ['blur', 'crop', 'fit'].map((r) => h('option', { value: r, selected: r === reframe, text: t(`vs.fitMode.${r}`) })))) : null,
       !sameShape ? h('p', { class: 'wp-muted', tx: 'vs.exp.reframeTip' }) : null,
       warnings.length ? h('ul', { class: 'vs-warn' }, warnings.filter((w) => w.code !== 'reframe').map((w) => h('li', { text: t(`vs.warn.${w.code}`, { limit: w.code === 'too_big' ? fmtBytes(w.limit) : w.limit, value: w.code === 'too_big' ? fmtBytes(w.value) : w.value }) }))) : null,
+      h('div', { class: 'vs-f' }, h('label', { class: 'vs-f-l', tx: 'vs.exp.encoder' }),
+        h('select', { on: { change: (e) => { encoder = e.target.value; } } },
+          [['cpu', t('vs.exp.enc.cpu')], ['auto', t('vs.exp.enc.auto')], ...(gpu?.working || []).map((g) => [g, t('vs.exp.enc.gpu', { name: g.toUpperCase() })])].map(([v, label]) => h('option', { value: v, selected: v === encoder, text: label })))),
+      gpu ? h('p', { class: 'wp-muted', text: gpu.working?.length ? t('vs.exp.gpuFound', { list: gpu.working.map((x) => x.toUpperCase()).join(', ') }) : t('vs.exp.gpuNone') }) : h('p', { class: 'wp-muted', tx: 'vs.exp.gpuChecking' }),
+      h('div', { class: 'vs-f' }, h('label', { class: 'vs-f-l', tx: 'vs.mix.loudness' }),
+        h('select', { on: { change: (e) => { loudness = e.target.value; } } }, ['', 'youtube', 'spotify', 'apple', 'podcast', 'broadcast'].map((x) => h('option', { value: x, selected: x === loudness, text: x ? t('vs.mix.lufs', { name: t(`vs.mix.target.${x}`), v: ctl.lib.effects.LOUDNESS_TARGETS[x] }) : t('vs.mix.noNorm') })))),
+      chosen.id === 'custom' ? h('div', { class: 'vs-custom' },
+        ...[['width', 128, 4096, 2], ['height', 128, 4096, 2], ['fps', 10, 60, 1], ['vbr', 300, 80000, 100]].map(([k, min, max, step]) => h('div', { class: 'vs-f' }, h('label', { class: 'vs-f-l', tx: `vs.exp.custom.${k}` }),
+          h('input', { type: 'number', min, max, step, value: custom[k], on: { change: (e) => { custom = { ...custom, [k]: Number(e.target.value) }; } } }))),
+        h('p', { class: 'wp-muted', tx: 'vs.exp.hdrOff' })) : null,
       h('p', { class: 'wp-muted', text: t('vs.exp.size', { size: fmtBytes(P.estimateBytes(chosen, seconds)), len: seconds.toFixed(1) }) }),
       h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-primary', disabled: !seconds, on: { click: start } }, icon('download'), h('span', { tx: 'vs.exp.start' }))),
       postsBox(ctl, chosen.network));
@@ -92,7 +108,7 @@ export function openExport(ctl) {
   }
 
   async function start() {
-    const r = await call('studio.export', { project: ctl.project, preset: chosen.id, format, reframe }, LONG);
+    const r = await call('studio.export', { project: ctl.project, preset: chosen.id, format, reframe, encoder, loudness: loudness || null, ...(chosen.id === 'custom' ? { custom } : {}) }, LONG);
     if (!r) return;
     if (r.needsInstall) { notify({ title: t('vs.needs.ffmpeg'), tone: 'warn' }); return; }
     job = { id: r.jobId, estimate: r.estimate, started: Date.now() };
