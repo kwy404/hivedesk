@@ -32,7 +32,9 @@ export default async function stage(ctx) {
     // 1. open, tree, read
     const o = await cmd('code.open', { root: dir });
     detail.open = { root: o.root, files: o.stats?.files, checks: o.checks };
-    if (path.resolve(o.root) !== dir && fs.realpathSync(o.root) !== dir) fail('code.open opened another folder', o);
+    // Windows temp folders can come back in their short 8.3 form (RUNNER~1) on one side and long on the other
+    const same = (a, b) => { const n = (x) => { let r = path.resolve(x); try { r = fs.realpathSync.native(r); } catch { /* keep */ } return process.platform === 'win32' ? r.toLowerCase() : r; }; return n(a) === n(b); };
+    if (!same(o.root, dir)) fail('code.open opened another folder', o);
     if (o.stats?.files !== 4) fail(`code.open counted ${o.stats?.files} files, expected 4`, o.stats);
     const tree = await cmd('code.tree', { root: dir, depth: 4 });
     const names = (tree.children || []).map((c) => c.name).sort();

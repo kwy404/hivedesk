@@ -127,6 +127,20 @@ describe('local brain speed features', () => {
     expect(b2.info().draft).toBe(null);
   });
 
+  it('runs on the CPU with the Metal build and 0 GPU layers when no CPU-only build exists (macOS)', async () => {
+    const { mod, seen } = fakeMod();
+    const asked = [];
+    mod.getLlama = ((g) => async (o) => {
+      asked.push(o.gpu);
+      if (o.gpu === false) throw Object.assign(new Error('NoBinaryFoundError: no prebuilt binary'), { name: 'NoBinaryFoundError' });
+      return { ...(await g()), gpu: 'metal' };
+    })(mod.getLlama);
+    const b = await createLocalBrain({ mod, modelPath: tmpFile(), gpu: false, freeMem: () => 64e9 });
+    expect(asked).toEqual([false, 'auto']);
+    expect(seen.loads[0].gpuLayers).toBe(0);
+    expect((await b.chat([{ role: 'user', content: 'hi' }], {})).text).toBe('Hello');
+  });
+
   it('takes an exact tuned GPU layer count without the fitted share check', async () => {
     const { mod, seen } = fakeMod({ layers: 6 });
     mod.getLlama = ((g) => async () => ({ ...(await g()), gpu: 'vulkan' }))(mod.getLlama);

@@ -87,7 +87,13 @@ export async function createLocalBrain(opts) {
   // normal PC does not have, and it used to run for many minutes before failing while the chat waited.
   let llama;
   try {
-    llama = await getLlama({ gpu: gpuWanted ? 'auto' : false, logLevel: LlamaLogLevel?.error ?? 'error', build: 'never' });
+    try {
+      llama = await getLlama({ gpu: gpuWanted ? 'auto' : false, logLevel: LlamaLogLevel?.error ?? 'error', build: 'never' });
+    } catch (err) {
+      // macOS ships only the Metal build (no CPU-only binary): CPU then means that build with 0 GPU layers.
+      if (gpuWanted || !/NoBinaryFound/i.test(`${err?.name} ${err?.message}`)) throw err;
+      llama = await getLlama({ gpu: 'auto', logLevel: LlamaLogLevel?.error ?? 'error', build: 'never' });
+    }
   } catch (err) {
     throw Object.assign(new Error(`${gpuWanted ? 'the GPU build' : 'the CPU build'} of the local runtime did not start: ${String(err?.message || err).slice(0, 300)}`),
       { code: gpuWanted ? 'no_gpu' : 'runtime_broken' });
