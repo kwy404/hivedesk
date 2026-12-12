@@ -9,6 +9,7 @@ import * as act from './actions.js';
 import { isMuted, setMuted } from './sound.js';
 import { t, fmtKeys } from './i18n.js';
 import { widgetLabel } from './dock.js';
+import { forMode, switchEntry } from './palette-mode.js';
 
 let scrim = null;
 let box = null;
@@ -42,9 +43,12 @@ function commands(q) {
   const list = [];
   const add = (group, label, run, opts = {}) => list.push({ group: t(`pal.group.${group}`), label, run, ...opts });
   const bi = brainInfo();
+  const mode = document.documentElement.dataset.appMode === 'chat' ? 'chat' : 'dev';
+  const chat = globalThis.hivedeskChat;
+  if (chat?.setMode) list.push(switchEntry(mode, t, chat.setMode));
   if (q && bi.canRequest && !ui.replay) add('ask', t('pal.build', { q }), () => act.createJob(q), { icon: 'hive', keep: true, kb: ['Enter'] });
   add('ask', t('pal.newRequest'), () => document.querySelector('#ask')?.focus(), { icon: 'plan', kb: ['/'] });
-  if (window.hivedeskVoice?.supported) add('ask', t('pal.voice'), () => window.hivedeskVoice.start(), { icon: 'chat', kb: ['Ctrl', 'Space'] });
+  if (window.hivedeskVoice?.supported) add('ask', t('pal.voice'), () => window.hivedeskVoice.start(), { icon: 'chat', kb: ['Ctrl', 'Space'], chat: true });
   for (const [type, ic] of [['timeline', 'plan'], ['chat', 'chat'], ['files', 'folder'], ['preview', 'preview'], ['runlog', 'terminal'], ['playbooks', 'playbook'], ['replay', 'replay'], ['approvals', 'approval']]) {
     add('open', widgetLabel(type), () => wm.open(type), { icon: ic });
   }
@@ -70,19 +74,20 @@ function commands(q) {
   add('window', t('pal.cascade'), () => wm.arrange('cascade'), { icon: 'hive' });
   add('window', t('pal.minimizeAll'), () => wm.minimizeAll(), { icon: 'stop' });
   add('window', t('pal.resetLayout'), () => import('./main.js').then((m) => m.resetLayout()), { icon: 'replay' });
-  add('settings', isMuted() ? t('pal.soundOn') : t('pal.soundOff'), () => { setMuted(!isMuted()); act.setSettings({ sound: !isMuted() }); }, { icon: 'chat' });
+  add('settings', isMuted() ? t('pal.soundOn') : t('pal.soundOff'), () => { setMuted(!isMuted()); act.setSettings({ sound: !isMuted() }); }, { icon: 'chat', chat: true });
   add('settings', s.settings.approvalMode ? t('pal.approvalOff') : t('pal.approvalOn'), () => act.setSettings({ approvalMode: !s.settings.approvalMode }), { icon: 'lock' });
-  add('settings', t('pal.language'), () => import('./help.js').then((m) => m.openLanguageMenu()), { icon: 'globe' });
-  if (!bi.canRequest && !ui.replay) add('settings', bi.key === 'none' ? t('pal.chooseModel') : t('pal.modelIs', { label: bi.label }), () => wm.open('settings'), { icon: 'model' });
+  add('settings', t('pal.language'), () => import('./help.js').then((m) => m.openLanguageMenu()), { icon: 'globe', chat: true });
+  add('settings', t('look.open'), () => import('./appearance.js').then((m) => m.openAppearance()), { icon: 'design', chat: true, chatOnly: true });
+  if (!bi.canRequest && !ui.replay) add('settings', bi.key === 'none' ? t('pal.chooseModel') : t('pal.modelIs', { label: bi.label }), () => (mode === 'chat' && window.hivedeskModels?.open ? window.hivedeskModels.open() : wm.open('settings')), { icon: 'model', chat: !!window.hivedeskModels?.open });
   add('help', t('pal.tour'), () => import('./tour.js').then((m) => m.startTour()), { icon: 'compass' });
-  add('help', t('pal.about'), () => import('./about.js').then((m) => m.openAbout()), { icon: 'hive' });
-  add('help', t('pal.shortcuts'), () => import('./help.js').then((m) => m.openShortcuts()), { icon: 'plan' });
+  add('help', t('pal.about'), () => import('./about.js').then((m) => m.openAbout()), { icon: 'hive', chat: true });
+  add('help', t('pal.shortcuts'), () => import('./help.js').then((m) => m.openShortcuts()), { icon: 'plan', chat: true });
   if (ui.replay) add('replay', t('pal.backToLive'), () => import('./store.js').then((m) => m.exitReplay()), { icon: 'arrow' });
   for (const p of s.playbooks || []) add('playbooks', t('pal.usePlaybook', { title: p.title }), () => import('./widgets/playbooks.js').then((m) => m.usePlaybook(p)), { icon: 'playbook' });
-  for (const path of Object.keys(s.files).sort().slice(0, 400)) add('files', path, () => wm.open('code', path), { icon: 'code' });
+  if (mode !== 'chat') for (const path of Object.keys(s.files).sort().slice(0, 400)) add('files', path, () => wm.open('code', path), { icon: 'code' });
   // Entries from modules outside ui/js (the Code editor, Code together): fn(q) => [{ group, label, run, icon }].
   for (const fn of globalThis.hivedeskPalette || []) { try { list.push(...(fn(q) || [])); } catch (err) { console.error(err); } }
-  return list;
+  return forMode(list, mode);
 }
 
 export function openPalette() {

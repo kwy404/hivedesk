@@ -18,5 +18,8 @@
   "look.title": "Aussehen und Nutzung",
   "look.use": "Wofür du hivedesk nutzt",
   "look.useAgain": "Auswahl erneut zeigen",
-  "look.useDesc": "Legt den Startbildschirm fest und in welchem Modus hivedesk öffnet."
+  "look.useDesc": "Legt den Startbildschirm fest und in welchem Modus hivedesk öffnet.",
+  "pal.group.mode": "Modus",
+  "pal.toChat": "Zum Chat-Modus wechseln",
+  "pal.toDev": "Zum Dev-Modus wechseln"
 }

@@ -18,5 +18,8 @@
   "look.title": "外観と使い方",
   "look.use": "hivedesk の主な使い方",
   "look.useAgain": "選択画面をもう一度表示",
-  "look.useDesc": "ホーム画面と hivedesk を開いたときのモードを決めます。"
+  "look.useDesc": "ホーム画面と hivedesk を開いたときのモードを決めます。",
+  "pal.group.mode": "モード",
+  "pal.toChat": "Chat モードに切り替える",
+  "pal.toDev": "Dev モードに切り替える"
 }

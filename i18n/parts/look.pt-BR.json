@@ -18,5 +18,8 @@
   "look.title": "Aparência e uso",
   "look.use": "Para que você usa o hivedesk",
   "look.useAgain": "Mostrar a escolha de novo",
-  "look.useDesc": "Define a tela inicial e o modo em que o hivedesk abre."
+  "look.useDesc": "Define a tela inicial e o modo em que o hivedesk abre.",
+  "pal.group.mode": "Modo",
+  "pal.toChat": "Mudar para o modo Chat",
+  "pal.toDev": "Mudar para o modo Dev"
 }

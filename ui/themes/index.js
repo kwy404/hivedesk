@@ -475,7 +475,7 @@ wm.register('theme-editor', { title: () => tr('themes.editor.title'), glyph: () 
 (globalThis.hivedeskPalette = globalThis.hivedeskPalette || []).push((q) => {
   const g = tr('themes.palette.group');
   const out = [{ group: g, label: tr('themes.palette.open'), run: () => wm.open('themes'), icon: 'design' }];
-  for (const theme of store.themes) out.push({ group: g, label: tr('themes.palette.use', { name: theme.name }), run: () => applyTheme(theme), icon: 'design', hint: theme.description });
+  for (const theme of store.themes) out.push({ group: g, label: tr('themes.palette.use', { name: theme.name }), run: () => applyTheme(theme), icon: 'design', hint: theme.description, chat: true });
   if (q && q.length > 3) out.push({ group: g, label: tr('themes.palette.create', { prompt: q }), run: () => net.command('themes.generate', { prompt: q }).catch((err) => notify({ title: tr('themes.create.failed'), body: err.message, tone: 'bad' })), icon: 'sparkle' });
   return out;
 });

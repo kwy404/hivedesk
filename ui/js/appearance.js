@@ -77,9 +77,9 @@ function section(ctx) {
 (globalThis.hivedeskPalette ||= []).push((q = '') => {
   const group = t('look.title');
   const all = [
-    { group, label: currentFx() === 'matrix' ? t('look.pal.matrixOff') : t('look.pal.matrixOn'), icon: 'design', run: () => applyFx(currentFx() === 'matrix' ? 'none' : 'matrix') },
-    ...OVERRIDES.map((o) => ({ group, label: t('look.pal.motion', { tier: t(`look.tier.${o}`) }), icon: 'sparkle', run: () => setOverride(o) })),
-    { group, label: t('look.useAgain'), icon: 'compass', run: () => chatApi()?.chooseProfile?.() },
+    { group, label: currentFx() === 'matrix' ? t('look.pal.matrixOff') : t('look.pal.matrixOn'), icon: 'design', chat: true, run: () => applyFx(currentFx() === 'matrix' ? 'none' : 'matrix') },
+    ...OVERRIDES.map((o) => ({ group, label: t('look.pal.motion', { tier: t(`look.tier.${o}`) }), icon: 'sparkle', chat: true, run: () => setOverride(o) })),
+    { group, label: t('look.useAgain'), icon: 'compass', chat: true, run: () => chatApi()?.chooseProfile?.() },
   ];
   const s = String(q).toLowerCase();
   return s ? all.filter((c) => c.label.toLowerCase().includes(s)) : all;

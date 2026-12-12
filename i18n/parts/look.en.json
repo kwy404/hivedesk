@@ -18,5 +18,8 @@
   "look.title": "Appearance and use",
   "look.use": "What you use hivedesk for",
   "look.useAgain": "Show the choice again",
-  "look.useDesc": "Sets the home screen and the mode hivedesk opens in."
+  "look.useDesc": "Sets the home screen and the mode hivedesk opens in.",
+  "pal.group.mode": "Mode",
+  "pal.toChat": "Switch to Chat mode",
+  "pal.toDev": "Switch to Dev mode"
 }

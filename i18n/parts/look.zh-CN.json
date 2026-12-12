@@ -18,5 +18,8 @@
   "look.title": "外观与用途",
   "look.use": "你用 hivedesk 做什么",
   "look.useAgain": "再次显示选择",
-  "look.useDesc": "决定主屏幕以及 hivedesk 打开时的模式。"
+  "look.useDesc": "决定主屏幕以及 hivedesk 打开时的模式。",
+  "pal.group.mode": "模式",
+  "pal.toChat": "切换到 Chat 模式",
+  "pal.toDev": "切换到 Dev 模式"
 }

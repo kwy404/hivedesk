@@ -18,5 +18,8 @@
   "look.title": "모양과 사용 방식",
   "look.use": "hivedesk를 쓰는 용도",
   "look.useAgain": "선택 화면 다시 보기",
-  "look.useDesc": "홈 화면과 hivedesk가 열리는 모드를 정합니다."
+  "look.useDesc": "홈 화면과 hivedesk가 열리는 모드를 정합니다.",
+  "pal.group.mode": "모드",
+  "pal.toChat": "Chat 모드로 전환",
+  "pal.toDev": "Dev 모드로 전환"
 }
