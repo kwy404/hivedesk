@@ -37,9 +37,11 @@ env:
   LLAMA_CPP_COMMIT: 1579b02545274244eb159d204218d8dfab37baf0
   NDK_VERSION: 29.0.13113456
   CMAKE_VERSION: 3.31.6
-  SHERPA_VERSION: v2.0.4
-  SHERPA_AAR_SHA256: 1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc
-  SHERPA_CAPI_SHA256: 584fab7e0a2e5efc2655fcf181f5949bf2fb506fbec0994c042cdf57b3ed277b
+  # v1.13.8 is the last sherpa-onnx with espeak-ng inside: 2.0 dropped it, so the Piper voices cannot turn
+  # text into sounds there ("Failed to convert ... to token IDs"). The same pin as src/voice/catalog.js.
+  SHERPA_VERSION: v1.13.8
+  SHERPA_AAR_SHA256: 633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+  SHERPA_CAPI_SHA256: 2a1b95084be8fd1deb3228fcad2fd3f7f0258b64582f7402281ec174c7b7f4ce
   SD_CPP_TAG: master-1226-8dfbec8
   SD_CPP_COMMIT: 8dfbec8200d34ec3e2641155bc1d20944ffda62f
   VULKAN_HEADERS_TAG: v1.4.371
