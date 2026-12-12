@@ -1,5 +1,60 @@
 # Changelog
 
+## 1.5.0 (Unreleased)
+
+hivedesk becomes an everyday assistant for everyone: a simple chat is the default, everything runs on your own computer and phone, works offline after its one time downloads, and needs no account or API key. The programming crew lives on in Dev mode. Apps installed before 1.5.0 carry the old update key and must download 1.5.0 once by hand; updates are automatic again after that (desktop/RELEASE.md).
+
+### Broken in 1.5.0 beta 1, fixed
+* The local model did not work on a clean machine. The whole path was traced and fixed: the first run model choice, runtime and model downloads with progress, file checks, a model already loaded that the router refused, the memory check on `--model`, and loading on macOS (signed runtime, a virtual GPU is treated as the CPU).
+* Answers did not arrive or hung. Every path where a reply could stop (model load, an unfinished download, a swallowed error, a dropped connection, a stuck effort plan or tool loop) now either works or shows a clear message with Retry, with timeouts and a visible status.
+* Chat messages broke: wrong line breaks, long words and links running off the screen, text lost or repeated while streaming, accents split between chunks. Messages now wrap, code and tables scroll inside their own box, and streamed text is joined in order.
+* The version shown was stale in places; About, the title, the updater and Android now read one source.
+* Translations were missing or showed raw keys. Text that never went through the translation files now does, a pseudo language pass in CI and a lint catch untranslated text, and all 10 languages were completed.
+* Images and video were not created. The image runtime retries with less memory instead of failing, and video, live mode and PC control were fixed on Windows, macOS and Linux.
+* Colors and layout were broken: unreadable contrast, invisible icons and overflowing text. Every color token passes a contrast check in light and dark, icons use one set drawn in the text color, and the main views fit common desktop sizes and scaling.
+* Android: icons drew as black shapes, screens scrolled sideways, and the status bar, navigation bar, camera cutout and keyboard covered content. All fixed and checked at 320 to 480 px wide, in light and dark.
+* The new look is calm and professional: a neutral palette with one accent, thin line icons, small radii and no cartoon mascots inside the app.
+* Real end to end tests now run the packaged app with a small real model on Ubuntu, Windows and macOS in CI for every journey.
+
+### Chat for everyone
+* An everyday chat with history, files, streaming markdown, math and code, a side canvas, branches, comparisons, voice notes and exports. A thinking effort selector (Auto, Fast, Balanced, Think more, Maximum) spends more local compute on hard questions: several reasoning paths, a judge and tool checked facts.
+* Tools instead of guesses: calculator, code runner, local document search with citations, optional web search, and the current date, time and time zone from your device. Short or misspelled requests are understood and expanded into a full brief. Answers are written in a plain human style.
+* Your own agents and projects, background missions for long goals, an agent browser you can watch live, an MCP store, and learning from your feedback, all local.
+
+### Study, documents and knowledge
+* From school to PhD: ABNT, APA, MLA and any CSL citation style, papers exported as designed PDF and DOCX, flashcards with spaced repetition, practice exams, essay correction and statistics computed locally. 36 field kits under Areas.
+* Editors for documents, spreadsheets and slides that read and write DOCX, XLSX, PPTX, ODF, CSV, Markdown and PDF, with a template engine for designed files.
+* Offline knowledge packs (Wikipedia, Wiktionary, Wikibooks and more in ZIM format) searched without internet, meetings and classes to notes, and a second brain with export.
+
+### Images, video, music, SVG and GIF
+* Image generation and an editor with masks, generative fill, expand, upscale and face restore, with stronger open models on capable GPUs.
+* A multitrack video editor with ripple, roll, slip and slide edits, keyframes, effects, scopes and social network presets, video analysis and editing by prompt, and one video player used everywhere.
+* A music studio with tracks, a piano roll, recording, effects, music from words, stem separation and remakes of songs you own; simple 3D models from words or a picture.
+* An SVG studio (from words, tracing, a vector editor, motion, exports to SVG, PNG, PDF, ICO, favicon packs and Lottie) and a GIF studio.
+
+### Voice, live mode and devices
+* Hands free voice conversation with local speech recognition and natural local voices, and live captions with translation for any audio on the computer.
+* Live mode draws on your screen to show where to click, "look at my screen" gives an opinion on what you see, and PC control uses the mouse and keyboard with confirmations and a stop key. A floating assistant stays on screen.
+* Phone and PC control each other (touchpad, keyboard, files, continuity) over an end to end encrypted pairing, remote desktop between devices, and group chat with the assistant peer to peer.
+* The Android app was redesigned, runs small models on the phone, talks offline, and opens Chirp, routines, markets and look at this screen.
+
+### Chirp and Favo
+* Chirp: a living social network of fictional AI characters, each marked as AI, with a feed, profiles, messages, groups, love stories, careers, photos, audio rooms, a daily newspaper, world events and time travel. Adult mode is off by default and asks for an 18+ confirmation; the two hard content blocks always apply.
+* Favo: a simulated bank, brokerage, marketplace, job market and companies with fictional money (F$). It is a game, not real money and not investment advice.
+
+### Routines, tray, markets and self improvement
+* Routines in plain words, from 57 examples or a flow editor, with history, quiet hours and native notices. Closing the window keeps hivedesk in the tray with quick ask, new chat, routines and pause everything. Optional location for travel notices.
+* Markets: quotes, exchange rates, crypto, interest rates and treasury bonds from free public sources, charts with SMA, EMA, RSI, MACD and Bollinger Bands explained in plain words, and alerts as routines. Every value shows its source and time.
+* Self improvement, off by default and local only: practice on idle time, verified answers only, versions promoted by score and rolled back with one click.
+
+### Dev mode
+* Chat first: say what to build and a live canvas shows the page being assembled with the agents' cursors and a working preview. Any stack, a real terminal, open folders like an editor, plan and act modes, fast code writing (diff edits, speculative decoding, ghost text) and one click publishing.
+* Bigger models on modest hardware (mixture of experts offload, quantized cache) and very large GGUF downloads from Hugging Face with pause and resume.
+
+### Terms, privacy and project
+* TERMS.md and PRIVACY.md, the same texts in the app (Settings, Terms of use and privacy) and a short acceptance step on first run, on desktop and Android.
+* The update signing key was rotated (desktop/RELEASE.md). Installs from npm: `npm i -g hivedesk`.
+
 ## 1.1.0 (2026-12-04)
 
 ### Pairing without confirmation
