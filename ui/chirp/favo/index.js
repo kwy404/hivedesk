@@ -79,23 +79,42 @@ export function openPanel(start = 'home') {
 }
 
 let installed = false;
-function registerTab() {
-  const c = globalThis.hivedeskChirp;
-  if (!c?.registerTab) return false;
-  c.registerTab('favo', (host, ctx) => render(host, ctx || {}), { icon: 'hive', labelKey: 'favo.title', render, open: openPanel });
-  return true;
+/** Mounts Favo for the Chirp window, disposing it when the person leaves the section. */
+const mount = (host, api) => {
+  const r = render(host, api || {});
+  try { api?.onLeave?.(() => r.dispose()); } catch { /* older window */ }
+  return () => r.dispose();
+};
+const META = { icon: 'hive', labelKey: 'favo.title', render: mount, open: openPanel };
+/** Registers Favo in the Chirp window: a side menu section when it has them, else a tab (or queued until it loads). */
+export function registerChirp(c = globalThis.hivedeskChirp) {
+  if (c?.registerSection) { c.registerSection('favo', META); return true; }
+  if (c?.registerTab) { c.registerTab('favo', mount, META); return true; }
+  const g = (globalThis.hivedeskChirp ||= {});
+  (g.pendingSections ||= {}).favo = META;
+  return false;
+}
+
+/** Toasts for Favo notifications (limit offers, late invoices, hires, payslips), with a button to open Favo. */
+let toastOff = null;
+function watchNotes() {
+  if (toastOff) return;
+  toastOff = onMoney((type, n) => {
+    if (type !== 'chirp.notify' || !n?.key) return;
+    import('../../js/notify.js').then(({ notify }) => notify({ title: t('favo.title'), body: noteText(n), tone: /late|blocked|collections|bankrupt|scammed|strike|lowCash|dismissed/.test(n.key) ? 'warn' : 'info', key: `favo-${n.key}`, actions: [{ label: t('favo.open'), primary: true, run: () => openPanel('home') }] })).catch(() => {});
+  });
 }
 
 /** Wires Favo into the app: the Chirp tab, Ctrl K entries and the text of Favo notifications. */
 export function install() {
   if (installed) return;
   installed = true;
-  globalThis.hivedeskFavo = { render, open: openPanel, noteText };
-  if (!registerTab()) {
-    // The Chirp UI may load after this module: try again when it says it is ready, and a few times after.
-    globalThis.addEventListener?.('hivedesk:chirp-ready', registerTab, { once: true });
+  globalThis.hivedeskFavo = { render, open: openPanel, noteText, registerChirp };
+  watchNotes();
+  if (!registerChirp()) {
+    // The Chirp window may load after this module: register for real once it is there.
     let n = 0;
-    const timer = setInterval(() => { if (registerTab() || ++n > 20) clearInterval(timer); }, 1500);
+    const timer = setInterval(() => { const c = globalThis.hivedeskChirp; if (((c?.registerSection || c?.registerTab) && registerChirp()) || ++n > 120) clearInterval(timer); }, 1000);
   }
   (globalThis.hivedeskPalette ||= []).push((q = '') => {
     const all = [
@@ -112,3 +131,4 @@ export function install() {
 }
 
 export default install;
+if (typeof window !== 'undefined' && !globalThis.__favoNoAuto) install();

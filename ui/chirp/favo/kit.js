@@ -114,7 +114,10 @@ export function row({ lead = null, title, sub = null, value = null, valueCls = '
 /** Async view helper: shows a quiet loading line, then the content or the error. */
 export async function load(host, fn) {
   clear(host).append(h('p', { class: 'fv-loading', tx: 'favo.loading' }));
-  try { const nodes = await fn(); clear(host).append(...[].concat(nodes).filter(Boolean)); } catch (err) { clear(host).append(h('p', { class: 'fv-empty', text: errText(err) })); }
+  try { const nodes = await fn(); clear(host).append(...[].concat(nodes).filter(Boolean)); } catch (err) {
+    if (!err?.code) console.error('[favo]', err);
+    clear(host).append(h('p', { class: 'fv-empty', text: errText(err) }));
+  }
 }
 
 /** A tiny bar for a 0..1 share. */
