@@ -1,4 +1,6 @@
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { pickKeyFrames, recordScreen, describeScreen, encodeVideo } from '../../src/vision/record.js';
 import { encodePng } from '../../src/control/png.js';
@@ -44,7 +46,7 @@ describe('recording the screen', () => {
   });
   it('builds the ffmpeg command for an MP4', async () => {
     let args = null;
-    const dir = fs.mkdtempSync('/tmp/hd-enc-');
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hd-enc-'));
     fs.writeFileSync(`${dir}/out.mp4`, Buffer.alloc(10));
     const r = await encodeVideo({ bin: 'ffmpeg', dir, fps: 2, out: `${dir}/out.mp4`, execImpl: (bin, a, o, cb) => { args = a; cb(null, '', ''); } });
     fs.rmSync(dir, { recursive: true, force: true });

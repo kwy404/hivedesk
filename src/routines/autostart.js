@@ -13,15 +13,17 @@ const RUN_KEY = 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run';
 /** The command that starts this app: the package launcher when there is one, else node with the entry file. */
 export function launchCommand({ env = process.env, execPath = process.execPath, argv = process.argv, platform = process.platform, exists = fs.existsSync } = {}) {
   if (env.APPIMAGE) return [env.APPIMAGE, '--minimized'];
-  const entry = argv[1] ? path.resolve(argv[1]) : '';
+  // Paths follow the target system, so a Mac or Windows entry reads the same on any machine.
+  const P = platform === 'win32' ? path.win32 : path.posix;
+  const entry = argv[1] ? P.resolve(argv[1]) : '';
   if (platform === 'darwin') {
     const m = /^(.*?\.app)\//.exec(entry);
-    if (m) return [path.join(m[1], 'Contents', 'MacOS', 'hivedesk'), '--minimized'];
+    if (m) return [P.join(m[1], 'Contents', 'MacOS', 'hivedesk'), '--minimized'];
   }
   if (platform === 'win32') {
     // <install>\app\desktop\main.js next to <install>\hivedesk.exe
-    const root = path.resolve(path.dirname(entry), '..', '..');
-    const exe = path.join(root, 'hivedesk.exe');
+    const root = P.resolve(P.dirname(entry), '..', '..');
+    const exe = P.join(root, 'hivedesk.exe');
     if (exists(exe)) return [exe, '--minimized'];
   }
   if (/desktop[\\/]main\.js$/.test(entry)) return [execPath, entry, '--minimized'];

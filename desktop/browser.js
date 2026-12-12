@@ -10,8 +10,8 @@ export function findAppBrowser({ platform = process.platform, env = process.env,
   if (platform === 'win32') {
     const roots = [env['PROGRAMFILES(X86)'], env.PROGRAMFILES, env.LOCALAPPDATA, 'C:/Program Files (x86)', 'C:/Program Files'].filter(Boolean);
     for (const r of roots) {
-      list.push(path.join(r, 'Microsoft', 'Edge', 'Application', 'msedge.exe'));
-      list.push(path.join(r, 'Google', 'Chrome', 'Application', 'chrome.exe'));
+      list.push(path.win32.join(r, 'Microsoft', 'Edge', 'Application', 'msedge.exe'));
+      list.push(path.win32.join(r, 'Google', 'Chrome', 'Application', 'chrome.exe'));
     }
   } else if (platform === 'darwin') {
     for (const r of ['/Applications', path.join(os.homedir(), 'Applications')]) {
@@ -22,7 +22,7 @@ export function findAppBrowser({ platform = process.platform, env = process.env,
   } else {
     const dirs = String(env.PATH || '/usr/bin:/usr/local/bin').split(':');
     for (const name of ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'microsoft-edge', 'microsoft-edge-stable']) {
-      for (const d of dirs) list.push(path.join(d, name));
+      for (const d of dirs) list.push(path.posix.join(d, name));
     }
   }
   return list.find((p) => exists(p)) || null;
