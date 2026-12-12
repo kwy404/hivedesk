@@ -138,6 +138,13 @@ export function createKit(chirp, o = {}) {
   return k;
 }
 
+/** What the staff talk about when the simulation makes them post like anyone else. */
+const TOPICS = {
+  mod: ['online safety', 'community rules'], mod2: ['night shifts', 'community rules'], judge: ['the law', 'patience'], police: ['online scams', 'city safety'],
+  lawyerGood: ['the law', 'good wine'], lawyerBad: ['marketing', 'success'], defender: ['public service', 'rights'], pastor: ['faith', 'community'],
+  sect: ['prophecy', 'dreams'], atheist: ['science', 'evidence'], scam1: ['giveaways', 'prizes'], scam2: ['money', 'success'], scam3: ['imported goods', 'deals'], catfish: ['travel', 'romance'],
+};
+
 /** Adds the society staff to the cast once per world (they are ordinary members afterwards). */
 export function seedSocietyCast(k) {
   const { chirp, S } = k;
@@ -147,7 +154,8 @@ export function seedSocietyCast(k) {
     if (S.roles[s.role] && chirp.characters.get(S.roles[s.role])) continue;
     const { role, ...sheet } = s;
     try {
-      const c = chirp.characters.get(sheet.id) || chirp.characters.add({ ...sheet, origin: 'Chirp city', quirks: [], values: [], likes: [], dislikes: [], look: { seed: 1000 + n } });
+      const topics = TOPICS[role] || ['the city', 'the news'];
+      const c = chirp.characters.get(sheet.id) || chirp.characters.add({ ...sheet, origin: 'Chirp city', quirks: [], values: [], likes: topics, topics, dislikes: [], look: { seed: 1000 + n } });
       S.roles[role] = c.id;
       n++;
     } catch { /* a world that refuses the sheet keeps going without that role */ }

@@ -88,7 +88,7 @@ async function darkView(el, { repaint }) {
   for (const o of d.offers) {
     const text = o.post?.text || o.text || '';
     el.append(box(
-      h('div', { class: 'soc-row' }, avatar(o.by, 'sm'), h('b', { text: nameOf(o.by) }), h('span', { class: 'chp-chip', tx: `society.kind.${o.kind}` }), h('span', { class: 'grow' }), o.price ? h('b', { text: money(o.price) }) : null),
+      h('div', { class: 'soc-row' }, avatar(o.by, 'sm'), h('b', { text: o.byName || nameOf(o.by) }), h('span', { class: 'chp-chip', tx: `society.kind.${o.kind}` }), h('span', { class: 'grow' }), o.price ? h('b', { text: money(o.price) }) : null),
       h('p', { class: 'soc-text', text }),
       h('div', { class: 'soc-acts' },
         o.price ? btn('society.dark.pay', async () => { const r = await run('society.dark.buy', { id: o.id }); if (r) { notify({ title: t('society.title'), body: t(r.scam ? 'society.dark.lost' : 'society.dark.paid', { amount: money(r.paid) }), tone: r.scam ? 'warn' : 'info' }); repaint(); } }) : null,
@@ -118,7 +118,7 @@ async function justiceView(el, { repaint }) {
   for (const c of d.cases) {
     el.append(h('button', { type: 'button', class: 'soc-case', on: { click: () => openCase(detail, c.id, d.lawyers, repaint) } },
       h('span', { class: 'chp-chip', tx: `society.crime.${c.crime}` }),
-      h('span', { class: 'soc-case-p', tx: 'society.justice.vs', txArgs: { a: nameOf(c.plaintiff), b: nameOf(c.defendant) } }),
+      h('span', { class: 'soc-case-p', tx: 'society.justice.vs', txArgs: { a: c.plaintiff === ME || c.plaintiff === 'state' ? nameOf(c.plaintiff) : c.names.plaintiff, b: c.defendant === ME ? nameOf(ME) : c.names.defendant } }),
       h('span', { class: 'grow' }),
       h('span', { class: `soc-st soc-st-${c.stage}`, tx: `society.stage.${c.stage}` }),
       c.verdict ? h('span', { class: 'soc-st', tx: c.verdict.guilty ? 'society.justice.guilty' : 'society.justice.innocent' }) : null));
@@ -139,13 +139,13 @@ async function openCase(host, id, lawyers, repaint) {
   const ev = h('ul', { class: 'soc-ev' }, ...(c.evidence || []).map((e) => h('li', {}, h('b', { tx: `society.ev.${e.kind}` }), e.text ? h('span', { text: ` ${e.text}` }) : null)));
   const parts = [
     h('div', { class: 'soc-row' }, h('b', { tx: `society.crime.${c.crime}` }), h('span', { class: `soc-st soc-st-${c.stage}`, tx: `society.stage.${c.stage}` })),
-    h('p', { tx: 'society.justice.vs', txArgs: { a: nameOf(c.plaintiff), b: nameOf(c.defendant) } }),
+    h('p', { tx: 'society.justice.vs', txArgs: { a: c.plaintiff === ME || c.plaintiff === 'state' ? nameOf(c.plaintiff) : c.names.plaintiff, b: c.defendant === ME ? nameOf(ME) : c.names.defendant } }),
     c.amount ? h('p', { class: 'chp-muted', text: money(c.amount) }) : null,
     h3('society.justice.evidence', 'doc'), c.evidence?.length ? ev : muted('society.justice.noEvidence'),
   ];
   if (c.userSide === 'defendant' && c.stage !== 'closed' && c.stage !== 'verdict') {
     parts.push(h3('society.justice.lawyer', 'user'));
-    if (c.lawyer) parts.push(h('p', { tx: 'society.justice.hasLawyer', txArgs: { name: nameOf(c.lawyer.id) } }));
+    if (c.lawyer) parts.push(h('p', { tx: 'society.justice.hasLawyer', txArgs: { name: c.names.lawyer || nameOf(c.lawyer.id) } }));
     parts.push(h('div', { class: 'soc-lawyers' }, ...lawyers.map((l) => h('div', { class: `soc-lawyer ${c.lawyer?.role === l.role ? 'on' : ''}` },
       avatar(l.id, 'sm'), h('div', { class: 'grow' }, h('b', { text: l.name }), h('p', { class: 'chp-muted soc-small', tx: `society.lawyer.${l.role}` })),
       h('span', { text: l.fee ? money(l.fee) : t('society.free') }),
@@ -164,7 +164,7 @@ async function hearingScene(host, id, lawyers, repaint) {
   if (!c) return;
   const lines = h('div', { class: 'soc-chat', 'aria-live': 'polite' });
   const draw = (x) => {
-    lines.replaceChildren(...x.hearing.lines.map((l) => h('div', { class: `soc-msg ${l.who === ME ? 'me' : ''}` }, avatar(l.who, 'xs'), h('div', {}, h('b', { text: nameOf(l.who) }), h('p', { text: l.text })))));
+    lines.replaceChildren(...x.hearing.lines.map((l) => h('div', { class: `soc-msg ${l.who === ME ? 'me' : ''}` }, avatar(l.who, 'xs'), h('div', {}, h('b', { text: l.who === ME ? nameOf(ME) : x.who?.[l.who] || nameOf(l.who) }), h('p', { text: l.text })))));
     lines.scrollTop = lines.scrollHeight;
     odds.textContent = x.odds !== null && x.odds !== undefined ? t('society.justice.odds', { n: x.odds }) : '';
   };

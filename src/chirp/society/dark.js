@@ -251,7 +251,7 @@ export function createDark(k, hooks) {
     /** What the Dark side screen shows: open offers, the user's reports, what happened to them. */
     state() {
       const offers = Object.entries(D.offers).filter(([, o]) => !o.adult || hooks.adultActive()).slice(-40).reverse()
-        .map(([id, o]) => ({ id, ...o, post: o.dm ? null : chirp.getPost?.(id) || null })).filter((o) => o.dm || (o.post && !o.post.deleted));
+        .map(([id, o]) => ({ id, ...o, byName: k.name(o.by), post: o.dm ? null : chirp.getPost?.(id) || null })).filter((o) => o.dm || (o.post && !o.post.deleted));
       return {
         offers, reports: D.reports.filter((r) => r.by === ME).slice(-30).reverse().map((r) => ({ ...r, handle: k.handle(r.who), name: k.name(r.who) })),
         scammed: D.scammed.slice(-20).reverse(), awareness: D.awareness, banned: D.banned.map((id) => ({ id, handle: k.handle(id) })),

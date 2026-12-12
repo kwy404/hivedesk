@@ -345,7 +345,7 @@ export function createJustice(k) {
   }
 
   function view(c) {
-    return { ...c, names: { defendant: k.name(c.defendant), plaintiff: c.plaintiff === 'state' ? 'state' : k.name(c.plaintiff), lawyer: c.lawyer ? k.name(c.lawyer.id) : null }, odds: c.stage === 'hearing' ? Math.round(guiltOdds(c) * 100) : null, mine: mine(c), userSide: c.defendant === ME ? 'defendant' : c.plaintiff === ME ? 'plaintiff' : null };
+    return { ...c, who: Object.fromEntries((c.hearing?.lines || []).map((l) => [l.who, k.name(l.who)])), names: { defendant: k.name(c.defendant), plaintiff: c.plaintiff === 'state' ? 'state' : k.name(c.plaintiff), lawyer: c.lawyer ? k.name(c.lawyer.id) : null }, odds: c.stage === 'hearing' ? Math.round(guiltOdds(c) * 100) : null, mine: mine(c), userSide: c.defendant === ME ? 'defendant' : c.plaintiff === ME ? 'plaintiff' : null };
   }
 
   return {
