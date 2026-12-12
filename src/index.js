@@ -270,6 +270,7 @@ export async function startHive(opts) {
   await load('image', async () => (await import('./image/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('video', async () => (extra.image ? (await import('./video/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice }) : null));
   await load('files', async () => (await import('./files/plugin.js')).default({ server: plug, config: { home } }));
+  await load('docs', async () => (await import('./docs/index.js')).default({ server: plug, config: { home } }));
   await load('study', async () => (await import('./study/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('kits', async () => (await import('./kits/index.js')).default({ bus, scheduler, server: plug, config: { home }, log }));
   await load('browser', async () => (await import('./browser/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
