@@ -72,6 +72,35 @@ export function mergeStrings(i18nDir, outDir) {
   return added;
 }
 
+// npm packages (bare specifiers like 'deadlynx') do not exist in the WebView: android/www has no node_modules.
+const BARE = /(?:^|[\s;])(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]|(?:^|[\s;])import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
+
+/** The bare (npm package) import specifiers of one module's source, comments left out. */
+export function bareImports(text) {
+  const code = String(text).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  const out = [];
+  for (const m of code.matchAll(BARE)) {
+    const spec = m[1] || m[2] || m[3];
+    if (spec && !/^(\.|\/|node:|https?:|data:)/.test(spec)) out.push(spec);
+  }
+  return out;
+}
+
+/** Every copied .js/.mjs file under `www` that imports an npm package: [[file, spec], ...]. */
+export function findBareImports(www) {
+  const found = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) { if (e.name !== 'vendor') walk(p); continue; }
+      if (!/\.m?js$/.test(e.name)) continue;
+      for (const spec of bareImports(fs.readFileSync(p, 'utf8'))) found.push([path.relative(www, p).split(path.sep).join('/'), spec]);
+    }
+  };
+  walk(www);
+  return found;
+}
+
 function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
@@ -96,6 +125,9 @@ export function assemble(o = {}) {
     }
     copy(abs, path.join(www, to));
   }
+  // A runtime npm dependency would be missing on the phone: fail the build instead (vendor a copy instead).
+  const bare = findBareImports(www);
+  if (bare.length) throw new Error(`assemble: npm imports do not work in the APK, vendor them: ${bare.map(([f, s]) => `${f} -> ${s}`).join(', ')}`);
   // The entry page sits at the web root.
   fs.renameSync(path.join(www, 'android', 'index.html'), path.join(www, 'index.html'));
   const added = mergeStrings(path.join(root, 'i18n'), path.join(www, 'i18n'));
