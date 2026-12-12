@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.0 (Unreleased)
+## 1.5.0 (2026-12-12)
 
 hivedesk becomes an everyday assistant for everyone: a simple chat is the default, everything runs on your own computer and phone, works offline after its one time downloads, and needs no account or API key. The programming crew lives on in Dev mode. Apps installed before 1.5.0 carry the old update key and must download 1.5.0 once by hand; updates are automatic again after that (desktop/RELEASE.md).
 
