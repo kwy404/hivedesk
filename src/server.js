@@ -451,6 +451,9 @@ export function createServer(opts) {
       else res.end();
     }
   });
+  // Every socket, upgraded ones included (WebSockets of plug-ins), so close() never waits on one left open.
+  const sockets = new Set();
+  server.on('connection', (s) => { sockets.add(s); s.on('close', () => sockets.delete(s)); });
 
   // ---- WebSocket ----
   server.on('upgrade', (req, socket, head) => {
@@ -541,6 +544,7 @@ export function createServer(opts) {
       const closed = new Promise((resolve) => server.close(() => resolve()));
       server.closeAllConnections?.();
       for (const c of clients) c.conn.socket.destroy();
+      for (const s of sockets) s.destroy();
       await closed;
       await preview?.close();
     },
