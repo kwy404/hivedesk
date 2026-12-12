@@ -816,7 +816,7 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
         // words, so they never end with nothing; the task and the chat say plainly that the template was used.
         // A task that said done without writing anything while the folder still has no page counts the same.
         const noPage = () => !this.toolbox.ws.list().some((f) => /\.html?$/i.test(f.path));
-        if ((res.status === 'failed' || noPage()) && !res.wrote?.length && task.kind !== 'fix' && (!run.domain || run.domain === 'web')) {
+        if ((res.status === 'failed' || noPage()) && !res.wrote?.length && task.kind !== 'fix' && (!run.domain || run.domain === 'web') && /\b(html?|css|js|page|pagina|site|web|landing|hero|layout|style|index)\b/i.test(`${task.title} ${task.detail || ''} ${job.request || ''}`)) {
           res = (await this._starterFallback(job, task, worker, st, res).catch(() => null)) || res;
         }
         graph.setStatus(task.id, res.status);
