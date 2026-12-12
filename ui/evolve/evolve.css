@@ -2,7 +2,7 @@
 .ev { display: flex; flex-direction: column; gap: var(--s-2, 8px); padding: var(--s-3, 12px); min-width: 0; }
 .ev-top { display: flex; flex-wrap: wrap; gap: var(--s-2, 8px); align-items: center; }
 .ev-switch { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-14, 14px); }
-.ev-badge { padding: 1px 8px; font-size: var(--fs-11, 11px); color: var(--text-2); background: var(--panel-3); border: 1px solid var(--line); border-radius: 999px; }
+.ev-badge { padding: 1px 8px; font-size: var(--fs-11, 11px); color: var(--text-2); background: var(--panel-3); border: 1px solid var(--line); border-radius: var(--r-pill, 999px); }
 .ev-badge.ok, .ev-badge.approved { color: var(--ok); border-color: var(--ok-line, var(--ok)); }
 .ev-badge.failed, .ev-badge.rejected { color: var(--bad); border-color: var(--bad-line, var(--bad)); }
 .ev-badge.waiting { color: var(--warn); border-color: var(--warn-line, var(--warn)); }

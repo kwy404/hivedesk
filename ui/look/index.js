@@ -51,6 +51,8 @@ export async function markedPicture(r, maxSide = 1280) {
   g.drawImage(img, 0, 0, c.width, c.height);
   const css = getComputedStyle(document.documentElement);
   const accent = css.getPropertyValue('--accent').trim() || '#2563eb';
+  // label text in the ink made for the accent (dark ink on the light dark-theme accent), so it stays readable
+  const ink = css.getPropertyValue('--accent-ink').trim() || '#fff';
   const ox = r.origin?.x || 0;
   const oy = r.origin?.y || 0;
   const px = (x) => (x - ox) * k;
@@ -72,7 +74,7 @@ export async function markedPicture(r, maxSide = 1280) {
       const x = Math.max(2, Math.min(c.width - w - 2, px(cmd.x) - w / 2));
       const y = Math.max(2, Math.min(c.height - 26 * k - 2, py(cmd.y) - 18 * k));
       g.fillStyle = accent; g.fillRect(x, y, w, Math.max(18, 26 * k));
-      g.fillStyle = '#fff'; g.fillText(cmd.text, x + 6, y + Math.max(13, 18 * k));
+      g.fillStyle = ink; g.fillText(cmd.text, x + 6, y + Math.max(13, 18 * k));
       g.fillStyle = accent;
     }
   }
