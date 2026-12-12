@@ -65,7 +65,9 @@ export class ModelPool {
     this.bus = opts.bus;
     this.log = opts.log || (() => {});
     this.now = opts.now || Date.now;
-    /** @type {Map<string, { id: string, pick: any, brain: any, need: number, where: string, ctx: number, lastUsed: number, uses: number, busy: boolean }>} */
+    /** How long a reload for a longer context waits for the turns already writing with the model. */
+    this.idleWaitMs = opts.idleWaitMs ?? 120_000;
+    /** @type {Map<string, { id: string, pick: any, brain: any, need: number, where: string, ctx: number, lastUsed: number, uses: number, busy: boolean, active: number, retiring?: boolean, idle?: Array<() => void> }>} */
     this.resident = new Map();
     this.loading = null;
     this.tick = 0;
@@ -82,7 +84,31 @@ export class ModelPool {
 
   /** Puts an already loaded brain in the pool (the model the manager loaded at start). */
   adopt(pick, brain, { where, ctx }) {
-    this.resident.set(pick.id, { id: pick.id, pick, brain, need: this._need(pick, ctx), where, ctx, lastUsed: ++this.tick, uses: 0, busy: false });
+    this.resident.set(pick.id, { id: pick.id, pick, brain, need: this._need(pick, ctx), where, ctx, lastUsed: ++this.tick, uses: 0, busy: false, active: 0 });
+  }
+
+  /** A turn starts on this slot: it is not unloaded until release(). */
+  acquire(r) {
+    r.active = (r.active || 0) + 1;
+    r.busy = true;
+    r.uses++;
+  }
+
+  /** A turn on this slot ended. */
+  release(r) {
+    r.active = Math.max(0, (r.active || 0) - 1);
+    r.busy = r.active > 0;
+    if (!r.busy) for (const fn of (r.idle || []).splice(0)) fn();
+  }
+
+  /** Resolves true when no turn uses this slot, false when one still does after ms. */
+  _idle(r, ms) {
+    if (!r.active) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const t = setTimeout(() => resolve(false), ms);
+      t.unref?.();
+      (r.idle ||= []).push(() => { clearTimeout(t); resolve(true); });
+    });
   }
 
   _need(pick, ctx) {
@@ -109,20 +135,44 @@ export class ModelPool {
   /** The brain for this pick, loaded now if needed, unloading the least used models to make room. */
   async ensure(pick, { ctx, where }) {
     const have = this.resident.get(pick.id);
-    if (have && have.ctx >= ctx) { have.lastUsed = ++this.tick; return have; }
+    if (have && have.ctx >= ctx && !have.retiring) { have.lastUsed = ++this.tick; return have; }
     while (this.loading) await this.loading.catch(() => {});
     const again = this.resident.get(pick.id);
     if (again && again.ctx >= ctx) { again.lastUsed = ++this.tick; return again; }
-    if (again) await this._unload(pick.id, 'a longer context is needed');
-    const need = this._need(pick, ctx);
-    const plan = evictionPlan([...this.resident.values()], { need, where, budget: this.budget(), maxResident: this.maxResident() });
-    for (const id of plan.evict) await this._unload(id, 'room for another model');
     const started = this.now();
+    let evicted = [];
+    // The whole swap holds the loading lock, so no other turn picks a model that is about to be unloaded.
     this.loading = (async () => {
-      const brain = await this.load(pick, { gpu: where === 'gpu' || where === 'partial', ctx });
-      const r = { id: pick.id, pick, brain, need, where, ctx, lastUsed: ++this.tick, uses: 0, busy: false };
+      if (again) {
+        // A longer context means a reload of the same model. New turns wait for the reload; turns already
+        // writing with it finish first (unloading under them was "Object is disposed" in the chat). A turn
+        // that never ends (one waiting on this very turn) keeps the model: this turn then uses it as it is.
+        again.retiring = true;
+        const idle = await this._idle(again, this.idleWaitMs);
+        again.retiring = false;
+        if (!idle) { again.lastUsed = ++this.tick; return again; }
+        await this._unload(pick.id, 'a longer context is needed');
+      }
+      const need = this._need(pick, ctx);
+      const plan = evictionPlan([...this.resident.values()], { need, where, budget: this.budget(), maxResident: this.maxResident() });
+      evicted = plan.evict;
+      for (const id of plan.evict) await this._unload(id, 'room for another model');
+      let brain;
+      let size = ctx;
+      try {
+        brain = await this.load(pick, { gpu: where === 'gpu' || where === 'partial', ctx });
+      } catch (err) {
+        // The longer context did not load (memory, or the file is gone): load it back as it was, so the
+        // pool never ends empty and the next turns still have the model that worked a moment ago.
+        if (!again) throw err;
+        this.log(`${pick.name} did not load with a context of ${ctx} (${String(err?.message || err).slice(0, 160)}); keeping ${again.ctx}`);
+        brain = await this.load(pick, { gpu: again.where === 'gpu' || again.where === 'partial', ctx: again.ctx });
+        size = again.ctx;
+        where = again.where;
+      }
+      const r = { id: pick.id, pick, brain, need: this._need(pick, size), where, ctx: size, lastUsed: ++this.tick, uses: 0, busy: false, active: 0 };
       this.resident.set(pick.id, r);
-      this.bus?.emit('model.loaded', { id: pick.id, model: pick.name, where, ms: this.now() - started, evicted: plan.evict });
+      this.bus?.emit('model.loaded', { id: pick.id, model: pick.name, where, ms: this.now() - started, evicted, ...(size !== ctx ? { ctx: size, wanted: ctx } : {}) });
       return r;
     })();
     try { return await this.loading; } finally { this.loading = null; }
@@ -193,8 +243,12 @@ export function createAutoBrain(o) {
     info() {
       // Before the first turn, the model the manager loaded at start (adopted into the pool) is the one serving:
       // the compute plane reads its device and its catalog id to share it (src/compute/index.js localServing).
-      const slot = current || [...o.pool.resident.values()].sort((a, b) => b.lastUsed - a.lastUsed)[0] || null;
-      const i = slot?.brain?.info?.() || {};
+      // Only a slot still in the pool: an unloaded one (a reload for a longer context) has a disposed model whose
+      // info() threw "Object is disposed", and every chat message failed on it before it reached a model.
+      const live = current && o.pool.resident.get(current.id) === current ? current : null;
+      const slot = live || [...o.pool.resident.values()].sort((a, b) => b.lastUsed - a.lastUsed)[0] || null;
+      let i = {};
+      try { i = slot?.brain?.info?.() || {}; } catch { i = {}; }
       return { ...i, backend: 'local', model: slot ? slot.pick.name : i.model, ...(slot ? { modelId: slot.pick.id } : {}), auto: o.settings.data.auto, resident: o.pool.list() };
     },
     async chat(messages, options = {}) {
@@ -211,6 +265,8 @@ export function createAutoBrain(o) {
         let slot;
         try {
           slot = await o.pool.ensure(pick, { ctx, where: c.where });
+          // A reload may have replaced the slot between the pick and this turn: take the one in the pool.
+          for (let n = 0; n < 3 && o.pool.resident.get(pick.id) !== slot; n++) slot = await o.pool.ensure(pick, { ctx, where: c.where });
         } catch (err) {
           const cause = err.code === 'no_memory' || /memory|VRAM|too large|layers fit/i.test(String(err.message)) ? 'oom' : 'load';
           lastErr = err;
@@ -218,8 +274,7 @@ export function createAutoBrain(o) {
           continue;
         }
         current = slot;
-        slot.busy = true;
-        slot.uses++;
+        o.pool.acquire(slot);
         const inner = new AbortController();
         const onAbort = () => inner.abort();
         options.signal?.addEventListener('abort', onAbort, { once: true });
@@ -239,7 +294,12 @@ export function createAutoBrain(o) {
         } catch (err) {
           if (options.signal?.aborted) throw err;
           lastErr = err;
-          if (timedOut || err.code === 'timeout') { fail(c, 'timeout', err, turn, tried); continue; }
+          if (timedOut || err.code === 'timeout') {
+            // The runtime reports its abort as "This operation was aborted": say what happened instead.
+            if (timedOut) lastErr = Object.assign(new Error(`the model did not finish its answer within ${Math.round(limit / 1000)} s`), { code: 'timeout' });
+            fail(c, 'timeout', lastErr, turn, tried);
+            continue;
+          }
           if (err.code === 'invalid_json') {
             invalid[c.id] = (invalid[c.id] || 0) + 1;
             if (invalid[c.id] < 2) throw err; // the worker retries; a second invalid answer rotates
@@ -252,7 +312,7 @@ export function createAutoBrain(o) {
         } finally {
           clearTimeout(timer);
           options.signal?.removeEventListener('abort', onAbort);
-          slot.busy = false;
+          o.pool.release(slot);
         }
         void worker;
       }

@@ -1016,7 +1016,10 @@ export class BrainManager {
   /** Loads one more installed model for the pool (never downloads: the router only picks installed models). */
   async _loadPick(p, { gpu, ctx }) {
     const legacy = MODELS.find((m) => m.file === p.file && (p.files?.length || 1) === 1);
-    const file = this.isCached(this.home, p) ? modelPath(this.home, p) : legacy && this.isCached(this.home, legacy) ? modelPath(this.home, legacy) : null;
+    // A model chosen by path (--model, a file outside the models folder) is not in the cache: reloading it with
+    // a longer context read "not downloaded", the pool ended empty and every later turn failed.
+    const byPath = this.loaded?.file && this.currentPick?.id === p.id && fs.existsSync(this.loaded.file) ? this.loaded.file : null;
+    const file = this.isCached(this.home, p) ? modelPath(this.home, p) : legacy && this.isCached(this.home, legacy) ? modelPath(this.home, legacy) : byPath;
     if (!file) throw Object.assign(new Error(`${p.name} is not downloaded`), { code: 'not_installed' });
     const mod = this.runtimeMod || (await this._runtime())?.mod;
     if (!mod) throw new Error('the local runtime is not available');

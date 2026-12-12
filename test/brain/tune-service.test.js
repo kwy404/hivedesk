@@ -254,3 +254,29 @@ describe('bounded extra passes', () => {
     expect(caps[1]).toBe(256);
   });
 });
+
+describe('a model given by path in the automatic pool', () => {
+  it('loads again from its path for a longer context instead of "not downloaded", with the safe CPU threads', async () => {
+    const dir = tmp();
+    const file = path.join(dir, 'qwen2.5-0.5b-instruct-q4_k_m.gguf');
+    fs.writeFileSync(file, Buffer.alloc(64));
+    const loads = [];
+    const bus = new EventBus();
+    const scheduler = new Scheduler(bus);
+    const m = new BrainManager({
+      bus, scheduler, home: tmp(), hardware: { ...HW, ramBytes: 7.5e9, cpu: { cores: 3, threads: 3 } }, flags: { model: file }, env: {},
+      fetchImpl: async () => { throw new TypeError('no network in tests'); },
+      isCachedImpl: () => false,
+      loadRuntimeImpl: async () => ({ mod: {}, version: 't', entry: 'x' }),
+      createLocalImpl: async (o) => { loads.push(o); const b = await fakeLoader(() => 10)(o); return { ...b, id: o.id || 'local', kind: 'local', label: 'tiny', info: () => ({ ...b.info(), contextSize: o.contextSize }) }; }
+    });
+    await m.start();
+    expect(bus.state.brain.state).toBe('ready');
+    expect(m.pool).toBeTruthy();
+    expect(loads[0]).toMatchObject({ modelPath: file, contextSize: 4096, cpuCores: 3 });
+    const slot = await m.pool.ensure(m.currentPick, { ctx: 16384, where: 'cpu' });
+    expect(slot.ctx).toBe(16384);
+    expect(loads.at(-1)).toMatchObject({ modelPath: file, contextSize: 16384, cpuCores: 3 });
+    expect([...m.pool.resident.keys()]).toEqual([m.currentPick.id]);
+  });
+});

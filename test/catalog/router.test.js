@@ -1,7 +1,7 @@
 // Automatic rotation: the router's choice for ten hardware and task combinations, rotation on out of
 // memory, error, timeout and invalid JSON, the eviction policy, pins and overrides. No model runs: the
 // loader and the brains are fakes.
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { route, rotate, profileFor, contextFor, evictionPlan, PROFILES } from '../../src/brain/catalog/router.js';
 import { ModelPool, createAutoBrain, RouterSettings } from '../../src/brain/rotation.js';
 import { EventBus } from '../../src/bus.js';
@@ -284,5 +284,81 @@ describe('a loaded model after a failure', () => {
     expect(r.choice?.id).toBe(id);
     // Excluded within the same turn (it just failed there): no second try in that turn.
     expect(route({ ...base, failures: {}, exclude: [id] }).choice).toBe(null);
+  });
+});
+
+describe('the pool while turns run', () => {
+  const GBx = 1e9;
+  function pool(loadImpl, extra = {}) {
+    const events = [];
+    const p = new ModelPool({ hw: { ramBytes: 16 * GBx, cpus: 4, gpu: null }, bus: { emit: (type, data) => events.push({ type, data }) }, load: loadImpl, ...extra });
+    return { p, events };
+  }
+  let pick;
+  beforeAll(async () => { pick = (await import('../../src/brain/catalog/index.js')).resolvePick('qwen2.5-0.5b:Q4_K_M'); });
+
+  it('a longer context waits for the turn in progress before it reloads, so that turn never reads a disposed model', async () => {
+    const log = [];
+    let n = 0;
+    const { p } = pool(async (_pick, o) => { const id = ++n; log.push(`load ${id} ${o.ctx}`); return { id, close: async () => { log.push(`close ${id}`); } }; });
+    p.adopt(pick, { id: 0, close: async () => { log.push('close 0'); } }, { where: 'cpu', ctx: 4096 });
+    const first = await p.ensure(pick, { ctx: 4096, where: 'cpu' });
+    p.acquire(first);
+    const bigger = p.ensure(pick, { ctx: 8192, where: 'cpu' });
+    await new Promise((r) => setTimeout(r, 20));
+    expect(log).toEqual([]); // still writing: nothing closed, nothing loaded
+    // A third turn asks meanwhile: it waits for the reload instead of taking the slot that is about to go.
+    const third = p.ensure(pick, { ctx: 4096, where: 'cpu' });
+    log.push('turn 1 ends');
+    p.release(first);
+    const slot = await bigger;
+    expect(slot.ctx).toBe(8192);
+    expect(await third).toBe(slot);
+    expect(log).toEqual(['turn 1 ends', 'close 0', 'load 1 8192']);
+  });
+
+  it('when the longer context does not load, the model is loaded back as it was (the pool never ends empty)', async () => {
+    const tries = [];
+    const { p } = pool(async (_pick, o) => { tries.push(o.ctx); if (o.ctx > 4096) throw new Error('Qwen 0.5B is not downloaded'); return { close: async () => {} }; });
+    p.adopt(pick, { close: async () => {} }, { where: 'cpu', ctx: 4096 });
+    const slot = await p.ensure(pick, { ctx: 16384, where: 'cpu' });
+    expect(tries).toEqual([16384, 4096]);
+    expect(slot.ctx).toBe(4096);
+    expect(p.resident.size).toBe(1);
+  });
+
+  it('a turn that never ends keeps the model: the reload gives up waiting and the bigger turn uses it as it is', async () => {
+    const closed = [];
+    const { p } = pool(async () => ({ close: async () => {} }), { idleWaitMs: 30 });
+    const brain = { close: async () => { closed.push('x'); } };
+    p.adopt(pick, brain, { where: 'cpu', ctx: 4096 });
+    const s = await p.ensure(pick, { ctx: 4096, where: 'cpu' });
+    p.acquire(s);
+    const got = await p.ensure(pick, { ctx: 8192, where: 'cpu' });
+    expect(got.brain).toBe(brain);
+    expect(closed).toEqual([]);
+    p.release(s);
+  });
+
+  it('info() after a reload reads the model in the pool, never the unloaded one', async () => {
+    const bus = new EventBus();
+    let n = 0;
+    const make = (name) => { let closed = false; return { close: async () => { closed = true; }, info: () => { if (closed) throw new Error('Object is disposed'); return { model: name, contextSize: 4096 }; }, chat: async () => ({ text: name }) }; };
+    const p = new ModelPool({ hw: { ramBytes: 16 * GBx, cpus: 4, gpu: null }, bus, load: async () => { n++; throw new Error('the file is gone'); } });
+    p.adopt(pick, make('first'), { where: 'cpu', ctx: 4096 });
+    const brain = createAutoBrain({ pool: p, settings: new RouterSettings(null), bus, hw: { ramBytes: 16 * GBx, cpus: 4, gpu: null }, installed: () => [...p.resident.keys()], fallback: () => null, worker: () => null, freeRam: () => 8 * GBx });
+    await brain.chat([{ role: 'user', content: 'oi' }], { maxTokens: 100 });
+    // A long prompt: the model must load again with a longer context; the first brain is closed and the reload
+    // fails (also the reload at the old size): the turn fails, but info() (read by every chat message) must not.
+    await expect(brain.chat([{ role: 'user', content: 'x'.repeat(20000) }], { maxTokens: 100 })).rejects.toThrow();
+    expect(n).toBe(2);
+    expect(() => brain.info()).not.toThrow();
+  });
+
+  it('the automatic brain holds the slot for the whole turn, also with two turns at once', async () => {
+    const t = rig({ installed: ['qwen2.5-coder-0.5b:Q4_K_M'] });
+    const both = await Promise.all([ask(t.brain, 'dev'), ask(t.brain, 'qa')]);
+    expect(both.every((r) => /answered/.test(r.text))).toBe(true);
+    for (const r of t.pool.resident.values()) { expect(r.active).toBe(0); expect(r.busy).toBe(false); }
   });
 });
