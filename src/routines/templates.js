@@ -73,6 +73,7 @@ export const TEMPLATES = Object.freeze([
   { id: 'holiday-week', area: 'home', def: { trigger: daily('09:00', [1]), actions: [ask('Tem feriado nesta semana ou na proxima?')] } },
   { id: 'medicine', area: 'home', def: { trigger: daily('08:00'), actions: [note('Hora do remedio.', 'Remedio')], options: { urgent: true } } },
   { id: 'news-evening', area: 'home', def: { trigger: daily('19:30'), actions: [ask('As 5 noticias mais importantes do dia em uma frase cada'), { type: 'speak', text: '{{output}}' }] } },
+  { id: 'travel-tips', area: 'home', def: { trigger: { type: 'world', event: 'travel' }, actions: [ask('Dicas rapidas para quem acabou de chegar em {{label}}: transporte, gorjeta, tomadas e 3 frases uteis no idioma local')] } },
   { id: 'login-hello', area: 'home', def: { trigger: { type: 'pc', event: 'login' }, actions: [ask('Bom dia: o que tenho para hoje nas minhas anotacoes e o tempo agora', true)] } }
 ]);
 

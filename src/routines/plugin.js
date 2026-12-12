@@ -29,6 +29,8 @@ import { createAutostart } from './autostart.js';
 import { createSuggester } from './suggest.js';
 import { cleanRoutine } from './schema.js';
 import { distanceKm } from '../world/sources.js';
+import { createOsLocation, CURRENCY } from '../world/oslocation.js';
+import { travelNotice } from './travel.js';
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
 
@@ -90,6 +92,22 @@ export default function routinesPlugin(o) {
     }
   }, 120e3);
   placeLoop.unref?.();
+  // automatic location from the operating system when the page cannot give one, and travel updates: a notice with
+  // the local time, the weather and the money there, and the routine event world.travel (only with location on
+  // "automatic" in Settings, the person's permission)
+  const osLoc = o.world?.setDevice && o.osLocation !== false ? createOsLocation({
+    world: o.world, home: config.home, log, lang: () => lang, fetch: o.fetch, read: o.readOsLocation,
+    onTravel: async (tr) => {
+      engine.event('world.travel', { text: [tr.to.name, tr.to.country].filter(Boolean).join(', '), label: tr.to.name, value: tr.to.countryCode, from: tr.from?.name || '', to: tr.to.name }).catch(() => {});
+      const st = engine.settings();
+      if (st.paused || st.proactive === false) return;
+      let rate = null;
+      const a = CURRENCY[tr.from?.countryCode], b = CURRENCY[tr.to.countryCode];
+      if (a && b && a !== b && o.markets?.convert) { try { rate = (await o.markets.convert(1, a, b)).rate; } catch { rate = null; } }
+      const n = travelNotice(tr, { lang, rate, homeTz: tr.from?.tz });
+      try { await actions.notify({ type: 'notify', title: n.title, text: n.text }, { routine: { id: 'travel', name: n.title }, vars: {}, payload: {}, dryRun: false, quiet: false, hold: () => {}, render: (x) => x, now: Date.now() }); } catch (err) { log(`travel: ${err.message}`); }
+    }
+  }) : null;
   // the phone's notifications arriving here are a phone event
   try { o.phone?.()?.alerts?.on?.('changed', (c) => { if (c.kind === 'post') engine.event('phone.notification', { deviceId: c.deviceId, text: '' }).catch(() => {}); }); } catch { /* no phone */ }
   // long renders: offer a notice next time, and an event routines can use
@@ -215,6 +233,7 @@ export default function routinesPlugin(o) {
   return {
     engine, autostart, provider,
     pauseAll(on) { return engine.setSettings({ paused: !!on }); },
-    close() { clearInterval(placeLoop); offLive?.(); pc.close(); engine.stop(); }
+    close() { clearInterval(placeLoop); offLive?.(); pc.close(); osLoc?.close(); engine.stop(); },
+    location: osLoc
   };
 }

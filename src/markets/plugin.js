@@ -10,7 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createMarkets, DISCLAIMER, RANGES } from './index.js';
-import { summarize } from './indicators.js';
+import { summarize, sma, ema, rsi, macd, bollinger } from './indicators.js';
 import { detectMarkets } from './intent.js';
 import { compound, fixedIncome, position, fxCost } from './calc.js';
 import { SOURCES } from './sources.js';
@@ -30,6 +30,23 @@ export function compact(candles, max = 160) {
     out.push([g.at(-1).t, g[0].o, Math.max(...g.map((x) => x.h)), Math.min(...g.map((x) => x.l)), g.at(-1).c, g.reduce((a, b) => a + (b.v || 0), 0)]);
   }
   return out;
+}
+
+/**
+ * Indicator lines for the chart overlays, computed on the full series and picked at the same points as compact()
+ * (the end of each bucket), rounded; null where there is not enough data yet.
+ */
+export function overlays(candles, max = 160) {
+  const cs = (candles || []).map((x) => (Array.isArray(x) ? { t: x[0], o: x[1], h: x[2], l: x[3], c: x[4], v: x[5] } : x));
+  const k = cs.length <= max ? 1 : Math.ceil(cs.length / max);
+  const pick = (a) => {
+    const out = [];
+    for (let i = 0; i < a.length; i += k) { const v = a[Math.min(a.length - 1, i + k - 1)]; out.push(v == null ? null : Math.round(v * 1e4) / 1e4); }
+    return out;
+  };
+  const m = macd(cs);
+  const b = bollinger(cs);
+  return { sma20: pick(sma(cs, 20)), sma50: pick(sma(cs, 50)), ema20: pick(ema(cs, 20)), bbUpper: pick(b.upper), bbLower: pick(b.lower), rsi: pick(rsi(cs)), macd: pick(m.macd), signal: pick(m.signal), hist: pick(m.histogram) };
 }
 
 const srcOf = (name) => Object.values(SOURCES).find((s) => s.name === name) || { name: name || '', url: '' };
@@ -58,7 +75,8 @@ export default function marketsPlugin(o) {
     for (const s of symbols.slice(0, 4)) {
       const [q, h] = await Promise.all([markets.quote(s, { signal }).catch((err) => ({ symbol: s, error: err.code || 'failed' })), markets.history(s, rg, { signal })]);
       const summary = indicators && h.length >= 30 ? (({ text, ...rest }) => ({ ...rest, text }))(summarize(h)) : null;
-      series.push({ symbol: q.symbol || s, name: q.name || s, currency: q.currency || '', quote: q.error ? null : q, candles: compact(h), source: h.source, stale: !!h.stale, summary });
+      const rows = compact(h);
+      series.push({ symbol: q.symbol || s, name: q.name || s, currency: q.currency || '', quote: q.error ? null : q, candles: rows, lines: indicators ? overlays(h) : null, source: h.source, stale: !!h.stale, summary });
     }
     return { range: rg, series };
   }
