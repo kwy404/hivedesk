@@ -87,6 +87,29 @@ export function paperTheme(style, o = {}) {
   });
 }
 
+/**
+ * A theme with a template's page layout over it (src/study/university.js): page size, margins in cm, font,
+ * body size, line spacing, paragraph alignment and first line indent. Headings keep their style and follow the
+ * line spacing.
+ * @param {object} t a paperTheme
+ * @param {{ page?: string, margins?: object, font?: string, size?: number, lineSpacing?: number, align?: string, indentFirst?: number }} [layout]
+ */
+export function withLayout(t, layout) {
+  if (!layout || typeof layout !== 'object') return t;
+  const out = { ...t, paragraph: { ...t.paragraph }, headings: t.headings.map((h) => (h ? { ...h } : h)) };
+  if (layout.page === 'A4' || layout.page === 'Letter') out.page = layout.page;
+  if (layout.margins) out.margins = { ...t.margins, ...Object.fromEntries(Object.entries(layout.margins).filter(([, v]) => Number.isFinite(v))) };
+  if (layout.font) out.font = /arial|helvetica|sans/i.test(layout.font) ? 'Helvetica' : 'Times';
+  if (Number.isFinite(layout.size)) out.size = layout.size;
+  if (Number.isFinite(layout.lineSpacing)) {
+    out.lineSpacing = layout.lineSpacing;
+    for (const h of out.headings) if (h && h.lineSpacing) h.lineSpacing = layout.lineSpacing;
+  }
+  if (layout.align === 'left' || layout.align === 'justify') out.paragraph.align = layout.align;
+  if (Number.isFinite(layout.indentFirst)) out.paragraph.indentFirst = layout.indentFirst;
+  return out;
+}
+
 /* ---------- citations in the text ---------- */
 
 /**
@@ -303,7 +326,7 @@ export function paperDocument(p = {}) {
   const ctx = { missing: new Set(), used: new Set() };
   const surname = clean((p.authors || [])[0] || '').split(' ').pop();
   const blocks = style === 'apa' ? apaDoc(paper, refs, ctx) : style === 'mla' ? mlaDoc(paper, refs, ctx) : abntDoc(paper, refs, ctx);
-  return { title: clean(p.title), blocks, style, kind, theme: paperTheme(style, { font: p.font, kind, surname }), missing: [...ctx.missing], used: [...ctx.used] };
+  return { title: clean(p.title), blocks, style, kind, lang: paper.lang, theme: withLayout(paperTheme(style, { font: p.layout?.font || p.font, kind, surname }), p.layout), missing: [...ctx.missing], used: [...ctx.used] };
 }
 
 /* ---------- PDF ---------- */

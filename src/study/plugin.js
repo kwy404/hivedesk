@@ -43,6 +43,13 @@
 //   study.plan { subjects, start, exam?, hours?, ... } -> plan, markdown, files (xlsx)
 //   study.edital { text }                              -> { subjects } from a concurso edital
 //   study.progress {}                                  -> studyProgress + weakest
+//   study.stats { csv, tests?, lang? }                 statistics of a pasted table (dataset.js), no model
+//   study.grades {}  / study.grade.convert { value, from, to }   grading systems per country (grades.js)
+//   study.templates {}                                 styles, university rules, journals and the person's own templates
+//   study.template.save { template } / study.template.remove { id }   "minha universidade" (university.js)
+//   study.journal { paper | id, journal, formats? }    an article formatted for a journal's submission rules
+// study.paper, study.project.create and study.project.export take template: <pack or saved id>; study.essay and
+// study.quiz.grade take gradeSystem: <grades.js id> and add { grade } in that scale.
 // Route: GET /api/study/file?id=<id>[&download=1]       a file made by an export (kept in memory, the last 30)
 // Live frames: study.progress { task, step, total, label }
 import { checkContent, refusalKey } from '../policy/content.js';
@@ -61,6 +68,9 @@ import { workbookXlsx } from '../files/xlsx.js';
 import { createCite } from '../cite/index.js';
 import { styledRefs, citeTexts, legacyStyle, CSL_ATTRIBUTION, STYLE_PICKS } from '../cite/study.js';
 import { utf8 } from '../files/util.js';
+import { tableStats } from './dataset.js';
+import { GRADE_SYSTEMS, GRADE_IDS, fromPercent, convertGrade, systemForLang } from './grades.js';
+import { PACKS, normalizeTemplate, applyTemplate, missingCover, journalChecks, packInfo, JOURNAL_PACKS } from './university.js';
 
 const PASS = ['bad_request', 'not_found', 'conflict', 'forbidden', 'timeout', 'unavailable', 'offline', 'too_large', 'fetch_failed'];
 const str = (v, max = 200000) => String(v ?? '').slice(0, max);
@@ -134,6 +144,11 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
     // any other CSL style (Vancouver, IEEE, a journal) formats the citations and references; the page layout is ABNT
     const csl = d.citeStyle || (d.style && !PAPER_STYLES.includes(d.style) && !legacyStyle(d.style) ? d.style : '');
     if (csl) p.citeStyle = cite.repo.styleName(str(csl, 200));
+    if (d.template) {
+      const tpl = templateOf(d.template);
+      Object.assign(p, { template: tpl.id, style: tpl.base, ...(d.lang ? {} : { lang: tpl.lang }), ...(csl ? {} : { citeStyle: tpl.citeStyle }) });
+      for (const [k, v] of Object.entries(tpl.defaults || {})) if (!p[k]) p[k] = v;
+    }
     return view(save(p));
   });
   cmd('study.project.get', (d) => view(project(d.id)));
@@ -273,18 +288,80 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
     }
   }
 
-  /** The paper of a project, with citations and references in its CSL style when one was chosen. */
+  /** The paper of a project, with its template's layout and its citations and references in its CSL style. */
   async function citedPaper(p) {
-    const paper = P.projectToPaper(p);
-    if (!p.citeStyle || !(p.references || []).length) return paper;
+    let tpl = null;
+    try { tpl = p.template ? templateOf(p.template) : null; } catch { tpl = null; }
+    const paper = tpl ? applyTemplate(P.projectToPaper(p), tpl) : P.projectToPaper(p);
+    return citeInto(paper, p.citeStyle || tpl?.citeStyle, p.lang);
+  }
+
+  /** Citations and references of a paper in a CSL style (the paper as it was when the style fails). */
+  async function citeInto(paper, style, lang) {
+    if (!style || !(paper.references || []).length) return paper;
     try {
-      const r = await citeTexts(cite, paper.sections.map((x) => x.markdown), p.references, { style: p.citeStyle, lang: p.lang });
-      paper.sections = paper.sections.map((x, i) => ({ ...x, markdown: r.texts[i] }));
-      if (r.notes.length) paper.sections.push({ title: /^pt/.test(p.lang || 'pt') ? 'Notas' : 'Notes', level: 1, markdown: r.notes.map((n, i) => `${i + 1}. ${n}`).join('\n\n') });
-      paper.referenceLines = r.referenceLines;
+      const r = await citeTexts(cite, paper.sections.map((x) => x.markdown), paper.references, { style, lang });
+      paper = { ...paper, sections: paper.sections.map((x, i) => ({ ...x, markdown: r.texts[i] })), referenceLines: r.referenceLines };
+      if (r.notes.length) paper.sections.push({ title: /^pt/.test(lang || 'pt') ? 'Notas' : 'Notes', level: 1, markdown: r.notes.map((n, i) => `${i + 1}. ${n}`).join('\n\n') });
     } catch { /* the paper's own style */ }
     return paper;
   }
+
+  /* ---------- templates: styles, universities, journals, "minha universidade" ---------- */
+  const mine = () => store.templates.all();
+  function templateOf(id) {
+    const key = String(id || '');
+    const t = PACKS.find((x) => x.id === key) || mine().find((x) => x.id === key);
+    if (!t) throw Object.assign(new Error(`no template called ${key}`), { code: 'not_found' });
+    return t;
+  }
+  cmd('study.templates', () => ({
+    styles: PACKS.filter((x) => x.kind === 'style').map(packInfo),
+    universities: PACKS.filter((x) => x.kind === 'university').map(packInfo),
+    journals: PACKS.filter((x) => x.kind === 'journal').map(packInfo),
+    mine: mine().map(packInfo),
+    grades: GRADE_SYSTEMS, attribution: CSL_ATTRIBUTION
+  }));
+  cmd('study.template.save', (d) => {
+    const t = normalizeTemplate(d.template || d, { cslKnown: (n) => cite.repo.cached().styles.some((x) => x.name === cite.repo.styleName(n)) || STYLE_PICKS.some((x) => x.id === cite.repo.styleName(n)) });
+    t.citeStyle = cite.repo.styleName(t.citeStyle);
+    const all = mine();
+    const i = t.id ? all.findIndex((x) => x.id === t.id) : -1;
+    if (i < 0) t.id = `u-${(t.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 24) || 'modelo')}-${Date.now().toString(36).slice(-5)}`;
+    t.saved = now();
+    if (i >= 0) all[i] = t; else all.push(t);
+    store.templates.save(all);
+    return { template: packInfo(t), mine: all.map(packInfo) };
+  });
+  cmd('study.template.remove', (d) => {
+    const all = mine();
+    const keep = all.filter((x) => x.id !== d.id);
+    store.templates.save(keep);
+    return { removed: all.length - keep.length, mine: keep.map(packInfo) };
+  });
+  cmd('study.journal', async (d) => {
+    const want = str(d.journal, 200).trim();
+    if (!want) throw bad('name the journal');
+    const low = want.toLowerCase();
+    let j = JOURNAL_PACKS.find((x) => x.id === low || x.name.toLowerCase() === low) || JOURNAL_PACKS.find((x) => x.name.toLowerCase().includes(low));
+    if (!j) {
+      // any journal of the CSL repository: its own citation style on the common submission manuscript
+      let st;
+      try { st = await cite.repo.style(want); } catch (err) { throw Object.assign(new Error(`no journal format for "${want}" here (${err.message})`), { code: err.code === 'offline' ? 'offline' : 'not_found' }); }
+      j = { ...JOURNAL_PACKS[0], id: st.name, name: st.journal?.title || st.title || want, citeStyle: st.name, abstractMax: 0, keywords: [0, 0], sections: [], source: { title: 'Citation Style Language repository', url: `https://github.com/citation-style-language/styles/blob/master/${st.name}.csl` } };
+    }
+    const base = d.paper && typeof d.paper === 'object' ? d.paper : d.id ? P.projectToPaper(project(d.id)) : null;
+    if (!base) throw bad('send the paper or a project id');
+    const paper = await citeInto(applyTemplate({ ...base, citeStyle: undefined }, j), j.citeStyle, base.lang || j.lang);
+    const formats = Array.isArray(d.formats) && d.formats.length ? d.formats : ['pdf', 'docx'];
+    return { journal: packInfo(j), sections: j.sections, ...journalChecks(paper, j), files: shelve(await paperFiles(paper, formats)) };
+  });
+
+  /* ---------- statistics of a table and grading systems ---------- */
+  cmd('study.stats', (d) => tableStats(str(d.csv || d.text, 2_000_000), { tests: Array.isArray(d.tests) ? d.tests : [], lang: d.lang }));
+  cmd('study.grades', () => ({ systems: GRADE_SYSTEMS }));
+  cmd('study.grade.convert', (d) => convertGrade(d.value, String(d.from || ''), String(d.to || '')));
+  const gradeIn = (d, pct) => fromPercent(GRADE_IDS.includes(d.gradeSystem) ? d.gradeSystem : systemForLang(d.lang || 'pt-BR'), pct);
 
   /* ---------- documents ---------- */
   cmd('study.docs.add', (d) => {
@@ -365,7 +442,10 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
   });
   cmd('study.paper', async (d) => {
     if (!d.paper || typeof d.paper !== 'object') throw bad('paper is required');
-    return { files: shelve(await paperFiles(d.paper, Array.isArray(d.formats) && d.formats.length ? d.formats : ['pdf', 'docx'])), checks: paperChecks(d.paper) };
+    const tpl = d.template ? templateOf(d.template) : null;
+    const paper = tpl ? await citeInto(applyTemplate(d.paper, tpl), d.paper.citeStyle || tpl.citeStyle, d.paper.lang || tpl.lang) : d.paper;
+    const formats = Array.isArray(d.formats) && d.formats.length ? d.formats : ['pdf', 'docx'];
+    return { files: shelve(await paperFiles(paper, formats)), checks: paperChecks(paper), ...(tpl ? { template: packInfo(tpl), missingCover: missingCover(paper, tpl) } : {}) };
   });
 
   /* ---------- flashcards ---------- */
@@ -447,7 +527,7 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
     if (!quiz) throw Object.assign(new Error('that quiz is no longer kept'), { code: 'not_found' });
     const grade = Q.gradeQuiz(quiz.questions, d.answers || {}, { banca: quiz.banca });
     store.results.save([...store.results.all(), resultRecord(grade, { topic: quiz.topic, banca: quiz.banca, subject: quiz.subject, at: now() })]);
-    return { ...grade, questions: quiz.questions, markdown: Q.quizMarkdown(quiz.questions, { banca: quiz.banca }) };
+    return { ...grade, grade: gradeIn(d, grade.percent), questions: quiz.questions, markdown: Q.quizMarkdown(quiz.questions, { banca: quiz.banca }) };
   });
 
   /* ---------- redacao, plans, progress ---------- */
@@ -455,7 +535,7 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
     const text = str(d.text, 20000);
     if (!text.trim()) throw bad('paste the essay first');
     const g = await gradeEssay(model(), text, { theme: str(d.theme, 1000), motivating: str(d.motivating, 8000), lang: d.lang });
-    return { ...g, markdown: gradeMarkdown(g, d.lang || 'pt-BR') };
+    return { ...g, grade: gradeIn(d, g.total / 10), markdown: gradeMarkdown(g, d.lang || 'pt-BR') };
   });
   cmd('study.plan', (d) => {
     const subjects = (Array.isArray(d.subjects) ? d.subjects : []).map((s) => (typeof s === 'string' ? { name: s } : s)).filter((s) => s?.name);
