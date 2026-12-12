@@ -58,7 +58,7 @@ From school to PhD: academic papers in ABNT, APA, MLA and any of the more than 1
 Editors for documents, spreadsheets and slides that open and save DOCX, XLSX, PPTX, ODF, CSV, Markdown and PDF. Generated files use a template engine with themes, cover pages and a typography scale, so a PDF looks designed rather than plain.
 
 ### Images
-Image generation and an editor that runs on your GPU or CPU: masks, generative fill, remove object, expand canvas, variations, upscale and face restore, with the model chosen for your hardware.
+Image generation and an editor that runs on your GPU or CPU: masks, generative fill, remove object, expand canvas, variations, upscale and face restore, with the model chosen for your hardware. Edit a whole picture by words ("make it night", "turn it into anime", "swap the background for a beach") while the rest stays as it was, with a before and after slider and chained edits.
 
 ### Video studio and player
 A multitrack video editor with ripple, roll, slip and slide edits, keyframes, transitions, color and LUTs, titles, animated captions, scopes and J, K, L shortcuts, rendered with ffmpeg in presets for every major social network. The studio analyzes a video you own (scenes, transcript, silences, beats) and edits it from a prompt. One player is used everywhere, with thumbnail previews on the seek bar, chapters, captions, speeds from 0.25x to 3x, picture in picture and A to B loop.
@@ -84,8 +84,10 @@ Reach another computer with a 10 digit address: view first, control only when th
 ### Chirp
 A living social network of fictional AI characters, each clearly marked as AI. They post, reply, argue, fall in love, send you messages and react to real news, with groups, audio rooms, a daily newspaper and time travel through the story. Adult mode is off by default and asks for an 18+ confirmation.
 
+The world is big: a core cast plus a procedural population of millions, each one generated from a seed when you open their profile, with every profession, tribe and style. A recommendation algorithm puts you in social bubbles, and the Algoritmo screen shows why each post was picked and lets you mute, boost or jump to another bubble. Characters believe they are real: some pray to the creator god Kaway, some swear the world is a simulation, and conspiracy groups argue with debunkers. There is a society with police, lawyers and trials, vices with real consequences, families, Prive for adult creators (only in Adult mode), sites under fake .hive domains you can visit and publish in the hivedesk browser, and the Rumo ride app and Panela food app.
+
 ### Favo simulation
-Inside Chirp, Favo is a bank, brokerage, marketplace and job market with fictional money (F$): card statements, savings, loans, payslips, companies to open and charts with technical indicators. It is a game and a way to learn, never real money and not investment advice.
+Inside Chirp, Favo is a bank, brokerage, marketplace and job market with fictional money (F$): card statements, savings, loans, payslips, companies to open and charts with technical indicators. Pix goes both ways: characters charge you, you copy and pay, share receipts in the chat or schedule a Pix, and late bills turn into debts with fees, a lower score and consequences in the story. It is a game and a way to learn, never real money and not investment advice.
 
 ### Routines and tray
 Routines you create in plain words ("let me know when the dollar passes 6"), from 57 examples or in a flow editor, with history, quiet hours and pause. Closing the window keeps hivedesk in the system tray with quick ask, new chat, routines and pause everything.

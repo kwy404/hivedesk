@@ -115,13 +115,22 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .ad-grow { flex: 1; min-width: 0; }
 
 /* ---------------------------------------------------------------- bottom sheets */
+/* Sheets, the voice screen and the desktop panels live outside .cx, where chat.css defines its --cx-* colors:
+   without these their .cx-btn buttons (Post, Send, Download, Pair) lost their fill and showed as bare text. */
+.ad-scrim, .vm, .ed, .mxs, .mxs-scrim, .fv-overlay, .ntoasts {
+  --cx-bg: var(--bg); --cx-side: var(--bg-2); --cx-panel: var(--panel); --cx-panel-2: var(--panel-2); --cx-line: var(--line-2);
+  --cx-line-2: var(--line-3); --cx-text: var(--text); --cx-text-2: var(--text-2); --cx-muted: var(--muted-t);
+  --cx-accent: var(--accent); --cx-accent-2: var(--accent-2); --cx-accent-ink: var(--accent-ink); --cx-hover: var(--hover);
+  --cx-hover-2: var(--hover-2); --cx-bad: var(--bad); --cx-ok: var(--ok); --cx-warn: var(--warn); --cx-font: var(--font-sans);
+  --cx-mono: var(--font-mono); --cx-r: 10px; --cx-r-xl: var(--r-xl); --cx-shadow: var(--shadow-pop); --cx-shadow-1: var(--elev-1);
+}
 .ad-scrim {
   position: fixed; inset: 0; z-index: var(--z-dialog, 100); display: flex; align-items: flex-end; justify-content: center;
   background: var(--scrim, rgb(0 0 0 / .45)); opacity: 0; transition: opacity var(--t-panel) var(--ad-ease);
 }
 .ad-scrim.in { opacity: 1; }
 .ad-sheet {
-  position: relative; width: 100%; max-width: 640px; max-height: calc(88vh - var(--safe-t)); max-height: calc(88dvh - var(--safe-t)); display: flex; flex-direction: column;
+  position: relative; box-sizing: border-box; width: 100%; max-width: 640px; max-height: calc(88vh - var(--safe-t)); max-height: calc(88dvh - var(--safe-t)); display: flex; flex-direction: column;
   border-radius: var(--r-lg) var(--r-lg) 0 0; background: var(--panel); border: 1px solid var(--line-2); border-bottom: 0;
   box-shadow: var(--shadow-pop); padding-bottom: var(--safe-b);
   transform: translateY(100%); transition: transform var(--t-panel) var(--ad-spring); will-change: transform;
@@ -132,6 +141,8 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .ad-sheet-h { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 20px; flex: none; touch-action: none; }
 .ad-sheet-h h2 { flex: 1; margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
 .ad-sheet-b { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
+/* The body scrolls, its parts never shrink: a part that scrolls itself (people, messages, notes) would get 0 px. */
+.ad-sheet-b > * { flex-shrink: 0; }
 .ad-sec { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line-2); }
 .ad-sec:first-child { border-top: 0; padding-top: 0; }
 .ad-sec h3 { margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-t); }

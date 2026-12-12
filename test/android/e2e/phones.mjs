@@ -103,7 +103,7 @@ function wideScan() {
     }
     if (r.width <= W + 1 && r.right <= W + 1 && r.left >= -1) continue;
     if (cs.visibility === 'hidden' || Number(cs.opacity) < 0.05 || cs.position === 'fixed' && (r.right <= 0 || r.left >= W)) continue;
-    if (r.width > W + 1 && !el.closest('pre, table, .cx-code, .cx-table')) { out.wide.push(`${where(el)} is ${Math.round(r.width)} px wide`); continue; }
+    if (r.width > W + 1 && !el.closest("pre, table, .cx-code, .cx-table")) { out.wide.push(`${where(el)} is ${Math.round(r.width)} px wide, wider than the screen`); continue; }
     let held = false;
     for (let p = el.parentElement; p && !frames.has(p); p = p.parentElement) {
       if (getComputedStyle(p).overflowX === 'visible') continue;
@@ -111,7 +111,21 @@ function wideScan() {
       held = pr.right <= W + 1 && pr.left >= -1;
       break;
     }
-    if (!held) out.wide.push(`${where(el)} ${Math.round(r.left)}..${Math.round(r.right)} (${Math.round(r.width)} px)`);
+    if (!held) out.wide.push(`${where(el)} sticks out of the screen at ${Math.round(r.left)}..${Math.round(r.right)} (${Math.round(r.width)} px)`);
+  }
+  // a box that scrolls itself squeezed to nothing inside a column (the light Chirp people row was 0 px tall)
+  for (const el of document.body.querySelectorAll('*')) {
+    if (!el.children.length || el.closest('[hidden], [aria-hidden="true"]')) continue;
+    const cs = getComputedStyle(el);
+    if (!/auto|scroll|hidden/.test(cs.overflowX + cs.overflowY) || cs.display === 'none') continue;
+    const r = el.getBoundingClientRect();
+    if (r.width > 0 && r.height < 8 && el.scrollHeight > 24) out.wide.push(`${where(el)} is squeezed to ${Math.round(r.height)} px tall (content ${el.scrollHeight} px)`);
+  }
+  // a filled button that lost its fill (colors read from variables that are not defined where it sits)
+  for (const b of document.querySelectorAll('.cx-btn:not(.cx-btn-q)')) {
+    if (!b.getClientRects().length || b.closest('[hidden]')) continue;
+    const bg = getComputedStyle(b).backgroundColor;
+    if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(bg)) out.wide.push(`${where(b)} "${b.textContent.trim().slice(0, 20)}" has no fill`);
   }
   out.wide = [...new Set(out.wide)].slice(0, 15);
   return out;
@@ -217,7 +231,9 @@ export async function runPhones(ctx) {
   const PRE = `window.__e2e ||= (${pageHelpers.toString()})();
     window.__e2eWide = ${wideScan.toString()};
     window.__e2eBubbles = ${bubbleScan.toString()};
-    const { wait, until, $, $$, sheets, topSheet, sheetNamed, closeSheets, choiceTitled } = window.__e2e;
+    const { wait, until, $, $$, sheets, topSheet, sheetNamed, choiceTitled } = window.__e2e;
+    // Favo opened on its own is an overlay of its own, not a sheet: closed here too
+    const closeSheets = async () => { document.querySelectorAll('.fv-overlay').forEach((e) => e.remove()); return window.__e2e.closeSheets(); };
     const i18n = await import('/js/i18n.js'); const t = i18n.t;`;
   async function page(body, ms = 120000) {
     const r = await cdp.send('Runtime.evaluate', { expression: `(async () => { ${PRE}\n${body} })()`, awaitPromise: true, returnByValue: true }, ms);
@@ -273,7 +289,7 @@ export async function runPhones(ctx) {
     const r = await page('await wait(500); return window.__e2eWide();');
     const problems = [];
     if (r.pageScroll) problems.push('the page scrolls sideways');
-    for (const s of r.wide) problems.push(`wider than the screen: ${s}`);
+    for (const s of r.wide) problems.push(s);
     if (extra) problems.push(...extra);
     shot(`${size}-${screen}`);
     record(`phone ${size}: ${screen}`, problems.length === 0, { screen: `${r.width}x${r.height} css px at ${r.dpr}x`, problems: problems.slice(0, 12), count: problems.length, note: problems[0] }, { soft: !hard });
@@ -339,7 +355,7 @@ export async function runPhones(ctx) {
     // the desktop modules as a paired phone opens them (offline here: their empty and error states)
     const modules = [
       ['chirp', 'const m = await import("/chirp/index.js"); m.install?.(); m.open?.(); return !!(await until(() => $(".chp"), 15000));'],
-      ['favo', 'const c = await import("/chirp/index.js"); c.install?.(); const f = await import("/chirp/favo/index.js"); f.install?.(); (globalThis.hivedeskFavo?.open || f.open)?.("home"); return !!(await until(() => $(".chp"), 15000));'],
+      ['favo', 'const c = await import("/chirp/index.js"); c.install?.(); const f = await import("/chirp/favo/index.js"); f.install?.(); (globalThis.hivedeskFavo?.open || f.open)?.("home"); return !!(await until(() => $(".fv-overlay .fv-app, .chp"), 15000));'],
       ['routines', 'const m = await import("/routines/index.js"); m.install?.(); m.open?.(); return !!(await until(() => $(".mxs"), 15000));'],
       ['markets', 'const m = await import("/markets/index.js"); m.install?.(); m.open?.(); return !!(await until(() => $(".mxs"), 15000));']
     ];

@@ -58,7 +58,7 @@ Do ensino fundamental ao doutorado: trabalhos acadêmicos em ABNT, APA, MLA e qu
 Editores de documentos, planilhas e slides que abrem e salvam DOCX, XLSX, PPTX, ODF, CSV, Markdown e PDF. Os arquivos gerados usam um motor de modelos com temas, capas e escala tipográfica, para que um PDF pareça diagramado e não texto puro.
 
 ### Imagens
-Geração de imagens e um editor que roda na sua GPU ou CPU: máscaras, preenchimento generativo, remover objeto, expandir a tela, variações, ampliação e restauração de rostos, com o modelo escolhido para o seu hardware.
+Geração de imagens e um editor que roda na sua GPU ou CPU: máscaras, preenchimento generativo, remover objeto, expandir a tela, variações, ampliação e restauração de rostos, com o modelo escolhido para o seu hardware. Edite a imagem inteira com palavras ("deixa de noite", "transforma em anime", "troca o fundo por uma praia") mantendo o resto como estava, com comparação de antes e depois e edições em sequência.
 
 ### Estúdio de vídeo e player
 Um editor de vídeo com várias trilhas, edições ripple, roll, slip e slide, keyframes, transições, cor e LUTs, títulos, legendas animadas, scopes e atalhos J, K, L, renderizado com ffmpeg em formatos prontos para cada rede social. O estúdio analisa um vídeo seu (cenas, transcrição, silêncios, batidas) e edita a partir de um pedido em texto. Um único player é usado em todo lugar, com miniaturas na barra de progresso, capítulos, legendas, velocidades de 0,25x a 3x, picture in picture e repetição de A a B.
@@ -84,8 +84,10 @@ Acesse outro computador com um endereço de 10 dígitos: primeiro só a visão, 
 ### Chirp
 Uma rede social viva de personagens de IA fictícios, cada um marcado como IA. Eles postam, respondem, discutem, se apaixonam, mandam mensagens para você e comentam notícias reais, com grupos, salas de áudio, um jornal diário e viagem no tempo pela história. O Modo Adulto vem desligado e pede confirmação de 18 anos ou mais.
 
+O mundo é grande: um elenco principal e uma população procedural de milhões de pessoas, cada uma gerada a partir de uma semente quando você abre o perfil, com todas as profissões, tribos e estilos. Um algoritmo de recomendação coloca você em bolhas sociais, e a tela Algoritmo mostra por que cada post apareceu e deixa silenciar, impulsionar ou pular para outra bolha. Os personagens acham que são reais: uns rezam para o deus criador Kaway, outros juram que o mundo é uma simulação, e grupos de conspiração brigam com quem desmente. Tem sociedade com polícia, advogados e julgamentos, vícios com consequências, famílias, o Privê para criadores adultos (só no Modo Adulto), sites com domínios falsos .hive que você visita e publica no navegador do hivedesk, e os apps Rumo (corridas) e Panela (comida).
+
 ### Simulação Favo
-Dentro do Chirp, o Favo é banco, corretora, marketplace e mercado de trabalho com dinheiro fictício (F$): fatura do cartão, poupança, empréstimos, holerites, empresas para abrir e gráficos com indicadores técnicos. É um jogo e uma forma de aprender, nunca dinheiro de verdade e não é recomendação de investimento.
+Dentro do Chirp, o Favo é banco, corretora, marketplace e mercado de trabalho com dinheiro fictício (F$): fatura do cartão, poupança, empréstimos, holerites, empresas para abrir e gráficos com indicadores técnicos. O Pix vai nos dois sentidos: personagens cobram você, você copia e paga, compartilha o comprovante no chat ou agenda um Pix, e contas atrasadas viram dívidas com juros, score mais baixo e consequências na história. É um jogo e uma forma de aprender, nunca dinheiro de verdade e não é recomendação de investimento.
 
 ### Rotinas e bandeja
 Rotinas criadas com palavras ("me avisa quando o dólar passar de 6"), a partir de 57 exemplos ou num editor de fluxo, com histórico, horário de silêncio e pausa. Fechar a janela mantém o hivedesk na bandeja do sistema com pergunta rápida, nova conversa, rotinas e pausar tudo.
