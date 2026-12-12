@@ -1,4 +1,4 @@
-// A small PNG reader and writer for screenshots (8 bit gray, RGB and RGBA, not interlaced), with crop,
+// A small PNG reader and writer for screenshots (gray, RGB, RGBA and palette at any depth, not interlaced), with crop,
 // downscale and a cheap "did the screen change" comparison. Pure JS on node:zlib, no dependency.
 import zlib from 'node:zlib';
 
@@ -27,38 +27,46 @@ export function pngSize(buf) {
 }
 
 /**
- * Decodes a PNG into raw pixels.
- * @returns {{ width: number, height: number, channels: number, data: Buffer }}
+ * Decodes a PNG into raw pixels: gray, gray with alpha, RGB, RGBA and palette images at any bit depth
+ * (screenshot tools differ: some write 16 bit or palette files). Interlaced files are refused.
+ * @returns {{ width: number, height: number, channels: number, data: Buffer }} 3 or 4 channels of 8 bits
  */
 export function decodePng(buf) {
   if (!pngSize(buf)) throw Object.assign(new Error('not a PNG image'), { code: 'bad_png' });
   let pos = 8;
   let ihdr = null;
+  let plte = null;
+  let trns = null;
   const idat = [];
   while (pos + 8 <= buf.length) {
     const len = buf.readUInt32BE(pos);
     const type = buf.toString('latin1', pos + 4, pos + 8);
     const body = buf.subarray(pos + 8, pos + 8 + len);
     if (type === 'IHDR') ihdr = { width: body.readUInt32BE(0), height: body.readUInt32BE(4), depth: body[8], color: body[9], interlace: body[12] };
+    else if (type === 'PLTE') plte = body;
+    else if (type === 'tRNS') trns = body;
     else if (type === 'IDAT') idat.push(body);
     else if (type === 'IEND') break;
     pos += 12 + len;
   }
-  if (!ihdr || ihdr.depth !== 8 || !CHANNELS[ihdr.color] || ihdr.interlace) throw Object.assign(new Error('unsupported PNG format'), { code: 'bad_png' });
-  const ch = CHANNELS[ihdr.color];
-  const { width, height } = ihdr;
+  const ch = ihdr && (ihdr.color === 3 ? 1 : CHANNELS[ihdr.color]);
+  const okDepth = ihdr && (ihdr.color === 3 ? [1, 2, 4, 8].includes(ihdr.depth) : ihdr.color === 0 ? [1, 2, 4, 8, 16].includes(ihdr.depth) : [8, 16].includes(ihdr.depth));
+  if (!ihdr || !ch || !okDepth || ihdr.interlace || (ihdr.color === 3 && !plte)) throw Object.assign(new Error('unsupported PNG format'), { code: 'bad_png' });
+  const { width, height, depth } = ihdr;
   const raw = zlib.inflateSync(Buffer.concat(idat));
-  const stride = width * ch;
-  const out = Buffer.alloc(stride * height);
+  // unfilter the scanlines in bytes; bpp is the byte distance to the pixel on the left (at least 1)
+  const stride = Math.ceil((width * ch * depth) / 8);
+  const bpp = Math.max(1, (ch * depth) / 8);
+  const lines = Buffer.alloc(stride * height);
   let prev = Buffer.alloc(stride);
   for (let y = 0; y < height; y++) {
     const f = raw[y * (stride + 1)];
     const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
-    const cur = out.subarray(y * stride, (y + 1) * stride);
+    const cur = lines.subarray(y * stride, (y + 1) * stride);
     for (let x = 0; x < stride; x++) {
-      const a = x >= ch ? cur[x - ch] : 0;
+      const a = x >= bpp ? cur[x - bpp] : 0;
       const b = prev[x];
-      const c = x >= ch ? prev[x - ch] : 0;
+      const c = x >= bpp ? prev[x - bpp] : 0;
       let v = line[x];
       if (f === 1) v += a;
       else if (f === 2) v += b;
@@ -72,17 +80,33 @@ export function decodePng(buf) {
     }
     prev = cur;
   }
-  // Gray and gray with alpha become RGB and RGBA, so the rest of the code sees 3 or 4 channels.
-  if (ch === 1 || ch === 2) {
-    const n = ch === 1 ? 3 : 4;
-    const conv = Buffer.alloc(width * height * n);
-    for (let i = 0, j = 0; i < out.length; i += ch, j += n) {
-      conv[j] = conv[j + 1] = conv[j + 2] = out[i];
-      if (n === 4) conv[j + 3] = out[i + 1];
+  // one sample (channel value) of one pixel, read at its bit depth
+  const sample = (y, i) => {
+    const row = y * stride;
+    if (depth === 8) return lines[row + i];
+    if (depth === 16) return lines[row + i * 2];
+    const bit = i * depth;
+    return (lines[row + (bit >> 3)] >> (8 - depth - (bit & 7))) & ((1 << depth) - 1);
+  };
+  const alpha = ihdr.color === 4 || ihdr.color === 6 || (ihdr.color === 3 && !!trns);
+  const n = alpha ? 4 : 3;
+  const data = Buffer.alloc(width * height * n);
+  const scale = depth < 8 && ihdr.color === 0 ? 255 / ((1 << depth) - 1) : 1;
+  for (let y = 0, j = 0; y < height; y++) {
+    for (let x = 0; x < width; x++, j += n) {
+      if (ihdr.color === 3) {
+        const k = sample(y, x);
+        data[j] = plte[k * 3] ?? 0; data[j + 1] = plte[k * 3 + 1] ?? 0; data[j + 2] = plte[k * 3 + 2] ?? 0;
+        if (alpha) data[j + 3] = k < trns.length ? trns[k] : 255;
+      } else if (ch <= 2) {
+        data[j] = data[j + 1] = data[j + 2] = Math.round(sample(y, x * ch) * scale);
+        if (alpha) data[j + 3] = sample(y, x * ch + 1);
+      } else {
+        for (let c = 0; c < n; c++) data[j + c] = sample(y, x * ch + c);
+      }
     }
-    return { width, height, channels: n, data: conv };
   }
-  return { width, height, channels: ch, data: out };
+  return { width, height, channels: n, data };
 }
 
 function chunk(type, body) {
