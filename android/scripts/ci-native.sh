@@ -40,9 +40,9 @@ case "$cmd" in
       git clone --depth 1 --branch "$SD_CPP_TAG" --recurse-submodules --shallow-submodules https://github.com/leejet/stable-diffusion.cpp "$src"
     fi
     test "$(git -C "$src" rev-parse HEAD)" = "$SD_CPP_COMMIT" || { echo "::error::stable-diffusion.cpp $SD_CPP_TAG is not commit $SD_CPP_COMMIT"; exit 1; }
-    # No network code (SD_OPENSSL), no WebP/WebM; one static program; minSdk 24 like the app.
+    # No network code (SD_OPENSSL), no WebP/WebM; one static program; Android 9 (API 28) and later: it starts helper processes with posix_spawn; older phones send pictures to the computer.
     "$cmake" -S "$src" -B "$work/sd-$abi" -G Ninja -DCMAKE_MAKE_PROGRAM="$ninja" \
-      -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-24 \
+      -DCMAKE_TOOLCHAIN_FILE="$ndk/build/cmake/android.toolchain.cmake" -DANDROID_ABI="$abi" -DANDROID_PLATFORM=android-28 \
       -DCMAKE_BUILD_TYPE=Release -DSD_OPENSSL=OFF -DSD_WEBP=OFF -DSD_WEBM=OFF -DSD_BUILD_SHARED_LIBS=OFF -DSD_BUILD_PCH=OFF \
       -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF
     "$cmake" --build "$work/sd-$abi" --target sd-cli -j "$(nproc)"

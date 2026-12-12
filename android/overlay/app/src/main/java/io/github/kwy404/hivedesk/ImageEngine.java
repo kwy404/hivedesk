@@ -1,6 +1,7 @@
 package io.github.kwy404.hivedesk;
 
 import android.content.Context;
+import android.os.Build;
 import com.getcapacitor.JSObject;
 import java.io.File;
 import java.io.InputStream;
@@ -49,6 +50,8 @@ final class ImageEngine {
     }
 
     boolean available() {
+        // the program is built for Android 9 (API 28) and later; older phones send pictures to the computer
+        if (Build.VERSION.SDK_INT < 28) return false;
         File p = program();
         return p.exists() && p.canExecute();
     }
