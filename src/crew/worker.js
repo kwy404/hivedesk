@@ -468,7 +468,9 @@ export async function runTask(ctx) {
       steps.push({ action, result: `Error: there is no ${target} at the top of the project; the project's file is ${twin}. Read ${twin} with read_file, then change ${twin}.` });
       continue;
     }
-    bus.emit('worker.status', { workerId: worker.id, status: 'tool', detail: `${action.tool}${action.args?.path ? ' ' + action.args.path : ''}`, taskId: task.id }, jobOpt);
+    // The action's short thought goes with it, so the live build canvas shows what the agent is thinking.
+    const thought = typeof action.thought === 'string' ? action.thought.trim().slice(0, 240) : '';
+    bus.emit('worker.status', { workerId: worker.id, status: 'tool', detail: `${action.tool}${action.args?.path ? ' ' + action.args.path : ''}`, taskId: task.id, ...(thought ? { thought } : {}) }, jobOpt);
     const out = await toolbox.execute(action.tool, action.args, {
       jobId: job.id, taskId: task.id, workerId: worker.id, allowed: tools,
       preexisting: ctx.preexisting, approval: job.approval, signal, ...(origin ? { origin } : {})

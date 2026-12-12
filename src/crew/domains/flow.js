@@ -203,6 +203,19 @@ export async function startDomain(hive, job, run) {
     await runAudit(hive, job, run);
     return { domain: d.id, specialist: d.specialist, seeded: [], notes: [], done: true };
   }
+  // A named stack (src/stacks/, hive.stackStep): toolchains, research of current versions and docs, the
+  // official CLI scaffold. Its recipe replaces the domain's default stack and offline skeleton.
+  let stack = null;
+  if (typeof hive.stackStep === 'function') {
+    try { stack = await hive.stackStep({ job, run, domain: d.id, files, signal }); } catch { stack = null; }
+    if (signal.aborted) return { domain: d.id, specialist: d.specialist, seeded: [], notes: [], cancelled: true };
+  }
+  if (stack?.replaces) {
+    if (honest) sayLine(hive, job, d.specialist || 'mel', `domains.honest.${d.id}`, {}, honest);
+    const notes = [...stack.notes];
+    if (job.decisions) notes.push(job.decisions);
+    return { domain: d.id, specialist: d.specialist, seeded: stack.scaffolded || [], notes, stack };
+  }
   let seeded = [];
   if (wantsSkeleton(d.id, files)) {
     seeded = seedSkeleton(hive.toolbox, d.id, { jobId: job.id, workerId: d.specialist || 'dev' });
@@ -210,6 +223,7 @@ export async function startDomain(hive, job, run) {
   }
   if (honest) sayLine(hive, job, d.specialist || 'mel', `domains.honest.${d.id}`, {}, honest);
   const notes = domainNotes(d.id, { skeleton: seeded });
+  if (stack?.notes?.length) notes.push(...stack.notes);
   if (job.decisions) notes.push(job.decisions);
   return { domain: d.id, specialist: d.specialist, seeded, notes };
 }
