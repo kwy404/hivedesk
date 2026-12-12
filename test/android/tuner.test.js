@@ -257,6 +257,33 @@ describe('download manager', () => {
     await expect(make(h2).get(m)).rejects.toMatchObject({ code: 'bad_request', attempts: 1 });
   });
 
+  it('a download that keeps moving gets fresh retries after each drop, a stuck one gives up', async () => {
+    const hive = fakeHive();
+    let calls = 0;
+    const fails = 6;
+    // every try saves a little more, then the connection drops, until the last one finishes
+    hive.download = async ({ file, size }) => {
+      calls += 1;
+      for (const fn of hive.__listeners || []) fn({ file, received: calls * 1000, total: size });
+      if (calls <= fails) throw Object.assign(new Error('the download failed: no answer from us.aws.cdn.hf.co in time'), { code: 'network' });
+      return { path: `/models/${file}` };
+    };
+    const add = hive.addListener;
+    hive.addListener = (ev, fn) => { if (ev === 'download') (hive.__listeners ||= []).push(fn); return add(ev, fn); };
+    const d = make(hive);
+    await d.get(m);
+    expect(calls).toBe(fails + 1);
+    expect(d.state.phase).toBe('done');
+  });
+
+  it('keeps the exact error text of the plugin for the screen', async () => {
+    const hive = fakeHive();
+    hive.download = async () => { throw Object.assign(new Error('the download failed: HTTP 403 from huggingface.co: Access denied'), { code: 'http', data: { status: 403 } }); };
+    const d = make(hive);
+    await expect(d.get(m)).rejects.toMatchObject({ code: 'http', status: 403, attempts: 1, message: 'the download failed: HTTP 403 from huggingface.co: Access denied' });
+    expect(d.state).toMatchObject({ phase: 'failed', message: 'the download failed: HTTP 403 from huggingface.co: Access denied' });
+  });
+
   it('pauses: the part stays for the next start', async () => {
     const hive = fakeHive();
     let release;

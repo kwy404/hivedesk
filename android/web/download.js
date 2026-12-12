@@ -10,6 +10,8 @@ export const SPACE_MARGIN = 64 * MB;
 /** Errors worth trying again at once; the rest need the person (space, a refused request). */
 const TRANSIENT = new Set(['network', 'incomplete', 'http', 'bad_checksum']);
 export const RETRY_DELAYS = Object.freeze([2000, 5000, 15000]);
+/** A download that keeps moving gets a fresh set of retries after each drop, up to this many tries in all. */
+export const MAX_ATTEMPTS = 40;
 
 const err = (code, message, extra = {}) => Object.assign(new Error(message), { code, ...extra });
 
@@ -64,6 +66,10 @@ export function createDownloads(o) {
         opts.onProgress?.({ phase: 'download', received: p.received, total: p.total });
       });
       try {
+        // On a phone network a big file drops now and then: the retries start again after every drop that came
+        // after some progress (the plugin resumes the .part), and only a download that stays stuck gives up.
+        let tries = 0;
+        let lastGot = -1;
         for (let attempt = 0; ; attempt++) {
           try {
             set({ phase: 'downloading', file: m.file, received: state.received || 0, total: m.size, attempt });
@@ -73,10 +79,19 @@ export function createDownloads(o) {
           } catch (e) {
             if (job.cancelled || e?.code === 'cancelled') throw err('cancelled', 'the download was stopped');
             const code = e?.code || 'network';
-            if (!TRANSIENT.has(code) || attempt >= delays.length) throw err(code, e?.message || 'the download failed', { attempts: attempt + 1 });
-            set({ phase: 'retrying', file: m.file, attempt: attempt + 1, code });
-            opts.onProgress?.({ phase: 'retry', attempt: attempt + 1 });
-            await sleep(delays[attempt]);
+            const got = state.received || 0;
+            if (got > lastGot) tries = 0;
+            lastGot = got;
+            const status = Number(e?.data?.status) || undefined;
+            // a refused request (403, 404...) does not get better by asking again; a busy server (429, 5xx) may
+            const refused = code === 'http' && status >= 400 && status < 500 && status !== 408 && status !== 429;
+            if (!TRANSIENT.has(code) || refused || tries >= delays.length || attempt + 1 >= MAX_ATTEMPTS) {
+              throw err(code, e?.message || 'the download failed', { attempts: attempt + 1, status });
+            }
+            set({ phase: 'retrying', file: m.file, attempt: attempt + 1, code, received: got, total: m.size, message: e?.message || '' });
+            opts.onProgress?.({ phase: 'retry', attempt: attempt + 1, message: e?.message || '' });
+            await sleep(delays[tries]);
+            tries++;
             if (job.cancelled) throw err('cancelled', 'the download was stopped');
           }
         }
@@ -84,7 +99,7 @@ export function createDownloads(o) {
         await sub?.remove?.();
       }
     } catch (e) {
-      set({ phase: e.code === 'cancelled' ? 'idle' : 'failed', file: m.file, code: e.code, need: e.need, free: e.free });
+      set({ phase: e.code === 'cancelled' ? 'idle' : 'failed', file: m.file, code: e.code, need: e.need, free: e.free, message: e.message });
       throw e;
     } finally {
       if (current === job) current = null;

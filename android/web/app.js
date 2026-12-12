@@ -69,6 +69,12 @@ const statusListeners = new Set();
 const backs = []; // closers of open sheets, newest last
 const ic = (name, cls) => svgIcon(name, cls);
 const describe = (err) => { const k = errorKey(err?.code); return k ? t(k) : null; };
+/** A network or download error for the screen: the plain words of its code plus the exact cause (host, HTTP status, what failed). */
+const errText = (err, fallbackKey) => {
+  const plain = describe(err) || t(fallbackKey);
+  const exact = String(err?.message || '').trim();
+  return exact && exact !== err?.code && !plain.includes(exact) ? `${plain} (${exact})` : plain;
+};
 
 let backend;
 let chat;
@@ -271,7 +277,7 @@ function progress(p) {
     setStatus({ ready: false, label: t('android.status.downloading', { done: fmtBytes(S.dl.received), total: fmtBytes(S.dl.total) }), progress: S.dl.total ? S.dl.received / S.dl.total : null,
       action: { label: t('android.dl.pause'), run: () => downloads.cancel() } });
   } else if (p?.phase === 'retry') {
-    setStatus({ ready: false, label: t('android.dl.retrying', { n: p.attempt, total: 3 }), progress: S.dl?.total ? S.dl.received / S.dl.total : null });
+    setStatus({ ready: false, label: t('android.dl.retrying', { n: p.attempt, total: 3 }) + (p.message ? ` (${p.message})` : ''), progress: S.dl?.total ? S.dl.received / S.dl.total : null });
   } else if (p?.phase === 'load') {
     S.dl = null;
     setStatus({ ready: false, label: t('android.status.loading') });
@@ -330,7 +336,7 @@ function showDownloadError(err) {
   S.dlError = err;
   const label = err?.code === 'no_space' && err.need
     ? t('android.dl.noSpace', { need: fmtBytes(err.need), free: fmtBytes(err.free || 0) })
-    : describe(err) || err?.message || t('android.err.download');
+    : errText(err, 'android.err.download');
   setStatus({ ready: false, label, action: { label: t('android.retry'), run: () => downloadModel() } });
 }
 
@@ -564,6 +570,7 @@ async function ensurePictureModel(model) {
 /** A download with the status line's progress and pause button (voice pack, picture model, draft model). */
 async function runDownload(fn, doneKey) {
   const ctrl = new AbortController();
+  let failed = null;
   N.keepAwake(true);
   try {
     await fn({
@@ -576,11 +583,15 @@ async function runDownload(fn, doneKey) {
     return true;
   } catch (err) {
     N.haptic('error');
-    toast(err?.code === 'cancelled' ? t('android.dl.paused') : err?.code === 'no_space' ? t('android.err.space') : describe(err) || t('android.err.download'));
+    const text = err?.code === 'cancelled' ? t('android.dl.paused') : err?.code === 'no_space' ? t('android.err.space') : errText(err, 'android.err.download');
+    toast(text);
+    // the exact error stays on the status line with a "Try again" button (a toast alone goes away)
+    if (err?.code !== 'cancelled') failed = text;
     return false;
   } finally {
     N.keepAwake(false);
-    refreshStatus();
+    if (failed) setStatus({ ready: false, label: failed, action: { label: t('android.retry'), run: () => runDownload(fn, doneKey) } });
+    else refreshStatus();
   }
 }
 
@@ -1146,8 +1157,8 @@ async function checkUpdates(force) {
   const last = await N.getPref('updateCheck', 0);
   if (!updateDue(last, Date.now(), force)) return;
   await N.setPref('updateCheck', Date.now());
-  const r = await checkForUpdate(S.version, N.httpGet).catch(() => ({ offer: null, reason: 'offline' }));
-  if (!r.offer) { if (force) toast(t(r.reason === 'offline' ? 'android.update.offline' : 'android.update.none')); return; }
+  const r = await checkForUpdate(S.version, N.httpGet).catch((e) => ({ offer: null, reason: 'offline', detail: e?.message }));
+  if (!r.offer) { if (force) toast(r.reason === 'offline' ? t('android.update.offline') + (r.detail ? ` (${r.detail})` : '') : t('android.update.none')); return; }
   const o = r.offer;
   const notes = o.notes?.[locale()] || o.notes?.en || '';
   const s = sheet('android.update.title', [
