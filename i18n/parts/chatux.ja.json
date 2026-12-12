@@ -1,0 +1,9 @@
+{
+  "cx.cv.history": "バージョン",
+  "cx.cv.v.original": "元の文",
+  "cx.cv.v.edit": "あなたの編集",
+  "cx.cv.v.restored": "復元済み",
+  "cx.cv.v.saved": "チャットに保存",
+  "cx.cv.restoredNote": "以前のバージョンに戻しました。直前のものはバージョンに残っています。",
+  "ui.sk.loading": "読み込み中"
+}

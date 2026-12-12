@@ -37,6 +37,39 @@ export function cleanRewrite(text, part = '') {
   return lead + s + tail;
 }
 
+/**
+ * The new part while the model is still writing it: reasoning, markers, an opening fence or quote the part did not
+ * have are left out, so the selection shows clean text as it streams in.
+ */
+export function partialRewrite(raw, part = '') {
+  let s = String(raw || '').replace(/<think>[\s\S]*?(<\/think>|$)/g, '').replace(/<\/?part>?/g, '').replace(/<\/?p(a(r(t)?)?)?$/, '').replace(/^\s+/, '');
+  const p = String(part).trim();
+  if (!/^```/.test(p)) s = s.replace(/^```[\w-]*\n?/, '').replace(/\n?`{1,3}$/, '');
+  if (!/^"/.test(p)) s = s.replace(/^"/, '');
+  return /^\s*/.exec(part)[0] + s;
+}
+
+/** The whole text while a part streams in, and where the new part ends (to keep it selected). */
+export function mergeStream(full, start, end, raw, part) {
+  const next = partialRewrite(raw, part);
+  return { text: spliceText(full, start, end, next), selEnd: start + next.length };
+}
+
+/** Adds a version to the history (newest last), skipping one equal to the last, keeping at most max. */
+export function addVersion(list, text, label, max = 30, at = Date.now()) {
+  const out = Array.isArray(list) ? list.slice() : [];
+  if (out.length && out[out.length - 1].text === text) return out;
+  out.push({ text: String(text || ''), label: String(label || ''), at });
+  while (out.length > max) out.splice(1, 1); // the original stays first
+  return out;
+}
+
+/** A long document or long code: opens by itself beside the chat when the answer ends. */
+export function autoOpenWorthy(md) {
+  const s = String(md || '');
+  return s.length > 3500 || /```[\w-]*\n[\s\S]{1500,}```/.test(s) || ((s.match(/^#{1,3}\s/gm) || []).length >= 4 && s.length > 1800);
+}
+
 /** Whether an answer is worth opening in the canvas by default (long, a document or code). */
 export function canvasWorthy(md) {
   const s = String(md || '');
@@ -49,35 +82,77 @@ export function canvasWorthy(md) {
 export function createCanvas(o) {
   let from = null;
   let busy = null;
+  let versions = [];
+  const kept = new WeakMap(); // the versions of each answer, so opening it again keeps them
   const titleEl = h('h2', { class: 'cx-cv-title' });
   const area = h('textarea', { class: 'cx-cv-text', spellcheck: 'true', 'aria-label': t('cx.cv.editor') });
   const ask = h('input', { class: 'cx-cv-ask', type: 'text', tp: 'cx.cv.askPh', 'aria-label': t('cx.cv.askPh') });
   const askBtn = h('button', { type: 'button', class: 'cx-btn cx-btn-s', on: { click: () => rewrite() } }, ic('spark'), h('span', { tx: 'cx.cv.ask' }));
   const hint = h('p', { class: 'cx-cv-hint', tx: 'cx.cv.hint' });
   const note = h('span', { class: 'cx-cv-note', role: 'status' });
+  const histList = h('ol', { class: 'cx-cv-hlist' });
+  const hist = h('div', { class: 'cx-cv-hist', hidden: true, role: 'dialog', 'aria-label': t('cx.cv.history') },
+    h('div', { class: 'cx-cv-hist-h' }, ic('clock'), h('strong', { tx: 'cx.cv.history' })), histList);
+  const histBtn = h('button', { type: 'button', class: 'cx-ib cx-cv-hbtn', ta: 'cx.cv.history', title: t('cx.cv.history'), 'aria-expanded': 'false', on: { click: () => toggleHistory() } }, ic('clock'));
   const quick = ['shorter', 'longer', 'formal', 'simpler', 'fix'].map((k) => h('button', { type: 'button', class: 'cx-chip-b', tx: `cx.cv.q.${k}`, on: { click: () => rewrite(t(`cx.cv.q.${k}.p`)) } }));
   const el = h('aside', { class: 'cx-canvas', 'aria-label': t('cx.cv.title'), hidden: true },
-    h('div', { class: 'cx-cv-head' }, ic('file'), titleEl, h('span', { class: 'cx-grow' }),
+    h('div', { class: 'cx-cv-head' }, ic('file'), titleEl, h('span', { class: 'cx-grow' }), histBtn,
       h('button', { type: 'button', class: 'cx-ib', ta: 'cx.copy', title: t('cx.copy'), on: { click: () => copy() } }, ic('copy')),
       h('button', { type: 'button', class: 'cx-ib', ta: 'cx.cv.download', title: t('cx.cv.download'), on: { click: () => download() } }, ic('download')),
       h('button', { type: 'button', class: 'cx-ib cx-cv-close', ta: 'cx.cv.close', title: t('cx.cv.close'), on: { click: () => close() } }, ic('x'))),
-    area,
+    area, hist,
     h('div', { class: 'cx-cv-tools' }, hint, h('div', { class: 'cx-cv-quick' }, quick), h('div', { class: 'cx-cv-askrow' }, ask, askBtn), note,
       h('div', { class: 'cx-cv-foot' }, h('button', { type: 'button', class: 'cx-btn', on: { click: () => save() } }, ic('check'), h('span', { tx: 'cx.cv.save' })))));
   o.host.append(el);
   ask.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); rewrite(); } });
   area.addEventListener('keydown', (e) => { if (e.key === 'Escape' && busy) { busy.abort(); } });
+  // a hand edit becomes a version when the person leaves the editor
+  area.addEventListener('change', () => remember(t('cx.cv.v.edit')));
 
-  function open({ text, title, msg } = {}) {
+  function remember(label) {
+    versions = addVersion(versions, area.value, label);
+    if (from) kept.set(from, versions);
+    if (!hist.hidden) paintHistory();
+  }
+
+  function paintHistory() {
+    const fmt = (at) => { try { return new Date(at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+    histList.replaceChildren(...versions.map((v, i) => ({ v, i })).reverse().map(({ v, i }) => h('li', {},
+      h('button', { type: 'button', class: `cx-cv-hitem${v.text === area.value ? ' on' : ''}`, dataset: { v: String(i) }, on: { click: () => restore(i) } },
+        h('span', { class: 'cx-cv-hl', text: v.label }), h('span', { class: 'cx-cv-ht', text: fmt(v.at) }),
+        h('span', { class: 'cx-cv-hp', text: v.text.replace(/\s+/g, ' ').slice(0, 90) })))));
+  }
+
+  function toggleHistory(show = hist.hidden) {
+    hist.hidden = !show;
+    histBtn.setAttribute('aria-expanded', String(show));
+    if (show) paintHistory();
+  }
+
+  function restore(i) {
+    const v = versions[i];
+    if (!v || busy) return;
+    remember(t('cx.cv.v.edit'));
+    area.value = v.text;
+    remember(t('cx.cv.v.restored'));
+    note.textContent = t('cx.cv.restoredNote');
+    toggleHistory(false);
+    area.focus();
+  }
+
+  function open({ text, title, msg, focus = true } = {}) {
     from = msg || null;
     area.value = String(text || '');
     area.classList.toggle('cx-cv-code', /^```/.test(area.value.trim()) && area.value.trim().endsWith('```'));
     titleEl.textContent = title || t('cx.cv.title');
     note.textContent = '';
+    versions = (from && kept.get(from)) || [];
+    if (!versions.length) remember(t('cx.cv.v.original'));
+    else remember(t('cx.cv.v.edit'));
+    toggleHistory(false);
     el.hidden = false;
     o.onState?.(true);
-    area.focus();
-    area.setSelectionRange(0, 0);
+    if (focus) { area.focus(); area.setSelectionRange(0, 0); }
     area.scrollTop = 0;
   }
 
@@ -97,19 +172,34 @@ export function createCanvas(o) {
     const part = full.slice(start, end);
     if (!part.trim()) return;
     busy = new AbortController();
+    remember(t('cx.cv.v.edit'));
     el.classList.add('cx-cv-busy');
     area.readOnly = true;
     note.textContent = t('cx.cv.working');
+    // the new part streams into the selection as the model writes it
+    let raw = '';
+    let frame = 0;
+    const show = () => {
+      frame = 0;
+      if (!busy) return;
+      const m = mergeStream(full, start, end, raw, part);
+      area.value = m.text;
+      try { area.setSelectionRange(start, m.selEnd); } catch { /* not focused */ }
+    };
+    const onToken = (tk) => { raw += tk; if (!frame) frame = (globalThis.requestAnimationFrame || ((f) => setTimeout(f, 16)))(show); };
     try {
-      const r = await o.backend.chat({ messages: rewriteMessages({ full, start, end, instruction, lang: locale() }), effort: 'fast', lang: locale(), signal: busy.signal, onToken: () => {} });
+      const r = await o.backend.chat({ messages: rewriteMessages({ full, start, end, instruction, lang: locale() }), effort: 'fast', lang: locale(), signal: busy.signal, onToken });
       if (busy.signal.aborted) throw Object.assign(new Error('stopped'), { code: 'stopped' });
-      const next = cleanRewrite(r?.text || '', part);
+      const next = cleanRewrite(r?.text || raw, part);
       if (!next.trim()) throw new Error(t('cx.cv.failed'));
       area.value = spliceText(full, start, end, next);
       area.setSelectionRange(start, start + next.length);
+      remember(instruction.slice(0, 60));
       note.textContent = t('cx.cv.done');
       ask.value = '';
     } catch (err) {
+      // a stopped or failed change leaves the text as it was
+      area.value = full;
       note.textContent = err?.code === 'stopped' ? '' : t('cx.cv.failed');
     } finally {
       area.readOnly = false;
@@ -119,7 +209,7 @@ export function createCanvas(o) {
     }
   }
 
-  async function save() { await o.onSave(area.value, from); note.textContent = t('cx.cv.saved'); }
+  async function save() { remember(t('cx.cv.v.saved')); await o.onSave(area.value, from); note.textContent = t('cx.cv.saved'); }
   async function copy() { try { await navigator.clipboard.writeText(area.value); o.toast(t('cx.copied')); } catch { o.toast(t('cx.copyFailed')); } }
   function download() {
     const code = /^```([\w-]*)\n([\s\S]*?)\n```\s*$/.exec(area.value.trim());
@@ -131,5 +221,5 @@ export function createCanvas(o) {
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
 
-  return { el, open, close, rewrite, get isOpen() { return !el.hidden; }, get text() { return area.value; }, area, ask };
+  return { el, open, close, rewrite, restore, toggleHistory, get versions() { return versions; }, get isOpen() { return !el.hidden; }, get text() { return area.value; }, area, ask };
 }
