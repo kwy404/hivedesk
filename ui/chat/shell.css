@@ -4,7 +4,7 @@
 .mode-switch button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--muted-t); font: 500 13px/1 var(--font-sans); cursor: pointer; transition: background var(--t-fast), color var(--t-fast); }
 .mode-switch button:hover { color: var(--text); }
 .mode-switch button[aria-selected="true"] { background: var(--panel-3); color: var(--text); box-shadow: var(--shadow-1); }
-.mode-switch .cx-ic { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mode-switch .cx-ic { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .mode-switch button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 
 .chat-layer { grid-row: 2; grid-column: 1; min-height: 0; overflow: hidden; }
@@ -57,7 +57,7 @@
 .ob-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .ob-card:active { transform: scale(.99); }
 .ob-ic { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--accent-a); color: var(--accent); }
-.ob-ic .cx-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ob-ic .cx-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .ob-t { font-size: 15px; font-weight: 600; }
 .ob-d { font-size: 13.5px; color: var(--muted-t); line-height: 1.45; }
 .ob-foot { margin: 22px 0 0; font-size: 12.5px; color: var(--faint); }

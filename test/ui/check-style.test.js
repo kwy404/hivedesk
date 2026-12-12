@@ -36,6 +36,11 @@ describe('scanStyle', () => {
 @keyframes pop-bounce { from { opacity: 0; } }`, { file: 'x.css' });
     expect(p.map((x) => [x.line, x.kind, x.prop])).toEqual([[1, 'color', 'color'], [2, 'radius', 'border-radius'], [3, 'bounce', 'transition'], [4, 'bounce', '@keyframes']]);
   });
+  it('flags thick icon strokes but not chart lines', () => {
+    expect(scanStyle('.x svg { stroke-width: 2.4; }').map((p) => p.kind)).toEqual(['icon']);
+    expect(scanStyle('.x svg { stroke-width: 1.5; }')).toEqual([]);
+    expect(scanStyle('.chart-edge { stroke-width: 3; }')).toEqual([]);
+  });
   it('allows masks, forced colors, reasoned rules and tokens in token files', () => {
     expect(scanStyle('.m { -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }')).toEqual([]);
     expect(scanStyle('@media (forced-colors: active) { .x { border: 1px solid black; } }')).toEqual([]);

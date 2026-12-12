@@ -7,6 +7,8 @@
 //   radius  a literal border radius over 12 px (bubbly shapes); 50 %, pills (99 px and up) and var(--r-*) are fine.
 //   bounce  a cubic-bezier() that overshoots (a y outside 0..1) or a @keyframes named like bounce, wobble,
 //           wiggle, jiggle or shake.
+//   icon    an icon (a rule on svg, .ic, .ico, *-ic or *icon*) drawn with a stroke over 2 (cartoon thick
+//           lines): the icon set is 1.5 px lines in currentColor (ui/js/icons.js).
 // A rule that really needs a literal (a video stage that is black in every theme, a page preview that is
 // white paper) carries a reason comment "check-style: ok (why)" inside the rule. Known problems of areas
 // still being built sit in scripts/style-baseline.json (file: count); a file may only go down.
@@ -21,6 +23,8 @@ export const TOPS = ['ui', 'android/web'];
 /** Files that define the palette: literal colors are their job (their pairs are checked by check-contrast). */
 export const TOKEN_FILES = new Set(['ui/css/tokens.css', 'ui/themes/themes.css', 'ui/chat/chat.css', 'android/web/app.css', 'ui/css/orb.css']);
 export const MAX_RADIUS = 12;
+export const MAX_ICON_STROKE = 2;
+const ICON_SEL = /\bsvg\b|\.ico?\b|-ic\b|icon/i;
 const BASELINE = path.join(ROOT, 'scripts', 'style-baseline.json');
 
 const NAMED = ['white', 'black', 'red', 'green', 'blue', 'yellow', 'orange', 'purple', 'pink', 'gray', 'grey', 'silver', 'gold', 'navy', 'teal', 'cyan', 'magenta', 'lime', 'maroon', 'olive', 'aqua', 'fuchsia', 'crimson', 'tomato', 'coral', 'salmon', 'violet', 'indigo', 'brown', 'beige', 'ivory', 'khaki', 'hotpink', 'deeppink', 'orangered', 'skyblue', 'lightgray', 'lightgrey', 'darkgray', 'darkgrey', 'whitesmoke'];
@@ -74,7 +78,7 @@ export function bouncy(value) {
  * Scans one stylesheet.
  * @param {string} css
  * @param {{ file?: string }} [o]
- * @returns {Array<{ file: string, line: number, kind: 'color'|'radius'|'bounce', selector: string, prop: string, value: string }>}
+ * @returns {Array<{ file: string, line: number, kind: 'color'|'radius'|'bounce'|'icon', selector: string, prop: string, value: string }>}
  */
 export function scanStyle(css, { file = '<css>' } = {}) {
   const tokenFile = TOKEN_FILES.has(file);
@@ -99,6 +103,7 @@ export function scanStyle(css, { file = '<css>' } = {}) {
       }
       if (/border(-[a-z]+)*-radius$/.test(d.prop) && !keyframes && bigRadii(d.value).length) report(rule, d, 'radius');
       if (/transition|animation|easing|^--ease/.test(d.prop) && bouncy(d.value)) report(rule, d, 'bounce');
+      if (d.prop === 'stroke-width' && ICON_SEL.test(rule.prelude) && Number.parseFloat(d.value) > MAX_ICON_STROKE) report(rule, d, 'icon');
     }
   };
   while (i < text.length) {
@@ -235,7 +240,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   } else if (process.argv.includes('--json')) {
     console.log(JSON.stringify(r, null, 2));
   } else {
-    const HINT = { color: 'use a token from ui/css/tokens.css (var(--text), var(--panel), var(--media-ink)...)', radius: `use var(--r-sm|--r-ctl|--r-win|--r-lg) (at most ${MAX_RADIUS}px) or var(--r-pill)`, bounce: 'use var(--ease) or var(--ease-out), no overshoot' };
+    const HINT = { color: 'use a token from ui/css/tokens.css (var(--text), var(--panel), var(--media-ink)...)', radius: `use var(--r-sm|--r-ctl|--r-win|--r-lg) (at most ${MAX_RADIUS}px) or var(--r-pill)`, bounce: 'use var(--ease) or var(--ease-out), no overshoot', icon: 'icons are 1.5 px lines (at most 2)' };
     for (const f of r.failing) {
       for (const p of f.items) console.error(`${p.file}:${p.line}: ${p.kind}: ${p.selector} { ${p.prop}: ${p.value} } (${HINT[p.kind]})`);
       console.error(`${f.file}: ${f.count} design problems, ${f.allowed} allowed by scripts/style-baseline.json`);

@@ -4,5 +4,12 @@
   "cx.model.manage": "Gestionar modelos",
   "cx.model.none": "Aún no hay otro modelo en este equipo.",
   "cx.model.switching": "Cambiando a {name}...",
-  "cx.model.failed": "No se pudo cambiar el modelo."
+  "cx.model.failed": "No se pudo cambiar el modelo.",
+  "cx.tips.title": "Algunos consejos",
+  "cx.tips.palette": "Pulsa {keys} para encontrar cualquier chat, herramienta o ajuste.",
+  "cx.tips.attach": "Adjunta archivos, fotos o una nota de voz con los botones bajo el cuadro.",
+  "cx.tips.effort": "Elige cuánto piensa y qué modelo responde en los pequeños botones.",
+  "cx.tips.side": "Abre el menú arriba a la izquierda para ver tus chats, proyectos y asistentes.",
+  "cx.tips.ok": "Entendido",
+  "cx.tips.close": "Ocultar por ahora"
 }

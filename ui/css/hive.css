@@ -416,7 +416,7 @@ button { font: inherit; color: inherit; }
 .task:hover { background: color-mix(in srgb, var(--text) 2.5%, transparent); }
 .task:focus-visible { outline-offset: -2px; }
 .task-hex { width: 14px; height: 16px; display: grid; place-items: center; border-radius: 3px; background: var(--panel-4); color: var(--bg); justify-self: center; }
-.task-hex svg { width: 9px; height: 9px; stroke-width: 2.4; }
+.task-hex svg { width: 9px; height: 9px; stroke-width: 2; }
 .task[data-s=running] .task-hex { background: var(--honey); }
 .task[data-s=done] .task-hex { background: var(--ok); }
 .task[data-s=failed] .task-hex { background: var(--bad); }

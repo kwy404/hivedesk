@@ -4,12 +4,12 @@
 .kt-intro, .kt-sum { margin: 0 0 var(--s-3, 12px); color: var(--muted-t); max-width: var(--measure, 68ch); }
 .kt-top { display: flex; gap: var(--s-2, 8px); align-items: center; margin-bottom: var(--s-3, 12px); }
 .kt-search-wrap { flex: 1; display: flex; align-items: center; gap: var(--s-2, 8px); height: var(--h-md, 34px); padding: 0 var(--s-3, 12px); border: 1px solid var(--line-2); border-radius: var(--r-ctl, 8px); background: var(--panel-2); }
-.kt-search-wrap svg { width: 16px; height: 16px; flex: none; color: var(--muted-t); fill: none; stroke: currentColor; stroke-width: 1.6; }
+.kt-search-wrap svg { width: 16px; height: 16px; flex: none; color: var(--muted-t); fill: none; stroke: currentColor; stroke-width: 1.5; }
 .kt-search { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
 .kt-search-wrap:focus-within { border-color: var(--accent-line, var(--accent)); box-shadow: 0 0 0 3px var(--ring, transparent); }
 .kt .btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; margin-right: 4px; vertical-align: -2px; }
 .kt-active { display: flex; align-items: center; gap: var(--s-2, 8px); padding: var(--s-2, 8px) var(--s-3, 12px); margin-bottom: var(--s-3, 12px); border: 1px solid var(--accent-line, var(--line-2)); border-radius: var(--r-ctl, 8px); background: var(--accent-soft, var(--panel-2)); }
-.kt-active svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 2; }
+.kt-active svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 1.5; }
 .kt-cat { margin: var(--s-5, 20px) 0 var(--s-2, 8px); font-size: var(--fs-12, 12px); font-weight: var(--fw-semi, 600); color: var(--muted-t); text-transform: uppercase; letter-spacing: var(--track-caps, .06em); }
 .kt-grid, .kt-flows { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--s-2, 8px); }
 .kt-card, .kt-flow { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: var(--s-3, 12px); border: 1px solid var(--line); border-radius: var(--r-ctl, 8px); background: var(--panel-2); color: inherit; font: inherit; cursor: pointer; transition: border-color var(--t-fast, 120ms) var(--ease, ease), background var(--t-fast, 120ms) var(--ease, ease); }

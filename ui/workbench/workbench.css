@@ -75,7 +75,7 @@
 .wb-link:hover { text-decoration: underline; }
 .wb-ibtn { appearance: none; border: 0; background: transparent; color: var(--wb-muted); width: 24px; height: 24px; border-radius: var(--wb-r-sm); display: inline-grid; place-items: center; cursor: pointer; padding: 0; flex: none; }
 .wb-ibtn.is-xs { width: 20px; height: 20px; }
-.wb-ibtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.wb-ibtn svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .wb-ibtn.is-xs svg { width: 13px; height: 13px; }
 .wb-ibtn:hover:not(:disabled) { background: var(--wb-hover); color: var(--wb-text); }
 .wb-ibtn:disabled { opacity: .35; cursor: default; }
@@ -103,7 +103,7 @@
 .wb-root.is-side-closed .wb-side, .wb-root.is-side-closed .wb-side-sash { display: none; }
 .wb-activity { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0; background: linear-gradient(180deg, var(--wb-panel), var(--wb-bg2)); border-right: 1px solid var(--wb-line-soft); min-height: 0; }
 .wb-act { position: relative; appearance: none; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--wb-faint); display: grid; place-items: center; cursor: pointer; transition: color .12s, background .12s; }
-.wb-act svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.wb-act svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .wb-act:hover { color: var(--wb-text); background: var(--wb-hover); }
 .wb-act.is-on { color: var(--wb-accent2); background: var(--wb-accent-a); }
 .wb-act.is-on::before { content: ""; position: absolute; left: -5px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; background: var(--wb-accent); box-shadow: 0 0 10px var(--wb-accent); }
@@ -210,7 +210,7 @@
 .wb-tab.is-active { background: var(--wb-bg2); color: var(--wb-text); }
 .wb-tab.is-active::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--wb-accent); box-shadow: 0 0 8px var(--wb-accent); }
 .wb-x { appearance: none; border: 0; background: transparent; color: var(--wb-faint); width: 20px; height: 20px; border-radius: 4px; display: grid; place-items: center; cursor: pointer; padding: 0; opacity: 0; }
-.wb-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.wb-x svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .wb-tab:hover .wb-x, .wb-tab.is-active .wb-x, .wb-tab:focus-visible .wb-x { opacity: 1; }
 .wb-x:hover { background: var(--wb-panel3); color: var(--wb-text); }
 .wb-dirty { width: 7px; height: 7px; border-radius: 50%; display: none; background: var(--wb-accent2); flex: none; }

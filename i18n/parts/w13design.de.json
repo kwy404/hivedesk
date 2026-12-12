@@ -4,5 +4,12 @@
   "cx.model.manage": "Modelle verwalten",
   "cx.model.none": "Noch kein anderes Modell auf diesem Computer.",
   "cx.model.switching": "Wechsle zu {name}...",
-  "cx.model.failed": "Das Modell konnte nicht gewechselt werden."
+  "cx.model.failed": "Das Modell konnte nicht gewechselt werden.",
+  "cx.tips.title": "Ein paar Tipps",
+  "cx.tips.palette": "Drücke {keys}, um jeden Chat, jedes Werkzeug oder jede Einstellung zu finden.",
+  "cx.tips.attach": "Hänge Dateien, Fotos oder eine Sprachnotiz mit den Knöpfen unter dem Feld an.",
+  "cx.tips.effort": "Wähle in den kleinen Chips, wie gründlich es denkt und welches Modell antwortet.",
+  "cx.tips.side": "Öffne das Menü oben links für deine Chats, Projekte und Assistenten.",
+  "cx.tips.ok": "Verstanden",
+  "cx.tips.close": "Vorerst ausblenden"
 }

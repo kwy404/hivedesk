@@ -116,6 +116,15 @@
 .cx-card:hover { border-color: var(--cx-line-2); background: var(--cx-panel-2); }
 .cx-card-t { font-size: 14px; font-weight: 600; }
 .cx-card-d { font-size: 13px; color: var(--cx-muted); }
+/* First-run tips: a quiet card under the suggestions, dismissible for good. */
+.cx-tips { width: 100%; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--cx-line); border-radius: var(--cx-r); background: color-mix(in srgb, var(--cx-panel-2) 60%, transparent); text-align: left; }
+.cx-tips-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.cx-tips-h { margin: 0; font-size: 13px; font-weight: 600; color: var(--cx-text-2); }
+.cx-tips-x { width: 28px; height: 28px; }
+.cx-tips-l { display: grid; gap: 6px; margin: 8px 0 10px; padding: 0; list-style: none; }
+.cx-tip { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; line-height: 1.45; color: var(--cx-muted); overflow-wrap: anywhere; }
+.cx-tip .cx-ic { width: 16px; height: 16px; margin-top: 1px; color: var(--cx-text-2); }
+.cx-tips-ok { min-height: 30px; }
 
 /* ---------- messages ---------- */
 .cx-msg { position: relative; margin: 0 0 26px; }
@@ -196,7 +205,7 @@
 .cx-send { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--cx-text); color: var(--cx-bg); cursor: pointer; transition: opacity .15s, transform .1s; }
 .cx-send:disabled { opacity: .3; cursor: default; }
 .cx-send:not(:disabled):active { transform: scale(.94); }
-.cx-send .cx-ic { stroke-width: 2; }
+.cx-send .cx-ic { stroke-width: 1.75; }
 .cx-ib.on { color: var(--cx-bad); background: color-mix(in srgb, var(--cx-bad) 12%, transparent); }
 .cx-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 0; }
 .cx-chip { display: inline-flex; align-items: center; gap: 6px; max-width: min(280px, 100%); min-width: 0; height: 32px; padding: 0 4px 0 8px; border: 1px solid var(--cx-line); border-radius: 8px; background: var(--cx-panel-2); font-size: 13px; }

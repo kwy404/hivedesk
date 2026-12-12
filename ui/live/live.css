@@ -56,7 +56,7 @@ html[data-motion=reduce] .hd-mascot * { animation: none !important; }
 .lv-btn:focus-visible, .lv-ib:focus-visible, .lv-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .lv-ib { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-2); border-radius: var(--r-2, 8px); background: var(--panel-2); color: var(--text-2); cursor: pointer; }
 .lv-ib[aria-pressed=true] { color: var(--accent); border-color: var(--accent-line); background: var(--accent-a); }
-.lv-ib svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lv-ib svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .lv-note { font-size: var(--fs-12, 12px); color: var(--muted-t); padding: 8px 10px; border-radius: var(--r-2, 8px); background: var(--panel-2); border: 1px solid var(--line); }
 .lv-note.warn { color: var(--text-2); background: var(--warn-a); border-color: var(--warn-line); }
 .lv-transcript { flex: 1; min-height: 80px; overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 4px 2px; }
@@ -108,7 +108,7 @@ html.lv-float, html.lv-float body { background: transparent !important; }
 .lv-lead, .lv-privacy, .lv-muted { margin: 0; color: var(--muted-t); font-size: var(--fs-12, 12px); overflow-wrap: anywhere; }
 .lv-lead { font-size: var(--fs-13, 13px); color: var(--text-2); }
 .lv-i { display: inline-grid; place-items: center; }
-.lv-i svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.lv-i svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .lv-seg { display: flex; padding: 3px; gap: 3px; border-radius: var(--r-2, 8px); background: var(--panel-2); border: 1px solid var(--line); }
 .lv-seg-b { flex: 1; height: 28px; border: 0; border-radius: 6px; background: transparent; color: var(--text-2); font: inherit; font-weight: 600; cursor: pointer; }
 .lv-seg-b[aria-checked=true] { background: var(--panel); color: var(--text); box-shadow: var(--shadow-1, 0 1px 2px rgb(0 0 0 / .15)); }

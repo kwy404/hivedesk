@@ -34,7 +34,7 @@ export async function mountP2PLend(root, { hive, options = {} } = {}) {
     } else o.stop();
   };
   const offs = [];
-  const head = () => h('header', { class: 'lend-head' }, h('img', { src: '/assets/mascot.svg', alt: '', class: 'lend-mascot', width: 56, height: 56 }), h('div', null, h('h1', { text: tx('lend.title') }), h('p', { class: 'lend-lead', text: tx('lend.p2p.formHelp') })));
+  const head = () => h('header', { class: 'lend-head' }, h('img', { src: '/favicon.svg', alt: '', class: 'lend-mascot', width: 56, height: 56 }), h('div', null, h('h1', { text: tx('lend.title') }), h('p', { class: 'lend-lead', text: tx('lend.p2p.formHelp') })));
   const set = (phase, ...nodes) => {
     state.phase = phase;
     root.dataset.phase = phase;

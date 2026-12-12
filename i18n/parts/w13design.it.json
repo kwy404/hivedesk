@@ -4,5 +4,12 @@
   "cx.model.manage": "Gestisci modelli",
   "cx.model.none": "Non c'è ancora un altro modello su questo computer.",
   "cx.model.switching": "Passaggio a {name}...",
-  "cx.model.failed": "Impossibile cambiare modello."
+  "cx.model.failed": "Impossibile cambiare modello.",
+  "cx.tips.title": "Qualche consiglio",
+  "cx.tips.palette": "Premi {keys} per trovare qualsiasi chat, strumento o impostazione.",
+  "cx.tips.attach": "Allega file, foto o una nota vocale con i pulsanti sotto la casella.",
+  "cx.tips.effort": "Scegli quanto ragiona e quale modello risponde nei piccoli pulsanti.",
+  "cx.tips.side": "Apri il menu in alto a sinistra per vedere chat, progetti e assistenti.",
+  "cx.tips.ok": "Ho capito",
+  "cx.tips.close": "Nascondi per ora"
 }

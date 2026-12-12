@@ -4,5 +4,12 @@
   "cx.model.manage": "Gérer les modèles",
   "cx.model.none": "Aucun autre modèle sur cet ordinateur pour l'instant.",
   "cx.model.switching": "Passage à {name}...",
-  "cx.model.failed": "Impossible de changer de modèle."
+  "cx.model.failed": "Impossible de changer de modèle.",
+  "cx.tips.title": "Quelques conseils",
+  "cx.tips.palette": "Appuyez sur {keys} pour trouver une conversation, un outil ou un réglage.",
+  "cx.tips.attach": "Joignez des fichiers, des photos ou une note vocale avec les boutons sous la zone.",
+  "cx.tips.effort": "Choisissez l'effort de réflexion et le modèle qui répond dans les petites puces.",
+  "cx.tips.side": "Ouvrez le menu en haut à gauche pour voir vos conversations, projets et assistants.",
+  "cx.tips.ok": "Compris",
+  "cx.tips.close": "Masquer pour l'instant"
 }

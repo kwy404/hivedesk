@@ -4,5 +4,12 @@
   "cx.model.manage": "Manage models",
   "cx.model.none": "No other model is on this computer yet.",
   "cx.model.switching": "Switching to {name}...",
-  "cx.model.failed": "Could not switch the model."
+  "cx.model.failed": "Could not switch the model.",
+  "cx.tips.title": "A few tips",
+  "cx.tips.palette": "Press {keys} to find any chat, tool or setting.",
+  "cx.tips.attach": "Attach files, photos or a voice note with the buttons under the box.",
+  "cx.tips.effort": "Pick how hard it thinks and which model answers in the small chips.",
+  "cx.tips.side": "Open the menu at the top left to see your chats, projects and assistants.",
+  "cx.tips.ok": "Got it",
+  "cx.tips.close": "Hide for now"
 }
