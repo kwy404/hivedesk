@@ -8,7 +8,7 @@
 //                 shows the brief collapsed (details.und-brief, closed) in the conversation. Without a browser the
 //                 same request goes through assist.send and must come back with result.brief and an
 //                 assist.event of type "brief".
-import { tools, openPage, collect, sleep, closeVoicePanel } from '../lib/stage.mjs';
+import { tools, openPage, collect, sleep, ensureChat } from '../lib/stage.mjs';
 import { checkDocx, zipEntries, zipRead } from '../lib/validate.mjs';
 
 const DASHES = /[\u2013\u2014]/;
@@ -82,7 +82,7 @@ export default async function stage(ctx) {
     await page.evaluate(async () => { const i18n = await import('/js/i18n.js'); if (i18n.locale() !== 'pt-BR') await i18n.setLocale('pt-BR'); window.hivedeskChat?.chat?.newChat?.(); });
     await page.waitForTimeout(300);
     const input = page.locator('textarea.cx-input');
-    await closeVoicePanel(page);
+    await ensureChat(page);
     await input.click();
     await input.fill(SLOPPY);
     await page.keyboard.press('Enter');

@@ -98,6 +98,26 @@ export async function state(ctx) { return ctx.client.getJson('/api/state'); }
  * of chatpower can open it): it sits over the chat box and took every click on it for a minute. A person sees
  * the panel and closes it with its X; the stage does the same.
  */
+/**
+ * Makes the chat box usable before a stage types: the page is shared by the stages, so an earlier one may have
+ * left Dev mode, a dialog or the voice panel over it. Back to Chat mode, Escape for dialogs, the voice panel closed.
+ * Returns true when the chat box is visible.
+ */
+export async function ensureChat(page) {
+  const visible = () => page.locator('textarea.cx-input').first().isVisible().catch(() => false);
+  if (await visible()) { await closeVoicePanel(page); return true; }
+  await page.evaluate(() => { try { window.hivedeskChat?.setMode?.('chat'); } catch { /* older shell */ } }).catch(() => {});
+  for (let i = 0; i < 3 && !(await visible()); i++) { await page.keyboard.press('Escape').catch(() => {}); await page.waitForTimeout(300); }
+  await closeVoicePanel(page);
+  if (await visible()) return true;
+  // last resort: reload in Chat mode
+  await page.evaluate(() => localStorage.setItem('hivedesk.mode', 'chat')).catch(() => {});
+  await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
+  await page.waitForFunction(() => window.__hiveBooted === true, null, { timeout: 90000 }).catch(() => {});
+  await closeVoicePanel(page);
+  return visible();
+}
+
 export async function closeVoicePanel(page) {
   const open = await page.evaluate(() => !!document.querySelector('.vo.on:not([hidden])')).catch(() => false);
   if (!open) return false;
