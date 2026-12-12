@@ -143,7 +143,7 @@ export function sampleFps(ms = 2500, win = globalThis) {
   return new Promise((resolve) => {
     if (!win.requestAnimationFrame) { resolve(0); return; }
     const stamps = [];
-    const end = (win.performance?.now() || Date.now()) + ms;
+    const end = (win.performance ? win.performance.now() : Date.now()) + ms;
     const step = (ts) => {
       stamps.push(ts);
       if (ts < end) win.requestAnimationFrame(step);
@@ -226,6 +226,19 @@ export async function initPerf({ startupMs = 3000, sampleMs = 2000, everyMs = 20
     state.tier = pickTier({ override: state.override, device: state.device, fps: state.fps });
     apply(state.tier);
   });
+  watchFrames({ sampleMs, everyMs });
+  return info();
+}
+
+/**
+ * (Re)starts the live sampling: every `everyMs` a `sampleMs` frame sample, and one tier down after two slow
+ * samples in a row (nextLiveTier). `from` restarts from an automatic tier (the release test starts from "full" on
+ * a runner whose software GPU would start it at "minimal", then slows the CPU and expects the drop). Returns a
+ * stop function. A person's pinned tier is never changed.
+ * @param {{ sampleMs?: number, everyMs?: number, from?: string }} [o]
+ */
+export function watchFrames({ sampleMs = 2000, everyMs = 20000, from } = {}) {
+  if (TIERS.includes(from) && state.override === 'auto') { state.tier = from; state.strikes = 0; apply(state.tier); }
   const tick = async () => {
     if (!globalThis.document?.hidden && state.override === 'auto' && state.tier !== 'minimal') {
       const fps = await sampleFps(sampleMs);
@@ -238,5 +251,5 @@ export async function initPerf({ startupMs = 3000, sampleMs = 2000, everyMs = 20
   };
   clearTimeout(timer);
   timer = setTimeout(tick, everyMs);
-  return info();
+  return () => clearTimeout(timer);
 }
