@@ -112,3 +112,36 @@ describe('computePosition', () => {
     expect(p.y + p.maxHeight).toBeLessThanOrEqual(60 - 8);
   });
 });
+
+describe('scaled laptop screens (1280x720 at 125 % and 150 %)', () => {
+  const S125 = { width: 1024, height: 576 };
+  const S150 = { width: 853, height: 480 };
+
+  it('a menu under a button in the top bar at the right edge shifts left and stays under the bar', () => {
+    const p = computePosition({ anchor: { x: 820, y: 8, width: 32, height: 32 }, floating: box(260, 300), viewport: S150, placement: 'bottom-start', fallbacks: ['top-start'], offset: 8 });
+    expect(p.side).toBe('bottom');
+    expect(p.x).toBe(853 - 8 - 260);
+    expect(p.y).toBe(48);
+    expect(p.y + Math.min(300, p.maxHeight)).toBeLessThanOrEqual(480 - 8);
+  });
+
+  it('a menu over the chat box at the bottom flips above it', () => {
+    const p = computePosition({ anchor: { x: 200, y: 520, width: 36, height: 36 }, floating: box(240, 280), viewport: S125, placement: 'bottom-start', fallbacks: ['top-start'], offset: 6 });
+    expect(p.side).toBe('top');
+    expect(p.y).toBe(520 - 6 - 280);
+  });
+
+  it('a list taller than the screen is capped to the room on the larger side and scrolls inside', () => {
+    const p = computePosition({ anchor: { x: 400, y: 200, width: 40, height: 30 }, floating: box(300, 1200), viewport: S150, placement: 'bottom', fallbacks: ['top'], offset: 4 });
+    // below: 480 - 8 - 230 - 4 = 238, above: 200 - 4 - 8 = 188
+    expect(p.side).toBe('bottom');
+    expect(p.maxHeight).toBe(238);
+    expect(p.y + p.maxHeight).toBeLessThanOrEqual(480 - 8);
+  });
+
+  it('a wide popover is never wider than the screen minus the margins', () => {
+    const p = computePosition({ anchor: { x: 10, y: 10, width: 30, height: 30 }, floating: box(2000, 100), viewport: S150, placement: 'bottom-start' });
+    expect(p.maxWidth).toBe(853 - 16);
+    expect(p.x).toBe(8);
+  });
+});

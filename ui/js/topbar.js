@@ -13,6 +13,7 @@ import { track } from './widgets/util.js';
 import { TASK_LABEL } from './widgets/util.js';
 import { t, fmtNumber } from './i18n.js';
 import { setTip } from './tooltip.js';
+import { place as placeFloating } from './position.js';
 import { languageButton, helpButton } from './help.js';
 import { micButton } from './voice/index.js';
 
@@ -31,13 +32,10 @@ function openPop(owner, build, { align = 'right' } = {}) {
   pop.__owner = owner;
   pop.append(build());
   document.body.append(pop);
-  const r = owner.getBoundingClientRect();
-  const pr = pop.getBoundingClientRect();
-  const vw = document.documentElement.clientWidth;
-  let left = align === 'right' ? r.right - pr.width : r.left;
-  left = Math.max(8, Math.min(left, vw - pr.width - 8));
-  pop.style.left = `${left}px`;
-  pop.style.top = `${r.bottom + 8}px`;
+  // The shared placement (position.js): under the button, above it when there is no room, never off screen,
+  // and scrolling inside when the list is taller than the room left.
+  const side = align === 'right' ? 'end' : 'start';
+  placeFloating(pop, owner, { placement: `bottom-${side}`, fallbacks: [`top-${side}`], offset: 8, maxWidth: 380 });
   document.addEventListener('pointerdown', outside, true);
   document.addEventListener('keydown', escPop, true);
   pop.querySelector('button, [tabindex]')?.focus();

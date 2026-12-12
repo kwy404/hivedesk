@@ -3,6 +3,7 @@
 
 import { h } from '/js/dom.js';
 import { openDialog } from '/js/dialog.js';
+import { place as placeFloating, pointRect } from '/js/position.js';
 import { tw } from './strings.js';
 
 /**
@@ -85,9 +86,7 @@ export function contextMenu(x, y, items) {
     list.append(b);
   }
   document.body.append(list);
-  const r = list.getBoundingClientRect();
-  list.style.left = `${Math.max(4, Math.min(x, innerWidth - r.width - 4))}px`;
-  list.style.top = `${Math.max(4, Math.min(y, innerHeight - r.height - 4))}px`;
+  placeFloating(list, pointRect(x, y), { placement: 'bottom-start', fallbacks: ['top-start'], margin: 4 });
   menuEl = list;
   let i = 0;
   btns[0]?.focus();

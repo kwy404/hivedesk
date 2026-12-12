@@ -5,6 +5,7 @@
 import { h, icon } from '../js/dom.js';
 import * as net from '../js/net.js';
 import { openDialog } from '../js/dialog.js';
+import { place as placeFloating } from '../js/position.js';
 import { notify } from '../js/notify.js';
 import { tr, why, fmtLeft, avatar, cmd, store, refresh, transferList, chatPanel, dropFiles } from './common.js';
 import { MediaLink } from './media.js';
@@ -201,9 +202,7 @@ function openPop(kind, sessionId, anchor) {
   const panel = kind === 'chat' ? chatPanel(sessionId) : transferList(sessionId);
   const el = h('div', { class: 'rd-pop', role: 'dialog' }, panel.el);
   document.body.append(el);
-  const r = anchor.getBoundingClientRect();
-  el.style.top = `${r.bottom + 6}px`;
-  el.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+  placeFloating(el, anchor, { placement: 'bottom-end', fallbacks: ['top-end'], offset: 6, maxWidth: 340 });
   pop = { el, kind, sessionId, dispose: panel.dispose, load: panel.load };
   panel.focus?.();
 }

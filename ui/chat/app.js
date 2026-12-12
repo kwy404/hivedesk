@@ -2,6 +2,7 @@
 // at the bottom. Works on the desktop (the engine backend) and in the Android app (on-device or paired),
 // in every UI language. Developer features stay out of here; the desktop shell adds them through `features`.
 import { h } from '../js/dom.js';
+import { place as placeFloating } from '../js/position.js';
 import { t, locale, onLocale, fmtBytes, fmtKeys } from '../js/i18n.js';
 import { renderMarkdown, plainText } from './markdown.js';
 import { ic } from './icons.js';
@@ -667,12 +668,10 @@ export function mountChat(o) {
     closeMenu();
     const box = h('div', { class: 'cx-pop' }, content);
     document.body.append(box);
-    const r = anchor.getBoundingClientRect();
-    const pr = box.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth;
-    const vh = document.documentElement.clientHeight;
-    box.style.left = `${Math.max(8, Math.min(r.left, vw - pr.width - 8))}px`;
-    box.style.top = dir === 'up' && r.top - pr.height - 8 > 8 ? `${r.top - pr.height - 8}px` : `${Math.min(r.bottom + 6, vh - pr.height - 8)}px`;
+    // The shared placement (ui/js/position.js): flips above or below, stays inside the screen and scrolls
+    // inside when taller than the room (a long list on a 125 % or 150 % scaled laptop screen).
+    const first = dir === 'up' ? 'top-start' : 'bottom-start';
+    placeFloating(box, anchor, { placement: first, fallbacks: [dir === 'up' ? 'bottom-start' : 'top-start'], offset: 6, maxWidth: 560 });
     openPop = box;
     setTimeout(() => document.addEventListener('pointerdown', outside, true));
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); anchor.focus(); } });

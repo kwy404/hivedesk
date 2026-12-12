@@ -7,6 +7,7 @@
 import { h } from '../js/dom.js';
 import { t, locale, fmtBytes } from '../js/i18n.js';
 import { openDialog } from '../js/dialog.js';
+import { place as placeFloating } from '../js/position.js';
 import { ii } from './icons.js';
 import { cmd, start, jobDone, imageUrl, videoUrl, errorText, ensureInstalled, watch } from './api.js';
 import { estimateWords, remaining, detectEdit, mentionsReference, lastPicture, contextOf, ASPECT_CHOICES } from './logic.js';
@@ -280,9 +281,7 @@ function shapeMenu(anchor, im) {
       return b;
     })());
   document.body.append(pop);
-  const r = anchor.getBoundingClientRect();
-  pop.style.left = `${Math.max(8, Math.min(innerWidth - 220, r.left))}px`;
-  pop.style.top = `${Math.min(innerHeight - pop.offsetHeight - 8, r.bottom + 6)}px`;
+  placeFloating(pop, anchor, { placement: 'bottom-start', fallbacks: ['top-start'], offset: 6 });
   const off = (e) => { if (!pop.contains(e.target)) { pop.remove(); document.removeEventListener('pointerdown', off, true); } };
   setTimeout(() => document.addEventListener('pointerdown', off, true), 0);
 }
