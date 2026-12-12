@@ -1,0 +1,126 @@
+name: Site shots
+
+# Screenshots of the landing page (docs/) in a real browser: en and pt-BR, five widths, light and dark,
+# the full page and every demo after it has played. Fails when a page scrolls sideways or logs an error.
+on:
+  push:
+    branches: [main]
+    paths: ['docs/**', '.github/workflows/site-shots.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: site-shots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install the browser
+        run: |
+          mkdir -p /tmp/shots-tool && cd /tmp/shots-tool
+          npm init -y >/dev/null
+          npm i --no-audit --no-fund playwright@1.49.1
+          npx playwright install --with-deps chromium
+      - name: Write the scripts
+        run: |
+          cat > /tmp/shots-tool/serve.mjs <<'EOF'
+          // Serves docs/ under /hivedesk/, like GitHub Pages does.
+          import http from 'node:http';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const ROOT = path.resolve(process.argv[2]);
+          const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json' };
+          http.createServer((req, res) => {
+            let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+            if (!p.startsWith('/hivedesk/')) { res.writeHead(302, { location: '/hivedesk/' }); return res.end(); }
+            p = path.join(ROOT, p.slice('/hivedesk/'.length));
+            if (!p.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+            if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html');
+            if (!fs.existsSync(p)) { res.writeHead(404); return res.end('not found'); }
+            res.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' });
+            fs.createReadStream(p).pipe(res);
+          }).listen(8080, () => console.log('serving', ROOT));
+          EOF
+          cat > /tmp/shots-tool/shots.mjs <<'EOF'
+          import fs from 'node:fs';
+          import { chromium } from 'playwright';
+          const OUT = 'site-shots';
+          fs.mkdirSync(OUT, { recursive: true });
+          const LANGS = { en: '', 'pt-BR': 'pt-BR/' };
+          const WIDTHS = [320, 390, 768, 1280, 1920];
+          const DEMO_WIDTHS = new Set([390, 1280]);
+          const problems = [];
+          const report = [];
+          const browser = await chromium.launch();
+          for (const [lang, dir] of Object.entries(LANGS)) {
+            for (const width of WIDTHS) {
+              for (const scheme of ['light', 'dark']) {
+                const tag = `${lang}-${width}-${scheme}`;
+                const ctx = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, locale: lang === 'en' ? 'en-US' : 'pt-BR', deviceScaleFactor: 1 });
+                const page = await ctx.newPage();
+                page.on('console', (m) => { if (m.type() === 'error') problems.push(`${tag}: console error: ${m.text()}`); });
+                page.on('pageerror', (e) => problems.push(`${tag}: page error: ${e.message}`));
+                page.on('requestfailed', (r) => problems.push(`${tag}: request failed: ${r.url()}`));
+                page.on('response', (r) => { if (r.status() >= 400 && r.url().includes('localhost')) problems.push(`${tag}: ${r.status()} ${r.url()}`); });
+                await page.goto(`http://localhost:8080/hivedesk/${dir}`, { waitUntil: 'load' });
+                await page.waitForTimeout(800);
+                // sideways scroll: the page must not be wider than the window
+                const over = await page.evaluate(() => {
+                  const vw = document.documentElement.clientWidth;
+                  const sw = document.documentElement.scrollWidth;
+                  const wide = [];
+                  if (sw > vw) {
+                    for (const el of document.querySelectorAll('body *')) {
+                      const r = el.getBoundingClientRect();
+                      if (r.width && r.right > vw + 1) wide.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).trim().replace(/\s+/g, '.')} right=${Math.round(r.right)}`);
+                      if (wide.length > 12) break;
+                    }
+                  }
+                  return { vw, sw, wide };
+                });
+                report.push(`${tag}: viewport ${over.vw}, scroll width ${over.sw}`);
+                if (over.sw > over.vw) problems.push(`${tag}: horizontal overflow ${over.sw} > ${over.vw}: ${over.wide.join(' | ')}`);
+                await page.screenshot({ path: `${OUT}/${tag}-full.png`, fullPage: true });
+                if (DEMO_WIDTHS.has(width)) {
+                  const demos = await page.$$('[data-demo], [data-chat] .cd-win');
+                  for (let i = 0; i < demos.length; i++) {
+                    const el = demos[i];
+                    const name = await el.evaluate((n) => n.dataset.demo || 'chat');
+                    await el.scrollIntoViewIfNeeded();
+                    await page.waitForTimeout(name === 'chat' ? 12000 : name === 'feed' ? 7000 : 8000);
+                    await el.screenshot({ path: `${OUT}/${tag}-demo-${name}.png` });
+                  }
+                }
+                await ctx.close();
+              }
+            }
+          }
+          await browser.close();
+          fs.writeFileSync(`${OUT}/report.txt`, report.concat('', problems.length ? problems : ['no problems']).join('\n') + '\n');
+          console.log(report.join('\n'));
+          if (problems.length) {
+            console.error(problems.join('\n'));
+            process.exit(1);
+          }
+          EOF
+      - name: Take the screenshots
+        run: |
+          node /tmp/shots-tool/serve.mjs docs &
+          sleep 1
+          cd /tmp/shots-tool && node shots.mjs
+          mv site-shots "$GITHUB_WORKSPACE/site-shots"
+      - name: Keep what was taken
+        if: always()
+        run: if [ -d /tmp/shots-tool/site-shots ]; then mv /tmp/shots-tool/site-shots "$GITHUB_WORKSPACE/site-shots"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: site-shots
+          path: site-shots
+          retention-days: 7
