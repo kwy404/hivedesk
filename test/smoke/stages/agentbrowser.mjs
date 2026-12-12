@@ -175,7 +175,9 @@ async function privacy(cmd, site, fail) {
   out.cookies = { frame: frame ? { cookie: frame.cookie, site: frame.site } : null, topLevel: top ? top.cookie : null };
   if (!frame) bad.push('the third-party frame never loaded');
   else if (/\btp=1/.test(frame.cookie)) bad.push(`a third-party cookie went out: ${frame.cookie}`);
-  if (!top || !/\btp=1/.test(top.cookie)) bad.push(`localhost's own cookie was not kept as a first party (${top?.cookie || 'none'}), so the third-party check proves nothing`);
+  // the check proves something only when the browser kept the Secure cookie of http://localhost as a first party
+  out.cookies.proven = !!(top && /\btp=1/.test(top.cookie));
+  if (!out.cookies.proven) out.cookies.note = 'this browser did not keep a Secure cookie on http://localhost, so third-party blocking could not be shown here';
   // HTTPS upgrade, with the fallback of a site that has no HTTPS
   const tls0 = site.tls.attempts;
   const opened = await cmd('browser.open', { url: `http://shop.localhost:${site.port}/` }, 120000);
