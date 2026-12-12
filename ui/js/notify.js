@@ -14,9 +14,13 @@ const MAX_VISIBLE = 3;
 let sysAllowed = false;
 try { sysAllowed = localStorage.getItem('hivedesk.sysnotify') === '1'; } catch {}
 
+/** The toast region; made on first use too, so a notification raised before init() (a window or a module that
+ * loads early, the Chirp society hearing) is shown instead of throwing on an undefined host. */
 export function init() {
+  if (host?.isConnected) return host;
   host = h('div', { class: 'ntoasts', role: 'region', ta: 'notify.region', 'aria-live': 'polite' });
   document.body.append(host);
+  return host;
 }
 
 export const all = () => history;
@@ -50,7 +54,7 @@ export function notify(n) {
   if (n.key) {
     const i = history.findIndex((x) => x.key === n.key);
     if (i >= 0) history.splice(i, 1);
-    host.querySelector(`[data-key="${CSS.escape(n.key)}"]`)?.remove();
+    host?.querySelector(`[data-key="${CSS.escape(n.key)}"]`)?.remove();
   }
   history.unshift(entry);
   if (history.length > 60) history.pop();
@@ -76,7 +80,7 @@ export function notify(n) {
     lead, h('div', { class: 'grow' }, h('div', { class: 'ntoast-t', text: n.title }), n.body ? h('div', { class: 'ntoast-b', text: n.body }) : null, detailEl(n.detail), actions), closeBtn);
   // n.open: a click on the toast itself opens what it is about
   if (n.open) el.addEventListener('click', (e) => { if (e.target.closest('button, a, details')) return; dismiss(); n.open(); });
-  host.append(el);
+  init().append(el);
   while (host.children.length > MAX_VISIBLE) host.firstElementChild.remove();
   let timer = null;
   const arm = () => { if (!n.sticky) timer = setTimeout(dismiss, n.timeout || (n.actions ? 12000 : 5200)); };
@@ -101,7 +105,7 @@ function detailEl(detail) {
 }
 
 export function dismissKey(key) {
-  host.querySelector(`[data-key="${CSS.escape(key)}"]`)?.remove();
+  host?.querySelector(`[data-key="${CSS.escape(key)}"]`)?.remove();
 }
 
 export function historyView(onAfter) {
