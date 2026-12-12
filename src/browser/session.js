@@ -9,6 +9,7 @@
 //   browser.target { box: {x,y,w,h} | null, label?, kind? }
 //   browser.type   { box, text, speed, seed }
 //   browser.download { name, bytes, state: 'started'|'done'|'failed', path? }
+//   browser.blocked { total, page, host, kind }   an ad or tracker request was blocked (at most 5 a second)
 import fs from 'node:fs';
 import path from 'node:path';
 import { connectCdp } from './cdp.js';
@@ -16,6 +17,7 @@ import { findBrowser, launchBrowser, browserHome, BrowserError } from './launch.
 import { chromiumOffer } from './chromium.js';
 import { cursorPath, typingDelays, normalizeSpeed } from './motion.js';
 import { hdSnapshot, hdBox, hdFocus, hdSelect, hdText, hdTables, pageCall } from './page.js';
+import { typeOfCdp, hostOf } from './adblock.js';
 
 const KEYS = {
   enter: { key: 'Enter', code: 'Enter', vk: 13, text: '\r' },
@@ -68,7 +70,8 @@ const sleepFor = (ms, signal) => new Promise((resolve) => {
  * @param {{ home: string, live?: (type: string, data: object) => void, find?: () => ({ exe: string, source: string } | null),
  *   launch?: (o: object) => Promise<{ wsUrl: string, close: () => void }>, connect?: Function, speed?: string, fps?: number,
  *   headless?: boolean, searchUrl?: string, sleep?: (ms: number) => Promise<void>, settleMs?: number, loadTimeoutMs?: number,
- *   width?: number, height?: number, downloadsDir?: string }} o
+ *   width?: number, height?: number, downloadsDir?: string,
+ *   adblock?: { enabled: boolean, check: (req: { url: string, type: string, pageUrl: string }) => { blocked: boolean } } }} o
  */
 export function createBrowserSession(o) {
   const live = (type, data) => { try { o.live?.(type, data); } catch { /* a viewer must not break the browser */ } };
@@ -95,10 +98,15 @@ export function createBrowserSession(o) {
   const downloads = new Map();
   /** @type {Array<{ text: string, url: string }>} */
   const problems = [];
+  // Blocked ad and tracker requests: in this browser session and on the page shown now.
+  const blocked = { total: 0, page: 0 };
+  let blockedTimer = null;
+  let blockedLast = null;
 
   const tab = () => tabs[active] || null;
   const state = () => ({
     mode, busy, speed, source, fps,
+    adblock: !!o.adblock?.enabled, blocked: { ...blocked },
     url: tab()?.url || '', title: tab()?.title || '',
     tabs: tabs.map((t, i) => ({ id: t.id, url: t.url, title: t.title, active: i === active }))
   });
@@ -123,6 +131,34 @@ export function createBrowserSession(o) {
     pendingFrame = null;
   }
 
+  function emitBlocked() {
+    clearTimeout(blockedTimer);
+    blockedTimer = null;
+    if (blockedLast) live('browser.blocked', { total: blocked.total, page: blocked.page, ...blockedLast });
+    blockedLast = null;
+  }
+
+  /** Every request of a tab passes here while the blocker is there (Fetch.enable); a match fails it. */
+  async function onRequest(p, sessionId) {
+    const t = tabs.find((x) => x.sessionId === sessionId);
+    let verdict = { blocked: false };
+    try {
+      if (o.adblock?.enabled) {
+        const sub = p.resourceType === 'Document' && t && p.frameId && p.frameId !== t.id;
+        verdict = o.adblock.check({ url: p.request?.url || '', type: typeOfCdp(p.resourceType, sub), pageUrl: (p.resourceType === 'Document' && !sub ? p.request?.url : t?.url) || p.request?.url || '' });
+      }
+    } catch { verdict = { blocked: false }; }
+    if (!verdict.blocked) {
+      await cdp?.send('Fetch.continueRequest', { requestId: p.requestId }, sessionId).catch(() => {});
+      return;
+    }
+    await cdp?.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'BlockedByClient' }, sessionId).catch(() => {});
+    blocked.total++;
+    if (t && t === tab()) blocked.page++;
+    blockedLast = { host: hostOf(p.request?.url), kind: typeOfCdp(p.resourceType) };
+    if (!blockedTimer) { blockedTimer = setTimeout(emitBlocked, 200); blockedTimer.unref?.(); }
+  }
+
   async function attach(targetId, info = {}) {
     if (attaching.has(targetId)) return attaching.get(targetId);
     const job = (async () => {
@@ -130,6 +166,7 @@ export function createBrowserSession(o) {
       const t = { id: targetId, sessionId, url: info.url || '', title: info.title || '' };
       tabs.push(t);
       await Promise.all([cdp.send('Page.enable', {}, sessionId), cdp.send('Runtime.enable', {}, sessionId), cdp.send('Log.enable', {}, sessionId)]).catch(() => {});
+      if (o.adblock) await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] }, sessionId).catch(() => {});
       return t;
     })();
     attaching.set(targetId, job);
@@ -156,6 +193,14 @@ export function createBrowserSession(o) {
       active = -1;
       attaching.clear();
       cdp.on('Page.screencastFrame', onFrame);
+      cdp.on('Fetch.requestPaused', (p, sid) => { onRequest(p, sid); });
+      cdp.on('Page.frameNavigated', (p, sid) => {
+        // A new page in a tab: its address is the page its requests belong to; the tab shown now starts a new count.
+        if (p.frame?.parentId) return;
+        const t = tabs.find((x) => x.sessionId === sid);
+        if (t && p.frame?.url) t.url = p.frame.url;
+        if (sid === tab()?.sessionId) { blocked.page = 0; emitState(); }
+      });
       cdp.on('Target.targetCreated', ({ targetInfo: ti }) => {
         // Pages the site opens (target=_blank, window.open) become tabs too.
         if (ti?.type === 'page' && ti.openerId && !attaching.has(ti.targetId)) attach(ti.targetId, ti).then(() => emitState()).catch(() => {});
@@ -459,8 +504,11 @@ export function createBrowserSession(o) {
       if (e.kind === 'text') return cdp.send('Input.insertText', { text: String(e.text || '').slice(0, 2000) }, tab().sessionId);
       throw new BrowserError('bad_request', 'unknown input');
     },
+    /** Blocked requests so far: { total, page }. */
+    blockedCount: () => ({ ...blocked }),
     async close() {
       clearTimeout(frameTimer);
+      clearTimeout(blockedTimer);
       try { cdp?.close(); } catch { /* closing anyway */ }
       try { proc?.close(); } catch { /* closing anyway */ }
       cdp = null;

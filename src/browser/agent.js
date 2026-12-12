@@ -180,36 +180,52 @@ export async function runBrowserTask(o) {
         return { ...out, stoppedBy: 'ask', question: String(a.answer || a.text || '').trim() };
       }
       out.steps++;
-      const step = stepOf(a, snap);
-      // The confirmation rule.
-      const gateAction = { type: a.action === 'press' ? 'press' : a.action, id: a.id ?? a.fields?.[0]?.id, text: a.text, key: a.key, submit: a.submit, fields: a.fields, say: a.say };
-      const g = classifyBrowserAction(gateAction, snap);
-      if (g.irreversible) {
-        onStep({ kind: 'confirm', label: g.target || step.label, reason: g.reason, confirmKind: g.kind });
-        let yes = false;
-        try { yes = o.confirm ? (await o.confirm({ kind: g.kind, reason: g.reason, target: g.target || step.label, say: a.say || '', action: a })) === true : false; } catch { yes = false; }
-        check();
-        if (!yes) {
-          onStep({ kind: 'refused', label: g.target || step.label });
-          history.push(`${out.steps}. ${JSON.stringify(a).slice(0, 200)} -> NOT DONE: the person said no. Do not try it again; find another way or finish with done.`);
-          continue;
-        }
+      const r = await doStep({ session: s, action: a, snap, confirm: o.confirm, onStep, out, signal: o.signal });
+      if (r.refused) {
+        history.push(`${out.steps}. ${JSON.stringify(a).slice(0, 200)} -> NOT DONE: the person said no. Do not try it again; find another way or finish with done.`);
+        continue;
       }
-      onStep({ ...step, say: a.say || '' });
-      let result = 'ok';
-      try {
-        result = await act(s, a, snap, out);
-      } catch (err) {
-        if (err?.name === 'AbortError' || o.signal?.aborted) throw abortError();
-        result = `failed: ${short(err?.message || err, 200)}`;
-        onStep({ kind: 'error', label: short(err?.message || err, 120) });
-      }
-      history.push(`${out.steps}. ${JSON.stringify({ ...a, ...(a.action === 'type' && snap.elements?.find((e) => e.id === a.id)?.password ? { text: '***' } : {}) }).slice(0, 220)} -> ${short(result, 600)}`);
+      history.push(`${out.steps}. ${JSON.stringify({ ...a, ...(a.action === 'type' && snap.elements?.find((e) => e.id === a.id)?.password ? { text: '***' } : {}) }).slice(0, 220)} -> ${short(r.result, 600)}`);
     }
     return { ...out, stoppedBy: 'limit' };
   } catch (err) {
     if (err?.code === 'stopped' || o.signal?.aborted) return { ...out, stoppedBy: 'user' };
     return { ...out, stoppedBy: 'error', error: short(err?.message || err, 300), code: err?.code };
+  }
+}
+
+/**
+ * One step of the agent: the confirmation rule first (a purchase, a login with the person's account, sending
+ * a form or a message waits for a yes), then the action with the realistic mouse and keyboard. Used by the
+ * loop above and by the browser.act command (one step chosen by the person or a test).
+ * @param {{ session: object, action: object, snap: object, confirm?: Function, onStep?: Function, out?: object, signal?: AbortSignal }} o
+ * @returns {Promise<{ refused: boolean, ok: boolean, result: string, gate: { kind: string, reason: string, target: string } | null }>}
+ */
+export async function doStep(o) {
+  const { session: s, action: a, snap } = o;
+  const onStep = (x) => { try { o.onStep?.(x); } catch { /* the log must not break the step */ } };
+  const out = o.out || { tables: [], sources: [], downloads: [] };
+  const step = stepOf(a, snap);
+  const gateAction = { type: a.action === 'press' ? 'press' : a.action, id: a.id ?? a.fields?.[0]?.id, text: a.text, key: a.key, submit: a.submit, fields: a.fields, say: a.say };
+  const g = classifyBrowserAction(gateAction, snap);
+  const gate = g.irreversible ? { kind: g.kind, reason: g.reason, target: g.target || step.label } : null;
+  if (gate) {
+    onStep({ kind: 'confirm', label: gate.target, reason: gate.reason, confirmKind: gate.kind });
+    let yes = false;
+    try { yes = o.confirm ? (await o.confirm({ kind: gate.kind, reason: gate.reason, target: gate.target, say: a.say || '', action: a })) === true : false; } catch { yes = false; }
+    if (o.signal?.aborted) throw abortError();
+    if (!yes) {
+      onStep({ kind: 'refused', label: gate.target });
+      return { refused: true, ok: false, result: 'not done: the person said no', gate };
+    }
+  }
+  onStep({ ...step, say: a.say || '' });
+  try {
+    return { refused: false, ok: true, result: await act(s, a, snap, out), gate };
+  } catch (err) {
+    if (err?.name === 'AbortError' || o.signal?.aborted) throw abortError();
+    onStep({ kind: 'error', label: short(err?.message || err, 120) });
+    return { refused: false, ok: false, result: `failed: ${short(err?.message || err, 200)}`, gate };
   }
 }
 

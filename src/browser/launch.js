@@ -25,7 +25,9 @@ export function browserHome(home) {
  */
 export function findBrowser(o) {
   const exists = o.exists || fs.existsSync;
-  if (o.override && exists(o.override)) return { exe: o.override, source: 'setting' };
+  // HIVEDESK_BROWSER=<path to a Chrome, Edge, Brave or Chromium program> picks the browser by hand.
+  const override = o.override || (o.env || process.env).HIVEDESK_BROWSER;
+  if (override && exists(override)) return { exe: override, source: 'setting' };
   const installed = findAppBrowser({ platform: o.platform, env: o.env, exists });
   if (installed) return { exe: installed, source: 'installed' };
   const dl = chromiumInstalled(o.home, { platform: o.platform, exists });
