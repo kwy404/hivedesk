@@ -47,8 +47,11 @@ describe('procedural people', () => {
     const found = names.find('maria', 20);
     expect(found.length).toBeGreaterThan(0);
     for (const i of found) expect(fold(names.at(i).full)).toContain('maria');
-    const both = names.find(`${names.at(5000).first} ${names.at(5000).last}`, 10);
-    for (const i of both) expect(fold(names.at(i).last)).toBe(fold(names.at(5000).last));
+    let j = 5000;
+    while (/[\s-]/.test(names.at(j).first + names.at(j).last)) j++;
+    const both = names.find(`${names.at(j).first} ${names.at(j).last}`, 10);
+    expect(both.length).toBeGreaterThan(0);
+    for (const i of both) expect(fold(names.at(i).full)).toContain(fold(names.at(j).last));
   });
 
   it('draws follower counts from a power law', () => {
