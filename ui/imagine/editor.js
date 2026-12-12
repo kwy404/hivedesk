@@ -728,7 +728,8 @@ function createEditor(o) {
     } else if (action === 'change') {
       if (!words) { promptEl.focus(); return toast(t('im.ed.needWords')); }
       if (caps.instruct) data = { mode: 'instruct', ...input(), prompt: words, refs: refs.length ? refs.slice() : undefined };
-      else data = { mode: 'img2img', ...input(), prompt: basePrompt ? `${basePrompt}, ${words}` : words, strength };
+      // no editor: the words mode picks the strength by kind and masks the background, sky or clothes by itself
+      else data = { mode: 'words', ...input(), prompt: words, basePrompt: basePrompt || undefined, preferClose: true };
       label = t('im.ed.step.change', { what: words.slice(0, 40) });
     } else if (action === 'redraw') {
       data = { mode: 'img2img', ...input(), prompt: words || basePrompt || t('im.ed.samePicture'), strength };
