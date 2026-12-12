@@ -52,7 +52,7 @@ html[data-motion=reduce] .hd-mascot * { animation: none !important; }
 .lv-btn:hover:not(:disabled) { background: var(--panel-3); }
 .lv-btn:disabled { color: var(--faint); cursor: not-allowed; }
 .lv-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
-.lv-btn.stop { background: var(--bad); color: #fff; border-color: transparent; }
+.lv-btn.stop { background: var(--bad); color: var(--bg); border-color: transparent; }
 .lv-btn:focus-visible, .lv-ib:focus-visible, .lv-input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .lv-ib { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1px solid var(--line-2); border-radius: var(--r-2, 8px); background: var(--panel-2); color: var(--text-2); cursor: pointer; }
 .lv-ib[aria-pressed=true] { color: var(--accent); border-color: var(--accent-line); background: var(--accent-a); }

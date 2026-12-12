@@ -44,8 +44,11 @@
   --cx-text-2: var(--text-2, #3d4049);
   --cx-muted: var(--muted-t, #6b6f7a);
   --cx-accent: var(--accent, #3552d8);
-  --cx-accent-2: var(--accent-2, #6f86f0);
+  --cx-accent-2: var(--accent-2, #3a45b8);
   --cx-accent-ink: var(--accent-ink, #ffffff);
+  --cx-bad: var(--bad, #b3362a);
+  --cx-ok: var(--ok, #1d774d);
+  --cx-warn: var(--warn, #875700);
   --cx-hover: var(--hover, rgb(0 0 0 / .04));
   --cx-hover-2: var(--hover-2, rgb(0 0 0 / .07));
 }
@@ -225,7 +228,7 @@
 .cx-modal-row { display: flex; justify-content: flex-end; gap: 8px; }
 .cx-btn { min-height: 34px; padding: 6px 14px; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere; border: 1px solid transparent; border-radius: 8px; background: var(--cx-text); color: var(--cx-bg) !important; font-size: 13.5px; font-weight: 500; cursor: pointer; }
 .cx-btn-q { background: none; border-color: var(--cx-line-2); color: var(--cx-text) !important; }
-.cx-btn-danger { background: var(--cx-bad); color: #fff !important; }
+.cx-btn-danger { background: var(--cx-bad); color: var(--cx-bg) !important; }
 .cx-btn-s { min-height: 26px; padding: 3px 10px; font-size: 12px; }
 /* The status line keeps one line: its button and label shorten with an ellipsis instead of spilling out. */
 .cx-status { min-width: 0; }
@@ -285,4 +288,14 @@
 @media (max-width: 520px) { .cx-eff { padding: 0 8px; } .cx-eff-l { max-width: 22vw; } }
 @media (prefers-reduced-motion: reduce) {
   .cx *, .cx-pop { animation: none !important; transition: none !important; }
+}
+/* Forced colors: the system drops backgrounds, so bubbles, code, panels and buttons get borders and the dots a
+   system color; icons follow the text color (tokens.css). */
+@media (forced-colors: active) {
+  .cx-bubble, .cx-code, .cx-table, .cx-think, .cx-composer, .cx-card, .cx-file, .cx-errbox, .cx-chip, .cx-pop, .cx-modal, .cx-toast, .cx-search-wrap { border: 1px solid CanvasText; }
+  .cx-send, .cx-btn, .cx-ib, .cx-act, .cx-copy, .cx-chip-x, .cx-tool, .cx-menu button { border: 1px solid ButtonText; }
+  .cx-item.on, .cx-tool.on, .cx-eff-i.on { outline: 2px solid Highlight; }
+  .cx-dot, .cx-think-dot, .cx-typing i, .cx-bar i, .cx-check.on { background: CanvasText; forced-color-adjust: none; }
+  .cx-status[data-ready="1"] .cx-dot, .cx-think.live .cx-think-dot { background: Highlight; }
+  .cx-send:disabled { color: GrayText; border-color: GrayText; }
 }

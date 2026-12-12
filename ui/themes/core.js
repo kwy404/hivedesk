@@ -374,7 +374,7 @@ export function themeVars(theme) {
     '--t-fast': `${Math.round(150 * m)}ms`, '--t': `${Math.round(200 * m)}ms`, '--t-slow': `${Math.round(250 * m)}ms`,
     '--shadow-win': sh.win, '--shadow-pop': sh.pop,
     '--font-sans': sans, '--font-mono': mono,
-    '--ring': rgba(c.accent, 0.6),
+    '--ring': c.accent,
     '--background': c.bg, '--foreground': c.text, '--surface': c.panel, '--surface-2': c.panel2, '--surface-3': c.panel3,
     '--muted': c.panel2, '--muted-foreground': c.muted, '--border': rgba(c.line, 0.11 * L * (light ? 1.7 : 1)),
     '--primary': c.accent, '--primary-foreground': c.accentInk, '--success': c.ok, '--warning': c.warn, '--danger': c.bad,
@@ -391,7 +391,7 @@ export function themeVars(theme) {
     '--hd-selection': rgba(c.accent, 0.3),
     '--hd-pattern': pat.url,
     '--hd-pattern-size': pat.size,
-    'color-scheme': light ? 'light' : 'dark'
+    'color-scheme': light ? 'only light' : 'only dark'
   };
   return v;
 }

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import { spawn } from 'node:child_process';
 import { projectFiles, rel } from './files.mjs';
+import { checkAll as checkContrast } from './check-contrast.mjs';
 
 const problems = [];
 const files = projectFiles();
@@ -27,6 +28,8 @@ for (const f of files.filter((x) => /\.(js|mjs|cjs|json|md|css|html|yml)$/.test(
   if (text.includes('\t') && !/\.md$/.test(f)) problems.push(`${rel(f)}: contains a tab`);
   if (text.length && !text.endsWith('\n')) problems.push(`${rel(f)}: no final newline`);
 }
+// WCAG contrast of the color tokens in light and dark (scripts/check-contrast.mjs).
+for (const r of (await checkContrast()).failing) problems.push(`contrast: ${r.context}: ${r.label} ${r.error || `${r.ratio}:1, needs ${r.min}:1`}`);
 if (problems.length) {
   console.error(problems.sort().join('\n'));
   console.error(`\n${problems.length} lint problems`);

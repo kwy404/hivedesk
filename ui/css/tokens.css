@@ -39,7 +39,8 @@
   --outline: #060708;
   --shadow-rgb: 0 0 0;
   --shadow-a: .5;
-  color-scheme: dark;
+  /* "only": browser auto dark modes (Chrome, Edge, Opera, Android WebView) never recolor the theme. */
+  color-scheme: only dark;
 }
 
 :root[data-theme=light] {
@@ -73,7 +74,7 @@
   --outline: #FFFFFF;
   --shadow-rgb: 22 24 29;
   --shadow-a: .14;
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 :root {
@@ -103,9 +104,9 @@
   --glass-line: color-mix(in srgb, var(--text) 9%, transparent);
   --glass-hi: color-mix(in srgb, var(--text) 3%, transparent);
   --scrim: color-mix(in srgb, var(--bg) 66%, transparent);
-  --ring: color-mix(in srgb, var(--honey) 60%, transparent);
+  --ring: var(--honey);
   --code-fg: color-mix(in srgb, var(--text) 86%, var(--panel));
-  --code-ln: color-mix(in srgb, var(--text) 26%, var(--panel));
+  --code-ln: color-mix(in srgb, var(--text) 52%, var(--panel));
 
   /* ---------- type: the system stack, one family ---------- */
   --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -226,4 +227,17 @@
 .glass {
   background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--r-win);
   box-shadow: var(--elev-1); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+
+/* Forced colors (Windows high contrast, contrast themes): backgrounds and shadows are dropped by the system, so
+   icons draw in the system text colors, every surface and control keeps a visible border and focus stays marked. */
+@media (forced-colors: active) {
+  svg.ico, svg.cx-ic, svg.ad-ic, svg.ic { color: CanvasText; fill: none; stroke: currentColor; forced-color-adjust: auto; }
+  :is(button, [role=button], [role^=menuitem], [role=tab]) svg:is(.ico, .cx-ic, .ad-ic, .ic) { color: ButtonText; }
+  a svg:is(.ico, .cx-ic, .ad-ic, .ic) { color: LinkText; }
+  :is(button, [role=button]):disabled svg { color: GrayText; }
+  :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  :is(.win, .glass, .cmenu, .kpal, dialog, .ntoast, .dk-tip, .hd-tip, .tour-bubble, .ask, .dock-shelf, .topbar) { border: 1px solid CanvasText; }
+  :is(.btn, .ibtn, .dk, .win-ctl button, .sw, .chip, .hchip) { border: 1px solid ButtonText; }
+  :is(.sw[aria-checked=true], .btn-primary, [aria-pressed=true], [aria-selected=true]) { outline: 2px solid Highlight; }
 }
