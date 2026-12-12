@@ -47,6 +47,8 @@ import '../themes/index.js'; // Themes window, theme editor, live theme tokens, 
 import '../extensions/index.js'; // Extensions window, permission prompt, widget frames, Ctrl K entries
 import '../profile/ui.js'; // the local profile: top bar avatar, Profile window, avatar gallery (docs/1.0/PROFILE.md)
 import './appearance.js'; // animation tiers (perf.js), Settings: Appearance and use
+import { install as installA11y } from './a11y.js'; // accessibility: font, contrast, text size, spacing, motion, screen reader and focus modes
+installA11y();
 
 const V = window.V;
 
@@ -372,6 +374,7 @@ feature('mcp', '/mcp/index.js', (m) => { m.install(); dockFor('mcp', t('wiring.m
 feature('talk', '/talk/index.js', (m) => { m.install(); dockFor('talk', t('wiring.talk.title'), 'mic', () => m.open()); });
 feature('study', '/study/index.js', (m) => { m.install(); dockFor('study', t('wiring.study.title'), 'cap', () => m.open()); });
 feature('learned', '/learn/index.js', (m) => { m.install(); dockFor('learned', t('wiring.learn.title'), 'user', () => m.open()); });
+feature('captions', '/captions/index.js', (m) => { m.install(); dockFor('captions', t('captions.title'), 'words', () => m.open()); });
 feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', t('wiring.browser.title'), 'globe', () => m.open()); });
 feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-models', t('wiring.hf.title'), 'model', () => m.open()); });
 feature('areas', '/kits/index.js', (m) => { m.install(); dock.addDockItem({ id: 'kits', label: t('kits.title'), content: h('span', { class: 'dk-hex' }, icon('compass')), onClick: () => m.open() }); });
