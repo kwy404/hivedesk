@@ -366,6 +366,10 @@ export async function createSession(o) {
     check,
     get changes() { return changes; },
     get plan() { return lastPlan; },
+    /** Runs one command in the project (the window's Run): asks before anything that reaches outside it. */
+    exec: (command, { signal } = {}) => runChecked(command, { signal }),
+    /** Forgets the index (a file was added or removed outside the agent); the next use rebuilds it. */
+    invalidate() { repo = null; },
 
     /** Answers a question about the code with file:line sources. Changes nothing. */
     async ask(question, { signal } = {}) {
