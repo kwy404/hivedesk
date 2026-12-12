@@ -3,12 +3,14 @@
 // a spreadsheet program, bold, italic, underline, alignment, text and fill colors, number formats, column and
 // row resizing by dragging the header edges, inserting and deleting rows and columns (formulas follow), sheets,
 // copy and paste (formulas shift like in Excel), AutoSum, undo and redo, charts drawn from a selected range,
-// sort, a column filter, merged cells, the fill handle at the corner of the selection and function name hints.
+// sort, a column filter, merged cells, the fill handle at the corner of the selection, function name hints,
+// frozen rows and columns (they stay in view while the rest scrolls) and conditional formatting (cells that meet a
+// rule get a color, plus color scales and data bars; kept in the XLSX file).
 import { h, clear } from '../js/dom.js';
 import { t, locale } from '../js/i18n.js';
 import { tb, choice, colorWell, sep, clamp, popMenu } from './common.js';
 import { place } from '../js/position.js';
-import { sortRange, fillRange, mergeRange, unmergeRange, mergeBoxes, columnValues, hiddenRows, functionHints } from './sheet-ops.js';
+import { sortRange, fillRange, mergeRange, unmergeRange, mergeBoxes, columnValues, hiddenRows, functionHints, condStyles, COND_RULES, COND_LOOKS } from './sheet-ops.js';
 
 const HEAD_H = 22;
 const HEAD_W = 44;
@@ -217,6 +219,15 @@ export function mountSheet(host, o) {
     td.style.textAlign = s.align || (num ? 'right' : '');
     td.style.whiteSpace = s.wrap ? 'normal' : '';
     td.classList.toggle('err', !!err);
+    // conditional formatting goes over the cell's own look
+    const cf = S.cond?.get(F.addr(c, r));
+    td.style.backgroundImage = '';
+    if (cf) {
+      if (cf.fill) td.style.backgroundColor = cf.fill;
+      if (cf.color) td.style.color = cf.color;
+      if (cf.bold) td.style.fontWeight = '600';
+      if (cf.bar != null) { const pct = Math.round(cf.bar * 100); td.style.backgroundImage = `linear-gradient(90deg, ${cf.barColor}99 ${pct}%, transparent ${pct}%)`; }
+    }
   }
 
   function render() {
@@ -252,6 +263,7 @@ export function mountSheet(host, o) {
   }
 
   function paintCells() {
+    try { S.cond = sheet().cond?.length ? condStyles(sheet(), F, calc) : null; } catch { S.cond = null; }
     IX.td.forEach((row, r) => row.forEach((td, c) => { paintCell(td, c, r); td.colSpan = 1; td.rowSpan = 1; td.hidden = false; }));
     // Merged areas: the top left cell spans the area, the others are hidden.
     for (const m of mergeBoxes(sheet(), F)) {
@@ -266,8 +278,102 @@ export function mountSheet(host, o) {
     IX.tr.forEach((tr, r) => { tr.style.display = hide.has(r) ? 'none' : ''; });
     filterNote.hidden = !hide.size;
     if (hide.size) filterNote.textContent = t('docs.sheet.filterOn', { n: hide.size });
+    paintFreeze();
     paintSel();
     paintCharts();
+  }
+
+  /** Frozen rows and columns stay where they are while the rest of the grid scrolls (sticky cells). */
+  function paintFreeze() {
+    const fz = sheet().freeze || { rows: 0, cols: 0 };
+    const fr = Math.min(fz.rows || 0, IX.tr.length);
+    const fc = Math.min(fz.cols || 0, IX.ch.length);
+    const lefts = [];
+    let x = HEAD_W;
+    for (let c = 0; c < fc; c++) { lefts.push(x); x += colW(c); }
+    let y = table.tHead?.offsetHeight || HEAD_H;
+    IX.tr.forEach((tr, r) => {
+      const top = r < fr ? y : null;
+      if (r < fr) y += tr.offsetHeight || rowH(r);
+      const rh = IX.rh[r];
+      if (rh) { rh.style.top = top != null ? `${top}px` : ''; rh.style.zIndex = top != null ? '3' : ''; }
+      IX.td[r].forEach((td, c) => {
+        const left = c < fc ? lefts[c] : null;
+        const stick = top != null || left != null;
+        td.style.position = stick ? 'sticky' : '';
+        td.style.top = top != null ? `${top}px` : '';
+        td.style.left = left != null ? `${left}px` : '';
+        td.style.zIndex = top != null && left != null ? '2' : stick ? '1' : '';
+        td.classList.toggle('ds-fz-b', r === fr - 1);
+        td.classList.toggle('ds-fz-r', c === fc - 1);
+      });
+    });
+    IX.ch.forEach((th, c) => { th.style.left = c < fc ? `${lefts[c]}px` : ''; th.style.zIndex = c < fc ? '4' : ''; });
+  }
+
+  function freezeMenu(anchor) {
+    const set = (rows, cols) => { before(); if (rows || cols) sheet().freeze = { rows, cols }; else delete sheet().freeze; changed(true); };
+    popMenu(anchor, [
+      { label: t('docs.sheet.fz.row'), glyph: 'lock', run: () => set(1, 0) },
+      { label: t('docs.sheet.fz.col'), glyph: 'lock', run: () => set(0, 1) },
+      { label: t('docs.sheet.fz.here', { cell: F.addr(S.c, S.r) }), glyph: 'lock', run: () => set(S.r, S.c) },
+      { label: t('docs.sheet.fz.off'), glyph: 'x', run: () => set(0, 0) }
+    ]);
+  }
+
+  /** Conditional formatting: the rules of this sheet and a form to add one for the selected range. */
+  function condMenu(anchor) {
+    document.querySelector('.ds-cf')?.remove();
+    const box = h('div', { class: 'dc-menu ds-filter ds-cf', role: 'dialog', ta: 'docs.sheet.cf.title' });
+    const close = () => { box.remove(); document.removeEventListener('pointerdown', away, true); };
+    const away = (e) => { if (!box.contains(e.target)) close(); };
+    const stop = (e) => e.stopPropagation();
+    const ruleText = (c) => `${c.range} · ${t(`docs.sheet.cf.r.${c.rule}`)}${c.a != null ? ` ${c.a}` : ''}${c.rule === 'between' && c.b != null ? ` / ${c.b}` : ''}`;
+    const list = h('div', { class: 'ds-filter-list' });
+    const paintList = () => {
+      clear(list);
+      const rules = sheet().cond || [];
+      if (!rules.length) list.append(h('div', { class: 'ds-filter-row wp-muted', text: t('docs.sheet.cf.none') }));
+      rules.forEach((c, i) => list.append(h('div', { class: 'ds-filter-row' },
+        h('span', { class: 'ds-cf-sw', style: `background:${c.rule === 'scale' ? `linear-gradient(90deg, ${c.from || '#F8696B'}, ${c.to || '#63BE7B'})` : c.fill || 'transparent'};color:${c.color || 'inherit'}`, text: c.bold ? 'B' : '' }),
+        h('span', { class: 'wp-grow', text: ruleText(c) }),
+        h('button', { type: 'button', class: 'dc-tb', ta: 'docs.remove', title: t('docs.remove'), on: { click: () => { before(); sheet().cond.splice(i, 1); if (!sheet().cond.length) delete sheet().cond; changed(); paintList(); } } }, h('span', { 'aria-hidden': 'true', text: '×' })))));
+    };
+    paintList();
+    const rangeIn = h('input', { class: 'dc-in ds-cf-in', value: rangeText(), ta: 'docs.sheet.cf.range', on: { keydown: stop } });
+    const ruleSel = choice('docs.sheet.cf.rule', COND_RULES.map((k) => [k, t(`docs.sheet.cf.r.${k}`)]), 'gt', () => sync());
+    const a = h('input', { class: 'dc-in ds-cf-in', ta: 'docs.sheet.cf.value', placeholder: t('docs.sheet.cf.value'), on: { keydown: stop } });
+    const b = h('input', { class: 'dc-in ds-cf-in', ta: 'docs.sheet.cf.value2', placeholder: t('docs.sheet.cf.value2'), on: { keydown: stop } });
+    const look = choice('docs.sheet.cf.look', Object.keys(COND_LOOKS).map((k) => [k, t(`docs.sheet.cf.l.${k}`)]), 'red', () => {});
+    const sync = () => {
+      const r = ruleSel.value;
+      a.hidden = !['gt', 'lt', 'between', 'eq', 'ne', 'contains'].includes(r);
+      b.hidden = r !== 'between';
+      look.hidden = r === 'scale' || r === 'bar';
+    };
+    sync();
+    const add = () => {
+      const range = rangeIn.value.trim().toUpperCase().replace(/\$/g, '');
+      const [p, q] = range.split(':');
+      if (!F.parseAddr(p || '') || (q && !F.parseAddr(q))) { rangeIn.focus(); return; }
+      const val = (i) => { const v = i.value.trim(); const n = Number(v.replace(loc.decimal, '.')); return v !== '' && Number.isFinite(n) ? n : v; };
+      const rule = { range, rule: ruleSel.value };
+      if (!a.hidden) { if (a.value.trim() === '') { a.focus(); return; } rule.a = val(a); }
+      if (!b.hidden) { if (b.value.trim() === '') { b.focus(); return; } rule.b = val(b); }
+      if (!look.hidden) Object.assign(rule, COND_LOOKS[look.value]);
+      before();
+      (sheet().cond ||= []).push(rule);
+      changed();
+      paintList();
+    };
+    box.append(h('div', { class: 'ds-filter-head', text: t('docs.sheet.cf.title') }), list,
+      h('div', { class: 'ds-cf-form' }, rangeIn, ruleSel, a, b, look),
+      h('div', { class: 'ds-filter-acts' }, h('button', { type: 'button', class: 'dc-btn dc-btn-p', text: t('docs.sheet.cf.add'), on: { click: add } })));
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); grid.focus(); } });
+    document.body.append(box);
+    place(box, anchor, { placement: 'bottom-start', offset: 4 });
+    setTimeout(() => document.addEventListener('pointerdown', away, true));
+    rangeIn.focus();
   }
 
   const range = () => ({ c1: Math.min(S.c, S.c2), r1: Math.min(S.r, S.r2), c2: Math.max(S.c, S.c2), r2: Math.max(S.r, S.r2) });
@@ -712,7 +818,9 @@ export function mountSheet(host, o) {
       { label: t('docs.sheet.sortDesc'), glyph: 'arrow', run: () => sortBy(true) }
     ])),
     tb('eye', 'docs.sheet.filter', (e) => filterMenu(e.currentTarget)),
-    tb('table', 'docs.sheet.merge', toggleMerge));
+    tb('table', 'docs.sheet.merge', toggleMerge),
+    tb('lock', 'docs.sheet.fz.title', (e) => freezeMenu(e.currentTarget)),
+    tb('layers', 'docs.sheet.cf.title', (e) => condMenu(e.currentTarget)));
 
   function syncBar() {
     const s = activeStyle();

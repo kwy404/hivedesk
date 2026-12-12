@@ -215,3 +215,89 @@ export function functionHints(F, text, max = 8) {
   const p = m[1].toUpperCase();
   return Object.keys(F.FUNCTIONS || {}).filter((n) => n.startsWith(p)).sort().slice(0, max);
 }
+
+/* ---------- conditional formatting ---------- */
+
+/** The rules a range can have: compare with numbers or text, repeated values, empty cells, color scale, bars. */
+export const COND_RULES = ['gt', 'lt', 'between', 'eq', 'ne', 'contains', 'dup', 'empty', 'notEmpty', 'scale', 'bar'];
+/** Ready made looks (fill, text color), like spreadsheet programs offer. */
+export const COND_LOOKS = { red: { fill: '#FDE2E1', color: '#9B1C1C' }, yellow: { fill: '#FEF3C7', color: '#854D0E' }, green: { fill: '#DCFCE7', color: '#166534' }, blue: { fill: '#DBEAFE', color: '#1E40AF' }, bold: { bold: true } };
+
+const asNum = (v) => {
+  if (typeof v === 'number') return v;
+  if (typeof v !== 'string' || !v.trim()) return null;
+  const n = Number(v.trim().replace(/\s/g, '').replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+};
+const hex = (c) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(c || '')); return m ? [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)) : null; };
+/** A color between two colors (t from 0 to 1), as #RRGGBB. */
+export function mixColor(a, b, t) {
+  const x = hex(a) || [248, 105, 107];
+  const y = hex(b) || [99, 190, 123];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * Math.max(0, Math.min(1, t))).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+
+/** Does one value meet a rule (the comparing rules only)? */
+export function condMatch(rule, v, counts) {
+  const empty = v === null || v === undefined || v === '';
+  switch (rule.rule) {
+    case 'empty': return empty;
+    case 'notEmpty': return !empty;
+    case 'dup': return !empty && (counts?.get(String(v).toLowerCase()) || 0) > 1;
+    case 'contains': return !empty && String(v).toLowerCase().includes(String(rule.a ?? '').toLowerCase()) && String(rule.a ?? '') !== '';
+    default: break;
+  }
+  if (empty) return false;
+  const n = asNum(v);
+  const a = asNum(rule.a);
+  const b = asNum(rule.b);
+  if (rule.rule === 'gt') return n !== null && a !== null && n > a;
+  if (rule.rule === 'lt') return n !== null && a !== null && n < a;
+  if (rule.rule === 'between') return n !== null && a !== null && b !== null && n >= Math.min(a, b) && n <= Math.max(a, b);
+  if (rule.rule === 'eq' || rule.rule === 'ne') {
+    const same = n !== null && a !== null ? n === a : String(v).toLowerCase() === String(rule.a ?? '').toLowerCase();
+    return rule.rule === 'eq' ? same : !same;
+  }
+  return false;
+}
+
+/**
+ * The looks the rules of a sheet give its cells: Map address -> { fill?, color?, bold?, bar?: 0..1, barColor? }.
+ * Earlier rules win when two rules set the same thing (the order the person added them).
+ */
+export function condStyles(sh, F, calc) {
+  const out = new Map();
+  const put = (k, look) => {
+    const cur = out.get(k) || {};
+    for (const [p, v] of Object.entries(look)) if (v != null && cur[p] == null) cur[p] = v;
+    out.set(k, cur);
+  };
+  for (const rule of sh.cond || []) {
+    const [x, y] = String(rule.range || '').split(':');
+    const p1 = F.parseAddr(x || '');
+    const p2 = F.parseAddr(y || x || '');
+    if (!p1 || !p2 || !COND_RULES.includes(rule.rule)) continue;
+    const g = { c1: Math.min(p1.c, p2.c), r1: Math.min(p1.r, p2.r), c2: Math.max(p1.c, p2.c), r2: Math.max(p1.r, p2.r) };
+    if ((g.c2 - g.c1 + 1) * (g.r2 - g.r1 + 1) > 50000) continue;
+    const cells = [];
+    for (let r = g.r1; r <= g.r2; r++) for (let c = g.c1; c <= g.c2; c++) cells.push([F.addr(c, r), valueAt(sh, F, calc, c, r)]);
+    if (rule.rule === 'scale' || rule.rule === 'bar') {
+      const nums = cells.map(([, v]) => asNum(v)).filter((n) => n !== null);
+      if (!nums.length) continue;
+      const lo = Math.min(...nums);
+      const hi = Math.max(...nums);
+      for (const [k, v] of cells) {
+        const n = asNum(v);
+        if (n === null) continue;
+        if (rule.rule === 'scale') put(k, { fill: mixColor(rule.from || '#F8696B', rule.to || '#63BE7B', hi === lo ? 1 : (n - lo) / (hi - lo)) });
+        else { const base = Math.min(0, lo); put(k, { bar: hi === base ? 1 : Math.max(0, (n - base) / (hi - base)), barColor: rule.fill || '#638EC6' }); }
+      }
+      continue;
+    }
+    let counts = null;
+    if (rule.rule === 'dup') { counts = new Map(); for (const [, v] of cells) if (v !== null && v !== '') { const key = String(v).toLowerCase(); counts.set(key, (counts.get(key) || 0) + 1); } }
+    const look = { fill: rule.fill || null, color: rule.color || null, bold: rule.bold ? true : null };
+    for (const [k, v] of cells) if (condMatch(rule, v, counts)) put(k, look);
+  }
+  return out;
+}

@@ -10,7 +10,9 @@
 //          { t: 'image', src: 'data:...', w?, h? (pt), alt?, align? }
 //          { t: 'pagebreak' } | { t: 'hr' } | { t: 'toc' }
 // Book:  { kind: 'sheet', title, theme, sheets: [{ name, cells: { A1: { v, f?, s? } }, cols: { 0: widthChars },
-//          rows: { 0: heightPt }, merges: ['A1:B2'], freeze?: { rows, cols }, charts: Chart[] }] }
+//          rows: { 0: heightPt }, merges: ['A1:B2'], freeze?: { rows, cols }, charts: Chart[],
+//          cond?: [{ range: 'B2:B20', rule, a?, b?, fill?, color?, bold?, from?, to? }] }] }
+//          (rule: gt, lt, between, eq, ne, contains, dup, empty, notEmpty, scale (from, to colors) or bar (fill))
 //   Cell style s: { b, i, u, color, fill, align: 'left'|'center'|'right', fmt: numFmt, size, font, wrap, border: true }
 //   Chart: { id, type: 'bar'|'col'|'line'|'pie'|'area'|'scatter', title, range: 'A1:C6', at: { c, r, w, h } (px) }
 // Deck:  { kind: 'deck', title, theme, size: { w: 960, h: 540 }, slides: Slide[] }
@@ -201,6 +203,18 @@ export function normDoc(d = {}) {
   };
 }
 
+const COND = new Set(['gt', 'lt', 'between', 'eq', 'ne', 'contains', 'dup', 'empty', 'notEmpty', 'scale', 'bar']);
+const COLOR = /^#[0-9A-Fa-f]{6}$/;
+/** One conditional formatting rule, or null. */
+function normCond(c) {
+  if (!c || !COND.has(c.rule) || !/^[A-Z]{1,3}\d{1,7}(:[A-Z]{1,3}\d{1,7})?$/.test(String(c.range || ''))) return null;
+  const out = { range: c.range, rule: c.rule };
+  for (const k of ['a', 'b']) if (c[k] != null && c[k] !== '') out[k] = typeof c[k] === 'number' ? c[k] : String(c[k]).slice(0, 200);
+  for (const k of ['fill', 'color', 'from', 'to']) if (COLOR.test(String(c[k] || ''))) out[k] = c[k];
+  if (c.bold) out.bold = true;
+  return out;
+}
+
 /** A workbook with every field present and valid. */
 export function normBook(b = {}) {
   const used = new Set();
@@ -222,6 +236,7 @@ export function normBook(b = {}) {
       cols: { ...(s.cols || {}) }, rows: { ...(s.rows || {}) },
       merges: Array.isArray(s.merges) ? s.merges.filter((m) => /^[A-Z]+\d+:[A-Z]+\d+$/.test(m)) : [],
       ...(s.freeze && (s.freeze.rows || s.freeze.cols) ? { freeze: { rows: num(s.freeze.rows, 0), cols: num(s.freeze.cols, 0) } } : {}),
+      ...(Array.isArray(s.cond) && s.cond.length ? { cond: s.cond.map(normCond).filter(Boolean).slice(0, 100) } : {}),
       charts: Array.isArray(s.charts) ? s.charts.map((c) => ({ id: c.id || uid('c'), type: c.type || 'col', title: c.title || '', range: c.range, at: { c: num(c.at?.c, 0), r: num(c.at?.r, 0), w: num(c.at?.w, 480), h: num(c.at?.h, 288) } })).filter((c) => c.range) : []
     };
   });

@@ -1,7 +1,7 @@
 // XLSX (SpreadsheetML) reader and writer for the workbook model (src/docs/model.js). Keeps sheets, values,
 // formulas (shared formulas expanded) with their cached results, number formats, fonts, fills, borders,
-// alignment and wrap, column widths, row heights, merged cells, frozen panes and charts (bar, column,
-// line, pie, area, scatter). Google Sheets exports XLSX, so this reads those too. Isomorphic.
+// alignment and wrap, column widths, row heights, merged cells, frozen panes, conditional formatting (compare,
+// text, duplicates, blanks, color scales, data bars) and charts (bar, column, line, pie, area, scatter). Google Sheets exports XLSX, so this reads those too. Isomorphic.
 import { kids, kid, find, findAll, at, textOf } from './xml.js';
 import { openPackage, writePackage, relsXml, contentTypesXml, coreXml, coreTitle, hexColor, ooColor, esc } from './pkg.js';
 import { normBook } from './model.js';
@@ -95,7 +95,67 @@ function readStyles(root) {
     if (v === 'center' || v === 'top') s.valign = v === 'center' ? 'middle' : 'top';
     return s;
   });
-  return { xfs };
+  // the looks conditional formatting rules point at
+  const dxfs = kids(find(root, 'dxfs'), 'dxf').map((d) => {
+    const s = {};
+    const f = kid(d, 'font');
+    if (f && kid(f, 'b') && at(kid(f, 'b'), 'val') !== '0') s.bold = true;
+    const c = f && color(kid(f, 'color'));
+    if (c) s.color = c;
+    const p = kid(kid(d, 'fill'), 'patternFill');
+    const fill = p && (color(kid(p, 'bgColor')) || color(kid(p, 'fgColor')));
+    if (fill) s.fill = fill;
+    return s;
+  });
+  return { xfs, dxfs };
+}
+
+const CF_OPS = { greaterThan: 'gt', lessThan: 'lt', between: 'between', equal: 'eq', notEqual: 'ne' };
+const CF_OPS_BACK = Object.fromEntries(Object.entries(CF_OPS).map(([k, v]) => [v, k]));
+const cfValue = (f) => { const t = String(f ?? '').trim(); if (/^".*"$/.test(t)) return t.slice(1, -1).replace(/""/g, '"'); const n = Number(t); return t !== '' && Number.isFinite(n) ? n : t; };
+
+/** The conditional formatting rules of a sheet (the kinds the editor shows; others are left out). */
+function readCond(x, dxfs) {
+  const out = [];
+  for (const cf of findAll(x, 'conditionalFormatting')) {
+    const range = String(at(cf, 'sqref') || '').split(/\s+/)[0];
+    if (!/^[A-Z]+\d+(:[A-Z]+\d+)?$/.test(range)) continue;
+    for (const r of kids(cf, 'cfRule')) {
+      const type = at(r, 'type');
+      const look = dxfs[Number(at(r, 'dxfId'))] || {};
+      const fs = kids(r, 'formula').map(textOf);
+      if (type === 'cellIs' && CF_OPS[at(r, 'operator')]) out.push({ range, rule: CF_OPS[at(r, 'operator')], a: cfValue(fs[0]), ...(fs[1] != null ? { b: cfValue(fs[1]) } : {}), ...look });
+      else if (type === 'containsText') out.push({ range, rule: 'contains', a: at(r, 'text') || '', ...look });
+      else if (type === 'duplicateValues') out.push({ range, rule: 'dup', ...look });
+      else if (type === 'containsBlanks') out.push({ range, rule: 'empty', ...look });
+      else if (type === 'notContainsBlanks') out.push({ range, rule: 'notEmpty', ...look });
+      else if (type === 'colorScale') {
+        const cs = kids(kid(r, 'colorScale'), 'color').map((c) => hexColor(String(at(c, 'rgb') || '').slice(-6)));
+        out.push({ range, rule: 'scale', from: cs[0], to: cs[cs.length - 1] });
+      } else if (type === 'dataBar') out.push({ range, rule: 'bar', fill: hexColor(String(at(kid(kid(r, 'dataBar'), 'color'), 'rgb') || '').slice(-6)) });
+    }
+  }
+  return out;
+}
+
+/** The <conditionalFormatting> elements of a sheet; looks go into the style table's dxfs. */
+function condXml(sh, st) {
+  let prio = 0;
+  const q = (v) => (typeof v === 'number' ? String(v) : `"${String(v ?? '').replace(/"/g, '""')}"`);
+  return (sh.cond || []).map((c) => {
+    const top = String(c.range).split(':')[0];
+    const dxf = () => st.dxf({ fill: c.fill, color: c.color, bold: c.bold });
+    const p = ++prio;
+    let rule = '';
+    if (CF_OPS_BACK[c.rule]) rule = `<cfRule type="cellIs" dxfId="${dxf()}" priority="${p}" operator="${CF_OPS_BACK[c.rule]}"><formula>${esc(q(c.a))}</formula>${c.rule === 'between' ? `<formula>${esc(q(c.b))}</formula>` : ''}</cfRule>`;
+    else if (c.rule === 'contains') rule = `<cfRule type="containsText" dxfId="${dxf()}" priority="${p}" operator="containsText" text="${esc(c.a ?? '')}"><formula>${esc(`NOT(ISERROR(SEARCH(${q(String(c.a ?? ''))},${top})))`)}</formula></cfRule>`;
+    else if (c.rule === 'dup') rule = `<cfRule type="duplicateValues" dxfId="${dxf()}" priority="${p}"/>`;
+    else if (c.rule === 'empty') rule = `<cfRule type="containsBlanks" dxfId="${dxf()}" priority="${p}"><formula>LEN(TRIM(${top}))=0</formula></cfRule>`;
+    else if (c.rule === 'notEmpty') rule = `<cfRule type="notContainsBlanks" dxfId="${dxf()}" priority="${p}"><formula>LEN(TRIM(${top}))&gt;0</formula></cfRule>`;
+    else if (c.rule === 'scale') rule = `<cfRule type="colorScale" priority="${p}"><colorScale><cfvo type="min"/><cfvo type="max"/><color rgb="FF${ooColor(c.from || '#F8696B')}"/><color rgb="FF${ooColor(c.to || '#63BE7B')}"/></colorScale></cfRule>`;
+    else if (c.rule === 'bar') rule = `<cfRule type="dataBar" priority="${p}"><dataBar><cfvo type="min"/><cfvo type="max"/><color rgb="FF${ooColor(c.fill || '#638EC6')}"/></dataBar></cfRule>`;
+    return rule ? `<conditionalFormatting sqref="${esc(c.range)}">${rule}</conditionalFormatting>` : '';
+  }).join('');
 }
 
 function readSheet(x, o) {
@@ -153,7 +213,8 @@ function readSheet(x, o) {
   const pane = find(x, 'pane');
   const freeze = pane && /frozen/.test(at(pane, 'state') || '') ? { rows: Number(at(pane, 'ySplit')) || 0, cols: Number(at(pane, 'xSplit')) || 0 } : null;
   const charts = readCharts(x, o);
-  return { name: o.name, cells, cols, rows, merges, ...(freeze ? { freeze } : {}), charts };
+  const cond = readCond(x, o.styles.dxfs || []);
+  return { name: o.name, cells, cols, rows, merges, ...(freeze ? { freeze } : {}), ...(cond.length ? { cond } : {}), charts };
 }
 
 /** Pixels from the top left of a sheet to the start of a column or row. */
@@ -299,8 +360,15 @@ function styleTable() {
   const numFmts = [];
   const xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
   const xfIndex = new Map([['{}', 0]]);
+  const dxfs = [];
   const idx = (list, x) => { let i = list.indexOf(x); if (i < 0) { i = list.length; list.push(x); } return i; };
   return {
+    /** A differential look (conditional formatting): bold, text color, fill. */
+    dxf(s) {
+      const font = s.bold || s.color ? `<font>${s.bold ? '<b/>' : ''}${s.color ? `<color rgb="FF${ooColor(s.color)}"/>` : ''}</font>` : '';
+      const fill = s.fill ? `<fill><patternFill patternType="solid"><fgColor rgb="FF${ooColor(s.fill)}"/><bgColor rgb="FF${ooColor(s.fill)}"/></patternFill></fill>` : '';
+      return idx(dxfs, `<dxf>${font}${fill}</dxf>`);
+    },
     of(s) {
       if (!s || !Object.keys(s).length) return 0;
       const key = JSON.stringify(Object.keys(s).sort().map((k) => [k, s[k]]));
@@ -325,7 +393,8 @@ function styleTable() {
         + (numFmts.length ? `<numFmts count="${numFmts.length}">${numFmts.map((f, i) => `<numFmt numFmtId="${164 + i}" formatCode="${esc(f)}"/>`).join('')}</numFmts>` : '')
         + `<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="${borders.length}">${borders.join('')}</borders>`
         + '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-        + `<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+        + `<cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>`
+        + (dxfs.length ? `<dxfs count="${dxfs.length}">${dxfs.join('')}</dxfs>` : '') + '</styleSheet>';
     }
   };
 }
@@ -371,7 +440,7 @@ function sheetXml(sh, st, str, drawingXml) {
   const pane = fz ? `<pane${fz.cols ? ` xSplit="${fz.cols}"` : ''}${fz.rows ? ` ySplit="${fz.rows}"` : ''} topLeftCell="${addr(fz.cols || 0, fz.rows || 0)}" activePane="${fz.rows && fz.cols ? 'bottomRight' : fz.rows ? 'bottomLeft' : 'topRight'}" state="frozen"/>` : '';
   const dim = `A1:${addr(maxC, maxR)}`;
   const merges = sh.merges.length ? `<mergeCells count="${sh.merges.length}">${sh.merges.map((m) => `<mergeCell ref="${m}"/>`).join('')}</mergeCells>` : '';
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="${SS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="${dim}"/><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${merges}<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>${drawingXml}</worksheet>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="${SS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="${dim}"/><sheetViews><sheetView workbookViewId="0">${pane}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/>${cols}<sheetData>${rows}</sheetData>${merges}${condXml(sh, st)}<pageMargins left="0.7" right="0.7" top="0.75" bottom="0.75" header="0.3" footer="0.3"/>${drawingXml}</worksheet>`;
 }
 
 function anchorXml(c, sh, relN) {
