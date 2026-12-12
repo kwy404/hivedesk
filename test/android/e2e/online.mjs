@@ -6,7 +6,8 @@
 //   3. a real model download through the app's own download manager (download.js + HiveNative.download): a
 //      small GGUF from Hugging Face through its redirect chain (huggingface.co, then the signed CDN link),
 //      with progress events, size and SHA-256 checked, then paused and resumed (Range)
-//   4. failures say exactly why: an unknown host and an HTTP 404 come back with the host and the status
+//   4. the phone chat's own web search (DuckDuckGo, with sources) and weather, no computer paired
+//   5. failures say exactly why: an unknown host and an HTTP 404 come back with the host and the status
 // The downloaded file is removed afterwards, so the offline journeys see the phone as before.
 // usage: await runOnline({ adb, adbTry, sleep, record, out }) from drive.mjs, with the app installed.
 import fs from 'node:fs';
@@ -142,6 +143,23 @@ export async function runOnline({ adb, adbTry, sleep, record, out }) {
     record('online: a model downloads from Hugging Face with progress, checked, paused and resumed', r.second === 'done' && r.size === TEST_FILE.size && growing, r);
     record('online: a paused download resumes from its saved part', r.firstEnd === 'done' || r.resumedFrom > 0,
       { ...r, note: r.firstEnd === 'done' ? 'the file came before the pause could stop it' : '' }, { soft: true });
+  });
+
+  await run('online: the phone chat searches the web and answers the weather by itself', async () => {
+    const r = await page(`${N}
+      const { createOnline } = await import('/android/online.js');
+      const { chatBackend } = await import('/android/logic.js');
+      const { t, locale } = await import('/js/i18n.js');
+      const online = createOnline({ request: N.request, t, locale });
+      const found = await online.lookup('search for capital of France');
+      // the chat path with a stand-in model, so only the web part is measured here
+      let seen = '';
+      const chat = chatBackend({ backend: { mode: 'local', status: async () => ({}), chat: async (q) => { seen = q.messages[0].content; return { text: 'Paris [1].' }; } }, systemPrompt: () => 'S', online });
+      const answer = await chat.chat({ messages: [{ role: 'user', content: 'search for capital of France' }] });
+      const weather = await chat.chat({ messages: [{ role: 'user', content: 'weather in Lisbon' }] });
+      return { results: found.results.length, first: found.results[0], withResults: seen.includes('Web search results'), answer: answer.text.slice(0, 400), weather: weather.text.slice(0, 400) };`);
+    const ok = r.results > 0 && /^https:\/\//.test(r.first?.url || '') && r.withResults && /\]\(https:\/\//.test(r.answer) && /Open-Meteo/.test(r.weather) && /°C/.test(r.weather);
+    record('online: the phone chat searches the web and answers the weather by itself', ok, r);
   });
 
   await run('online: a failed request says the host and why', async () => {
