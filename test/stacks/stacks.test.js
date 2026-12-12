@@ -231,7 +231,7 @@ describe('plug-in', () => {
     const { hive } = fakeHive();
     const p = stacksPlugin({ bus: hive.bus, hive, server: { command: (n, f) => { cmds[n] = f; } }, config: {}, toolRunner: fakeRunner({ node: 'v22.12.0' }), platform: 'win32', ...offline });
     expect(typeof hive.stackStep).toBe('function');
-    expect(Object.keys(cmds).sort()).toEqual(['research.cache', 'research.clear', 'research.lookup', 'stacks.detect', 'stacks.install', 'stacks.recipes', 'stacks.toolchains']);
+    expect(Object.keys(cmds).sort()).toEqual(['research.cache', 'research.clear', 'research.lookup', 'stacks.detect', 'stacks.install', 'stacks.recipes', 'stacks.starter', 'stacks.starters', 'stacks.toolchains']);
     expect((await cmds['stacks.recipes']()).recipes.length).toBe(RECIPES.length);
     expect(await cmds['stacks.detect']({ text: 'a svelte site' })).toMatchObject({ recipe: 'svelte', source: 'words' });
     const t = await cmds['stacks.toolchains']({ ids: ['node', 'go'] });
