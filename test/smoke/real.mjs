@@ -30,7 +30,7 @@ const BUILTIN = ['chat', 'effort', 'files', 'image', 'video', 'live', 'views', '
 const STAGES_DIR = path.join(HERE, 'stages');
 const EXTRA = fs.existsSync(STAGES_DIR) ? fs.readdirSync(STAGES_DIR).filter((f) => /^[a-z][\w-]*\.mjs$/.test(f)).map((f) => f.replace(/\.mjs$/, '')).sort() : [];
 const ALL = [...BUILTIN.slice(0, -1), ...EXTRA, 'native'];
-const BROWSER_STAGES = new Set(['chat', 'effort', 'views', 'remote2', 'layout', 'themes', 'i18nall', 'version', 'stream', 'perf', 'quickask', 'widget']);
+const BROWSER_STAGES = new Set(['chat', 'effort', 'views', 'remote2', 'layout', 'themes', 'i18nall', 'version', 'stream', 'perf', 'quickask', 'widget', 'look']);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------------- arguments ---------------- */
@@ -793,6 +793,8 @@ async function runExtra(name, browserOk) {
   let page = null;
   const ctx = {
     client, log: (l) => log(`${name}: ${l}`), out, fail, app: A.app, node: A.node, home: A.home || null, baseUrl, repo: REPO,
+    // the tiny chat GGUF (null with --demo): for stages that start a second engine with a model or run an eval
+    gguf: A.gguf || null,
     // The app page in Chrome, opened on first use (null when the browser did not start).
     page: async () => { if (!browserOk) return null; page = page || await openChatPage(); return page; }
   };
