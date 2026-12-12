@@ -32,7 +32,7 @@ const SHEETS = {
       A4: { v: 'Biology' }, B4: { v: 9 }, C4: { v: 8.5 }, D4: { v: 10 }, E4: { f: 'ROUND(AVERAGE(B4:D4),1)' }, F4: { f: 'IF(E4>=6,"Pass","Study more")' }
     },
     cols: { 0: 16, 5: 14 },
-    charts: [{ type: 'bar', title: 'Average', range: 'A1:A4', at: { c: 7, r: 1, w: 380, h: 240 } }]
+    charts: [{ type: 'col', title: 'Tests', range: 'A1:D4', at: { c: 7, r: 1, w: 380, h: 240 } }]
   },
   'sheet-schedule': {
     name: 'Week', theme: 'graphite',
