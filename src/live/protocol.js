@@ -118,4 +118,4 @@ export function parseHotkey(combo) {
 }
 
 /** The default global hotkeys: talk (push to talk / start), stop live mode at once, show or hide the widget. */
-export const DEFAULT_HOTKEYS = Object.freeze({ talk: 'ctrl+shift+space', stop: 'ctrl+shift+x', widget: 'ctrl+alt+h' });
+export const DEFAULT_HOTKEYS = Object.freeze({ talk: 'ctrl+shift+space', stop: 'ctrl+shift+x', widget: 'ctrl+alt+h', ask: 'ctrl+alt+space' });

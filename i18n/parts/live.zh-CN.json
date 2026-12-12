@@ -121,5 +121,6 @@
   "live.widget.openMain": "打开 hivedesk",
   "live.widget.needsSetup": "需要先准备屏幕模型。hivedesk 将打开，以便你完成设置。",
   "live.widget.screenAsk": "我的屏幕上有什么？请简要说明。",
-  "live.widget.noAnswer": "这次没有回答。请再试一次。"
+  "live.widget.noAnswer": "这次没有回答。请再试一次。",
+  "live.ui.hk.ask": "随时随地快速提问"
 }

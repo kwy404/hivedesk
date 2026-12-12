@@ -121,5 +121,6 @@
   "live.widget.openMain": "Открыть hivedesk",
   "live.widget.needsSetup": "Сначала нужно подготовить модель для экрана. hivedesk откроется, чтобы вы это сделали.",
   "live.widget.screenAsk": "Что у меня на экране? Объясни коротко.",
-  "live.widget.noAnswer": "На этот раз ответа нет. Попробуйте ещё раз."
+  "live.widget.noAnswer": "На этот раз ответа нет. Попробуйте ещё раз.",
+  "live.ui.hk.ask": "Быстрый вопрос из любого места"
 }

@@ -509,6 +509,8 @@ export async function openDesktop(o) {
   let remoteWas = false;
   const offLive = bus.onLive?.((type, data) => {
     if (type === 'live.hotkey' && data?.id === 'widget') widget?.toggle().catch((err) => log(`widget: ${err.message}`));
+    // quick ask (the chat opens its bar on the same frame): bring the main window to the front first
+    else if (type === 'live.hotkey' && data?.id === 'ask') show().catch((err) => log(`quick ask: ${err.message}`));
     else if (type === 'live.state' || type === 'live.control' || type === 'control.state') {
       if (type === 'live.state') liveFlags.session = data?.state !== 'off';
       else if (type === 'control.state') liveFlags.control = !!data?.running;
