@@ -233,14 +233,15 @@ export function createPlayerEngine(o) {
 }
 
 /** Resolvers for the app's own video URLs, from the engines that own them (each optional). */
-export function appResolvers({ studio, video, gif } = {}) {
+export function appResolvers({ studio, video, gif, home } = {}) {
   const out = [];
   if (studio) {
     out.push((u) => (u.pathname === '/api/studio/media' ? studio.mediaFile(u.searchParams.get('id') || '', ['proxy', 'thumb', 'strip'].includes(u.searchParams.get('v')) ? u.searchParams.get('v') : 'orig') : null));
     out.push((u) => (u.pathname === '/api/studio/export' ? studio.exportFile(u.searchParams.get('id') || '')?.file || null : null));
   }
   if (video?.filePath) out.push((u) => (u.pathname === '/api/video/file' ? video.filePath(u.searchParams.get('id') || '') : null));
-  if (gif?.filePath) out.push((u) => (u.pathname === '/api/gif/file' ? gif.filePath(u.searchParams.get('id') || '', u.searchParams.get('format') || '') : null));
+  if (gif?.filePath) out.push((u) => (u.pathname === '/api/gif/file' ? gif.filePath(u.searchParams.get('id') || '') : null));
+  if (home) out.push((u) => { const id = u.searchParams.get('id') || ''; return u.pathname === '/api/screen/recording' && /^rec_[a-z0-9]+$/.test(id) ? path.join(home, 'vision', 'recordings', `${id}.mp4`) : null; });
   return out;
 }
 
@@ -266,7 +267,7 @@ function sendFile(req, res, file) {
 /** The plug-in entry: studio, video and gif are the engines whose files the player can open. */
 export default function playerPlugin({ bus, server, config = {}, studio, video, gif, voice, turn }) {
   if (!config.home) return null;
-  const engine = createPlayerEngine({ home: config.home, bus, voice, turn, resolvers: appResolvers({ studio, video, gif }) });
+  const engine = createPlayerEngine({ home: config.home, bus, voice, turn, resolvers: appResolvers({ studio, video, gif, home: config.home }) });
   const PASS = ['bad_request', 'not_found', 'unavailable', 'forbidden'];
   const wrap = (fn) => async (d) => {
     if (d && typeof d === 'object' && d.as) throw new PlayerError('forbidden', 'the player tools are for the person at this computer');
