@@ -275,6 +275,7 @@ export async function startHive(opts) {
   await load('canvas', async () => (await import('./canvas/index.js')).default({ bus, hive, toolbox, server: plug }));
   await load('stacks', async () => (await import('./stacks/index.js')).default({ bus, hive, toolbox, server: plug, config: { dir, workspace: paths.workspace, demo: !!opts.demo } }));
   await load('code', async () => (await import('./code/index.js')).default({ bus, scheduler, server: plug, config: { home, dir }, mcp }));
+  await load('hf', async () => (await import('./brain/hf/index.js')).default({ bus, server: plug, config: { home } }));
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
   try {
     const { default: startProfile } = await import('./profile/index.js');
@@ -342,7 +343,7 @@ export async function startHive(opts) {
       await city?.close();
       extensions?.close();
       voice?.close();
-      for (const name of ['code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'video', 'image']) {
+      for (const name of ['hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'video', 'image']) {
         try { await extra[name]?.close?.(); } catch { /* closing anyway */ }
       }
       try { await mcp?.close?.(); } catch { /* closing anyway */ }
