@@ -107,4 +107,13 @@ export const BUILTIN_FILTERS = `[Adblock Plus 2.0]
 /gtag/js?id=$script,third-party
 /fbevents.js
 /pixel.gif?$image,third-party
+! Element hiding (the boxes left empty once the ads are blocked)
+##.ad-banner
+##.ad-slot
+##.adsbygoogle
+##ins.adsbygoogle
+##[id^="google_ads_iframe"]
+##[id^="div-gpt-ad"]
+##.sponsored-ad
+##.advertisement-box
 `;

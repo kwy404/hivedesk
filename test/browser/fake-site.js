@@ -35,9 +35,28 @@ export function pages(origin, third = 'http://www.google-analytics.com') {
       '<input type="email" name="email" aria-label="Email"><input type="password" name="password" aria-label="Password">',
       '<button type="submit">Sign in</button></form></main>'
     ].join('')),
-    '/ads/banner/frame.html': page('ad', '<p>An ad</p>')
+    '/ads/banner/frame.html': page('ad', '<p>An ad</p>'),
+    // privacy: the page reports what it can learn about the machine, whether its ad box is hidden, and its
+    // cookies; a frame from another site (localhost instead of 127.0.0.1) shows whether third-party cookies go out
+    '/privacy': page('Privacy - Fake Shop', [
+      '<main><h1>Privacy check</h1><div class="ad-banner" id="adb">Sponsored: buy now</div><p id="ok">Plain content stays.</p></main>',
+      `<iframe src="${String(origin).replace('127.0.0.1', 'localhost')}/3p/frame" title="third party"></iframe>`,
+      `<script>${PRIVACY_PROBE}</script>`
+    ].join(''))
   };
 }
+
+// What a fingerprinting script reads, sent back to the server as /report?d=<json>.
+export const PRIVACY_PROBE = `(() => {
+  const d = { hc: navigator.hardwareConcurrency, dm: navigator.deviceMemory ?? null, sw: screen.width, sh: screen.height, ua: navigator.userAgent, wd: navigator.webdriver, bat: typeof navigator.getBattery };
+  try { const gl = document.createElement('canvas').getContext('webgl'); const e = gl && gl.getExtension('WEBGL_debug_renderer_info'); d.gl = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : null; } catch (err) { d.gl = 'error'; }
+  addEventListener('load', () => setTimeout(() => {
+    d.adDisplay = getComputedStyle(document.getElementById('adb')).display;
+    d.okDisplay = getComputedStyle(document.getElementById('ok')).display;
+    d.cookie = document.cookie;
+    new Image().src = '/report?d=' + encodeURIComponent(JSON.stringify(d));
+  }, 400));
+})();`;
 
 /**
  * Starts the site. Resolves { origin, hits: Map<path, n>, posts: Array<{ path, body }>, count(prefix), close() }.
@@ -46,6 +65,9 @@ export function pages(origin, third = 'http://www.google-analytics.com') {
 export function startFakeSite(o = {}) {
   const hits = new Map();
   const posts = [];
+  const reports = [];
+  const thirdParty = [];
+  const tls = { attempts: 0 };
   let origin = '';
   const server = http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
@@ -60,6 +82,19 @@ export function startFakeSite(o = {}) {
       });
       return;
     }
+    if (u.pathname === '/report') { try { reports.push({ host: req.headers.host, ...JSON.parse(u.searchParams.get('d') || '{}') }); } catch { /* not JSON */ } return send(204, 'image/gif', ''); }
+    if (u.pathname.startsWith('/3p/')) {
+      thirdParty.push({ path: u.pathname, host: req.headers.host, cookie: req.headers.cookie || '', site: req.headers['sec-fetch-site'] || '' });
+      if (u.pathname === '/3p/set') {
+        res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': ['tp=1; Path=/; SameSite=None; Secure', 'tplax=1; Path=/'] });
+        return res.end(page('Cookie set', '<p>cookie set</p>'));
+      }
+      return send(200, 'text/html; charset=utf-8', page('Third party', '<p>third party frame</p>'));
+    }
+    if (u.pathname === '/privacy') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'set-cookie': 'first=1; Path=/; SameSite=Lax' });
+      return res.end(pages(origin, o.third)['/privacy']);
+    }
     const all = pages(origin, o.third);
     if (all[u.pathname]) return send(200, 'text/html; charset=utf-8', all[u.pathname]);
     if (u.pathname === '/search') return send(200, 'text/html; charset=utf-8', page(`Search: ${u.searchParams.get('q') || ''} - Fake Shop`, `<main><h1>Results for ${String(u.searchParams.get('q') || '').replace(/[<>&"]/g, '')}</h1><a href="/shoes">Blue runner shoes</a></main>`));
@@ -69,11 +104,17 @@ export function startFakeSite(o = {}) {
     if (u.pathname === '/favicon.ico') return send(204, 'image/x-icon', '');
     send(404, 'text/plain', 'not found');
   });
+  // An https:// try on this plain server (the HTTPS upgrade) arrives as a TLS hello: counted, then dropped.
+  server.on('clientError', (err, socket) => {
+    if (err?.rawPacket?.[0] === 0x16) tls.attempts++;
+    try { socket.destroy(); } catch { /* gone */ }
+  });
   return new Promise((resolve) => {
     server.listen(0, '127.0.0.1', () => {
       origin = `http://127.0.0.1:${server.address().port}`;
       resolve({
-        origin, hits, posts,
+        origin, hits, posts, reports, thirdParty, tls,
+        port: server.address().port,
         /** Requests whose path starts with prefix. */
         count: (prefix) => [...hits].filter(([p]) => p.startsWith(prefix)).reduce((s, [, n]) => s + n, 0),
         close: () => new Promise((r) => { server.closeAllConnections?.(); server.close(() => r()); })

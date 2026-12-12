@@ -41,7 +41,7 @@ Legend: **run** runs and must pass; **skip: reason** is the honest skip that run
 | Dev task and chat together | `chatdev` | a crew job and chat run at the same time, both finish, the chat never waits more than one other turn | run | run | run |
 | Computer control | `control` | the control loop clicks a button and types in a real Chrome window with real OS input; one trusted click near the center, the text typed, overlay ring at the click point in the helper's units | run (needs `xdotool`; overlay: not checked without a compositor) | run | run, or skip: Accessibility or Screen Recording permission off on the runner |
 | Pseudo-locale | `pseudo` | chat, city, office, desktop and every window type in an accented, longer test locale: no raw keys, no plain English, no text overflow | run | run | run |
-| Assistant's browser | `agentbrowser` | the assistant drives the installed Chrome or Edge on a local shop with ads and a tracking pixel | run | run | run |
+| Assistant's browser | `agentbrowser` | the assistant drives the installed Chrome or Edge (Brave first when present) on a local shop with ads and a tracking pixel; privacy on local pages: a fixed reduced fingerprint on every load and tab, the ad box hidden by an element hiding rule, http tried over HTTPS first with the fallback remembered, a third-party cookie not sent while first-party cookies work | run | run | run |
 | Phone continuity | `continuity` | a second engine plays the computer, the phone protocol over the engine's phone pipe, no cloud | run | run | run |
 | Dev mode code project | `devpro` | code.open, tree, read, edits and checks on a temporary project | run | run | run |
 | Group chat | `groups` | two engines peer to peer over the LAN transport | run | run | run |

@@ -1,6 +1,6 @@
 // Which browser the agent drives, and starting it with the DevTools protocol on.
 //
-// Order: the person's installed Chrome, Edge or Chromium (desktop/browser.js finds them), else the Chrome for
+// Order: Brave when installed, then the person's Chrome, Edge or Chromium (desktop/browser.js finds them), else the Chrome for
 // Testing build HiveDesk downloaded on request (chromium.js, SHA-256 checked). Always a separate profile
 // folder under the HiveDesk home, so the agent never sees the person's own logins and tabs.
 import fs from 'node:fs';
@@ -19,6 +19,26 @@ export function browserHome(home) {
 }
 
 /**
+ * Brave's program when it is installed, else null.
+ * @param {{ platform?: string, env?: object, exists?: (p: string) => boolean }} [o]
+ */
+export function findBrave(o = {}) {
+  const platform = o.platform || process.platform;
+  const env = o.env || process.env;
+  const exists = o.exists || fs.existsSync;
+  let list;
+  if (platform === 'win32') {
+    const roots = [env.PROGRAMFILES, env['PROGRAMFILES(X86)'], env.LOCALAPPDATA].filter(Boolean);
+    list = roots.map((r) => path.win32.join(r, 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe'));
+  } else if (platform === 'darwin') {
+    list = ['/Applications/Brave Browser.app/Contents/MacOS/Brave Browser', ...(env.HOME ? [path.posix.join(env.HOME, 'Applications/Brave Browser.app/Contents/MacOS/Brave Browser')] : [])];
+  } else {
+    list = ['/usr/bin/brave-browser', '/usr/bin/brave-browser-stable', '/usr/bin/brave', '/opt/brave.com/brave/brave', '/opt/brave.com/brave/brave-browser', '/snap/bin/brave', '/var/lib/flatpak/exports/bin/com.brave.Browser'];
+  }
+  return list.find((p) => { try { return exists(p); } catch { return false; } }) || null;
+}
+
+/**
  * The browser program to drive.
  * @param {{ home: string, platform?: string, env?: object, exists?: (p: string) => boolean, override?: string }} o
  * @returns {{ exe: string, source: 'setting'|'installed'|'downloaded' } | null}
@@ -28,6 +48,9 @@ export function findBrowser(o) {
   // HIVEDESK_BROWSER=<path to a Chrome, Edge, Brave or Chromium program> picks the browser by hand.
   const override = o.override || (o.env || process.env).HIVEDESK_BROWSER;
   if (override && exists(override)) return { exe: override, source: 'setting' };
+  // Brave first when it is installed: its own shields add to HiveDesk's privacy settings.
+  const brave = findBrave({ platform: o.platform, env: o.env, exists });
+  if (brave) return { exe: brave, source: 'installed', brave: true };
   const installed = findAppBrowser({ platform: o.platform, env: o.env, exists });
   if (installed) return { exe: installed, source: 'installed' };
   const dl = chromiumInstalled(o.home, { platform: o.platform, exists });
@@ -35,7 +58,7 @@ export function findBrowser(o) {
 }
 
 /** The command line flags: DevTools on a free port, own profile, quiet first run, a fixed window size. */
-export function browserArgs({ profileDir, headless = true, width = 1280, height = 800 }) {
+export function browserArgs({ profileDir, headless = true, width = 1280, height = 800, extraArgs = [] }) {
   return [
     '--remote-debugging-port=0',
     `--user-data-dir=${profileDir}`,
@@ -49,6 +72,7 @@ export function browserArgs({ profileDir, headless = true, width = 1280, height 
     '--use-mock-keychain',
     `--window-size=${width},${height}`,
     ...(headless ? ['--headless=new', '--hide-scrollbars', '--mute-audio'] : []),
+    ...extraArgs,
     'about:blank'
   ];
 }

@@ -206,7 +206,7 @@ export function createBrowser(o) {
         task: task ? { id: task.id, goal: task.goal, startedAt: task.startedAt } : null,
         steps: log.slice(),
         pending: [...pending.keys()],
-        available: { found: !!found, source: found?.source || null, offer: found ? null : chromiumOffer() }
+        available: { found: !!found, source: found?.source || null, brave: !!found?.brave, offer: found ? null : chromiumOffer() }
       };
     },
     async install(d = {}) {

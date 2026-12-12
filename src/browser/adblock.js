@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { BUILTIN_FILTERS } from './adblock-builtin.js';
+import { createCosmetic } from './privacy.js';
 
 /** The open lists offered for download (their licenses are shown before asking). */
 export const FILTER_LISTS = Object.freeze([
@@ -276,6 +277,7 @@ export function createAdblock(o) {
   const now = o.now || Date.now;
   let meta = { enabled: true, lists: {} };
   let matcher = null;
+  let cosmetic = createCosmetic([]);
   let info = { rules: 0, cosmetic: 0, skipped: 0, builtin: 0, lists: [] };
   let blocked = 0;
 
@@ -292,6 +294,7 @@ export function createAdblock(o) {
   /** Builds the matcher from the built-in list and every cached list whose digest still matches. */
   function build() {
     const lists = [];
+    const texts = [BUILTIN_FILTERS];
     const b = parseList(BUILTIN_FILTERS);
     lists.push({ id: 'builtin', rules: b.rules });
     info = { rules: b.rules.length, cosmetic: b.cosmetic, skipped: b.skipped, builtin: b.rules.length, lists: [] };
@@ -301,7 +304,9 @@ export function createAdblock(o) {
       let buf;
       try { buf = fs.readFileSync(path.join(dir, `${l.id}.txt`)); } catch { continue; }
       if (sha256(buf) !== m.sha256) { info.lists.push({ id: l.id, error: 'changed_on_disk' }); continue; }
-      const p = parseList(buf.toString('utf8'));
+      const text = buf.toString('utf8');
+      texts.push(text);
+      const p = parseList(text);
       lists.push({ id: l.id, rules: p.rules });
       info.rules += p.rules.length;
       info.cosmetic += p.cosmetic;
@@ -309,6 +314,7 @@ export function createAdblock(o) {
       info.lists.push({ id: l.id, rules: p.rules.length });
     }
     matcher = createMatcher(lists);
+    cosmetic = createCosmetic(texts);
   }
 
   loadMeta();
@@ -317,6 +323,8 @@ export function createAdblock(o) {
   const api = {
     get enabled() { return meta.enabled; },
     get blocked() { return blocked; },
+    /** The element hiding rules (empty while the blocker is off). */
+    get cosmetic() { return meta.enabled ? cosmetic : createCosmetic([]); },
     /** Checks one request; counts it when blocked. */
     check(req) {
       if (!meta.enabled) return { blocked: false };
@@ -332,6 +340,7 @@ export function createAdblock(o) {
         rules: info.rules,
         builtin: info.builtin,
         cosmetic: info.cosmetic,
+        hiding: cosmetic.count,
         lists: FILTER_LISTS.map((l) => {
           const m = meta.lists[l.id];
           const loaded = info.lists.find((x) => x.id === l.id);

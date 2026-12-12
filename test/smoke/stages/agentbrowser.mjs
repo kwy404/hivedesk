@@ -7,7 +7,13 @@
 //   3. one step on the contact form goes through the confirmation rule: sending asks first, a no sends nothing,
 //      a yes sends it (the server receives the POST);
 //   4. when a model is loaded, one agent run (at most three steps) on the form ends with browser.done and sends
-//      nothing, because every question it asks is answered no.
+//      nothing, because every question it asks is answered no;
+//   5. privacy, all on local pages: the fingerprint a page reads is the fixed reduced one (4 CPUs, 8 GB, a 1920
+//      screen, a generic GPU, no "Headless" in the user agent) and the same on every load and tab; the element
+//      hiding rule hides the page's ad box and nothing else; http://shop.localhost is tried over HTTPS first (the
+//      plain server sees the TLS hello) and falls back to http once; a cookie that localhost set as a first party
+//      is not sent to it from a frame on another site, while first-party cookies still work. Brave is used when
+//      the runner has it (the report says which browser ran).
 // Named agentbrowser because "browser" is the driver's own Chrome stage in real.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -67,6 +73,9 @@ export default async function stage(ctx) {
     fs.writeFileSync(path.join(dir, 'frame.jpg'), jpg);
     detail.frame = { bytes: jpg.length, w: frame.w, h: frame.h, count: frames.filter((f) => f.type === 'browser.frame').length };
 
+    // 5. privacy (before the form, on the same browser)
+    detail.privacy = await privacy(cmd, site, fail);
+
     // 3. one step on a form, through the confirmation rule
     await cmd('browser.open', { url: `${site.origin}/contact` }, 120000);
     const typed = await cmd('browser.act', { action: { action: 'type', text: 'Ana' }, label: 'Your name' }, 120000);
@@ -112,4 +121,74 @@ export default async function stage(ctx) {
     await cmd('browser.close', {}).catch(() => {});
     await site.close();
   }
+}
+
+const until = async (fn, ms = 20000) => { const end = Date.now() + ms; while (Date.now() < end) { const v = fn(); if (v) return v; await new Promise((r) => setTimeout(r, 200)); } return null; };
+
+/** The privacy checks of step 5. */
+async function privacy(cmd, site, fail) {
+  const out = {};
+  const st = await cmd('browser.status', {});
+  out.browser = { source: st.available?.source || null, brave: !!st.available?.brave, privacy: st.state?.privacy || null };
+  if (!st.state?.privacy) fail('the agent browser reports no privacy protection', out);
+  const load = async (url, label) => {
+    const n = site.reports.length;
+    await cmd('browser.open', { url }, 120000);
+    const r = await until(() => site.reports[n], 30000);
+    if (!r) fail(`the ${label} page sent no report`, { reports: site.reports.length });
+    return r;
+  };
+  // fingerprint: fixed, reduced and the same every time
+  const a = await load(`${site.origin}/privacy`, 'privacy');
+  const b = await load(`${site.origin}/privacy`, 'privacy (second load)');
+  const n = site.reports.length;
+  await cmd('browser.tab', { action: 'new', url: `${site.origin}/privacy` }, 120000);
+  const c = await until(() => site.reports[n], 30000);
+  await cmd('browser.tab', { action: 'close' }, 60000).catch(() => {});
+  const fp = (r) => r && JSON.stringify({ hc: r.hc, dm: r.dm, sw: r.sw, sh: r.sh, ua: r.ua, gl: r.gl, wd: r.wd, bat: r.bat });
+  out.fingerprint = { first: JSON.parse(fp(a)), same: fp(a) === fp(b) && (!c || fp(a) === fp(c)), tabChecked: !!c };
+  const bad = [];
+  if (a.hc !== 4) bad.push(`hardwareConcurrency ${a.hc} (4 expected)`);
+  if (a.dm !== 8) bad.push(`deviceMemory ${a.dm} (8 expected)`);
+  if (a.sw !== 1920 || a.sh !== 1080) bad.push(`screen ${a.sw}x${a.sh} (1920x1080 expected)`);
+  if (/headless/i.test(a.ua || '')) bad.push(`the user agent says headless: ${a.ua}`);
+  if (a.gl && a.gl !== 'ANGLE (Generic GPU)') bad.push(`the GPU name is ${a.gl}`);
+  if (a.bat !== 'undefined') bad.push('navigator.getBattery is still there');
+  if (!out.fingerprint.same) bad.push('the fingerprint changed between loads or tabs');
+  // cosmetic filtering
+  out.cosmetic = { ad: a.adDisplay, content: a.okDisplay, rules: st.state?.privacy?.cosmetic };
+  if (a.adDisplay !== 'none') bad.push(`the ad box is shown (display ${a.adDisplay})`);
+  if (a.okDisplay === 'none') bad.push('the hiding rules hid plain content');
+  // first-party cookies still work
+  out.firstPartyCookie = b.cookie;
+  if (!/first=1/.test(b.cookie || '')) bad.push(`the page's own cookie did not come back (${b.cookie || 'none'})`);
+  // third-party cookies: set by localhost as a first party, then asked for from a frame on 127.0.0.1
+  const origin3 = site.origin.replace('127.0.0.1', 'localhost');
+  await cmd('browser.open', { url: `${origin3}/3p/set` }, 120000);
+  const before = site.thirdParty.length;
+  await load(`${site.origin}/privacy`, 'privacy (third-party frame)');
+  await until(() => site.thirdParty.slice(before).find((x) => x.path === '/3p/frame'), 15000);
+  const frame = site.thirdParty.slice(before).find((x) => x.path === '/3p/frame');
+  const k = site.thirdParty.length;
+  await cmd('browser.open', { url: `${origin3}/3p/check` }, 120000);
+  const top = await until(() => site.thirdParty.slice(k).find((x) => x.path === '/3p/check'), 15000);
+  out.cookies = { frame: frame ? { cookie: frame.cookie, site: frame.site } : null, topLevel: top ? top.cookie : null };
+  if (!frame) bad.push('the third-party frame never loaded');
+  else if (/\btp=1/.test(frame.cookie)) bad.push(`a third-party cookie went out: ${frame.cookie}`);
+  if (!top || !/\btp=1/.test(top.cookie)) bad.push(`localhost's own cookie was not kept as a first party (${top?.cookie || 'none'}), so the third-party check proves nothing`);
+  // HTTPS upgrade, with the fallback of a site that has no HTTPS
+  const tls0 = site.tls.attempts;
+  const opened = await cmd('browser.open', { url: `http://shop.localhost:${site.port}/` }, 120000);
+  const st2 = await cmd('browser.status', {});
+  out.https = { tlsHellos: site.tls.attempts - tls0, url: opened.url, title: opened.title, upgrades: st2.state?.privacy?.upgrades, httpOnly: st2.state?.privacy?.httpOnly };
+  if (!(site.tls.attempts > tls0)) bad.push('http://shop.localhost was not tried over HTTPS first (no TLS hello reached the server)');
+  if (!/^http:\/\/shop\.localhost/.test(opened.url || '') || !/Fake Shop/.test(opened.title || '')) bad.push(`the site without HTTPS did not fall back to http (${opened.url} "${opened.title}")`);
+  if (!(st2.state?.privacy?.upgrades?.fellBack >= 1)) bad.push('the fallback was not counted');
+  // a second visit stays on http at once (remembered)
+  const tls1 = site.tls.attempts;
+  await cmd('browser.open', { url: `http://shop.localhost:${site.port}/shoes` }, 120000);
+  out.https.secondVisitHellos = site.tls.attempts - tls1;
+  if (site.tls.attempts > tls1) bad.push('the site without HTTPS was tried over HTTPS again in the same session');
+  if (bad.length) fail(`${bad.length} privacy checks failed: ${bad.join(' | ')}`, out);
+  return out;
 }
