@@ -5,7 +5,10 @@
 // faded, set to its volume curve and delayed to its place, then mixed (music ducked under the voices when
 // asked). The frame is then fitted to the export preset: same shape, or cropped, padded or put over a blurred
 // copy of itself when the shapes differ.
-import { VISUAL, clipLength, r3 } from './model.js';
+import { VISUAL, clipLength, r3, bezierAt } from './model.js';
+import {
+  proFxFilters, chromaFilters, maskExpr, cropExpr, transitionAlpha, transitionMotion, blendModeName, audioFxFilters, loudnessFilter, encoderArgs
+} from './effects.js';
 
 const n4 = (v) => String(Math.round(Number(v) * 10000) / 10000);
 const even = (v) => Math.max(2, Math.round(v / 2) * 2);
@@ -23,6 +26,20 @@ export function filterPath(p) {
 export function keyExpr(keys, base, tv) {
   if (!keys || !keys.length) return n4(base);
   if (keys.length === 1) return n4(keys[0].v);
+  // ease in, ease out and bezier curves become short linear pieces (8 per segment) the expression can follow
+  if (keys.some((k, i) => i < keys.length - 1 && ['easein', 'easeout', 'bezier'].includes(k.ease))) {
+    const flat = [];
+    keys.forEach((a, i) => {
+      const b = keys[i + 1];
+      if (!b || !['easein', 'easeout', 'bezier'].includes(a.ease)) { flat.push(b ? a : { ...a }); return; }
+      for (let j = 0; j < 8; j++) {
+        const x = j / 8;
+        const e = a.ease === 'easein' ? x * x : a.ease === 'easeout' ? 1 - (1 - x) * (1 - x) : bezierAt(a.b, x);
+        flat.push({ t: a.t + (b.t - a.t) * x, v: a.v + (b.v - a.v) * e, ease: 'linear' });
+      }
+    });
+    keys = flat;
+  }
   let expr = n4(keys[keys.length - 1].v);
   for (let i = keys.length - 2; i >= 0; i--) {
     const a = keys[i], b = keys[i + 1];
@@ -32,6 +49,19 @@ export function keyExpr(keys, base, tv) {
     expr = `if(lt(${tv},${n4(b.t)}),${n4(a.v)}+(${n4(b.v - a.v)})*${e},${expr})`;
   }
   return `if(lt(${tv},${n4(keys[0].t)}),${n4(keys[0].v)},${expr})`;
+}
+
+/** The key of a clip's stabilization motion file (the engine computes one per source range). */
+export const stabKey = (c) => `${c.media}_${Math.round(c.in * 1000)}_${Math.round(c.out * 1000)}`;
+
+/** A keyframe list's value at clip time t (linear between keys, enough for the blur commands). */
+function valueAtKeys(keys, t) {
+  if (t <= keys[0].t) return keys[0].v;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    if (t < b.t) return a.ease === 'hold' ? a.v : a.v + (b.v - a.v) * ((t - a.t) / (b.t - a.t));
+  }
+  return keys[keys.length - 1].v;
 }
 
 /** atempo filters for a speed (each atempo takes 0.5 to 2). */
@@ -213,23 +243,32 @@ export function buildRenderArgs(project, o) {
     if (c.kind === 'color') {
       src = `color=c=${colorHex(c.fill)}:s=${CW}x${CH}:r=${fps}:d=${L}`;
     } else {
-      const m = o.media[c.media];
-      if (!m) throw Object.assign(new Error(`a file of the project is missing (${c.media})`), { code: 'not_found' });
+      const m = o.media[c.kind === 'nest' ? c.nest : c.media];
+      if (!m) throw Object.assign(new Error(`a file of the project is missing (${c.kind === 'nest' ? c.nest : c.media})`), { code: 'not_found' });
       if (c.kind === 'image' || m.kind === 'image') {
         const k = addInput(['-loop', '1', '-framerate', String(fps), '-t', String(L), '-i', m.file]);
         src = `[${k}:v]`;
         chain.push('setpts=PTS-STARTPTS');
       } else {
-        const inP = r3(c.in + x.t0 * c.speed);
+        const stab = c.fx?.stabilize ? o.stab?.[stabKey(c)] : null;
+        // reversed: clip time t plays source time out - t * speed; stabilized: the whole clip is read (the
+        // motion file counts frames from the clip's in point) and the part before the range is trimmed off
+        let inP = c.reverse ? r3(Math.max(c.in, c.out - (x.t0 + L) * c.speed)) : r3(c.in + x.t0 * c.speed);
+        let skip = 0;
+        if (stab && !c.reverse) { skip = r3(inP - c.in); inP = c.in; }
         const avail = m.duration ? Math.max(0.04, m.duration - inP) : Infinity;
-        const want = r3(Math.min(avail, L * c.speed));
+        const want = r3(Math.min(avail, L * c.speed + skip));
         const k = addInput(['-ss', String(inP), '-t', String(want), '-i', m.file]);
         x.input = k;
+        x.inP = inP;
         src = `[${k}:v]`;
-        if (c.fx?.stabilize) chain.push('deshake=rx=32:ry=32');
+        if (stab) chain.push(`vidstabtransform=input=${filterPath(stab)}:smoothing=12:zoom=0:optzoom=1`, 'unsharp=5:5:0.6:3:3:0.3');
+        else if (c.fx?.stabilize) chain.push('deshake=rx=32:ry=32');
+        if (skip > 0.0005) chain.push(`trim=start=${n4(skip)}`);
+        if (c.reverse) chain.push('reverse');
         chain.push(c.speed !== 1 ? `setpts=(PTS-STARTPTS)/${n4(c.speed)}` : 'setpts=PTS-STARTPTS');
         chain.push(`fps=${fps}`);
-        if (want / c.speed < L - 0.02) chain.push(`tpad=stop_mode=clone:stop_duration=${n4(L - want / c.speed + 0.1)}`);
+        if ((want - skip) / c.speed < L - 0.02) chain.push(`tpad=stop_mode=clone:stop_duration=${n4(L - (want - skip) / c.speed + 0.1)}`);
         chain.push(`trim=duration=${L}`);
       }
     }
@@ -246,27 +285,54 @@ export function buildRenderArgs(project, o) {
     chain.push(...fxFilters(c.fx));
     const K = c.keyframes || {};
     const lt = `(t+${n4(x.t0)})`; // clip time inside the clip's own chain (its frames start at 0)
+    const LT = `(T+${n4(x.t0)})`; // the same in geq
+    // the pro look: wheels, levels, curves, HSL, white balance, keyframed color, blur (keyframed with commands), glow
+    const exprs = {};
+    for (const prop of ['brightness', 'contrast', 'saturation', 'hue']) if (K[prop]) exprs[prop] = keyExpr(K[prop], prop === 'hue' ? c.fx?.hsl?.hue || 0 : c.color?.[prop] ?? (prop === 'brightness' ? 0 : 1), lt);
+    const fxNoBlur = K.blur && c.fx ? { ...c.fx, blur: 0 } : c.fx;
+    chain.push(...proFxFilters(fxNoBlur, exprs));
+    if (K.blur) {
+      const tag = `bk${layer}`;
+      const cmds = [];
+      for (let tt = 0; tt <= L + 1e-6; tt += 0.1) cmds.push(`${n4(tt)} gblur@${tag} sigma ${n4(Math.max(0, valueAtKeys(K.blur, tt + x.t0)) * 24)}`);
+      chain.push(`sendcmd=c='${cmds.join(';')}'`, `gblur@${tag}=sigma=${n4(Math.max(0, K.blur[0].v) * 24)}`);
+    }
+    if (c.fx?.glow > 0) chain.push({ glow: c.fx.glow });
+    chain.push(...chromaFilters(c.fx?.chroma));
+    // crop (keyframed or not) and masks: one alpha expression on the fitted frame
+    const cropOn = ['cropL', 'cropR', 'cropT', 'cropB'].some((k) => K[k] || tf[k]);
+    const alphaParts = [];
+    if (cropOn) alphaParts.push(cropExpr({ l: K.cropL ? keyExpr(K.cropL, tf.cropL || 0, LT) : n4(tf.cropL || 0), r: K.cropR ? keyExpr(K.cropR, tf.cropR || 0, LT) : n4(tf.cropR || 0), t: K.cropT ? keyExpr(K.cropT, tf.cropT || 0, LT) : n4(tf.cropT || 0), b: K.cropB ? keyExpr(K.cropB, tf.cropB || 0, LT) : n4(tf.cropB || 0) }));
+    if (c.fx?.mask) alphaParts.push(maskExpr(c.fx.mask));
     const tr = x.t0 < 0.001 ? c.transition : null;
-    // scale: keyframes, a zoom in transition, or a fixed size
+    const trIn = tr && x.S > 0.001 ? tr : null;
+    const p01 = trIn ? `clip(${LT}/${n4(trIn.duration)},0,1)` : null;
+    const trMask = trIn ? transitionAlpha(trIn.type, p01) : null;
+    if (trMask) alphaParts.push(`if(gte(${LT},${n4(trIn.duration)}),1,${trMask})`);
+    if (alphaParts.length) chain.push('format=yuva420p', `geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='alpha(X,Y)*${alphaParts.join('*')}'`);
+    // scale: keyframes, a zoom transition, or a fixed size
+    const motion = trIn ? transitionMotion(trIn.type, `clip(${lt}/${n4(trIn.duration)},0,1)`) : null;
     let scaleExpr = K.scale ? keyExpr(K.scale, tf.scale, lt) : null;
     if (tr?.type === 'zoomin' && !scaleExpr) scaleExpr = `${n4(tf.scale)}*if(lt(t,${n4(tr.duration)}),1.15-0.15*t/${n4(tr.duration)},1)`;
+    if (motion?.scale) scaleExpr = `${scaleExpr || n4(tf.scale)}*${motion.scale}`;
     if (scaleExpr) chain.push(`scale=w='max(2,trunc(iw*(${scaleExpr})/2)*2)':h='max(2,trunc(ih*(${scaleExpr})/2)*2)':eval=frame`);
     else if (Math.abs(tf.scale - 1) > 0.0001) chain.push(`scale=${even(CW * tf.scale)}:-2`);
-    const needsAlpha = K.rotation || tf.rotation || K.opacity || tf.opacity < 1 || (tr && tr.type !== 'fadeblack' && x.S > 0.001);
-    if (needsAlpha) chain.push('format=yuva420p');
-    if (K.rotation || tf.rotation) {
-      const r = K.rotation ? keyExpr(K.rotation, tf.rotation, lt) : n4(tf.rotation);
+    const needsAlpha = K.rotation || tf.rotation || K.opacity || tf.opacity < 1 || (tr && tr.type !== 'fadeblack' && x.S > 0.001) || c.fx?.blend;
+    if (needsAlpha && !alphaParts.length) chain.push('format=yuva420p');
+    if (K.rotation || tf.rotation || motion?.rotation) {
+      let r = K.rotation ? keyExpr(K.rotation, tf.rotation, lt) : n4(tf.rotation);
+      if (motion?.rotation) r = `${r}+${motion.rotation}`;
       chain.push(`rotate=a='(${r})*PI/180':ow='hypot(iw,ih)':oh=ow:c=none`);
     }
     if (K.opacity) chain.push(`geq=lum='lum(X,Y)':cb='cb(X,Y)':cr='cr(X,Y)':a='alpha(X,Y)*clip(${keyExpr(K.opacity, tf.opacity, `(T+${n4(x.t0)})`)},0,1)'`);
     else if (tf.opacity < 1) chain.push(`colorchannelmixer=aa=${n4(tf.opacity)}`);
-    if (tr && ['fade', 'slideleft', 'slideright', 'slideup', 'slidedown', 'zoomin'].includes(tr.type) && x.S > 0.001) chain.push(`fade=t=in:st=0:d=${n4(tr.duration)}:alpha=1`);
+    if (tr && ['fade', 'slideleft', 'slideright', 'slideup', 'slidedown', 'zoomin', 'zoomout', 'spin'].includes(tr.type) && x.S > 0.001) chain.push(`fade=t=in:st=0:d=${n4(tr.duration)}:alpha=1`);
     if (tr?.type === 'fadeblack') chain.push(`fade=t=in:st=0:d=${n4(tr.duration)}`);
     const next = parts.find((y) => y.c.track === c.track && y.c.transition?.type === 'fadeblack' && y.t0 < 0.001 && Math.abs(y.S - (x.S + x.L)) < 0.06);
     if (next) chain.push(`fade=t=out:st=${n4(Math.max(0, x.L - next.c.transition.duration))}:d=${n4(next.c.transition.duration)}`);
     chain.push(`setpts=PTS+${n4(x.S)}/TB`);
     const label = `v${layer++}`;
-    chains.push(`${src}${src.startsWith('[') ? '' : ','}${chain.join(',')}[${label}]`);
+    emitChain(src, chain, label);
     // position: the clip's center plus its offset (fractions of the frame), keyframes in output time
     const ot = `(t-${n4(x.S)}+${n4(x.t0)})`;
     let X = `(W-w)/2+(${K.x ? keyExpr(K.x, tf.x, ot) : n4(tf.x)})*W`;
@@ -280,8 +346,44 @@ export function buildRenderArgs(project, o) {
       if (tr.type === 'slidedown') Y = `${Y}-H*(1-${p01})`;
     }
     const out = `L${layer}`;
-    chains.push(`[${under}][${label}]overlay=x='${X}':y='${Y}':eof_action=pass:enable='between(t,${n4(x.S)},${n4(x.S + L)})'[${out}]`);
+    const en = `enable='between(t,${n4(x.S)},${n4(x.S + L)})'`;
+    if (!c.fx?.blend) {
+      chains.push(`[${under}][${label}]overlay=x='${X}':y='${Y}':eof_action=pass:${en}[${out}]`);
+      return out;
+    }
+    // a blend mode: the layer's color and its alpha laid on full frames, the mode applied over what is under,
+    // and the result kept only where the layer is (its alpha as the mask)
+    const b = `b${layer}`;
+    chains.push(`[${label}]split[${b}c][${b}a]`, `[${b}a]alphaextract[${b}m]`,
+      `color=c=black:s=${CW}x${CH}:r=${fps}:d=${total}[${b}k1]`, `[${b}k1][${b}c]overlay=x='${X}':y='${Y}':eof_action=pass:${en},format=gbrp[${b}C]`,
+      `color=c=black:s=${CW}x${CH}:r=${fps}:d=${total}[${b}k2]`, `[${b}k2][${b}m]overlay=x='${X}':y='${Y}':eof_action=pass:${en},format=gbrp[${b}M]`,
+      `[${under}]format=gbrp,split[${b}u1][${b}u2]`, `[${b}u2][${b}C]blend=all_mode=${blendModeName(c.fx.blend)}[${b}B]`,
+      `[${b}u1][${b}B][${b}M]maskedmerge,format=yuv420p[${out}]`);
     return out;
+  }
+
+  /** Pushes a clip's filter chain; a glow ({ glow }) splits it: a blurred copy screened over the clip. */
+  function emitChain(src, chain, label) {
+    let head = src;
+    let cur = [];
+    let k = 0;
+    const flush = (outLabel) => {
+      const body = cur.join(',');
+      chains.push(`${head}${head.startsWith('[') ? '' : ','}${body || 'null'}[${outLabel}]`);
+      cur = [];
+    };
+    for (const f of chain) {
+      if (typeof f === 'string') { cur.push(f); continue; }
+      if (f.glow) {
+        const g = `${label}g${k++}`;
+        cur.push(`split[${g}a][${g}b]`);
+        chains.push(`${head}${head.startsWith('[') ? '' : ','}${cur.join(',')}`);
+        cur = [];
+        chains.push(`[${g}b]gblur=sigma=${n4(8 + f.glow * 30)}[${g}c]`, `[${g}a][${g}c]blend=all_mode=screen:all_opacity=${n4(0.25 + f.glow * 0.6)}[${g}d]`);
+        head = `[${g}d]`;
+      }
+    }
+    flush(label);
   }
 
   function drawText(x, under) {
@@ -329,10 +431,11 @@ export function buildRenderArgs(project, o) {
 
   // ---- sound ----
   const voices = [], music = [];
+  const soloOn = p.tracks.some((tk) => tk.solo && tk.kind === 'audio');
   for (const x of o.still ? [] : parts) {
     const c = x.c;
     const track = trackOf.get(c.track);
-    if (!track || track.muted || c.muted) continue;
+    if (!track || track.muted || c.muted || (soloOn && track.kind === 'audio' && !track.solo)) continue;
     if (c.kind !== 'video' && c.kind !== 'audio' && c.kind !== 'tone') continue;
     const chain = [];
     let src;
@@ -343,15 +446,18 @@ export function buildRenderArgs(project, o) {
         if (b > 0 && a < x.L) chain.push(`volume=0:enable='between(t,${n4(Math.max(0, a))},${n4(Math.min(x.L, b))})'`);
       }
     } else {
-      const m = o.media[c.media];
-      if (!m) throw Object.assign(new Error(`a file of the project is missing (${c.media})`), { code: 'not_found' });
-      if (c.kind === 'video' && !m.hasAudio) continue;
+      const m = o.media[c.kind === 'nest' ? c.nest : c.media];
+      if (!m) throw Object.assign(new Error(`a file of the project is missing (${c.kind === 'nest' ? c.nest : c.media})`), { code: 'not_found' });
+      if ((c.kind === 'video' || c.kind === 'nest') && !m.hasAudio) continue;
       let k = x.input;
+      let skip = 0;
       if (k === undefined) {
-        const inP = r3(c.in + x.t0 * c.speed);
+        const inP = c.reverse ? r3(Math.max(c.in, c.out - (x.t0 + x.L) * c.speed)) : r3(c.in + x.t0 * c.speed);
         k = addInput(['-ss', String(inP), '-t', String(r3(x.L * c.speed)), '-i', m.file]);
-      }
+      } else if (x.inP !== undefined && !c.reverse) skip = r3(c.in + x.t0 * c.speed - x.inP);
       src = `[${k}:a]`;
+      if (skip > 0.0005) chain.push(`atrim=start=${n4(skip)}`);
+      if (c.reverse) chain.push('areverse');
       chain.push('asetpts=PTS-STARTPTS', ...atempoChain(c.speed));
     }
     chain.push('aformat=sample_rates=48000:channel_layouts=stereo');
@@ -359,6 +465,7 @@ export function buildRenderArgs(project, o) {
     const tv = n4(track.volume ?? 1);
     if (c.keyframes?.volume) chain.push(`volume='(${vol})*${tv}':eval=frame`);
     else if (Math.abs(c.volume * (track.volume ?? 1) - 1) > 0.0001) chain.push(`volume=${n4(c.volume * (track.volume ?? 1))}`);
+    chain.push(...audioFxFilters(c.afx), ...audioFxFilters(track.afx));
     if (c.fadeIn && x.t0 < c.fadeIn) chain.push(`afade=t=in:st=0:d=${n4(c.fadeIn - x.t0)}`);
     if (c.fadeOut && x.t0 + x.L > x.len - c.fadeOut - 0.001) {
       const st = Math.max(0, x.len - c.fadeOut - x.t0);
@@ -381,7 +488,8 @@ export function buildRenderArgs(project, o) {
       chains.push('[vox]asplit[vox1][vox2]', '[mus][vox2]sidechaincompress=threshold=0.03:ratio=10:attack=15:release=350[duck]',
         '[vox1][duck]amix=inputs=2:normalize=0:dropout_transition=0[mixed]');
     } else mix(voices.length ? voices : music, 'mixed');
-    chains.push(`[mixed]alimiter=limit=0.95:level=0,apad,atrim=duration=${total}[aout]`);
+    const loud = p.loudness !== undefined ? loudnessFilter(p.loudness) : null;
+    chains.push(`[mixed]${loud ? `${loud},aresample=48000,` : ''}alimiter=limit=0.95:level=0,apad,atrim=duration=${total}[aout]`);
   }
 
   // ---- encoding ----
@@ -396,11 +504,15 @@ export function buildRenderArgs(project, o) {
       '-c:a', enc.opus || 'libopus', '-b:a', `${abr}k`, '-ar', '48000', '-ac', '2'];
   } else {
     const h = enc.h264 || 'libx264';
-    const v = h === 'libx264'
-      ? ['-c:v', 'libx264', '-preset', draft ? 'ultrafast' : 'veryfast', '-crf', draft ? '30' : '20', '-maxrate', `${vbr}k`, '-bufsize', `${vbr * 2}k`, '-profile:v', 'high', '-g', String(Math.round(fps * 2))]
-      : h === 'mpeg4' ? ['-c:v', 'mpeg4', '-q:v', '3'] : ['-c:v', h, '-b:v', `${vbr}k`];
-    codec = [...v, '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', `${abr}k`, '-ar', '48000', '-ac', '2', '-movflags', '+faststart'];
-    if (h !== 'libx264') warnings.push(h === 'mpeg4' ? 'not_h264' : 'system_encoder');
+    const v = encoderArgs(h, { vbr, fps, draft });
+    if (/_vaapi$/.test(h)) {
+      // VAAPI encodes frames already on the GPU: the last step of the picture uploads them
+      const i = chains.findIndex((x) => x.endsWith('[vout]'));
+      chains[i] = chains[i].replace(/format=yuv420p\[vout\]$/, 'format=nv12,hwupload[vout]');
+      inputs.unshift('-vaapi_device', enc.vaapiDevice || '/dev/dri/renderD128');
+    }
+    codec = [...v, ...(/_vaapi$/.test(h) ? [] : ['-pix_fmt', 'yuv420p']), '-c:a', 'aac', '-b:a', `${abr}k`, '-ar', '48000', '-ac', '2', '-movflags', '+faststart'];
+    if (h !== 'libx264') warnings.push(h === 'mpeg4' ? 'not_h264' : enc.gpu ? 'gpu_encoder' : 'system_encoder');
   }
   const graph = chains.join(';');
   if (o.still) {

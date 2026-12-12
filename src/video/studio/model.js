@@ -5,27 +5,42 @@
 // Times are seconds. A clip sits on the timeline at `start` and plays its source from `in` to `out` at `speed`,
 // so it lasts (out - in) / speed on the timeline. Pictures, titles, color mattes and tones have no source
 // length: in is 0 and out is how long they last. Keyframe times are seconds from the clip's own start.
+// A nested sequence (kind 'nest') plays another timeline kept inside the project (p.nested[id]) like a video.
+// The pro fields (effects.js: blur, glow, curves, levels, wheels, HSL, white balance, chroma key, masks, blend
+// modes; per clip and per track audio fx) are kept only when they are on.
+import { normalizeProFx, normalizeAudioFx, MASK_TRANSITIONS, LOUDNESS_TARGETS } from './effects.js';
 
 export const TRACK_KINDS = ['video', 'image', 'audio', 'text'];
-export const CLIP_KINDS = ['video', 'image', 'audio', 'text', 'color', 'tone'];
-export const VISUAL = new Set(['video', 'image', 'color']);
-export const AUDIBLE = new Set(['video', 'audio', 'tone']);
-export const KEY_PROPS = ['x', 'y', 'scale', 'rotation', 'opacity', 'volume'];
-export const EASES = ['linear', 'ease', 'hold'];
-export const TRANSITIONS = ['fade', 'fadeblack', 'slideleft', 'slideright', 'slideup', 'slidedown', 'zoomin'];
+export const CLIP_KINDS = ['video', 'image', 'audio', 'text', 'color', 'tone', 'nest'];
+export const VISUAL = new Set(['video', 'image', 'color', 'nest']);
+export const AUDIBLE = new Set(['video', 'audio', 'tone', 'nest']);
+/** Clip kinds that play a source with its own length (in and out are source times). */
+export const SOURCED = new Set(['video', 'audio', 'nest']);
+export const TRANSFORM_PROPS = ['x', 'y', 'scale', 'rotation', 'opacity'];
+export const CROP_PROPS = ['cropL', 'cropR', 'cropT', 'cropB'];
+export const COLOR_PROPS = ['brightness', 'contrast', 'saturation'];
+export const KEY_PROPS = ['x', 'y', 'scale', 'rotation', 'opacity', 'volume', ...CROP_PROPS, ...COLOR_PROPS, 'hue', 'blur'];
+export const EASES = ['linear', 'ease', 'hold', 'easein', 'easeout', 'bezier'];
+export const TRANSITIONS = ['fade', 'fadeblack', 'slideleft', 'slideright', 'slideup', 'slidedown', 'zoomin', ...MASK_TRANSITIONS];
 export const TEXT_ANIMS = ['none', 'fade', 'pop', 'slide', 'typewriter'];
 export const CAPTION_STYLES = ['line', 'words', 'pop'];
 export const GRADE_LOOKS = ['none', 'cinema', 'warm', 'cool', 'bw', 'vintage'];
 export const ID_RE = /^[a-z]{2,4}_[a-z0-9]{4,40}$/;
 export const MEDIA_RE = /^med_[a-z0-9]{6,40}$/;
+export const NEST_RE = /^seq_[a-z0-9]{4,40}$/;
 export const MAX_CLIPS = 2000;
-export const MAX_TRACKS = 24;
+export const MAX_TRACKS = 200;
+export const MAX_NEST_DEPTH = 4;
 export const MAX_SECONDS = 4 * 3600;
 
-const DEFAULT_TRANSFORM = { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, fit: 'cover', focusX: 0.5, focusY: 0.5 };
+const DEFAULT_TRANSFORM = { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, fit: 'cover', focusX: 0.5, focusY: 0.5, cropL: 0, cropR: 0, cropT: 0, cropB: 0 };
 const DEFAULT_COLOR = { brightness: 0, contrast: 1, saturation: 1, temperature: 0, lut: null };
 const DEFAULT_TEXT = { value: '', size: 0.07, color: '#ffffff', box: false, boxColor: '#000000', boxOpacity: 0.55, x: 0.5, y: 0.5, align: 'center', bold: true, anim: 'fade', style: 'line', words: null };
-const LIMITS = { x: [-2, 2], y: [-2, 2], scale: [0.05, 10], rotation: [-3600, 3600], opacity: [0, 1], volume: [0, 4] };
+const LIMITS = {
+  x: [-2, 2], y: [-2, 2], scale: [0.05, 10], rotation: [-3600, 3600], opacity: [0, 1], volume: [0, 4],
+  cropL: [0, 0.49], cropR: [0, 0.49], cropT: [0, 0.49], cropB: [0, 0.49], brightness: [-1, 1], contrast: [0, 3], saturation: [0, 3], hue: [-180, 180], blur: [0, 1]
+};
+const ONE = new Set(['scale', 'opacity', 'volume', 'contrast', 'saturation']);
 
 const num = (v, d, lo = -Infinity, hi = Infinity) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
 export const r3 = (v) => Math.round(v * 1000) / 1000;
@@ -55,7 +70,15 @@ function normKeys(list, prop) {
   if (!Array.isArray(list)) return [];
   const [lo, hi] = LIMITS[prop];
   const out = list
-    .map((k) => ({ t: r3(num(k?.t, 0, 0, MAX_SECONDS)), v: num(k?.v, prop === 'scale' || prop === 'opacity' || prop === 'volume' ? 1 : 0, lo, hi), ease: EASES.includes(k?.ease) ? k.ease : 'linear' }))
+    .map((k) => {
+      const ease = EASES.includes(k?.ease) ? k.ease : 'linear';
+      const out = { t: r3(num(k?.t, 0, 0, MAX_SECONDS)), v: num(k?.v, ONE.has(prop) ? 1 : 0, lo, hi), ease };
+      if (ease === 'bezier') {
+        const b = Array.isArray(k.b) ? k.b : [0.42, 0, 0.58, 1];
+        out.b = [num(b[0], 0.42, 0, 1), num(b[1], 0, -2, 3), num(b[2], 0.58, 0, 1), num(b[3], 1, -2, 3)].map(r3);
+      }
+      return out;
+    })
     .sort((a, b) => a.t - b.t);
   return out.filter((k, i) => i === 0 || k.t !== out[i - 1].t).slice(0, 200);
 }
@@ -78,7 +101,7 @@ export function normalizeClip(c, trackIds) {
   if (!kind) throw Object.assign(new Error(`unknown clip kind ${c?.kind}`), { code: 'bad_request' });
   const track = trackIds ? (trackIds.has(c.track) ? c.track : null) : String(c.track || '');
   if (!track) throw Object.assign(new Error('a clip is on a track that does not exist'), { code: 'bad_request' });
-  const hasSource = kind === 'video' || kind === 'audio';
+  const hasSource = SOURCED.has(kind);
   const speed = hasSource ? num(c.speed, 1, 0.25, 4) : 1;
   const inP = hasSource ? r3(num(c.in, 0, 0, MAX_SECONDS)) : 0;
   let out = r3(num(c.out, inP + 4, 0, MAX_SECONDS));
@@ -93,12 +116,20 @@ export function normalizeClip(c, trackIds) {
     if (!MEDIA_RE.test(String(c.media || ''))) throw Object.assign(new Error('a clip points to a file that is not in the media bin'), { code: 'bad_request' });
     clip.media = c.media;
   }
+  if (kind === 'nest') {
+    if (!NEST_RE.test(String(c.nest || ''))) throw Object.assign(new Error('a nested sequence clip without its sequence'), { code: 'bad_request' });
+    clip.nest = c.nest;
+  }
+  if (/^grp_[a-z0-9]{4,40}$/.test(String(c.group || ''))) clip.group = c.group;
+  if (/^lnk_[a-z0-9]{4,40}$/.test(String(c.link || ''))) clip.link = c.link;
+  if (SOURCED.has(kind) && c.reverse) clip.reverse = true;
   if (VISUAL.has(kind)) {
     const t = { ...DEFAULT_TRANSFORM, ...(c.transform || {}) };
     clip.transform = {
       x: num(t.x, 0, -2, 2), y: num(t.y, 0, -2, 2), scale: num(t.scale, 1, 0.05, 10), rotation: num(t.rotation, 0, -3600, 3600),
       opacity: num(t.opacity, 1, 0, 1), fit: t.fit === 'contain' ? 'contain' : 'cover', focusX: num(t.focusX, 0.5, 0, 1), focusY: num(t.focusY, 0.5, 0, 1)
     };
+    for (const k of CROP_PROPS) { const v = num(t[k], 0, 0, 0.49); if (v) clip.transform[k] = v; }
     const k = { ...DEFAULT_COLOR, ...(c.color || {}) };
     clip.color = {
       brightness: num(k.brightness, 0, -1, 1), contrast: num(k.contrast, 1, 0, 3), saturation: num(k.saturation, 1, 0, 3),
@@ -109,8 +140,9 @@ export function normalizeClip(c, trackIds) {
       // effects: stabilize (video), sharpen and upscale, a color key (plain background removal), a look
       const f = c.fx || {};
       const key = f.key && hex(f.key.color, null) ? { color: hex(f.key.color, null), similarity: num(f.key.similarity, 0.2, 0.01, 0.6), blend: num(f.key.blend, 0.08, 0, 0.5) } : null;
-      const fx = { stabilize: kind === 'video' && !!f.stabilize, sharpen: num(f.sharpen, 0, 0, 1), upscale: !!f.upscale, key, grade: GRADE_LOOKS.includes(f.grade) ? f.grade : 'none' };
-      if (fx.stabilize || fx.sharpen || fx.upscale || fx.key || fx.grade !== 'none') clip.fx = fx;
+      const pro = normalizeProFx(f);
+      const fx = { stabilize: kind === 'video' && !!f.stabilize, sharpen: num(f.sharpen, 0, 0, 1), upscale: !!f.upscale, key, grade: GRADE_LOOKS.includes(f.grade) ? f.grade : 'none', ...pro };
+      if (fx.stabilize || fx.sharpen || fx.upscale || fx.key || fx.grade !== 'none' || Object.keys(pro).length) clip.fx = fx;
     }
   }
   if (kind === 'text') {
@@ -129,13 +161,15 @@ export function normalizeClip(c, trackIds) {
     clip.muted = !!c.muted;
     clip.duck = !!c.duck;
     if (kind === 'tone') { clip.frequency = num(c.frequency, 440, 20, 20000); clip.gaps = normGaps(c.gaps, length); }
+    const afx = normalizeAudioFx(c.afx || {});
+    if (Object.keys(afx).length) clip.afx = afx;
   }
   if (c.transition && TRANSITIONS.includes(c.transition.type) && kind !== 'audio' && kind !== 'tone') {
     clip.transition = { type: c.transition.type, duration: r3(num(c.transition.duration, 0.5, 0.1, Math.min(3, length / 2))) };
   }
   const keys = {};
   for (const p of KEY_PROPS) {
-    if (p === 'volume' ? !AUDIBLE.has(kind) : kind === 'audio' || kind === 'tone') continue;
+    if (p === 'volume' ? !AUDIBLE.has(kind) : !VISUAL.has(kind) && !(kind === 'text' && TRANSFORM_PROPS.includes(p))) continue;
     const k = normKeys(c.keyframes?.[p], p).filter((x) => x.t <= length + 1e-6);
     if (k.length) keys[p] = k;
   }
@@ -159,19 +193,28 @@ export function createProject({ name = '', width = 1920, height = 1080, fps = 30
 }
 
 /** The project with every field present and in range; throws bad_request on clips that cannot be fixed. */
-export function normalizeProject(p) {
+export function normalizeProject(p, depth = 0) {
   if (!p || typeof p !== 'object') throw Object.assign(new Error('not a project'), { code: 'bad_request' });
   const even = (v, d, lo, hi) => Math.round(num(v, d, lo, hi) / 2) * 2;
   const tracks = (Array.isArray(p.tracks) ? p.tracks : []).slice(0, MAX_TRACKS).map((t) => ({
     id: ID_RE.test(String(t?.id || '')) ? t.id : newId('trk'), kind: TRACK_KINDS.includes(t?.kind) ? t.kind : 'video', name: str(t?.name, 60),
-    muted: !!t?.muted, hidden: !!t?.hidden, locked: !!t?.locked, volume: num(t?.volume, 1, 0, 4)
+    muted: !!t?.muted, hidden: !!t?.hidden, locked: !!t?.locked, volume: num(t?.volume, 1, 0, 4),
+    ...(t?.solo ? { solo: true } : {}), ...(() => { const a = normalizeAudioFx(t?.afx || {}); return Object.keys(a).length ? { afx: a } : {}; })()
   }));
   if (!tracks.length) tracks.push({ id: newId('trk'), kind: 'video', name: '', muted: false, hidden: false, locked: false, volume: 1 });
   const ids = new Set(tracks.map((t) => t.id));
-  const clips = (Array.isArray(p.clips) ? p.clips : []).slice(0, MAX_CLIPS).map((c) => normalizeClip(c, ids));
+  const nested = normalizeNested(p.nested, depth);
+  const clips = (Array.isArray(p.clips) ? p.clips : []).slice(0, MAX_CLIPS).map((c) => normalizeClip(c, ids)).filter((c) => c.kind !== 'nest' || nested[c.nest]);
   const seen = new Set();
   for (const c of clips) { if (seen.has(c.id)) c.id = newId('clp'); seen.add(c.id); }
+  const extra = {};
+  if (Object.keys(nested).length) extra.nested = nested;
+  const regions = (Array.isArray(p.regions) ? p.regions : []).slice(0, 300).map((r) => ({ s: r3(num(r?.s, 0, 0, MAX_SECONDS)), e: r3(num(r?.e, 0, 0, MAX_SECONDS)), label: str(r?.label, 80), color: hex(r?.color, '#5b8def') })).filter((r) => r.e - r.s >= 0.04);
+  if (regions.length) extra.regions = regions;
+  if (p.loudness !== undefined && p.loudness !== null && (LOUDNESS_TARGETS[p.loudness] !== undefined || Number.isFinite(Number(p.loudness)))) extra.loudness = LOUDNESS_TARGETS[p.loudness] !== undefined ? p.loudness : Math.max(-36, Math.min(-6, Number(p.loudness)));
+  if (['cpu', 'auto', 'nvenc', 'qsv', 'amf', 'videotoolbox', 'vaapi'].includes(p.encoder)) extra.encoder = p.encoder;
   return {
+    ...extra,
     v: 1, id: ID_RE.test(String(p.id || '')) ? p.id : newId('prj'), name: str(p.name, 120), createdAt: String(p.createdAt || new Date().toISOString()),
     updatedAt: String(p.updatedAt || new Date().toISOString()), width: even(p.width, 1920, 128, 4096), height: even(p.height, 1080, 128, 4096),
     fps: num(p.fps, 30, 10, 60), preset: str(p.preset, 40), background: hex(p.background, '#000000'), tracks, clips,
@@ -179,9 +222,46 @@ export function normalizeProject(p) {
   };
 }
 
+/** The nested sequences of a project: id -> { name, tracks, clips } (their own nested ones flattened away). */
+function normalizeNested(map, depth) {
+  const out = {};
+  if (!map || typeof map !== 'object' || depth >= MAX_NEST_DEPTH) return out;
+  for (const [id, n] of Object.entries(map).slice(0, 50)) {
+    if (!NEST_RE.test(id) || !n || typeof n !== 'object') continue;
+    try {
+      const sub = normalizeProject({ ...n, width: 1920, height: 1080, nested: n.nested || null }, depth + 1);
+      out[id] = { name: str(n.name, 120), tracks: sub.tracks, clips: sub.clips, ...(sub.nested ? { nested: sub.nested } : {}) };
+    } catch { /* a broken sequence is dropped with its clips */ }
+  }
+  return out;
+}
+
+/** The length of a nested sequence. */
+export function nestedDuration(p, id) {
+  const n = p.nested?.[id];
+  return n ? projectDuration(n) : 0;
+}
+
 // ---- keyframes ----
 
-const easeOf = (e, x) => (e === 'hold' ? 0 : e === 'ease' ? x * x * (3 - 2 * x) : x);
+/** A cubic bezier timing curve (like CSS cubic-bezier) at x in 0..1. */
+export function bezierAt(b, x) {
+  const [x1, y1, x2, y2] = b || [0.42, 0, 0.58, 1];
+  const bx = (u) => 3 * (1 - u) * (1 - u) * u * x1 + 3 * (1 - u) * u * u * x2 + u * u * u;
+  const by = (u) => 3 * (1 - u) * (1 - u) * u * y1 + 3 * (1 - u) * u * u * y2 + u * u * u;
+  let lo = 0, hi = 1, u = x;
+  for (let i = 0; i < 30; i++) { u = (lo + hi) / 2; if (bx(u) < x) lo = u; else hi = u; }
+  return by(u);
+}
+/** The eased progress of a keyframe segment. */
+export function easeOf(e, x, b) {
+  if (e === 'hold') return 0;
+  if (e === 'ease') return x * x * (3 - 2 * x);
+  if (e === 'easein') return x * x;
+  if (e === 'easeout') return 1 - (1 - x) * (1 - x);
+  if (e === 'bezier') return bezierAt(b, x);
+  return x;
+}
 
 /** The value of a property at clip time t: the keyframes when there are any, else the base value. */
 export function valueAt(keys, t, base) {
@@ -191,7 +271,7 @@ export function valueAt(keys, t, base) {
   if (t >= last.t) return last.v;
   for (let i = 0; i < keys.length - 1; i++) {
     const a = keys[i], b = keys[i + 1];
-    if (t >= a.t && t < b.t) return a.v + (b.v - a.v) * easeOf(a.ease, (t - a.t) / (b.t - a.t));
+    if (t >= a.t && t < b.t) return a.v + (b.v - a.v) * easeOf(a.ease, (t - a.t) / (b.t - a.t), a.b);
   }
   return last.v;
 }
@@ -199,14 +279,17 @@ export function valueAt(keys, t, base) {
 /** The base (unkeyed) value of a property on a clip. */
 export function baseValue(c, prop) {
   if (prop === 'volume') return c.volume ?? 1;
+  if (COLOR_PROPS.includes(prop)) return c.color?.[prop] ?? (prop === 'brightness' ? 0 : 1);
+  if (prop === 'hue') return c.fx?.hsl?.hue ?? 0;
+  if (prop === 'blur') return c.fx?.blur ?? 0;
   return c.transform?.[prop] ?? (prop === 'scale' || prop === 'opacity' ? 1 : 0);
 }
 
 /** A copy of the clip with a keyframe set (replaces one at the same time). */
-export function setKeyframe(c, prop, t, v, ease = 'linear') {
+export function setKeyframe(c, prop, t, v, ease = 'linear', b = null) {
   const n = clone(c);
   const list = (n.keyframes[prop] || []).filter((k) => Math.abs(k.t - t) > 0.0005);
-  list.push({ t: r3(Math.max(0, Math.min(clipLength(n), t))), v, ease });
+  list.push({ t: r3(Math.max(0, Math.min(clipLength(n), t))), v, ease, ...(b ? { b } : {}) });
   n.keyframes[prop] = normKeys(list, prop);
   return n;
 }
@@ -240,7 +323,7 @@ export function updateClip(p, id, patch) {
   const i = n.clips.findIndex((x) => x.id === id);
   if (i < 0) throw Object.assign(new Error('no such clip'), { code: 'not_found' });
   const merged = { ...n.clips[i], ...patch, id };
-  for (const k of ['transform', 'color', 'text', 'keyframes']) if (patch[k]) merged[k] = { ...(n.clips[i][k] || {}), ...patch[k] };
+  for (const k of ['transform', 'color', 'text', 'keyframes', 'fx', 'afx']) if (patch[k]) merged[k] = { ...(n.clips[i][k] || {}), ...patch[k] };
   n.clips[i] = normalizeClip(merged, new Set(n.tracks.map((t) => t.id)));
   return n;
 }
@@ -281,7 +364,7 @@ export function splitClip(p, id, t) {
   const left = clone(c), right = clone(c);
   left.out = srcCut; left.fadeOut = 0;
   right.id = newId('clp'); right.start = r3(c.start + cut); right.in = srcCut; right.fadeIn = 0; delete right.transition;
-  if (c.kind !== 'video' && c.kind !== 'audio') { left.in = 0; left.out = cut; right.in = 0; right.out = r3(clipLength(c) - cut); }
+  if (!SOURCED.has(c.kind)) { left.in = 0; left.out = cut; right.in = 0; right.out = r3(clipLength(c) - cut); }
   for (const prop of Object.keys(c.keyframes || {})) {
     left.keyframes[prop] = splitKeys(c.keyframes[prop], cut, prop, 'left');
     right.keyframes[prop] = splitKeys(c.keyframes[prop], cut, prop, 'right');
@@ -309,7 +392,7 @@ export function splitClip(p, id, t) {
  */
 export function trimClip(p, id, edge, t, sourceLength = Infinity) {
   const c = findClip(p, id);
-  const hasSource = c.kind === 'video' || c.kind === 'audio';
+  const hasSource = SOURCED.has(c.kind);
   const end = clipEnd(c);
   if (edge === 'start') {
     let start = Math.min(end - 0.05, Math.max(0, t));
@@ -380,7 +463,7 @@ export function closeGap(p, track, from, len) {
  */
 export function keepRanges(p, id, keep, { ripple = true, allTracks = false } = {}) {
   const c = findClip(p, id);
-  const hasSource = c.kind === 'video' || c.kind === 'audio';
+  const hasSource = SOURCED.has(c.kind);
   const lo = hasSource ? c.in : 0, hi = hasSource ? c.out : clipLength(c);
   const ranges = mergeRanges(keep.map((r) => ({ s: Math.max(lo, r.s), e: Math.min(hi, r.e) })).filter((r) => r.e - r.s >= 0.04));
   if (!ranges.length) throw Object.assign(new Error('nothing would be left of the clip'), { code: 'bad_request' });
@@ -475,6 +558,10 @@ export function trackEnd(p, track) {
 /** Media ids the project uses (clips and LUTs). */
 export function mediaUsed(p) {
   const s = new Set();
-  for (const c of p.clips) { if (c.media) s.add(c.media); if (c.color?.lut) s.add(c.color.lut); }
+  const walk = (x) => {
+    for (const c of x.clips || []) { if (c.media) s.add(c.media); if (c.color?.lut) s.add(c.color.lut); }
+    for (const n of Object.values(x.nested || {})) walk(n);
+  };
+  walk(p);
   return [...s];
 }
