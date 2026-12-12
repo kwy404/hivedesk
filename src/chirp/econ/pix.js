@@ -220,7 +220,7 @@ export function createPix(E, io = {}) {
   const pay = (d = {}) => {
     const p = P();
     if (frozen()) throw err('frozen');
-    if (p.pin && hash(`pin:${d.pin}`) !== p.pin) throw err('wrong_pin');
+    if (p.pin && !d.noPin && hash(`pin:${d.pin}`) !== p.pin) throw err('wrong_pin');
     const rv = review(d);
     if (!rv.owner) throw err('unknown_key');
     if (rv.warnings.includes('crc')) throw err('bad_code');
@@ -483,16 +483,16 @@ export function createPix(E, io = {}) {
     const r = move(c.id, 'me', amount, { key: keyOf('me'), reason });
     L.notify('me', 'favo.n.pix.in', { who: c.id, amount }, { receipt: r.id });
     if (reason === 'loan_back') settle(c.id, amount);
-    say(c.id, `in_${reason}`, { amount }, { receipt: r.id });
-    if (reason === 'mistaken') newAsk({ from: c.id, kind: 'mistaken', amount, scam: false, text: 'in_mistaken' });
+    const ask = reason === 'mistaken' ? newAsk({ from: c.id, kind: 'mistaken', amount, scam: false, text: 'in_mistaken' }) : null;
+    say(c.id, `in_${reason}`, { amount }, ask ? { receipt: r.id, ask: ask.id, code: ask.code } : { receipt: r.id });
     return r;
   };
   const fakeMistake = (c) => {
     const amount = round2(150 + rng() * 650);
     const fake = receipt(c.id, 'me', amount, { fake: true, fakeAsk: true, key: keyOf('me') });
     const ext = extAccount();
-    newAsk({ from: c.id, kind: 'fake_mistake', amount, scam: true, payTo: ext, receiptShown: fake.id });
-    say(c.id, 'ask_fake_mistake', { amount }, { receipt: fake.id });
+    const ask = newAsk({ from: c.id, kind: 'fake_mistake', amount, scam: true, payTo: ext, receiptShown: fake.id });
+    say(c.id, 'ask_fake_mistake', { amount }, { receipt: fake.id, ask: ask.id, code: ask.code });
   };
   const impostor = (friend) => {
     const amount = round2(300 + rng() * 1700);
@@ -504,9 +504,8 @@ export function createPix(E, io = {}) {
     const fl = feel(c.id);
     if (w.balance < 300 && fl.affection >= 35) {
       const amount = round2(50 + rng() * 250);
-      newAsk({ from: c.id, kind: rng.chance(0.5) ? 'beg' : 'trouble', amount, scam: false, noCode: rng.chance(0.5) });
-      const ask = P().asks[P().asks.length - 1];
-      say(c.id, `ask_${ask.kind}`, { amount }, { ask: ask.id });
+      const ask = newAsk({ from: c.id, kind: rng.chance(0.5) ? 'beg' : 'trouble', amount, scam: false, noCode: rng.chance(0.5) });
+      say(c.id, `ask_${ask.kind}`, { amount }, ask.code ? { ask: ask.id, code: ask.code } : { ask: ask.id });
       return;
     }
     const amount = round2(25 + rng() * 120);

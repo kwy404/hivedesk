@@ -345,6 +345,7 @@ function dmCard(m) {
         btn('favo.pix.report', async () => { const x = await run('favo.pix.ask.answer', { id: a.id, action: 'report' }); if (x) { toast(x.scam ? 'favo.pix.reportedScam' : 'favo.pix.reportedFriend'); paint(); } }, { kind: 'danger' })));
     } else if (c.code && !c.mine) nodes.push(codeTools({ type: 'code', text: c.code }));
     if (c.mine && c.type === 'key') nodes.push(h('div', { class: 'fv-receipt' }, icon('key'), h('b', { tx: 'favo.pix.myKey' }), h('small', { class: 'fv-mono', text: c.key })));
+    if (c.mine && c.reason) nodes.push(h('div', { class: 'cs-text', text: c.reason }));
     if (c.mine && (c.type === 'qr' || c.type === 'request')) nodes.push(h('div', { class: 'fv-receipt' }, icon('qr'), h('b', { tx: c.type === 'qr' ? 'favo.pix.myQr' : 'favo.pix.payRequest' }), live.request ? h('b', { class: 'fv-receipt-v', text: money(live.request.amount) }) : null, live.request ? pill(`favo.pix.req.${live.request.status}`, '', { date: live.request.payAt ? ddmm(live.request.payAt) : '' }) : null));
     if (c.mine && c.type === 'statement') nodes.push(h('div', { class: 'fv-receipt fv-statement-shot' }, h('b', { tx: 'favo.pix.statementShot' }), ...(c.statement || []).map((e) => h('div', { class: 'fv-shot-row' }, h('span', { text: `${day(e.at)} ${t(`favo.cat.${e.cat}`)}` }), h('b', { text: money(e.amount, { sign: true }) })))));
     clear(box);

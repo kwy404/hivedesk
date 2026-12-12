@@ -230,13 +230,17 @@ export default async function createEcon(a, b = {}) {
   const pixSay = (id, kind, params = {}, card = null) => {
     const ch = sheet(id);
     if (!ch) return;
-    let text = pixDm(kind, params, lang());
+    const loc = lang().toLowerCase().startsWith('pt') ? 'pt-BR' : 'en-US';
+    const fmt = { ...params };
+    for (const k of ['amount', 'offer', 'paid']) if (typeof fmt[k] === 'number') fmt[k] = fmt[k].toLocaleString(loc, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    let text = pixDm(kind, fmt, lang());
     if (card?.code) text = `${text}\n${card.code}`;
     else if (card?.ask && !card.code) { const a = pix.P().asks.find((x) => x.id === card.ask); if (a && !a.code) text = `${text}\n${pix.keyOf(id)}`; }
     if (!text && !card) return;
     later(async () => {
       const dms = social()?.dms;
       if (!dms?.threadOf) { chirp.notify?.({ kind: 'dm', from: ch.id, name: ch.name, text, econ: `pix.${kind}` }); return; }
+      if ((o.pixDelay ?? 900) > 0) await new Promise((r) => setTimeout(r, o.pixDelay ?? 900)); // after the user's own card
       const th = dms.threadOf(ch.id);
       if (card) await dms.deliver(th, { text: text || '', kind: 'pix', meta: { pix: { ...card, line: kind } } });
       else if (canModel() && dms.characterWrites) await dms.characterWrites(th, `pix.${kind}`, `Money talk in the Chirp game (fictional F$). Say this in your own words, as a short DM: "${text}"`);
@@ -247,7 +251,8 @@ export default async function createEcon(a, b = {}) {
   const pixPostAs = (id, kind, params = {}) => {
     const ch = sheet(id);
     if (!ch) return;
-    const text0 = pixPost(kind, { ...params, me: chirp.me?.()?.handle || 'me' }, lang(), chirp.rnd || Math.random);
+    const amt = typeof params.amount === 'number' ? params.amount.toLocaleString(lang().toLowerCase().startsWith('pt') ? 'pt-BR' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : params.amount;
+    const text0 = pixPost(kind, { ...params, amount: amt, me: chirp.me?.()?.handle || 'me' }, lang(), chirp.rnd || Math.random);
     if (!text0) return;
     later(async () => {
       let text = text0;
@@ -378,7 +383,8 @@ export default async function createEcon(a, b = {}) {
     'favo.state': done(() => ({ ...econ.home(), people: cast().map((c) => person(c.id)), online: !!econ.S.pricesOnline, sources: SOURCES })),
     'favo.statement': done((d) => ({ items: econ.statement({ month: d.month, cat: d.cat }) })),
     'favo.people': done(() => ({ people: cast().map((c) => ({ ...person(c.id), job: c.job })) })),
-    'favo.pix': done((d) => { if (pix.frozen()) throw fail('frozen'); return econ.pix(charOf(d.to).id, num(d.amount, 'amount'), d.note || ''); }),
+    // the quick send sheet on the Favo home: a Pix to a contact without the PIN step, with a receipt
+    'favo.pix': done((d) => { const r = pix.pay({ to: charOf(d.to).id, amount: num(d.amount, 'amount'), note: d.note || '', noPin: true }); return { ...r.receipt, receipt: r.receipt }; }),
     'favo.pix.state': done(() => ({ ...pix.state(), people: cast().map((c) => person(c.id)) })),
     'favo.pix.keys.add': done((d) => pix.addKey(String(d.type || 'random'))),
     'favo.pix.keys.remove': done((d) => pix.removeKey(str(d.key, 'key'))),
@@ -388,7 +394,8 @@ export default async function createEcon(a, b = {}) {
     'favo.pix.night': done((d) => pix.setNightLimit(num(d.limit, 'limit'))),
     'favo.pix.schedule': done((d) => pix.schedule({ to: d.to, key: d.key, amount: num(d.amount, 'amount'), date: num(d.date, 'date'), note: d.note })),
     'favo.pix.schedule.cancel': done((d) => pix.cancelScheduled(str(d.id, 'id'))),
-    'favo.pix.request': done((d) => pix.request({ to: charOf(d.to).id, amount: num(d.amount, 'amount'), reason: d.reason || '', text: d.text || '' })),
+    // a charge also shows in the chat as the user's own card (their words and the code), then the answer
+    'favo.pix.request': done((d) => commands['favo.pix.share']({ type: 'request', to: d.to, amount: d.amount, reason: d.reason, text: d.text })),
     'favo.pix.request.answer': done((d) => pix.answerRequest(str(d.id, 'id'), String(d.action || ''))),
     'favo.pix.ask.answer': done((d) => pix.answerAsk(str(d.id, 'id'), String(d.action || ''))),
     'favo.pix.dispute': done((d) => pix.dispute(str(d.receipt, 'receipt'), d.reason || 'scam')),
@@ -411,7 +418,9 @@ export default async function createEcon(a, b = {}) {
       else if (type === 'request') {
         if (d.group) { card.code = pix.myCode(num(d.amount, 'amount')); text = card.code; } else {
           const q = pix.request({ to: charOf(d.to).id, amount: num(d.amount, 'amount'), reason: d.reason || '', text: d.text || '' }).request;
-          card.request = q.id; card.code = q.code; text = `${String(d.reason || '').slice(0, 140)}\n${q.code}`.trim();
+          card.request = q.id; card.code = q.code; text = `${String(d.reason || '').slice(0, 400)}\n${q.code}`.trim();
+          card.reason = String(d.reason || '').slice(0, 400);
+          if (!social()?.dms?.send) return { request: q, card };
         }
       } else if (type === 'statement') { card.statement = (econ.S.statements.me || []).slice(-8).reverse().map((e) => ({ at: e.at, cat: e.cat, amount: e.amount, other: e.other || null })); text = shareLine('statement', {}); }
       else throw fail('bad_request');
@@ -424,6 +433,7 @@ export default async function createEcon(a, b = {}) {
       const to = charOf(d.to).id;
       if (!so?.dms?.send) throw fail('not_found');
       const m = await so.dms.send(to, { text, kind: 'pix', meta: { pix: card }, quiet: true });
+      if (type === 'request') return { ok: true, message: m, card, request: pix.P().requests.find((q) => q.id === card.request) };
       if (type !== 'request') {
         const kind = pix.reactTo(to, card);
         const r = card.receipt ? pix.receiptById(card.receipt) : null;
