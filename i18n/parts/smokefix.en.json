@@ -1,0 +1,11 @@
+{
+  "themes.desc.alto-contraste": "Pure black, white text and yellow focus. Passes WCAG AAA for text.",
+  "themes.desc.alto-contraste-claro": "Pure white, black text and dark blue focus. Passes WCAG AAA for text.",
+  "themes.desc.colmeia-clara": "Clean neutral white with one calm indigo accent. The default light look.",
+  "themes.desc.floresta": "Deep forest greens with a soft leaf accent.",
+  "themes.desc.meia-noite": "Midnight blue, quiet and cool, with starlight dots.",
+  "themes.desc.mel": "Graphite and near black with one calm indigo accent. The default look.",
+  "themes.desc.neon": "Night city glow: hot pink and cyan on near black.",
+  "themes.desc.papel": "Sepia paper, serif type and ink brown. Easy on the eyes.",
+  "themes.desc.pixel": "Retro 8 bit: square corners, hard shadows, chiptune blips."
+}

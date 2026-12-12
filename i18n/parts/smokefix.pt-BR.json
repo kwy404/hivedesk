@@ -1,0 +1,11 @@
+{
+  "themes.desc.alto-contraste": "Preto puro, texto branco e foco amarelo. Atende ao WCAG AAA para texto.",
+  "themes.desc.alto-contraste-claro": "Branco puro, texto preto e foco azul escuro. Atende ao WCAG AAA para texto.",
+  "themes.desc.colmeia-clara": "Branco neutro e limpo com um só destaque índigo calmo. O visual claro padrão.",
+  "themes.desc.floresta": "Verdes profundos de floresta com um destaque suave de folha.",
+  "themes.desc.meia-noite": "Azul meia-noite, calmo e frio, com pontos de luz de estrelas.",
+  "themes.desc.mel": "Grafite e quase preto com um só destaque índigo calmo. O visual padrão.",
+  "themes.desc.neon": "Brilho de cidade à noite: rosa forte e ciano sobre quase preto.",
+  "themes.desc.papel": "Papel sépia, letra serifada e marrom tinta. Descansa os olhos.",
+  "themes.desc.pixel": "Retrô 8 bits: cantos retos, sombras duras e bipes de chiptune."
+}

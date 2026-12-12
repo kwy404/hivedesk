@@ -1,0 +1,11 @@
+{
+  "themes.desc.alto-contraste": "純黒の背景、白い文字、黄色のフォーカス。文字は WCAG AAA に適合。",
+  "themes.desc.alto-contraste-claro": "純白の背景、黒い文字、濃い青のフォーカス。文字は WCAG AAA に適合。",
+  "themes.desc.colmeia-clara": "すっきりしたニュートラルな白に、落ち着いたインディゴのアクセントをひとつ。標準のライト表示。",
+  "themes.desc.floresta": "深い森の緑に、やわらかな葉のアクセント。",
+  "themes.desc.meia-noite": "静かで涼しげなミッドナイトブルーに、星明かりの点。",
+  "themes.desc.mel": "グラファイトとほぼ黒に、落ち着いたインディゴのアクセントをひとつ。標準の表示。",
+  "themes.desc.neon": "夜の街の輝き。ほぼ黒の上にホットピンクとシアン。",
+  "themes.desc.papel": "セピアの紙、明朝体、インクの茶色。目にやさしい表示。",
+  "themes.desc.pixel": "レトロな 8 ビット。角ばった角、くっきりした影、チップチューンの音。"
+}

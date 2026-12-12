@@ -14,6 +14,10 @@ import {
 import { PACKS, previewPack } from './sounds.js';
 import { setCap as capMotion } from '../js/perf.js';
 import { tr, tx, onLang } from '../extensions/strings.js';
+import { has as hasKey } from '../js/i18n.js';
+
+/** A built-in theme's description in the person's language (its JSON file is in English); others as written. */
+const descOf = (theme) => (theme.source === 'builtin' && hasKey(`themes.desc.${theme.id}`) ? tr(`themes.desc.${theme.id}`) : theme.description || '');
 
 const root = document.documentElement;
 const KEY = 'hivedesk.theme';
@@ -235,7 +239,7 @@ function galleryCreate(ctx) {
           h('div', { class: 'row' }, h('b', { class: 'grow ellipsis', text: theme.name }),
             isActive ? tx(h('span', { class: 'hchip hchip-honey' }), 'themes.active') : null,
             tx(h('span', { class: 'hchip' }), theme.scheme === 'light' ? 'themes.light' : 'themes.dark')),
-          h('p', { class: 'tiny faint thc-desc', text: theme.description || '' }),
+          h('p', { class: 'tiny faint thc-desc', text: descOf(theme) }),
           h('div', { class: 'row thc-actions' },
             h('button', { class: 'btn btn-xs btn-primary', type: 'button', disabled: isActive, on: { click: () => { applyTheme(theme); notify({ title: tr('themes.applied', { name: theme.name }), tone: 'ok', timeout: 2200 }); } } }, tx(h('span'), 'themes.apply')),
             h('button', { class: 'btn btn-xs btn-quiet', type: 'button', on: { click: () => openEditor(theme.source === 'user' ? theme : { ...theme, id: `${theme.id}-copy`, name: `${theme.name} 2`, source: 'draft' }) } }, tx(h('span'), theme.source === 'user' ? 'themes.edit' : 'themes.duplicate')),
@@ -477,7 +481,7 @@ wm.register('theme-editor', { title: () => tr('themes.editor.title'), glyph: () 
 (globalThis.hivedeskPalette = globalThis.hivedeskPalette || []).push((q) => {
   const g = tr('themes.palette.group');
   const out = [{ group: g, label: tr('themes.palette.open'), run: () => wm.open('themes'), icon: 'design' }];
-  for (const theme of store.themes) out.push({ group: g, label: tr('themes.palette.use', { name: theme.name }), run: () => applyTheme(theme), icon: 'design', hint: theme.description, chat: true });
+  for (const theme of store.themes) out.push({ group: g, label: tr('themes.palette.use', { name: theme.name }), run: () => applyTheme(theme), icon: 'design', hint: descOf(theme), chat: true });
   if (q && q.length > 3) out.push({ group: g, label: tr('themes.palette.create', { prompt: q }), run: () => net.command('themes.generate', { prompt: q }).catch((err) => notify({ title: tr('themes.create.failed'), body: err.message, tone: 'bad' })), icon: 'sparkle' });
   return out;
 });
