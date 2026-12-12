@@ -429,7 +429,7 @@ export async function createSession(o) {
      * Act mode: does the task (or the approved plan). live: false keeps every change waiting for
      * review on disk untouched; live: true writes as it goes with a checkpoint per change.
      */
-    async act(task, { signal, live = true, approvedPlan, maxSteps } = {}) {
+    async act(task, { signal, live = true, approvedPlan, maxSteps, commit = true } = {}) {
       const plan = approvedPlan || null;
       if (plan) lastPlan = { ...plan, state: 'approved' };
       const planText = plan ? `\n\nThe approved plan (follow it):\n${plan.steps.map((st, i) => `${i + 1}. ${st.title}${st.files?.length ? ` [${st.files.join(', ')}]` : ''}${st.detail ? `: ${st.detail}` : ''}`).join('\n')}` : '';
@@ -437,7 +437,7 @@ export async function createSession(o) {
       emit({ type: 'act', task, live });
       const out = await loop({ task: `${task}${planText}`, live, signal, maxSteps });
       let git = null;
-      if (live && out.changed.length && !out.stoppedBy) {
+      if (live && commit && out.changed.length && !out.stoppedBy) {
         try { git = await gitflow.afterStep({ task, passing: !out.checks || out.checks.ok || !out.checks.ran }); } catch (err) { git = { error: String(err.message || err) }; }
         if (git) emit({ type: 'git', ...git });
       }

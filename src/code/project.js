@@ -68,7 +68,7 @@ function clean(k, v) {
   if (k === 'allowPushTo' || k === 'protectedBranches') return Array.isArray(v) ? v.map(String).filter(Boolean).slice(0, 50) : [];
   if (k === 'mode') return v === 'act' ? 'act' : 'plan';
   if (k === 'maxFixRounds') return Math.min(10, Math.max(0, Number(v) || 0));
-  if (k === 'checks') return v && typeof v === 'object' ? { test: str(v.test), lint: str(v.lint), typecheck: str(v.typecheck), a11y: str(v.a11y) } : null;
+  if (k === 'checks') return v && typeof v === 'object' ? { test: str(v.test), lint: str(v.lint), typecheck: str(v.typecheck), a11y: str(v.a11y), ci: str(v.ci) } : null;
   if (k === 'hooks') return normalizeHooks(v);
   return v ?? null;
 }
@@ -198,7 +198,8 @@ export const BUILTIN_COMMANDS = Object.freeze({
   commit: 'commit the changes with a generated message',
   push: 'push the current branch (never forced)',
   pr: 'open a pull request for this branch with a generated title and description',
-  ci: 'watch CI on the pull request and fix failures',
+  ci: 'watch CI on the pull request and fix failures (without a pull request: the local CI command, checks.ci)',
+  watch: 'run a CI-like command (or checks.ci) and fix the code until it passes, then commit when commit automatico is on',
   comments: 'answer the review comments on the pull request',
   tasks: 'list background tasks',
   init: 'write a HIVEDESK.md with the project instructions',
