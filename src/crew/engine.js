@@ -204,6 +204,8 @@ export class Hive {
     if (Array.isArray(patch.crew)) changed.crew = patch.crew.filter((id) => typeof id === 'string').slice(0, 32);
     if (typeof patch.refine === 'boolean') changed.refine = patch.refine;
     if (typeof patch.memory === 'boolean') changed.memory = patch.memory;
+    // false: the crew's research step stays offline (project cache and bundled list only, src/stacks/index.js)
+    if (typeof patch.research === 'boolean') changed.research = patch.research;
     if (patch.workerBrains && typeof patch.workerBrains === 'object') {
       changed.workerBrains = Object.fromEntries(Object.entries(patch.workerBrains).filter(([k, v]) => typeof k === 'string' && typeof v === 'string').slice(0, 32));
     }
