@@ -116,6 +116,8 @@ export function chooseProfile({ force = false } = {}) {
       scrim.classList.add('out');
       setTimeout(() => scrim.remove(), 220);
       setProfile(p);
+      // Choosing is the acceptance of the terms of use and privacy named in the notice below the cards.
+      import('/legal/index.js').then((m) => m.accept('first-run')).catch(() => {});
       resolve(p);
     };
     const card = (p, icon) => h('button', { type: 'button', class: 'ob-card', dataset: { p }, on: { click: () => pick(p) } },
@@ -126,7 +128,10 @@ export function chooseProfile({ force = false } = {}) {
         h('h1', { id: 'ob-h', tx: 'ob.title' }),
         h('p', { class: 'ob-sub', tx: 'ob.sub' }),
         h('div', { class: 'ob-grid' }, card('everyday', 'spark'), card('study', 'book'), card('dev', 'code'), card('all', 'tools')),
-        h('p', { class: 'ob-foot', tx: 'ob.foot' })));
+        h('p', { class: 'ob-foot', tx: 'ob.foot' }),
+        h('p', { class: 'ob-legal' }, h('span', { tx: 'legal.ob.notice' }), ' ',
+          h('button', { type: 'button', class: 'ob-link', tx: 'legal.ob.read', on: { click: () => import('/legal/index.js').then((m) => m.openLegal()) } }))));
+    import('/legal/index.js').then((m) => m.ensureStyles()).catch(() => {});
     document.body.append(scrim);
     requestAnimationFrame(() => scrim.classList.add('on'));
     scrim.querySelector('.ob-card')?.focus();

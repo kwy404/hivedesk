@@ -1,7 +1,7 @@
 // Builds android/www, the Capacitor webDir, from the repository at build time, so the APK always carries
 // the same chat UI and helpers as the desktop release:
 //   www/index.html, www/android/**      the Android entry page and the built in chat (android/web)
-//   www/chat, www/files-out, www/imagine, www/screen, www/js, www/css   from ui/ (same URLs as the desktop)
+//   www/chat, www/files-out, www/imagine, www/screen, www/legal, www/js, www/css   from ui/ (same URLs as the desktop)
 //   www/phone/core, www/lend/core       the phone pairing and session code (connected mode)
 //   www/i18n/                           index.js and the locale files, with the android.* strings merged in
 //   www/assets/                         icons and illustrations (not the big marketing images)
@@ -26,6 +26,7 @@ export const MAP = [
   ['ui/files-out', 'files-out', false],
   ['ui/imagine', 'imagine', false],
   ['ui/screen', 'screen', false],
+  ['ui/legal', 'legal', false],
   ['ui/js', 'js', true],
   ['ui/css', 'css', true],
   ['ui/phone/core', 'phone/core', true],

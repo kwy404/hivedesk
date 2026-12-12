@@ -40,6 +40,7 @@ import { initPerf, setCap } from '../js/perf.js';
 import * as chatStore from '../chat/store.js';
 import { createContinuity, sendFile, receiveFile } from '../chat/continuity.js';
 import { defaultEffort, rememberEffort } from '../chat/effort-picker.js';
+import { textView as legalText, LEGAL_VERSION } from '../legal/index.js';
 
 const S = {
   version: '', // from android/build.json (package.json at build time), then the installed versionName
@@ -146,7 +147,7 @@ async function boot() {
   startContinuity();
   await refreshStatus();
   if (!S.mode) firstRun();
-  else checkUpdates(false);
+  else { checkUpdates(false); askTermsOnce(); }
 }
 
 // The chat's features on the phone. sendTo and sendLabel ("Send to the computer") are set while paired.
@@ -861,13 +862,35 @@ function firstRun() {
       { id: 'local', icon: 'phone', title: t('android.mode.local'), text: t('android.welcome.local', { model: m.name, size: fmtBytes(m.size) }) },
       { id: 'computer', icon: 'computer', title: t('android.mode.computer'), text: t('android.welcome.computer') }
     ], pick, async (id) => {
+      // Choosing is the acceptance of the terms of use and privacy named in the notice below.
+      await N.setPref('legal', { version: LEGAL_VERSION, at: new Date().toISOString(), via: 'first-run' });
       await setMode(id);
       s.close();
       if (id === 'computer' && !link.paired) pairSheet();
       else if (id === 'local') toast(t('android.welcome.ready'));
     }),
-    h('p', { class: 'ad-note', tx: 'android.welcome.privacy' })
+    h('p', { class: 'ad-note', tx: 'android.welcome.privacy' }),
+    h('p', { class: 'ad-note' }, h('span', { tx: 'legal.ob.notice' }), ' ',
+      h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'legal.ob.read', on: { click: () => legalSheet('terms') } }))
   ], { full: true });
+}
+
+/** Terms of use or privacy, the readable text (ui/legal), with an "I accept" button when asked. */
+function legalSheet(kind = 'terms', { ask = false } = {}) {
+  const s = sheet(kind === 'privacy' ? 'legal.tab.privacy' : 'legal.tab.terms', [
+    legalText(kind),
+    h('div', { class: 'ad-row' },
+      h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: kind === 'privacy' ? 'legal.tab.terms' : 'legal.tab.privacy', on: { click: () => { s.close(); legalSheet(kind === 'privacy' ? 'terms' : 'privacy', { ask }); } } }),
+      ask ? h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'legal.accept', on: { click: async () => { await N.setPref('legal', { version: LEGAL_VERSION, at: new Date().toISOString(), via: 'update' }); s.close(); } } }) : null)
+  ], { full: true });
+  return s;
+}
+
+/** People who set the app up before the terms existed are asked once. */
+async function askTermsOnce() {
+  const saved = await N.getPref('legal', null);
+  if (saved?.version === LEGAL_VERSION) return;
+  legalSheet('terms', { ask: true });
 }
 
 function pairSheet() {
@@ -963,6 +986,9 @@ async function settingsSheet() {
     section('android.settings.update',
       h('div', { class: 'ad-row' }, h('span', { class: 'ad-grow', text: t('android.update.version', { version: S.version }) }),
         h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.update.check', on: { click: () => checkUpdates(true) } }))),
+    section('legal.title', h('div', { class: 'ad-row' },
+      h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'legal.tab.terms', on: { click: () => legalSheet('terms') } }),
+      h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'legal.tab.privacy', on: { click: () => legalSheet('privacy') } }))),
     h('p', { class: 'ad-note', tx: 'android.settings.privacy' })
   ], { full: true });
 }

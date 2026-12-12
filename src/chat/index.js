@@ -12,6 +12,9 @@ import { createThinkSplitter } from '../../ui/chat/think.js';
 import { chooseStrategy, runStrategy, ttcBudgetMs } from './ttc.js';
 import { checkContent } from '../policy/content.js';
 import { kitFor } from '../kits/prompt.js';
+import { styleRule, humanizeStream, humanizeText } from '../style/humanize.js';
+import { clockPrompt, timeLine, asksTime } from '../world/clock.js';
+import { understandRequest, briefToPrompt, modeOf } from '../understand/index.js';
 
 export const CHAT_WORKER = 'assistant';
 const MAX_MESSAGES = 400;
@@ -33,6 +36,9 @@ export function thinkingModel(name) {
  *   toolset?: any, clock?: () => number, runJs?: (code: string) => Promise<{ ok: boolean, error?: string }>,
  *   ttc?: () => boolean, kits?: (ref: any, o: { text?: string, brief?: boolean }) => ({ extra: string, web: boolean } | null) }} o
  *   kits: the knowledge kit of a turn (assist.send `kit`), src/kits/prompt.js kitFor by default
+ *   world: live lookups (src/world/index.js) whose data and cards join a turn that needs them
+ *   style: the learn settings ({ humanize, emoji, brief }) for the human writing style and the brief of the answers
+ *     that do not go through the assisted runner (which applies both itself)
  *   assisted: the tool loop and self-check runner (src/assist/run.js runAssisted), used when the plan asks for them
  *   runJs: the sandbox (src/assist/sandbox.js) the test-time compute strategies use to run code in an answer
  *   ttc: the setting that allows test-time compute (default on); "Think more" and "Maximum" use it
@@ -173,8 +179,22 @@ export function createChat(o) {
     // A project (ui/chat/projects.js): its shared instructions and files arrive as `instructions`.
     const agent = d.agent && o.agents ? await Promise.resolve(o.agents(String(d.agent).slice(0, 64), { text: last.content, brief: ctx < 4096 })).catch(() => null) : null;
     if (agent && Array.isArray(agent.tools) && !agent.tools.includes('web') && Array.isArray(p.signals)) p.signals = p.signals.filter((s) => s !== 'current_facts');
-    const extra = joinExtra(kit?.extra, agent?.extra, d.instructions, ctx);
-    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096, extra });
+    // What the request needs beyond the model: live data (weather, rates, news) fetched now, the local clock,
+    // the human writing style and the brief of a sloppy request (the assisted runner does the last two itself).
+    const at = o.now?.() || new Date();
+    const assistedPath = !!(o.assisted && (p.tools || p.selfCheck));
+    const st = { humanize: true, emoji: false, brief: true, ...readStyle(o.style) };
+    const human = !assistedPath && st.humanize !== false;
+    const hopts = { emoji: st.emoji === true };
+    const mode = modeOf({ task, file: d.file });
+    let live = null;
+    if (o.world) {
+      try { live = await o.world.forTurn({ text: last.content, lang: d.lang, signal: turn.ctrl.signal }); } catch { live = null; }
+      if (live?.cards?.length) bus.live('assist.event', { reqId, type: 'world', cards: live.cards });
+    }
+    const clockText = `${clockPrompt(at)} ${timeLine(at, undefined, asksTime(last.content) || !!live?.cards?.length)}`;
+    const extra = [joinExtra(kit?.extra, agent?.extra, d.instructions, ctx), live?.prompt, human ? styleRule(hopts) : ''].filter(Boolean).join('\n\n') || undefined;
+    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: at, clock: clockText, brief: ctx < 4096, extra });
     const fit = fitContext({ system, messages, ctx, reply: reply + (p.reasoning ? Math.min(p.budget, Math.floor(ctx / 4)) : 0) });
     const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
     const temperature = typeof d.temperature === 'number' ? Math.min(1.5, Math.max(0, d.temperature)) : p.temperature;
@@ -211,7 +231,7 @@ export function createChat(o) {
       if (rec.thought.length < MAX_THOUGHT) rec.thought += t;
       bus.live('assist.thought', { reqId, text: t });
     };
-    const onText = (t) => {
+    const emitText = (t) => {
       if (!t) return;
       tick();
       beat();
@@ -220,6 +240,10 @@ export function createChat(o) {
       rec.text += t;
       bus.live('assist.token', { reqId, text: t });
     };
+    // The human writing style on the stream (no em or en dashes, no emoji, no filler opener; code and math as
+    // they are): the person sees clean text as it comes, and the saved answer is the same text.
+    const hs = human ? humanizeStream(emitText, hopts) : null;
+    const onText = hs ? (t) => { if (t) hs.push(t); } : emitText;
     bus.live('assist.plan', { reqId, effort: p.effort, requested: p.requested, difficulty: p.difficulty, model: p.model, reasoning: p.reasoning, budget: p.budget, tools: p.tools, selfCheck: p.selfCheck, verify: p.verify, summary: describePlan(p) });
 
     /** One model turn with this plan; inline <think> text is split off into the reasoning. */
@@ -282,14 +306,31 @@ export function createChat(o) {
       for (let i = 0; i < res.text.length; i += 48) onAnswer(res.text.slice(i, i + 48));
       return { text: res.text };
     };
+    let understood = null;
     try {
       try {
-        if (o.assisted && (p.tools || p.selfCheck)) {
+        if (!assistedPath && st.brief !== false) {
+          // A short or sloppy request becomes a complete brief first (shown collapsed in the chat); a truly
+          // ambiguous one gets one short question instead of a guess. Clear requests skip the model turn.
+          understood = await understandRequest({
+            turn: (msgs, opts = {}) => modelTurn(msgs, { ...opts, onToken: () => {}, reasoning: false, budget: 0 }),
+            text: last.content, mode, task, strict: true, lang: d.lang, history: messages.slice(0, -1), today: at.toISOString().slice(0, 10), signal: turn.ctrl.signal, brief: d.brief
+          }).catch(() => null);
+          if (understood?.brief || understood?.question) bus.live('assist.event', { reqId, type: 'brief', phase: understood.question ? 'question' : 'done', brief: understood.brief, fixes: understood.fixes, ...(understood.question ? { question: understood.question } : {}) });
+          if (understood?.brief && fit.messages[0]?.role === 'system') fit.messages[0] = { ...fit.messages[0], content: `${fit.messages[0].content}\n\n${briefToPrompt(understood.brief)}` };
+        }
+        if (understood?.question) {
+          onText(understood.question);
+          r = { text: understood.question };
+        } else if (assistedPath) {
           assisted = await o.assisted({
             turn: (msgs, opts = {}) => modelTurn(msgs, { ...opts, onToken: opts.onToken || onText }),
             messages: fit.messages,
             history: messages,
             lang: d.lang,
+            mode,
+            today: at.toISOString().slice(0, 10),
+            ...(d.brief ? { brief: d.brief } : {}),
             chatId: d.convId,
             plan: { tools: p.tools, selfCheck: p.selfCheck && !useTtc, rounds: p.verify, verify: p.verify, expand: p.expand, signals: p.signals, web: p.tools && p.signals.includes('current_facts') },
             // See briefs/contracts.md "Test-time compute": the assisted runner calls ttc.run(messages) for the
@@ -316,6 +357,7 @@ export function createChat(o) {
         turn.phase = 'answering';
         bus.live('assist.phase', { reqId, phase: 'answering', cut: true });
         text = '';
+        hs?.reset();
         if (turn.ttcDraft) {
           // Test-time compute had a whole candidate already: that one is the answer (no extra model turn).
           const t = turn.ttcDraft;
@@ -327,7 +369,7 @@ export function createChat(o) {
           r = await modelTurn(answerNowMessages(fit.messages, thought), { reasoning: false });
         }
       }
-      text = String(r?.text ?? text);
+      if (hs) { hs.end(); text = humanizeText(String(r?.text ?? text), hopts); } else text = String(r?.text ?? text);
       const end = clock();
       const stats = turnStats({ started, first, end, completionTokens: r?.completionTokens, promptTokens: r?.promptTokens, cachedTokens: r?.cachedTokens, tps: r?.tps, text, thought });
       if (ttc) { stats.ttcCalls = ttc.calls; stats.ttc = ttc.strategy; }
@@ -345,10 +387,15 @@ export function createChat(o) {
         ...(assisted ? { sources: assisted.sources || [], check: assisted.check || null } : {}),
         ...(agent ? { agent: { id: agent.id, name: agent.name }, cites: agent.cites || [] } : {}),
         ...(ttc ? { ttc } : {}),
+        ...(understood?.brief || assisted?.brief ? { brief: understood?.brief || assisted.brief } : {}),
+        ...(understood?.question || assisted?.clarify ? { clarify: true } : {}),
+        world: { clock: clockText, cards: live?.cards || [] },
         plan: { effort: p.effort, requested: p.requested, difficulty: p.difficulty, reasoning: p.reasoning, tools: p.tools, selfCheck: p.selfCheck },
         stats
       });
     } catch (err) {
+      // What the style pass still holds (a trailing space) belongs to the partial answer.
+      try { hs?.end(); } catch { /* the partial text stays as it is */ }
       if (turn.timedOut) {
         const e = Object.assign(new Error(TIMEOUT_TEXT[turn.timedOut]), { code: turn.timedOut, partial: text });
         fail(rec, e);
@@ -409,7 +456,10 @@ export function createChat(o) {
     const ctx = ctxSize();
     const kit = d.kit ? (o.kits || kitFor)(d.kit, { brief: ctx < 4096 }) : null;
     const agent = d.agent && o.agents ? await Promise.resolve(o.agents(String(d.agent).slice(0, 64), { text: '', brief: ctx < 4096 })).catch(() => null) : null;
-    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: o.now?.(), brief: ctx < 4096, extra: joinExtra(kit?.extra, agent?.extra, d.instructions, ctx) });
+    const at = o.now?.() || new Date();
+    const st = { humanize: true, emoji: false, ...readStyle(o.style) };
+    const extra = [joinExtra(kit?.extra, agent?.extra, d.instructions, ctx), st.humanize !== false ? styleRule({ emoji: st.emoji === true }) : ''].filter(Boolean).join('\n\n') || undefined;
+    const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: at, clock: `${clockPrompt(at)} ${timeLine(at)}`, brief: ctx < 4096, extra });
     const fit = fitContext({ system, messages, ctx, reply: 1024 });
     const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
     for (const slot of scheduler.brains?.values?.() || []) {
@@ -449,7 +499,25 @@ export function createChat(o) {
     }
   }
 
-  return { send, stop, answerNow, warm, plan, title, status, resume, running };
+  /**
+   * assist.understand: the brief of a request a chat feature runs (video, dev, computer control), before it
+   * starts. Clear requests answer at once without a model turn; nothing is waited for when no model is ready.
+   */
+  async function understand(d = {}) {
+    const text = String(d.text || '').slice(0, 4000);
+    const st = { brief: true, ...readStyle(o.style) };
+    const enabled = st.brief !== false && !!scheduler.hasBrain;
+    const turnFn = (msgs, opts = {}) => scheduler.turn({ workerId: CHAT_WORKER, noRetry: true, messages: msgs, signal: opts.signal, options: { maxTokens: opts.maxTokens || 360, temperature: opts.temperature ?? 0.2, reasoning: false, budget: 0 } });
+    const u = await understandRequest({ turn: turnFn, text, mode: d.mode, lang: d.lang, history: Array.isArray(d.history) ? d.history.slice(-6) : [], today: new Date().toISOString().slice(0, 10), enabled, brief: d.brief, allowQuestion: false }).catch(() => null);
+    return { brief: u?.brief || null, fixes: u?.fixes || [], request: u?.brief?.request || u?.normalized || text };
+  }
+
+  return { send, stop, answerNow, warm, plan, title, status, resume, understand, running };
+}
+
+/** The style settings of the learn plug-in (humanize, emoji, brief); defaults when it is missing or fails. */
+function readStyle(fn) {
+  try { const s = typeof fn === 'function' ? fn() : null; return s && typeof s === 'object' ? s : {}; } catch { return {}; }
 }
 
 /**
@@ -501,8 +569,8 @@ export function ttcLabel(st, lang) {
 }
 
 /** The plug-in: assist.* commands (chat.* belongs to the crew chat) for the person at this computer (never for peers). */
-export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents }) {
-  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents });
+export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents, world, style }) {
+  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents, world, style });
   const local = (fn) => (d, client, ctx) => {
     const kind = ctx?.origin?.kind || 'user';
     if (kind !== 'user') throw Object.assign(new Error('the chat is for the person at this computer'), { code: 'forbidden' });
@@ -516,6 +584,7 @@ export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo,
   server.command('assist.title', local((d) => chat.title(d)), { local: true });
   server.command('assist.status', local(() => chat.status()), { local: true });
   server.command('assist.resume', local((d) => chat.resume(d.reqId)), { local: true });
+  server.command('assist.understand', local((d) => chat.understand(d)), { local: true });
   // Smoke hooks over plain HTTP (token required like every /api route; briefs/contracts.md "smoke hooks"):
   //   GET  /api/assist/status   { ready, state, model, code?, actions? }  ready is true once the model answers
   //   POST /api/assist/ask      { text | messages, lang?, effort?, task? }  the whole answer as JSON, or with
@@ -536,7 +605,7 @@ export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo,
       }
       res.on('close', () => { if (!res.writableEnded) chat.stop(reqId); });
       try {
-        const r = await chat.send({ reqId, messages, lang: d.lang, effort: d.effort, task: d.task, convId: d.convId });
+        const r = await chat.send({ reqId, messages, lang: d.lang, effort: d.effort, task: d.task, convId: d.convId, file: d.file });
         if (stream) res.end(`event: done\ndata: ${JSON.stringify(r)}\n\n`);
         else sendJson(res, 200, r);
       } catch (err) {

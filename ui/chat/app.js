@@ -14,6 +14,7 @@ import { createEffortPicker, defaultEffort, isCycleKey, thinkView, statsLine, de
 import { createStreamRenderer } from './stream-render.js';
 import { normalizeEffort } from './effort.js';
 import { mountPower } from './power.js';
+import { briefView, worldView } from './understand-view.js';
 
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|html?|css|js|mjs|ts|tsx|jsx|py|java|c|cc|cpp|h|cs|go|rs|rb|php|sh|ps1|sql|yml|yaml|toml|ini|log|srt|vtt|tex)$/i;
 const DOC_EXT = /\.(pdf|docx|pptx|xlsx|odt|odp|ods|epub|rtf)$/i;
@@ -305,13 +306,30 @@ export function mountChat(o) {
     for (const f of m.files || []) extras.append(fileChip(f));
     for (const im of m.images || []) extras.append(imageEl(im));
     const think = !isUser && (m.thought || m.thinking) ? thinkView(m).el : null;
-    const node = h('article', { class: `cx-msg ${isUser ? 'cx-u' : 'cx-a'}${m.error ? ' cx-err' : ''}`, dataset: { i: String(i) } }, extras.childNodes.length && isUser ? extras : null, think, body, !isUser && extras.childNodes.length ? extras : null);
+    const pre = understandEl(m, i);
+    const node = h('article', { class: `cx-msg ${isUser ? 'cx-u' : 'cx-a'}${m.error ? ' cx-err' : ''}`, dataset: { i: String(i) } }, extras.childNodes.length && isUser ? extras : null, think, isUser ? null : pre, body, isUser ? pre : null, !isUser && extras.childNodes.length ? extras : null);
     if (m.error) node.append(errorBox(m.error));
     if (!isUser && m.stats && debugOn()) node.append(h('div', { class: 'cx-stats', text: statsLine(m.stats) }));
     P.decorate(node, m, i, body);
     if (m.streaming) node.append(h('div', { class: 'cx-typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
     else node.append(actions(m, i, body));
     return node;
+  }
+
+  /** The brief of a short or sloppy request and the live data cards of an answer (ui/chat/understand-view.js). */
+  function understandEl(m, i) {
+    const last = S.cur && i === S.cur.messages.length - 1;
+    const kids = [
+      m.brief ? briefView(m.brief, { fixes: m.briefFixes, onApply: m.role === 'assistant' && last ? (b) => regenerate({ brief: b }) : undefined }) : null,
+      m.world?.length ? worldView(m.world, { onSettings: features.worldSettings }) : null
+    ].filter(Boolean);
+    return kids.length ? h('div', { class: 'cx-pre' }, kids) : null;
+  }
+
+  /** The brief of a request a feature runs (video, computer control), from the engine (assist.understand). */
+  async function understandFor(text, mode) {
+    if (!o.backend.understand) return null;
+    return o.backend.understand({ text, mode, lang: locale() }).catch(() => null);
   }
 
   function actions(m, i, body) {
@@ -535,9 +553,9 @@ export function mountChat(o) {
       const img = detectImage(text);
       if (img && features.image) { remember(text); features.image({ prompt: img.prompt, chat: api }); return; }
       const vid = detectVideo(text);
-      if (vid && features.video) { remember(text); features.video({ topic: vid.topic, chat: api }); return; }
+      if (vid && features.video) { const u = await understandFor(text, 'video'); remember(text, u); features.video({ topic: u?.brief ? u.request : vid.topic, brief: u?.brief || undefined, chat: api }); return; }
       if (detectScreen(text) && features.screenshot) { features.screenshot({ question: text, chat: api }); return; }
-      if (detectControl(text) && features.control) { remember(text); features.control({ goal: text, chat: api }); return; }
+      if (detectControl(text) && features.control) { const u = await understandFor(text, 'control'); remember(text, u); features.control({ goal: u?.brief ? u.request : text, brief: u?.brief || undefined, chat: api }); return; }
     }
     const images = ready.filter((a) => a.kind === 'image');
     if (images.length && features.askImage) {
@@ -563,9 +581,9 @@ export function mountChat(o) {
     await answer({ task, want });
   }
 
-  function remember(text) {
+  function remember(text, u) {
     const conv = ensureConv(text);
-    conv.messages.push({ id: store.newId('m'), role: 'user', content: text, ts: Date.now() });
+    conv.messages.push({ id: store.newId('m'), role: 'user', content: text, ts: Date.now(), ...(u?.brief ? { brief: u.brief, briefFixes: u.fixes } : {}) });
     save().then(() => { paintThread(); toBottom(true); });
   }
 
@@ -574,13 +592,13 @@ export function mountChat(o) {
     return (conv?.messages || []).filter((m) => !m.error && (m.role === 'user' || m.content)).map((m) => ({ role: m.role, content: m.role === 'user' ? modelContent(m) : m.content }));
   }
 
-  async function answer({ task, want } = {}) {
+  async function answer({ task, want, brief } = {}) {
     const conv = S.cur;
     const history = historyOf(conv);
     const lastText = [...conv.messages].reverse().find((m) => m.role === 'user')?.content || '';
     const result = await answerWith((onToken, signal, hooks) => o.backend.chat({
       messages: history, task: task || (conv.task !== 'chat' ? conv.task : undefined), lang: locale(), profile: profile(), kit: features.kit?.() || undefined,
-      effort: normalizeEffort(conv.effort || S.effort), convId: conv.id, ...P.chatExtra(conv, lastText), onToken, signal, ...hooks
+      effort: normalizeEffort(conv.effort || S.effort), convId: conv.id, ...P.chatExtra(conv, lastText), file: want || undefined, brief: brief || undefined, onToken, signal, ...hooks
     }));
     if (result && want && !result.error && result.text) await makeFileFor(result.msg, want);
     if (result && !conv.titled && conv.messages.length <= 2 && o.backend.title) {
@@ -606,7 +624,8 @@ export function mountChat(o) {
     setBusy(true);
     const body = h('div', { class: 'cx-body' });
     const tv = thinkView(msg, { onAnswerNow: () => S.control?.answerNow?.() });
-    const node = h('article', { class: 'cx-msg cx-a', dataset: { i: String(conv.messages.length - 1) } }, tv.el, body,
+    const pre = h('div', { class: 'cx-pre' });
+    const node = h('article', { class: 'cx-msg cx-a', dataset: { i: String(conv.messages.length - 1) } }, tv.el, pre, body,
       h('div', { class: 'cx-typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
     const md = createStreamRenderer(body, (src, growing) => renderMarkdown(src, { highlight: o.highlight, copyLabel: t('cx.copy'), streaming: growing }));
     thread.append(node);
@@ -627,7 +646,12 @@ export function mountChat(o) {
       onThought: (tk) => { if (!msg.thinking && !msg.thought) msg.thinkStart = Date.now(); if (!msg.thinkMs) msg.thinking = true; msg.thought = (msg.thought || '') + tk; later(); },
       onPhase: (p) => { if (p?.phase === 'answering') { endThinking(); if (p.cut) msg.answeredNow = true; later(); } },
       onStats: (st) => { msg.stats = st; },
-      onReset: () => { msg.content = ''; md.reset(); later(); }
+      onReset: () => { msg.content = ''; md.reset(); later(); },
+      // the brief of a sloppy request and the live data cards arrive before the answer
+      onEvent: (e) => {
+        if (e?.type === 'brief' && e.brief) { msg.brief = e.brief; msg.briefFixes = e.fixes; } else if (e?.type === 'world' && Array.isArray(e.cards)) msg.world = e.cards; else return;
+        pre.replaceChildren(...[understandEl(msg, -1)].filter(Boolean));
+      }
     };
     const onToken = (tk) => { endThinking(); msg.content += tk; later(); };
     let out = null;
@@ -641,6 +665,8 @@ export function mountChat(o) {
       if (typeof r?.thought === 'string' && r.thought) msg.thought = r.thought;
       if (r?.thoughtMs) msg.thinkMs = r.thoughtMs;
       if (r?.answeredNow) msg.answeredNow = true;
+      if (r?.brief && !msg.brief) msg.brief = r.brief;
+      if (r?.world?.cards?.length && !msg.world) msg.world = r.world.cards;
       if (r?.stats) msg.stats = { ...r.stats, plan: r.plan ? `${t(`effort.${r.plan.effort}`)}${r.plan.requested === 'auto' ? ` (${t('effort.auto')})` : ''}` : undefined, model: r.model || undefined };
       P.after(msg, r);
       out = { msg, text: msg.content };
@@ -675,13 +701,13 @@ export function mountChat(o) {
 
   function stop() { S.ctrl?.abort(); }
 
-  async function regenerate() {
+  async function regenerate({ brief } = {}) {
     if (S.busy || !S.cur) return;
     const msgs = S.cur.messages;
     while (msgs.length && msgs[msgs.length - 1].role === 'assistant') msgs.pop();
     if (!msgs.length) return;
     paintThread();
-    await answer({});
+    await answer({ brief });
   }
 
   function editLast() {
