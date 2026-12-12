@@ -30,7 +30,7 @@ const MY_DM = 'Oi, tudo bem?';
 /* ------------------------------------------------------------------ code that runs in the page */
 
 /** Small helpers in the page (window.__e2e), defined once per document. */
-function pageHelpers() {
+export function pageHelpers() {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const until = async (fn, ms = 10000) => {
     const end = Date.now() + ms;
@@ -204,7 +204,7 @@ function scanPage(opts) {
 /* ------------------------------------------------------------------ the screens and how to open them */
 
 // Each opener runs in the page with the helpers and `t` (the app's own i18n) in scope, starting from the chat.
-const OPEN = {
+export const OPEN = {
   chat: 'return !!$(".cx-input");',
   settings: `$('.cx-head .ad-x[aria-label="' + t('android.settings.title') + '"]').click();
     return !!(await until(() => sheetNamed(t('android.settings.title'))?.querySelector('.ad-models'), 15000));`,
