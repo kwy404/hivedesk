@@ -20,8 +20,8 @@ NATIVE = {'en': 'English', 'pt-BR': 'Português', 'es': 'Español', 'fr': 'Fran�
           'ja': '日本語', 'ko': '한국어', 'zh-Hans': '简体中文', 'ru': 'Русский'}
 VERSION = '2026-12-12'
 CUR = ' aria-current="page"'
-TERMS = ['local', 'yours', 'copyright', 'blocks', 'forbidden', 'voice', 'mistakes', 'captcha', 'others', 'warranty', 'changes']
-PRIVACY = ['local', 'downloads', 'updates', 'web', 'location', 'devices', 'addons', 'delete', 'contact']
+TERMS = ['local', 'yours', 'copyright', 'blocks', 'forbidden', 'voice', 'mistakes', 'chirp', 'favo', 'markets', 'routines', 'evolve', 'captcha', 'others', 'warranty', 'changes']
+PRIVACY = ['local', 'downloads', 'updates', 'web', 'markets', 'location', 'routines', 'chirp', 'evolve', 'devices', 'addons', 'delete', 'contact']
 
 CSS = """
 :root { --bg: #fafafa; --surface: #fff; --text: #16181d; --muted: #5d636f; --line: #e4e6ea; --accent: #3b5bdb;
