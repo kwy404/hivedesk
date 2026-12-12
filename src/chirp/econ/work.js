@@ -54,6 +54,18 @@ export function createWork(E) {
     return { hired: true, contract: c };
   };
 
+  /** A job the user accepted elsewhere (Carreira): a pending contract to sign in the Favo app. */
+  const hireUser = async ({ companyId = null, company = '', boss = null, title = '', salary = 0, regime = 'clt' }) => {
+    const co = S.companies.find((x) => x.id === companyId);
+    regime = regime === 'pj' ? 'pj' : 'clt';
+    if (regime === 'clt' && active().some((c) => c.regime === 'clt')) throw err('already_clt');
+    const c = { id: newId('k'), who: 'me', companyId: co?.id || null, company: co?.name || String(company || '').slice(0, 80), boss: boss || co?.owner || null, title: String(title || '').slice(0, 80), regime, salary: round2(Math.max(regime === 'clt' ? MIN_WAGE : 100, Number(salary) || MIN_WAGE)), vt: regime === 'clt' ? 260 : 0, vr: regime === 'clt' ? 750 : 0, at: now(), status: 'pending', slips: [], feriasTaken: [], fgts: 0 };
+    S.jobs.contracts.push(c);
+    c.doc = await makeContractDoc(c);
+    L.notify('me', 'favo.n.contract', { company: c.company }, { contract: c.id });
+    return c;
+  };
+
   /** Signs a contract document (the user's typed name and the time are stamped on a new PDF). */
   const sign = async (contractId, name) => {
     const c = contract(contractId);
@@ -208,5 +220,5 @@ export function createWork(E) {
   const view = () => ({ offers: S.jobs.offers.filter((o) => !o.taken).slice().reverse(), contracts: S.jobs.contracts.filter((c) => c.who === 'me').slice().reverse(), docs: S.docs.slice().reverse().map(({ text, ...d }) => d), fgts: L.wallet('me').fgts || 0, seguro: L.wallet('me').seguro, sources: SOURCES });
   const doc = (id) => { const d = S.docs.find((x) => x.id === id); if (!d) throw err('not_found'); return d; };
 
-  return { postOffers, apply, sign, month, takeFerias, end, employeeContract, current, view, doc, contractText, salaryHint };
+  return { postOffers, apply, hireUser, sign, month, takeFerias, end, employeeContract, current, view, doc, contractText, salaryHint };
 }

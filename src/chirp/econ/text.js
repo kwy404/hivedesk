@@ -91,7 +91,7 @@ const DM = {
     job_refuse: 'Thanks for the offer at {company}, but F$ {salary} does not work for me.', job_accept: 'I accept! See you at {company}.',
     invest_refuse: 'A valuation of F$ {valuation} for {company}? Come back with numbers.', invest_accept: 'I am in: F$ {amount} into {company}. Do not make me regret it.',
     apply_refused: 'Thanks for applying to {title} at {company}. We went another way.', apply_accepted: 'You are hired at {company} as {title}! The contract is in your Favo app to sign.',
-    pix: 'Got your Pix of F$ {amount}. Thanks!'
+    pix: 'Got your Pix of F$ {amount}. Thanks!', interview: 'I learn fast, I deliver and I do not complain much. For this role I would ask about F$ {ask} a month.'
   },
   pt: {
     hire: 'Oi! Quero seu "{title}" por F$ {price}. Fechado?', haggle: 'Amei seu "{title}", mas F$ {original} e muito. F$ {price}?', agree: 'Fechado em F$ {price} pelo "{title}".',
@@ -100,7 +100,7 @@ const DM = {
     job_refuse: 'Obrigado pela proposta na {company}, mas F$ {salary} nao da pra mim.', job_accept: 'Aceito! Nos vemos na {company}.',
     invest_refuse: 'Valuation de F$ {valuation} para a {company}? Volta com numeros.', invest_accept: 'To dentro: F$ {amount} na {company}. Nao me faca me arrepender.',
     apply_refused: 'Obrigado por se candidatar a {title} na {company}. Seguimos com outro perfil.', apply_accepted: 'Voce foi contratado na {company} como {title}! O contrato esta no app Favo para assinar.',
-    pix: 'Recebi seu Pix de F$ {amount}. Valeu!'
+    pix: 'Recebi seu Pix de F$ {amount}. Valeu!', interview: 'Aprendo rapido, entrego e reclamo pouco. Para essa vaga eu pediria uns F$ {ask} por mes.'
   }
 };
 
@@ -117,6 +117,15 @@ export function line(kind, params = {}, lang = 'en', rnd = Math.random) {
 export function dmLine(kind, params = {}, lang = 'en') {
   return fill(DM[langOf(lang)][kind] || DM.en[kind] || '', params);
 }
+const USER = {
+  en: { offer: 'Taking orders: {title}. F$ {price}. DM me or hire me in Favo.', company_open: 'Just opened {name}. More soon.', ipo: '{name} is now listed on the Chirp exchange as {ticker}.' },
+  pt: { offer: 'Aceitando pedidos: {title}. F$ {price}. Chama na DM ou contrate pelo Favo.', company_open: 'Acabei de abrir a {name}. Novidades em breve.', ipo: 'A {name} agora esta na bolsa do Chirp como {ticker}.' }
+};
+/** A post the user asked for (an offer, a new company), in the world's language. */
+export function userLine(kind, params = {}, lang = 'en') {
+  return fill(USER[langOf(lang)][kind] || USER.en[kind] || '', params);
+}
+
 /** The model hint for a moment. */
 export function hint(kind, params = {}) {
   return fill(HINTS[kind] || '', params);
