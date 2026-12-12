@@ -28,8 +28,11 @@
 //   code.settings { root, patch? }             -> settings
 //   code.tasks {} / code.task { id } / code.task.stop { id }
 //   code.answer { id, yes }                    -> { ok }  (the answer to a code.confirm frame)
+//   code.longrun.start { root, request, replace? } -> long project view (src/longrun: plan, board, works in the background)
+//   code.longrun.status / code.longrun.pause / code.longrun.resume / code.longrun.stop { root } -> long project view
 // Live frames: code.event { root, ...event } (indexed, thinking, step, result, change, command, output,
-// checks, fix, plan, act, subagent, git, hook), code.task { task }, code.confirm { id, root, kind, text }.
+// checks, fix, plan, act, subagent, git, hook), code.task { task }, code.confirm { id, root, kind, text },
+// code.longrun { root, status, counts, current, milestones, log } after every change of a long project.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createSession } from './agent.js';
@@ -37,6 +40,7 @@ import { createController } from './commands.js';
 import { createTaskManager } from './tasks.js';
 import { readInstructions, detectChecks } from './project.js';
 import { resolveInside } from './repo.js';
+import { createLongRun } from '../longrun/index.js';
 import { checkContent } from '../policy/content.js';
 
 const WORKER = 'code';
@@ -102,6 +106,20 @@ export default function codePlugin(ctx) {
     return root;
   }
 
+  /** The long project runner of a folder (made on first use; a project left running before a restart waits as interrupted). */
+  function longrunOf(e) {
+    if (!e.longrun) {
+      const root = e.session.root;
+      e.longrun = createLongRun({
+        root,
+        chat,
+        act: (task, { signal }) => e.session.act(task, { signal, live: true }),
+        live: (v) => live('code.longrun', { root, ...v })
+      });
+    }
+    return e.longrun;
+  }
+
   async function entry(d) {
     const root = rootOf(d);
     let e = open.get(root);
@@ -143,12 +161,14 @@ export default function codePlugin(ctx) {
     let git = null;
     try { git = await s.gitflow.status(); } catch { git = { isRepo: false }; }
     const ins = readInstructions(s.root);
-    return { root: s.root, name: path.basename(s.root), stats: repo.stats, instructions: ins ? { file: ins.file, truncated: ins.truncated } : null, settings: s.settings.get(), git, checks: s.settings.get().checks || detectChecks(s.root) };
+    const longrun = fs.existsSync(path.join(s.root, '.hivedesk', 'longrun', 'state.json')) ? longrunOf(e).status() : null;
+    return { root: s.root, name: path.basename(s.root), longrun, stats: repo.stats, instructions: ins ? { file: ins.file, truncated: ins.truncated } : null, settings: s.settings.get(), git, checks: s.settings.get().checks || detectChecks(s.root) };
   });
   cmd('code.close', (d) => {
     const root = rootOf(d);
     const e = open.get(root);
     e?.ctrl?.abort();
+    if (e?.longrun?.running) return { closed: false, reason: 'a long project is being built here' };
     return { closed: open.delete(root) };
   });
   cmd('code.run', async (d) => {
@@ -259,6 +279,15 @@ export default function codePlugin(ctx) {
     const s = (await entry(d)).session;
     return d.patch && typeof d.patch === 'object' ? s.settings.patch(d.patch) : s.settings.get();
   });
+  cmd('code.longrun.start', async (d) => {
+    const e = await entry(d);
+    policy(d.request);
+    return longrunOf(e).start({ request: String(d.request || ''), replace: !!d.replace, stack: d.stack && typeof d.stack === 'object' ? d.stack : undefined });
+  });
+  cmd('code.longrun.status', async (d) => longrunOf(await entry(d)).status());
+  cmd('code.longrun.pause', async (d) => longrunOf(await entry(d)).pause('person'));
+  cmd('code.longrun.resume', async (d) => longrunOf(await entry(d)).resume());
+  cmd('code.longrun.stop', async (d) => longrunOf(await entry(d)).stop());
   cmd('code.tasks', () => ({ tasks: tasks.list() }));
   cmd('code.task', (d) => {
     const t = tasks.get(String(d.id || ''));
@@ -277,7 +306,7 @@ export default function codePlugin(ctx) {
     tasks,
     sessions: open,
     close() {
-      for (const e of open.values()) e.ctrl?.abort();
+      for (const e of open.values()) { e.ctrl?.abort(); e.longrun?.close(); }
       for (const fn of pending.values()) fn(false);
       open.clear();
       tasks.close();
