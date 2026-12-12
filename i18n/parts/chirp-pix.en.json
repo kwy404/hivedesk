@@ -144,6 +144,7 @@
   "favo.pix.addKey.random": "Random key",
   "favo.pix.amount": "Amount",
   "favo.pix.amountHint": "Leave empty to use the code's amount.",
+  "favo.pix.area": "Pix area",
   "favo.pix.askCard": "Pix request",
   "favo.pix.askKind.beg": "asking for help",
   "favo.pix.askKind.fair": "their part of {what}",
