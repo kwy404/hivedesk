@@ -56,6 +56,13 @@ function nccAt(s, t, ts, x, y) {
  * @param {{ width, height, channels, data }} screen decoded screenshot
  * @param {{ width, height, channels, data }} tpl decoded template
  */
+/** Whether a picture has enough detail to be found again (a plain color area has not). */
+export function hasDetail(tpl) {
+  const f = Math.max(1, Math.min(8, Math.floor(Math.min(tpl.width, tpl.height) / 10)));
+  const Tt = grayDown(tpl, f);
+  return stats(Tt).sd / Math.sqrt(Tt.px.length) >= 2;
+}
+
 export function findTemplate(screen, tpl, { coarse = 0, keep = 6 } = {}) {
   const f = coarse || Math.max(1, Math.min(8, Math.floor(Math.min(tpl.width, tpl.height) / 10)));
   const S = grayDown(screen, f), Tt = grayDown(tpl, f);

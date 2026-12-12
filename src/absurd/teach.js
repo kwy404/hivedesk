@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import { AbsurdError, str, langName, langOf } from './common.js';
 import { decodePng, encodePng, cropImage } from '../control/png.js';
 import { classifyAction } from '../control/gate.js';
-import { findTemplate } from './match.js';
+import { findTemplate, hasDetail } from './match.js';
 
 const SPOT_W = 140, SPOT_H = 90;
 const NAMES_SCHEMA = { type: 'object', properties: { title: { type: 'string' }, variables: { type: 'array', items: { type: 'string' } } }, required: ['title', 'variables'] };
@@ -153,9 +153,13 @@ export function createTeach(o) {
           try {
             const img = decodePng(fs.readFileSync(o.store.file(item.id, `shot-${s.shot}.png`)));
             const { spot, label } = await describeSpot(img, s);
-            const f = `spot-${step.n}.png`;
-            fs.writeFileSync(o.store.file(item.id, f), encodePng(spot));
-            Object.assign(step, { spot: f, label, screen: { w: img.width, h: img.height } });
+            // a plain color spot cannot be found again by its picture: the step keeps its position
+            if (hasDetail(spot)) {
+              const f = `spot-${step.n}.png`;
+              fs.writeFileSync(o.store.file(item.id, f), encodePng(spot));
+              Object.assign(step, { spot: f });
+            }
+            Object.assign(step, { label, screen: { w: img.width, h: img.height } });
           } catch { /* the step keeps its position */ }
         }
         step.irreversible = !!(step.label && classifyAction({ type: 'click', target: step.label }).irreversible);

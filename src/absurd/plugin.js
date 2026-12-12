@@ -58,8 +58,17 @@ export default function absurdPlugin(o) {
   const check = (text) => { const c = checkContent(String(text || ''), { kind: 'text' }); return c.blocked ? { blocked: true, rule: c.rule, key: refusalKey(c.rule) } : { blocked: false }; };
   let screen = null, inputMod = null;
   const capture = o.capture || (async () => { screen ||= await import('../control/screen.js'); return screen.captureScreen({}); });
-  const input = o.input || (() => { if (!inputMod) throw new AbsurdError('unavailable', 'computer control is not available'); return inputMod.createInput(); });
-  import('../control/input.js').then((m) => { inputMod = m; }).catch(() => {});
+  // HIVEDESK_INPUT_RECORD (the smoke test, like the phone control): replayed clicks and keys are recorded, not sent.
+  const recordMode = /^(1|true)$/i.test(String(process.env.HIVEDESK_INPUT_RECORD || ''));
+  let recorded = null;
+  const input = o.input || (() => {
+    if (!inputMod) throw new AbsurdError('unavailable', 'computer control is not available');
+    if (!recordMode) return inputMod.createInput();
+    recorded ||= inputMod.recordingBackend();
+    return inputMod.createInput({ backend: recorded });
+  });
+  Promise.all([import('../control/input.js'), recordMode ? import('../phone/input.js') : null])
+    .then(([m, p]) => { inputMod = p ? { createInput: m.createInput, recordingBackend: p.recordingBackend } : m; }).catch(() => {});
 
   const stores = {
     sources: itemStore(home, 'sources', 'as'), debates: itemStore(home, 'debates', 'db'), exams: itemStore(home, 'exams', 'ex'),
@@ -126,6 +135,7 @@ export default function absurdPlugin(o) {
   cmd('teach.list', () => ({ workflows: stores.teach.list().map(twSummary) }));
   cmd('teach.get', (d) => { const w = stores.teach.must(d.id, 'workflow'); return { workflow: { ...twSummary(w), events: w.events?.length || 0, recorder: w.recorder || null, recorderError: w.recorderError || null, ...w.workflow } }; });
   cmd('teach.remove', (d) => ({ removed: stores.teach.remove(d.id) }));
+  if (recordMode) cmd('teach.input.recent', () => ({ events: (recorded?.log || []).filter((e) => e.k !== 'indicator') }));
 
   /* ---------- 3. phone as remote control ---------- */
   cmd('phoneagent.status', () => ({ ...agent.status(), paired: !!o.phone }));
