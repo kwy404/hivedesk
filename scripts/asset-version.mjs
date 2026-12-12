@@ -26,7 +26,7 @@ function walk(dir) {
 
 /** The files the version covers: the site assets, the lend page script and the whole phone page. */
 export function assetFiles() {
-  const list = ['assets/site.js', 'assets/v1.js', 'assets/sub.js', 'assets/monsoon.css', 'assets/arcology.css', 'lend/lend.js', 'remote/app.css', 'remote/viewer.css'].map((rel) => join(DOCS, rel));
+  const list = ['assets/home.css', 'assets/home.js', 'assets/site.js', 'assets/v1.js', 'assets/sub.js', 'assets/monsoon.css', 'assets/arcology.css', 'lend/lend.js', 'remote/app.css', 'remote/viewer.css'].map((rel) => join(DOCS, rel));
   for (const file of walk(join(DOCS, 'remote', 'js'))) if (file.endsWith('.js')) list.push(file);
   return list.filter((f) => existsSync(f));
 }

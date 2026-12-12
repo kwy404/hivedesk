@@ -183,6 +183,7 @@ p { margin: 0; }
 @keyframes hd-point { 0%, 15% { transform: translate(0, 0); } 45%, 70% { transform: translate(var(--dx, 60px), var(--dy, 40px)); } 100% { transform: translate(0, 0); } }
 @keyframes hd-pop { 0%, 20% { opacity: 0; transform: scale(.9); } 35%, 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
 @keyframes hd-slide { 0% { transform: translateX(0); } 50% { transform: translateX(var(--dx, 40px)); } 100% { transform: translateX(0); } }
+@keyframes hd-dash { to { stroke-dashoffset: -24; } }
 @keyframes hd-fill { 0% { transform: scaleX(.05); } 70%, 100% { transform: scaleX(1); } }
 .m-breathe { transform-box: fill-box; transform-origin: center; animation: hd-breathe 4s ease-in-out infinite; }
 .m-spin { transform-box: fill-box; transform-origin: center; animation: hd-spin 16s linear infinite; }
@@ -198,6 +199,7 @@ p { margin: 0; }
 .m-point { animation: hd-point 5s cubic-bezier(.45, 0, .2, 1) infinite; }
 .m-pop { transform-box: fill-box; transform-origin: center; animation: hd-pop 5s ease-out infinite; }
 .m-slide { animation: hd-slide 6s cubic-bezier(.45, 0, .2, 1) infinite; }
+.m-dash { animation: hd-dash 1.2s linear infinite; }
 .m-fill { transform-box: fill-box; transform-origin: left center; animation: hd-fill 4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
