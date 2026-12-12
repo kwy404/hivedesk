@@ -16,7 +16,7 @@ const RECORDS = [
 ];
 const EXPECT = {
   abnt: { refs: ['LEE, John; PARK, Ana. Cell energy. **Journal of Cells**. v. 3, n. 2, p. 10-20, 2019.', 'SILVA, Maria. **Bioquímica básica**. 2. ed. São Paulo: Atlas, 2020.'], cites: ['(Silva, 2020)', '(Lee; Park, 2019)'] },
-  apa: { refs: ['Lee, J., & Park, A. (2019). Cell energy. *Journal of Cells*, *3*(2), 10–20. https://doi.org/10.1000/xyz', 'Silva, M. (2020). *Bioquímica básica* (2nd ed.). Atlas.'], cites: ['(Silva, 2020)', '(Lee & Park, 2019)'] }
+  apa: { refs: ['Lee, J., & Park, A. (2019). Cell energy. *Journal of Cells*, *3*(2), 10\u201320. https://doi.org/10.1000/xyz', 'Silva, M. (2020). *Bioquímica básica* (2nd ed.). Atlas.'], cites: ['(Silva, 2020)', '(Lee & Park, 2019)'] }
 };
 const MAX_ZIM = 5 * 1024 * 1024;
 const COLLECTIONS = ['wiktionary', 'wikiquote', 'wikibooks', 'wikipedia', ''];
