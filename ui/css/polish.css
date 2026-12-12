@@ -198,7 +198,7 @@
 .vo {
   position: fixed; left: 50%; bottom: calc(var(--dock-h) + 16px); z-index: 9750; width: min(420px, calc(100vw - 20px));
   padding: var(--s-3); border-radius: var(--r-win); background: var(--glass-2); border: 1px solid var(--glass-line);
-  box-shadow: var(--shadow-pop); backdrop-filter: var(--blur);
+  box-shadow: var(--shadow-pop); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   opacity: 0; transform: translate(-50%, 8px); transition: opacity var(--t) var(--ease), transform var(--t-slow) var(--ease);
 }
 .vo.on { opacity: 1; transform: translate(-50%, 0); }

@@ -41,7 +41,7 @@
 .linkish { appearance: none; background: none; border: 0; padding: 0; color: var(--honey-2); font: inherit; text-decoration: underline; cursor: pointer; }
 
 /* confirmation card */
-.ghc-scrim { position: fixed; inset: 0; z-index: 9970; background: color-mix(in srgb, var(--bg) 60%, transparent); backdrop-filter: blur(3px); }
+.ghc-scrim { position: fixed; inset: 0; z-index: 9970; background: color-mix(in srgb, var(--bg) 60%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
 .ghc {
   position: fixed; z-index: 9971; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: min(600px, calc(100vw - 32px)); max-height: calc(100vh - 48px); display: flex; flex-direction: column;

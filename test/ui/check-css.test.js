@@ -76,3 +76,18 @@ describe('the stylesheets of the app, the Android web app and the site', () => {
     expect(problems.map((p) => `${p.file}:${p.line} ${p.selector} ${p.prop}: ${p.value}`)).toEqual([]);
   });
 });
+
+describe('scanPrefixes', () => {
+  it('flags mask and backdrop-filter without the -webkit- twin', async () => {
+    const { scanPrefixes } = await import('../../scripts/check-css.mjs');
+    const css = '.a { mask-image: url(x.svg); }\n.b { -webkit-mask-image: url(x.svg); mask-image: url(x.svg); }\n.c { backdrop-filter: blur(2px); }\n/* .d { mask: none; } */\n.e { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }';
+    const out = scanPrefixes(css, { file: 'x.css' });
+    expect(out.map((p) => [p.selector, p.prop, p.line])).toEqual([['.a', 'mask-image', 1], ['.c', 'backdrop-filter', 3]]);
+  });
+  it('finds none in the app stylesheets (vendored monsoon.css aside)', async () => {
+    const { scanPrefixes, cssFiles } = await import('../../scripts/check-css.mjs');
+    const fs = await import('node:fs');
+    const bad = cssFiles().filter((f) => !f.endsWith('docs/assets/monsoon.css')).flatMap((f) => scanPrefixes(fs.readFileSync(f, 'utf8'), { file: f }));
+    expect(bad).toEqual([]);
+  });
+});

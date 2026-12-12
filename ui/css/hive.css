@@ -51,7 +51,7 @@ button { font: inherit; color: inherit; }
   padding: 0 var(--s-3) 0 var(--s-4);
   background: color-mix(in srgb, var(--bg-2) 92%, transparent);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
 }
 .brand { display: flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-semi); letter-spacing: -.01em; font-size: var(--fs-14); white-space: nowrap; }
 .brand-mark { width: 22px; height: 22px; }
@@ -531,7 +531,7 @@ button { font: inherit; color: inherit; }
   border-radius: var(--r-win); border: 1px solid var(--glass-line);
   background: var(--glass);
   box-shadow: var(--elev-1);
-  backdrop-filter: var(--blur);
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   max-width: 100%; overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
 .dock-shelf::-webkit-scrollbar { display: none; }
@@ -589,7 +589,7 @@ button { font: inherit; color: inherit; }
 .cmenu .cm-h { padding: 6px 9px 4px; font-size: var(--fs-11); color: var(--faint); font-weight: var(--fw-semi); letter-spacing: .04em; text-transform: uppercase; }
 
 /* ---------- command palette ---------- */
-.kpal-scrim { position: fixed; inset: 0; z-index: 9800; background: var(--scrim); backdrop-filter: blur(2px); animation: fade var(--t) var(--ease); }
+.kpal-scrim { position: fixed; inset: 0; z-index: 9800; background: var(--scrim); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); animation: fade var(--t) var(--ease); }
 @keyframes fade { from { opacity: 0; } }
 .kpal {
   position: fixed; z-index: 9801; left: 50%; top: 14vh; width: min(620px, calc(100vw - 24px)); transform: translateX(-50%);
@@ -622,7 +622,7 @@ dialog.dlg {
 }
 dialog.dlg[open] { display: flex; flex-direction: column; animation: kin2 var(--t-slow) var(--ease-out); }
 @keyframes kin2 { from { opacity: 0; transform: translateY(6px); } }
-dialog.dlg::backdrop { background: var(--scrim); backdrop-filter: blur(2px); }
+dialog.dlg::backdrop { background: var(--scrim); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
 .dlg-h { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-4) var(--s-5) var(--s-3); }
 .dlg-h h2 { font-size: var(--fs-16); font-weight: var(--fw-semi); margin: 0; letter-spacing: -.01em; }
 .dlg-h p { margin: 2px 0 0; color: var(--muted-t); font-size: var(--fs-13); }
