@@ -152,7 +152,8 @@ describe('grants', () => {
   it('every command is refused on the desktop without its grant', async () => {
     const { client } = await pairPhone([]);
     for (const op of Object.keys(OPS)) {
-      if (OPS[op].grant === 'phone.status') continue;
+      // the everyday ops (Chirp, routines, markets) are checked in test/phone/everyday.test.js: too many for one session's command rate
+      if (OPS[op].grant === 'phone.status' || OPS[op].everyday) continue;
       await expect(client.cmd(op, ARGS[op]), op).rejects.toMatchObject({ code: 'not_granted', grant: OPS[op].grant });
     }
     expect(audit().filter((e) => e.type === 'phone.refused' && e.code === 'not_granted').length).toBeGreaterThan(5);

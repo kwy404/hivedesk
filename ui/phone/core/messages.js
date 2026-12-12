@@ -63,6 +63,8 @@ def('alert.dismiss', { down: true, max: 1 * KB, norm: (b) => ({ key: str(b.key, 
 def('state', { down: true, max: 1024 * KB });
 def('feed', { down: true, max: 64 * KB });
 def('notice', { down: true, max: 4 * KB });
+// live frames of Chirp, routines and markets for the Android app, only after it asked with the live.on command
+def('live', { down: true, max: 64 * KB, rate: [400, 10_000], norm: (b) => ({ type: str(b.type, 60) || '', data: bounded(plain(b.data)) }) });
 // remote desktop (docs/1.0/protocol/remote.md): the desktop's src/remote/ checks every one of them
 def('cap.request', { up: true, max: 2 * KB, rate: [5, 60_000], norm: (b) => ({ capability: { name: str(b?.capability?.name, 40) || '', limits: { clipboard: false, files: false } }, reason: str(b.reason, 200) || '' }) });
 def('remote.ready', { down: true, max: 8 * KB });

@@ -17,7 +17,7 @@ import { PairHost, KnownHost, PhoneHandshakeError, failMessage, parseHs, cleanNa
 import { FrameSession } from '../../ui/phone/core/session.js';
 import { b64u, fromB64u, randomBytes } from '../../ui/phone/core/crypto.js';
 import { inviteLink, deriveInvite, homeTopic, homeSeal, INVITE_MS, PAGE_URL } from '../../ui/phone/core/invite.js';
-import { OPS, cleanGrants, grantList, GRANT_NAMES } from '../../ui/phone/core/grants.js';
+import { OPS, cleanGrants, grantList, GRANT_NAMES, allows } from '../../ui/phone/core/grants.js';
 import { createPhoneAi } from './ai.js';
 
 export const HANDSHAKE_MS = 15_000;
@@ -106,6 +106,8 @@ export class PhoneHub extends EventEmitter {
     this.alerts = o.alerts || null;
     // Tasks for the computer's assistant (agent.*, src/absurd/phoneagent.js), attached by that plug-in.
     this.agent = o.agent || null;
+    // Chirp, routines and markets for the Android app (src/phone/everyday.js), attached by src/phone/index.js.
+    this.everyday = o.everyday || null;
   }
 
   async start() {
@@ -449,7 +451,7 @@ export class PhoneHub extends EventEmitter {
       this._auditRefused(`cmd:${String(op).slice(0, 40)}`, 'unknown_op', rec.deviceId);
       return reply({ ok: false, error: { code: 'bad_request', message: 'unknown command' } });
     }
-    if (!phone.grants[spec.grant]) {
+    if (!allows(phone.grants, spec)) {
       this._auditRefused(op, 'not_granted', rec.deviceId);
       return reply({ ok: false, error: { code: 'not_granted', message: `${op} needs ${spec.grant}`, grant: spec.grant } });
     }
@@ -494,6 +496,10 @@ export class PhoneHub extends EventEmitter {
       return w.id;
     };
     if (op.startsWith('ai.')) return this.ai.run(op, a, rec);
+    if (OPS[op]?.everyday) {
+      if (!this.everyday) throw new PhoneError('old_desktop', 'this computer cannot show Chirp, routines or markets on the phone yet');
+      return this.everyday.run(op, a, { deviceId: rec.deviceId, name: phone.name, grants: phone.grants, rec });
+    }
     if (op.startsWith('agent.')) {
       if (!this.agent) throw new PhoneError('old_desktop', 'this computer cannot take tasks from the phone yet');
       return this.agent.run(op, a, { deviceId: rec.deviceId, name: phone.name });

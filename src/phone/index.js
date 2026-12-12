@@ -13,6 +13,7 @@ import { createPhonePort, combinePorts } from './port.js';
 import { createPhoneInput, recordingBackend, mediaCommand } from './input.js';
 import { PhoneAlerts } from './alerts.js';
 import { createAdb } from './adb.js';
+import { createEveryday } from './everyday.js';
 
 export const COMMANDS = ['phone.status', 'phone.invite.create', 'phone.invite.cancel', 'phone.pair.answer', 'phone.grants', 'phone.revoke', 'phone.listen', 'phone.pipe.open', 'phone.pipe.in', 'phone.pipe.close',
   'phone.input.status', 'phone.input.stop', 'phone.input.resume', 'phone.input.recent', 'phone.alerts', 'phone.alerts.reply', 'phone.alerts.dismiss',
@@ -104,6 +105,8 @@ export default async function registerPhone(ctx) {
     hostName: ctx.hostName || (() => 'hivedesk'), ai: ctx.ai || null, sync: ctx.sync || null, input, alerts, ...(ctx.hubOptions || {})
   });
   hubRef = hub;
+  // Chirp, routines and markets for the Android app: their ops and live frames (src/phone/everyday.js).
+  hub.everyday = createEveryday({ hub, run: ctx.run, onLive: bus.onLive ? (fn) => bus.onLive(fn) : null, now: ctx.now });
   await hub.start();
   ctx.sync?.attachPhone?.(hub);
   const pipes = new PhonePipeHub();
@@ -192,6 +195,7 @@ export default async function registerPhone(ctx) {
     combine: (p2pPort) => combinePorts(p2pPort, port),
     async close() {
       offBus?.();
+      hub.everyday?.close();
       input?.close();
       adb.close();
       try { overlay?.close(); } catch { /* closing */ }

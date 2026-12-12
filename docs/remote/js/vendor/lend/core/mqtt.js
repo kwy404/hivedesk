@@ -4,8 +4,8 @@
 // CONNECT, SUBSCRIBE, PUBLISH at QoS 0, PINGREQ and DISCONNECT. No dependencies.
 // The brokers only ever carry random looking topic names and ciphertext (see rendezvous.js).
 
-import { Emitter } from './emitter.js?v=4db7bc36e3';
-import { concatBytes, fromUtf8, randomId, utf8 } from './bytes.js?v=4db7bc36e3';
+import { Emitter } from './emitter.js?v=e41bc77675';
+import { concatBytes, fromUtf8, randomId, utf8 } from './bytes.js?v=e41bc77675';
 
 export const TYPES = { CONNECT: 1, CONNACK: 2, PUBLISH: 3, SUBSCRIBE: 8, SUBACK: 9, PINGREQ: 12, PINGRESP: 13, DISCONNECT: 14 };
 
