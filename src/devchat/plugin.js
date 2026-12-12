@@ -234,8 +234,9 @@ export default function devchatPlugin({ bus, server, config, toolbox, log = () =
   cmd('git.login.save', (d) => saveCredential({ url: d.url, host: d.host, username: d.username, token: String(d.token || '') }));
   cmd('shell.integration', (d) => {
     const i = integration();
-    if (d.enable === true) return i.enable();
-    if (d.enable === false) return i.disable();
+    const keep = (r) => { try { fs.mkdirSync(path.join(home, 'devchat'), { recursive: true }); fs.writeFileSync(path.join(home, 'devchat', 'integration.json'), JSON.stringify({ enabled: !!r.enabled, by: 'settings', at: new Date().toISOString() })); } catch { /* read only home */ } return r; };
+    if (d.enable === true) return keep(i.enable());
+    if (d.enable === false) return keep(i.disable());
     return { ...i.status(), launcher: i.launcher.cmd };
   });
 
@@ -343,6 +344,19 @@ export default function devchatPlugin({ bus, server, config, toolbox, log = () =
     return { bands, html, file };
   });
 
+  // The macOS app (a DMG has no installer) and the Linux packages used without the install script add "Open with
+  // HiveDesk" on their first start; the person's choice in Settings is kept in <home>/devchat/integration.json.
+  if (process.env.HIVEDESK_DESKTOP === '1' && (process.platform === 'darwin' || process.platform === 'linux')) {
+    const flag = path.join(home, 'devchat', 'integration.json');
+    if (!fs.existsSync(flag)) {
+      try {
+        const i = integration();
+        const r = i.status().enabled ? { enabled: true } : i.enable();
+        fs.mkdirSync(path.dirname(flag), { recursive: true });
+        fs.writeFileSync(flag, JSON.stringify({ enabled: !!r.enabled, by: 'first-run', at: new Date().toISOString() }));
+      } catch (err) { log(`dev chat: Open with HiveDesk was not added: ${err.message}`); }
+    }
+  }
   log('dev chat: folders, clone and the Dev tools ready');
   return {
     openFolder,

@@ -12,6 +12,8 @@ import * as net from '../js/net.js';
 import { t, onLocale } from '../js/i18n.js';
 import { definePanel, openPanel, call, ask } from '../js/panel.js';
 import { languageOf, languageLabel } from '../editor/languages.js';
+import * as menu from '../js/menu.js';
+import { treeMenuItems } from '../devchat/tree.js';
 
 const RECENT_KEY = 'hivedesk.devpro.recent';
 const recent = () => { try { const a = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]'); return Array.isArray(a) ? a.filter((x) => typeof x === 'string').slice(0, 8) : []; } catch { return []; } };
@@ -76,7 +78,10 @@ function build(host, ctx, opts = {}) {
     if (!root) { folder.focus(); return; }
     const info = await call('code.open', { root }, { timeout: 120000 });
     if (!info) return;
+    if (S.root && S.root !== info.root) call('folder.unwatch', { root: S.root }, { quiet: true });
     Object.assign(S, { longrun: info.longrun || null, root: info.root, info, file: null, text: '', saved: '', out: [], exit: null, changes: null, open: new Set(), command: null });
+    // changes made outside (another editor, a file manager, git) come back live (src/devchat/watch.js)
+    call('folder.watch', { root: info.root }, { quiet: true });
     folder.value = info.root;
     remember(info.root);
     ctx.setSub?.(info.name || info.root);
@@ -92,10 +97,21 @@ function build(host, ctx, opts = {}) {
     paintTree();
   }
 
+  // Right click (or the menu key, Shift F10) on a file or folder: new, rename, duplicate, trash, copy path,
+  // show in the file manager, a terminal there, open with the default app or VS Code (ui/devchat/tree.js).
+  const menuFor = async (e, item) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const items = await treeMenuItems(S.root, item, { changed: () => loadTree(), opened: (p) => openFile(p) });
+    if (e.type === 'keydown') menu.openAt(e.currentTarget, items);
+    else menu.open({ x: e.clientX, y: e.clientY, items });
+  };
+  const nodeMenu = (item) => ({ contextmenu: (e) => menuFor(e, item), keydown: (e) => { if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) menuFor(e, item); } });
+
   function paintTree() {
     clear(treeEl);
     if (!S.tree) return;
-    treeEl.append(h('div', { class: 'dp-tree-h' }, h('b', { tx: 'devpro.files' }), h('span', { class: 'wp-grow' }),
+    treeEl.append(h('div', { class: 'dp-tree-h', on: { contextmenu: (e) => menuFor(e, { path: '', dir: true, name: S.tree.name || '' }) } }, h('b', { tx: 'devpro.files' }), h('span', { class: 'wp-grow' }),
       h('button', { type: 'button', class: 'ibtn', ta: 'devpro.refresh', title: t('devpro.refresh'), on: { click: loadTree } }, icon('replay'))));
     const walk = (node, prefix, depth) => {
       const ul = h('ul', { role: depth ? 'group' : 'tree' });
@@ -104,11 +120,11 @@ function build(host, ctx, opts = {}) {
         if (c.dir) {
           const isOpen = S.open.has(p) || (depth === 0 && node.children.length < 6);
           const li = h('li', { role: 'treeitem', 'aria-expanded': String(isOpen) },
-            h('button', { type: 'button', class: 'dp-node dp-dir', on: { click: () => { if (isOpen) S.open.delete(p); else S.open.add(p); if (isOpen && depth === 0) S.open.add(`!${p}`); paintTree(); } } }, icon('folder'), h('span', { text: c.name })));
+            h('button', { type: 'button', class: 'dp-node dp-dir', on: { ...nodeMenu({ path: p, dir: true, name: c.name }), click: () => { if (isOpen) S.open.delete(p); else S.open.add(p); if (isOpen && depth === 0) S.open.add(`!${p}`); paintTree(); } } }, icon('folder'), h('span', { text: c.name })));
           if (isOpen && !S.open.has(`!${p}`)) li.append(walk(c, p, depth + 1));
           ul.append(li);
         } else {
-          ul.append(h('li', { role: 'treeitem' }, h('button', { type: 'button', class: `dp-node${S.file === p ? ' on' : ''}`, 'aria-current': S.file === p ? 'true' : null, on: { click: () => openFile(p) } }, icon('doc'), h('span', { text: c.name }))));
+          ul.append(h('li', { role: 'treeitem' }, h('button', { type: 'button', class: `dp-node${S.file === p ? ' on' : ''}`, 'aria-current': S.file === p ? 'true' : null, on: { ...nodeMenu({ path: p, dir: false, name: c.name }), click: () => openFile(p) } }, icon('doc'), h('span', { text: c.name }))));
         }
       }
       if (node.more) ul.append(h('li', { class: 'wp-muted', text: t('devpro.more', { n: node.more }) }));
@@ -332,6 +348,11 @@ function build(host, ctx, opts = {}) {
       if (d.counts?.done !== S.longDone) { S.longDone = d.counts?.done; loadTree(); }
       return;
     }
+    if (f.type === 'folder.changed' && d.root === S.root) {
+      clearTimeout(S.watchTimer);
+      S.watchTimer = setTimeout(loadTree, 250);
+      return;
+    }
     if (f.type !== 'code.event' || d.root !== S.root) return;
     if (d.type === 'output' && (S.running || S.working)) {
       S.out.push({ stream: d.stream, text: d.text });
@@ -347,7 +368,7 @@ function build(host, ctx, opts = {}) {
     }
   });
   const offL = onLocale(() => { paintRecent(); paint(); paintTree(); });
-  ctx.onDispose?.(() => { off(); offL(); clearTimeout(S.changeTimer); });
+  ctx.onDispose?.(() => { off(); offL(); clearTimeout(S.changeTimer); clearTimeout(S.watchTimer); if (S.root) call('folder.unwatch', { root: S.root }, { quiet: true }); });
   paintRecent();
   paint();
   if (opts.root) openRoot();
