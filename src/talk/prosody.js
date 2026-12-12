@@ -66,3 +66,41 @@ export function prosodyFor(sentence, o = {}) {
     pauseMs: Math.round(clamp(pause, 0, 900))
   };
 }
+
+// Where a long sentence can take a breath when it has no comma: before these words.
+const JOINERS = /\s(?=(?:e|mas|porque|porém|então|quando|enquanto|and|but|because|so|while|when|y|pero|porque|et|mais|parce|und|aber|weil|ma|perché|и|но|потому)\s)/giu;
+
+/**
+ * A long sentence cut into breath groups, the way a person breathes while reading it: at commas, semicolons and
+ * colons first, then before a joining word ("e", "mas", "and", "but") when a piece is still long. Short sentences stay
+ * whole. Each group keeps its punctuation, so the voice still hears the comma.
+ * @param {string} sentence
+ * @param {{ maxWords?: number }} [o]
+ * @returns {string[]}
+ */
+export function breathGroups(sentence, { maxWords = 16 } = {}) {
+  const s = String(sentence || '').replace(/\s+/g, ' ').trim();
+  const words = (t) => (t.match(/\S+/g) || []).length;
+  if (!s || words(s) <= maxWords) return s ? [s] : [];
+  // pieces at clause punctuation (not inside numbers like 1,5)
+  const pieces = s.split(/(?<=[,;:])\s+(?!\d)/).flatMap((p) => (words(p) > maxWords ? p.split(JOINERS) : [p])).map((p) => p.trim()).filter(Boolean);
+  const groups = [];
+  let cur = '';
+  for (const p of pieces) {
+    // short pieces ride with their neighbour: a breath every three words sounds worse than none
+    if (cur && words(cur) + words(p) > maxWords && words(cur) >= 4) { groups.push(cur); cur = p; } else cur = cur ? `${cur} ${p}` : p;
+  }
+  if (cur) {
+    if (groups.length && words(cur) < 3) groups[groups.length - 1] += ` ${cur}`;
+    else groups.push(cur);
+  }
+  return groups;
+}
+
+/** The breath between two groups of one sentence: shorter than the pause after a sentence, slightly varied. */
+export function breathMs(group, style) {
+  let h = 0;
+  for (const c of String(group)) h = (h * 33 + c.charCodeAt(0)) | 0;
+  const base = style === 'serio' ? 200 : style === 'motivador' ? 140 : 170;
+  return base + (Math.abs(h) % 5) * 12 - 24;
+}
