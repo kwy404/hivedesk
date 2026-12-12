@@ -1,6 +1,8 @@
 // hivedesk site: marks the download card of the visitor's system, keeps the language choice, follows the
-// chapters in the sticky bar, pauses the drawings that are off screen and plays the scripted chat
-// sessions. Every word comes from the page itself (so the i18n build translates it); nothing to translate here.
+// chapters in the sticky bar, pauses the drawings that are off screen, plays the scripted chat sessions and
+// the product demos (Chirp feed, Pix, routine at 10:00, video timeline, terminal). Demos start when they come
+// on screen, pause when they leave it or the tab is hidden, and show their final state for reduced motion.
+// Every word comes from the page itself (so the i18n build translates it); nothing to translate here.
 const ua = navigator.userAgent || '';
 const os = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'win' : /Mac OS X|Macintosh/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'mac' : /Linux|X11/i.test(ua) ? 'linux' : '';
 const card = os && document.querySelector(`.os[data-os="${os}"]`);
@@ -155,3 +157,162 @@ function chat(root) {
   }, { threshold: 0.35 }).observe(win);
 }
 for (const root of document.querySelectorAll('[data-chat]')) chat(root);
+
+// A sleep that only counts time while the demo can be seen; it resolves false when the demo restarted.
+function clock(paused) {
+  let run = 0;
+  const sleep = (ms, id) => new Promise((done) => {
+    let left = ms, last = performance.now();
+    const tick = () => {
+      if (id !== run) return done(false);
+      const now = performance.now();
+      if (!paused()) left -= now - last;
+      last = now;
+      if (left <= 0) return done(true);
+      setTimeout(tick, Math.min(left, 100));
+    };
+    setTimeout(tick, Math.min(ms, 100));
+  });
+  return { sleep, next: () => ++run };
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+
+function demo(root) {
+  const kind = root.dataset.demo;
+  const at = [...root.querySelectorAll('[data-at]')];
+  const typed = [...root.querySelectorAll('[data-type]')].map((el) => ({ el, full: el.textContent }));
+  const cap = root.parentElement && root.parentElement.querySelector('.demo-cap');
+  let visible = false;
+  const paused = () => !visible || document.hidden;
+  const c = clock(paused);
+  const show = (k) => { for (const e of at) e.classList.toggle('on', +e.dataset.at <= k); };
+
+  // video: the playhead moves over ten seconds of timeline, the preview and the caption follow it
+  if (kind === 'video') {
+    const scenes = [...root.querySelectorAll('.vt-view svg')];
+    const caps = [...root.querySelectorAll('.capt')];
+    const clips = [...root.querySelectorAll('.vt-row:first-child > i')];
+    const head = root.querySelector('.vt-head');
+    const tc = root.querySelector('[data-tc]');
+    const tl = root.querySelector('.vt-tl');
+    const LEN = 10, CUTS = [3.2, 5.6], CAPS = [3, 5.6];
+    const which = (t, cuts) => (t < cuts[0] ? 0 : t < cuts[1] ? 1 : 2);
+    const draw = (t) => {
+      const w = tl.clientWidth - 28;
+      head.style.transform = `translateX(${(t / LEN) * w}px)`;
+      const i = which(t, CUTS), k = which(t, CAPS);
+      scenes.forEach((e, n) => e.classList.toggle('on', n === i));
+      clips.forEach((e, n) => e.classList.toggle('on', n === i));
+      caps.forEach((e, n) => e.classList.toggle('on', n === k));
+      tc.textContent = `00:${pad(Math.floor(t))}:${pad(Math.floor((t % 1) * 30))}`;
+    };
+    if (reduce || !IO) { draw(8); cap && cap.classList.add('idle'); return; }
+    let t = 0, last = 0, raf = 0;
+    const frame = (now) => {
+      raf = 0;
+      if (paused()) { last = 0; return; }
+      if (last) t = (t + (now - last) / 1000) % LEN;
+      last = now;
+      draw(t);
+      raf = requestAnimationFrame(frame);
+    };
+    const wake = () => { if (!raf && !paused()) raf = requestAnimationFrame(frame); };
+    document.addEventListener('visibilitychange', wake);
+    addEventListener('resize', () => draw(t));
+    draw(0);
+    watch(root, (v) => { visible = v; wake(); });
+    return;
+  }
+
+  // Chirp: a new post arrives at the top every few seconds and someone likes a post
+  if (kind === 'feed') {
+    const list = root.querySelector('.feed');
+    if (reduce || !IO) { cap && cap.classList.add('idle'); return; }
+    let started = false;
+    const loop = async (id) => {
+      for (let n = 0; ; n++) {
+        if (!(await c.sleep(3200, id))) return;
+        const post = list.lastElementChild;
+        post.classList.remove('seen', 'liked', 'new');
+        list.prepend(post);
+        void post.offsetWidth;
+        post.classList.add('new');
+        if (!(await c.sleep(1400, id))) return;
+        post.classList.add('seen');
+        const other = list.children[1 + (n % 3)];
+        if (other) { other.classList.remove('liked'); void other.offsetWidth; other.classList.add('liked'); }
+      }
+    };
+    watch(root, (v) => { visible = v; if (v && !started) { started = true; loop(c.next()); } });
+    return;
+  }
+
+  // the routine: the tray clock reaches 10:00, the routine runs and its notice slides in
+  if (kind === 'routine') {
+    const clockEl = root.querySelector('[data-clock]');
+    const row = root.querySelector('[data-fire]');
+    const ring = root.querySelector('[data-ring]');
+    const fire = (on) => { row.classList.toggle('fire', on); ring.classList.toggle('ring', on); };
+    if (reduce || !IO) { fire(true); cap && cap.classList.add('idle'); return; }
+    root.classList.add('anim');
+    let started = false;
+    const loop = async (id) => {
+      for (;;) {
+        fire(false); show(0);
+        for (let sec = 55; sec < 60; sec++) {
+          clockEl.textContent = `09:59:${sec}`;
+          if (!(await c.sleep(1000, id))) return;
+        }
+        clockEl.textContent = '10:00:00';
+        fire(true);
+        if (!(await c.sleep(600, id))) return;
+        show(2);
+        if (!(await c.sleep(6500, id))) return;
+      }
+    };
+    show(0);
+    clockEl.textContent = '09:59:55';
+    watch(root, (v) => { visible = v; if (v && !started) { started = true; loop(c.next()); } });
+    return;
+  }
+
+  // step demos (Pix, terminal): data-beats lists the wait before each step, the last one is the pause
+  // before it plays again. Step 1 types the [data-type] text, [data-press] is pressed at its step.
+  const beats = (root.dataset.beats || '').split(/\s+/).filter(Boolean).map(Number);
+  const press = root.querySelector('[data-press]');
+  if (reduce || !IO || !beats.length) { cap && cap.classList.add('idle'); return; }
+  root.classList.add('anim');
+  let started = false;
+  const reset = () => { show(0); for (const t of typed) t.el.textContent = ''; };
+  const loop = async (id) => {
+    for (;;) {
+      reset();
+      for (let k = 1; k < beats.length; k++) {
+        if (!(await c.sleep(beats[k - 1], id))) return;
+        if (k === 1) {
+          for (const t of typed) {
+            for (const ch of t.full) {
+              if (!(await c.sleep(ch === ' ' ? 80 : 40 + Math.random() * 60, id))) return;
+              t.el.textContent += ch;
+            }
+          }
+        }
+        if (press && +press.dataset.press === k) {
+          press.classList.add('press');
+          if (!(await c.sleep(160, id))) return;
+          press.classList.remove('press');
+        }
+        show(k);
+      }
+      if (!(await c.sleep(beats[beats.length - 1], id))) return;
+    }
+  };
+  reset();
+  watch(root, (v) => { visible = v; if (v && !started) { started = true; loop(c.next()); } });
+}
+
+function watch(el, fn) {
+  new IntersectionObserver(([e]) => fn(e.isIntersecting), { threshold: 0.3 }).observe(el);
+}
+for (const root of document.querySelectorAll('[data-demo]')) demo(root);
