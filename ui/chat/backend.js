@@ -40,7 +40,7 @@ export function createEngineBackend() {
       o.signal?.addEventListener('abort', onAbort, { once: true });
       if (o.control) o.control.answerNow = () => net.command('assist.answerNow', { reqId }).then((r) => !!r?.ok).catch(() => false);
       try {
-        return await net.command('assist.send', { reqId, messages: o.messages, task: o.task, lang: o.lang, profile: o.profile, effort: o.effort, convId: o.convId }, { timeout: 45 * 60 * 1000 });
+        return await net.command('assist.send', { reqId, messages: o.messages, task: o.task, lang: o.lang, profile: o.profile, effort: o.effort, convId: o.convId, kit: o.kit }, { timeout: 45 * 60 * 1000 });
       } finally {
         off();
         o.signal?.removeEventListener('abort', onAbort);

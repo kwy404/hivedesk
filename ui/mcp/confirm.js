@@ -1,5 +1,5 @@
 // The question before an action that writes, sends, deletes, pays or installs: one dialog for the MCP tools
-// (chat, voice, live mode) and for Matrix missions. The engine asks with a live frame (mcp.confirm or
+// (chat, voice, live mode), for Matrix missions and for the agent browser. The engine asks with a live frame (mcp.confirm or
 // matrix.confirm) and waits; the answer goes back with <ns>.confirm { confirmId, yes }. Closing the dialog
 // (Escape, the scrim) is a no. A question answered in another window, or timed out, closes here too.
 // A window that connects late asks the engine for the open questions.
@@ -10,7 +10,7 @@ import { t } from '../js/i18n.js';
 import { openDialog } from '../js/dialog.js';
 import { play } from '../js/sound.js';
 
-const NS = ['mcp', 'matrix'];
+const NS = ['mcp', 'matrix', 'browser'];
 const queue = [];
 let current = null;
 
@@ -39,7 +39,7 @@ function show() {
     net.command(`${q.ns}.confirm`, { confirmId: q.confirmId, yes }).catch(() => {});
     dlg.close();
   };
-  const what = q.title || q.tool || '';
+  const what = q.title || q.tool || q.say || q.target || '';
   const preview = argsPreview(q.args);
   const body = h('div', { class: 'mcpq' },
     h('div', { class: `mcpq-kind mcpq-${kind}` }, icon(kind === 'payment' ? 'key' : kind === 'install' ? 'download' : kind === 'send' ? 'arrow' : 'lock', 'ico-sm'), h('span', { text: t(`mcp.confirm.kind.${kind}`) })),

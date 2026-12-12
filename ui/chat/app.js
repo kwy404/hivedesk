@@ -31,6 +31,9 @@ const TOOLS = [
     { id: 'planner', icon: 'tools', task: 'planner' },
     { id: 'slides', icon: 'screen', task: 'slides' },
     { id: 'references', icon: 'book', task: 'references' },
+    { id: 'areas', icon: 'book', action: 'areas' },
+    { id: 'review', icon: 'check', action: 'studyReview' },
+    { id: 'thesis', icon: 'book', action: 'studyProjects' },
   ] },
   { group: 'write', items: [
     { id: 'formal', icon: 'pen', task: 'formal' },
@@ -47,6 +50,13 @@ const TOOLS = [
     { id: 'record', icon: 'video', action: 'record' },
     { id: 'live', icon: 'live', action: 'live' },
     { id: 'control', icon: 'spark', action: 'control' },
+  ] },
+  { group: 'assist', items: [
+    { id: 'talk', icon: 'speaker', action: 'talk' },
+    { id: 'browser', icon: 'globe', action: 'browser' },
+    { id: 'matrix', icon: 'spark', action: 'matrix' },
+    { id: 'learned', icon: 'pin', action: 'learned' },
+    { id: 'mcp', icon: 'tools', action: 'mcp' },
   ] },
   { group: 'code', items: [{ id: 'code', icon: 'code', task: 'code' }] },
 ];
@@ -243,7 +253,8 @@ export function mountChat(o) {
     return h('div', { class: 'cx-empty' },
       h('div', { class: 'cx-mark', html: MARK }),
       h('h2', { class: 'cx-hello', tx: p === 'study' ? 'cx.hello.study' : 'cx.hello' }),
-      h('div', { class: 'cx-cards' }, cards));
+      h('div', { class: 'cx-cards' }, cards),
+      features.areas ? h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-areas', on: { click: () => features.areas() } }, ic('book'), h('span', { tx: 'kits.home' })) : null);
   }
 
   function starter(k) {
@@ -363,6 +374,11 @@ export function mountChat(o) {
 
   function paintChips() {
     chips.replaceChildren();
+    const kit = features.kitChip?.();
+    if (kit) {
+      chips.append(h('span', { class: 'cx-chip cx-chip-task' }, ic('book'), h('button', { type: 'button', class: 'cx-chip-n', text: kit.label, on: { click: () => kit.open() } }),
+        h('button', { type: 'button', class: 'cx-chip-x', ta: 'kits.leave', on: { click: () => { kit.clear(); paintChips(); } } }, ic('x'))));
+    }
     if (S.task) {
       const tool = TOOLS.flatMap((g) => g.items).find((x) => x.task === S.task);
       chips.append(h('span', { class: 'cx-chip cx-chip-task' }, ic(tool?.icon || 'spark'), h('span', { tx: `cx.tool.${tool?.id || S.task}` }),
@@ -507,7 +523,7 @@ export function mountChat(o) {
     const conv = S.cur;
     const history = conv.messages.filter((m) => !m.error && (m.role === 'user' || m.content)).map((m) => ({ role: m.role, content: m.role === 'user' ? modelContent(m) : m.content }));
     const result = await answerWith((onToken, signal, hooks) => o.backend.chat({
-      messages: history, task: task || (conv.task !== 'chat' ? conv.task : undefined), lang: locale(), profile: profile(),
+      messages: history, task: task || (conv.task !== 'chat' ? conv.task : undefined), lang: locale(), profile: profile(), kit: features.kit?.() || undefined,
       effort: normalizeEffort(conv.effort || S.effort), convId: conv.id, onToken, signal, ...hooks
     }));
     if (result && want && !result.error && result.text) await makeFileFor(result.msg, want);
@@ -765,6 +781,7 @@ export function mountChat(o) {
     stream: (call) => { ensureConv(''); return answerWith(call); },
     send: (text) => send(text),
     setTask: (task) => { S.task = task; paintChips(); },
+    refreshChips: () => paintChips(),
     /** The thinking effort of the current chat ('auto', 'fast', 'balanced', 'think', 'max'). */
     get effort() { return normalizeEffort(S.cur?.effort || S.effort); },
     setEffort: (e) => { S.effort = normalizeEffort(e); if (S.cur) S.cur.effort = S.effort; effort.paint(); },

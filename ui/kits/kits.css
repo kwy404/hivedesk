@@ -1,0 +1,75 @@
+/* Areas (ui/kits/index.js): knowledge kits per field. Neutral surfaces, one accent, small radii, tokens only. */
+.kt { padding: var(--s-4, 16px) var(--s-5, 20px) var(--s-6, 24px); max-width: 980px; margin: 0 auto; color: var(--text); font-size: var(--fs-14, 14px); line-height: var(--lh, 1.5); }
+.kt .grow { flex: 1; }
+.kt-intro, .kt-sum { margin: 0 0 var(--s-3, 12px); color: var(--muted-t); max-width: var(--measure, 68ch); }
+.kt-top { display: flex; gap: var(--s-2, 8px); align-items: center; margin-bottom: var(--s-3, 12px); }
+.kt-search-wrap { flex: 1; display: flex; align-items: center; gap: var(--s-2, 8px); height: var(--h-md, 34px); padding: 0 var(--s-3, 12px); border: 1px solid var(--line-2); border-radius: var(--r-ctl, 8px); background: var(--panel-2); }
+.kt-search-wrap svg { width: 16px; height: 16px; flex: none; color: var(--muted-t); fill: none; stroke: currentColor; stroke-width: 1.6; }
+.kt-search { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; }
+.kt-search-wrap:focus-within { border-color: var(--accent-line, var(--accent)); box-shadow: 0 0 0 3px var(--ring, transparent); }
+.kt .btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; margin-right: 4px; vertical-align: -2px; }
+.kt-active { display: flex; align-items: center; gap: var(--s-2, 8px); padding: var(--s-2, 8px) var(--s-3, 12px); margin-bottom: var(--s-3, 12px); border: 1px solid var(--accent-line, var(--line-2)); border-radius: var(--r-ctl, 8px); background: var(--accent-soft, var(--panel-2)); }
+.kt-active svg { width: 16px; height: 16px; fill: none; stroke: var(--accent); stroke-width: 2; }
+.kt-cat { margin: var(--s-5, 20px) 0 var(--s-2, 8px); font-size: var(--fs-12, 12px); font-weight: var(--fw-semi, 600); color: var(--muted-t); text-transform: uppercase; letter-spacing: var(--track-caps, .06em); }
+.kt-grid, .kt-flows { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: var(--s-2, 8px); }
+.kt-card, .kt-flow { display: flex; flex-direction: column; gap: 4px; text-align: left; padding: var(--s-3, 12px); border: 1px solid var(--line); border-radius: var(--r-ctl, 8px); background: var(--panel-2); color: inherit; font: inherit; cursor: pointer; transition: border-color var(--t-fast, 120ms) var(--ease, ease), background var(--t-fast, 120ms) var(--ease, ease); }
+.kt-card:hover, .kt-flow:hover { border-color: var(--line-3, var(--line-2)); background: var(--hover); }
+.kt-card:focus-visible, .kt-flow:focus-visible, .kt-prompt:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.kt-card.on { border-color: var(--accent); }
+.kt-card-t { font-weight: var(--fw-semi, 600); }
+.kt-card-d { color: var(--muted-t); font-size: var(--fs-13, 13px); line-height: var(--lh-tight, 1.35); }
+.kt-empty { padding: var(--s-6, 24px); text-align: center; color: var(--muted-t); }
+.kt-head { display: flex; align-items: center; gap: var(--s-2, 8px); margin-bottom: var(--s-3, 12px); }
+.kt-title { margin: 0 0 4px; font-size: var(--fs-24, 24px); font-weight: var(--fw-semi, 600); letter-spacing: var(--track-tight, -.01em); }
+.kt-note { margin: 0 0 var(--s-3, 12px); padding: var(--s-2, 8px) var(--s-3, 12px); border-left: 2px solid var(--line-3, var(--line-2)); color: var(--muted-t); font-size: var(--fs-13, 13px); }
+.kt-sec { margin-top: var(--s-5, 20px); }
+.kt-h { margin: 0 0 var(--s-2, 8px); font-size: var(--fs-14, 14px); font-weight: var(--fw-semi, 600); }
+.kt-prompts { display: flex; flex-wrap: wrap; gap: var(--s-2, 8px); }
+.kt-prompt { padding: 6px var(--s-3, 12px); border: 1px solid var(--line); border-radius: var(--r-pill, 999px); background: transparent; color: inherit; font: inherit; font-size: var(--fs-13, 13px); text-align: left; cursor: pointer; }
+.kt-prompt:hover { background: var(--hover); }
+.kt-list { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: var(--r-ctl, 8px); }
+.kt-list > .kt-row, .kt-list > .kt-row-col { padding: var(--s-2, 8px) var(--s-3, 12px); }
+.kt-list > * + * { border-top: 1px solid var(--line); }
+.kt-row { display: flex; align-items: center; gap: var(--s-2, 8px); }
+.kt-row-col { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-2, 8px); }
+.kt-row .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kt-muted { color: var(--muted-t); font-size: var(--fs-13, 13px); }
+.kt-tpl { margin: 0; padding: var(--s-3, 12px); max-height: 320px; overflow: auto; white-space: pre-wrap; background: var(--well, var(--panel-3)); border-radius: var(--r-sm, 6px); font-family: var(--font-mono); font-size: var(--fs-12, 12px); }
+.kt-gloss { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: 6px var(--s-4, 16px); margin: 0; }
+.kt-gloss dt { font-weight: var(--fw-semi, 600); }
+.kt-gloss dd { margin: 0; color: var(--text-2, var(--text)); }
+.kt-links { margin: 0; padding-left: 1.2em; }
+.kt-links a { color: var(--link, var(--accent)); }
+.kt-tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--s-3, 12px); }
+.kt-tool { display: flex; flex-direction: column; gap: var(--s-2, 8px); padding: var(--s-3, 12px); border: 1px solid var(--line); border-radius: var(--r-ctl, 8px); background: var(--panel-2); }
+.kt-tool-t { margin: 0; font-size: var(--fs-14, 14px); font-weight: var(--fw-semi, 600); }
+.kt-fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2, 8px); }
+.kt-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.kt-field:has(textarea) { grid-column: 1 / -1; }
+.kt-fl { display: flex; gap: 6px; align-items: baseline; font-size: var(--fs-12, 12px); color: var(--muted-t); }
+.kt-unit { color: var(--faint, var(--muted-t)); }
+.kt-in { width: 100%; height: var(--h-sm, 30px); padding: 0 var(--s-2, 8px); border: 1px solid var(--line-2); border-radius: var(--r-sm, 6px); background: var(--panel); color: inherit; font: inherit; }
+.kt-ta { height: auto; padding: 6px var(--s-2, 8px); resize: vertical; }
+.kt-in:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.kt-in[aria-invalid=true] { border-color: var(--bad, var(--danger)); }
+.kt-grow { flex: 1; }
+.kt-check { display: flex; align-items: center; gap: 6px; font-size: var(--fs-13, 13px); }
+.kt-out:empty { display: none; }
+.kt-out { display: flex; flex-direction: column; gap: 6px; padding-top: var(--s-2, 8px); border-top: 1px solid var(--line); }
+.kt-vals { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s-3, 12px); margin: 0; }
+.kt-vals dt { color: var(--muted-t); }
+.kt-vals dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: var(--fw-semi, 600); text-align: right; }
+.kt-cat-r { margin: 0; font-weight: var(--fw-medium, 500); }
+.kt-warn { margin: 0; padding: 6px var(--s-2, 8px); border-radius: var(--r-sm, 6px); background: var(--warn-a, var(--panel-3)); color: var(--text); font-size: var(--fs-13, 13px); }
+.kt-out .btn { align-self: flex-start; }
+@media (max-width: 640px) {
+  .kt { padding: var(--s-3, 12px); }
+  .kt-fields { grid-template-columns: 1fr; }
+  .kt-gloss { grid-template-columns: 1fr; }
+  .kt-gloss dd { margin-bottom: 6px; }
+}
+/* The kit chip and the Areas entry of the chat home (ui/chat/app.js features kitChip and areas). */
+button.cx-chip-n { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+button.cx-chip-n:hover { text-decoration: underline; }
+.cx-areas { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s-4, 16px); }
+.cx-areas svg { width: 16px; height: 16px; }

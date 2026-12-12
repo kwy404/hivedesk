@@ -1,0 +1,289 @@
+// Study: the daily flashcard review with spaced repetition, making cards from a topic or pasted text, quizzes
+// and simulados in the style of a banca with grading, the thesis and paper projects with their chapters (outline,
+// chunked draft, export to PDF and DOCX), and progress per subject. The engine side is src/study/plugin.js
+// (commands study.*). A lean view: one tab at a time, built again on each change.
+import { h, icon, clear } from '../js/dom.js';
+import * as net from '../js/net.js';
+import { t, onLocale, fmtNumber, locale } from '../js/i18n.js';
+import { notify } from '../js/notify.js';
+import { definePanel, openPanel, call, ask } from '../js/panel.js';
+
+const TABS = ['review', 'cards', 'quiz', 'projects', 'progress'];
+const LONG = { timeout: 180000 };
+const GRADE_KEYS = { 1: 'again', 2: 'hard', 3: 'good', 4: 'easy' };
+
+/** "10 min", "3 d" for the answer buttons (days, fractions for minutes). */
+export function intervalText(days, tr = t) {
+  if (!(days >= 0)) return '';
+  if (days < 1 / 24) return tr('wiring.study.ivl.min', { n: Math.max(1, Math.round(days * 1440)) });
+  if (days < 1) return tr('wiring.study.ivl.h', { n: Math.round(days * 24) });
+  if (days < 30) return tr('wiring.study.ivl.d', { n: Math.round(days) });
+  if (days < 365) return tr('wiring.study.ivl.mo', { n: Math.round(days / 30) });
+  return tr('wiring.study.ivl.y', { n: Math.round(days / 36.5) / 10 });
+}
+
+function build(host, ctx, opts = {}) {
+  host.classList.add('wp');
+  const S = { tab: TABS.includes(opts.tab) ? opts.tab : 'review', queue: null, stats: null, shown: false, quiz: null, answers: {}, graded: null, projects: null, project: null, busy: false, progress: null };
+  const tabs = h('div', { class: 'wp-tabs', role: 'tablist' });
+  const body = h('div', { class: 'wp-list' });
+  host.append(tabs, body);
+
+  const busy = async (fn) => { S.busy = true; paint(); try { return await fn(); } finally { S.busy = false; paint(); } };
+
+  function paint() {
+    clear(tabs);
+    for (const id of TABS) tabs.append(h('button', { type: 'button', role: 'tab', class: 'wp-tab', 'aria-selected': String(S.tab === id), tx: `wiring.study.tab.${id}`, on: { click: () => go(id) } }));
+    clear(body);
+    if (S.busy) body.append(h('div', { class: 'wp-empty', role: 'status', tx: 'wiring.working' }));
+    else ({ review: paintReview, cards: paintCards, quiz: paintQuiz, projects: paintProjects, progress: paintProgress })[S.tab]();
+  }
+
+  function go(id) {
+    S.tab = id;
+    if (id === 'review') loadDue();
+    else if (id === 'projects' && !S.project) loadProjects();
+    else if (id === 'progress') loadProgress();
+    else paint();
+  }
+
+  /* ---------- review ---------- */
+  async function loadDue() {
+    const r = await call('study.cards.due', {}, { quiet: true });
+    S.queue = r?.queue || [];
+    S.stats = r?.stats || null;
+    S.shown = false;
+    paint();
+  }
+
+  function paintReview() {
+    if (S.stats) {
+      ctx.setSub?.(t('wiring.study.sub', { due: S.queue?.length || 0, total: S.stats.total }));
+    }
+    const item = S.queue?.[0];
+    if (!item) {
+      body.append(h('div', { class: 'wp-empty' }, h('p', { tx: S.stats?.total ? 'wiring.study.done' : 'wiring.study.noCards' }),
+        h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'wiring.study.makeCards', on: { click: () => go('cards') } })));
+      return;
+    }
+    const c = item.card;
+    const card = h('div', { class: 'wp-flash', 'aria-live': 'polite' },
+      c.subject ? h('span', { class: 'hchip', text: c.subject }) : null,
+      h('div', { class: 'wp-flash-f', text: c.front }),
+      S.shown ? h('div', { class: 'wp-flash-b', text: c.back }) : null);
+    body.append(h('p', { class: 'wp-muted', text: t('wiring.study.left', { n: S.queue.length }) }), card);
+    if (!S.shown) {
+      body.append(h('button', { type: 'button', class: 'btn btn-primary', 'data-autofocus': '', tx: 'wiring.study.show', on: { click: () => { S.shown = true; paint(); } } }));
+      return;
+    }
+    const grades = h('div', { class: 'wp-grades' });
+    for (const g of [1, 2, 3, 4]) {
+      grades.append(h('button', { type: 'button', class: `btn btn-sm ${g === 3 ? 'btn-primary' : 'btn-quiet'}`, on: { click: () => grade(c.id, g) } },
+        h('span', { tx: `wiring.study.grade.${GRADE_KEYS[g]}` }), h('span', { class: 'wp-muted', text: intervalText(item.intervals?.[g]) })));
+    }
+    body.append(grades);
+  }
+
+  async function grade(id, g) {
+    const r = await call('study.cards.review', { id, grade: g });
+    if (!r) return;
+    S.queue.shift();
+    S.shown = false;
+    if (!S.queue.length) loadDue(); else paint();
+  }
+
+  /* ---------- cards ---------- */
+  function paintCards() {
+    const topic = h('input', { class: 'wp-in', tp: 'wiring.study.topic' });
+    const subject = h('input', { class: 'wp-in', tp: 'wiring.study.subject' });
+    const text = h('textarea', { class: 'wp-area', rows: 5, tp: 'wiring.study.pastePh' });
+    body.append(
+      h('div', { class: 'wp-card' }, h('h3', { tx: 'wiring.study.make' }), h('p', { class: 'wp-muted', tx: 'wiring.study.makeText' }), topic, subject,
+        h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'wiring.study.makeBtn', on: { click: () => make(topic.value, subject.value) } }))),
+      h('div', { class: 'wp-card' }, h('h3', { tx: 'wiring.study.paste' }), h('p', { class: 'wp-muted', tx: 'wiring.study.pasteText' }), text,
+        h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'wiring.add', on: { click: () => addText(text.value, subject.value) } }))));
+  }
+
+  async function make(topic, subject) {
+    if (!topic.trim()) return;
+    const r = await busy(() => call('study.cards.make', { topic: topic.trim(), subject: subject.trim(), lang: locale() }, LONG));
+    if (r?.refused) { notify({ title: r.message || t('wiring.failed'), tone: 'warn' }); return; }
+    if (r) { notify({ title: t('wiring.study.added', { n: r.added || 0 }), tone: 'ok' }); go('review'); }
+  }
+
+  async function addText(text, subject) {
+    if (!text.trim()) return;
+    const r = await call('study.cards.add', { text, subject: subject.trim() });
+    if (r) { notify({ title: t('wiring.study.added', { n: r.added || 0 }), tone: 'ok' }); go('review'); }
+  }
+
+  /* ---------- quiz ---------- */
+  function paintQuiz() {
+    if (S.quiz) { paintQuestions(); return; }
+    const topic = h('input', { class: 'wp-in', tp: 'wiring.study.quizTopic' });
+    const n = h('select', { class: 'wp-sel', 'aria-label': t('wiring.study.quizN') }, [5, 10, 20, 45].map((x) => h('option', { value: x, text: fmtNumber(x), selected: x === 10 })));
+    const banca = h('select', { class: 'wp-sel', 'aria-label': t('wiring.study.banca') },
+      ['generic', 'enem', 'vestibular', 'oab', 'cebraspe', 'fgv', 'fcc', 'vunesp', 'cesgranrio'].map((b) => h('option', { value: b, text: t(`wiring.study.banca.${b}`) })));
+    body.append(h('div', { class: 'wp-card' }, h('h3', { tx: 'wiring.study.quizNew' }), topic,
+      h('div', { class: 'wp-row' }, h('span', { class: 'wp-muted', tx: 'wiring.study.quizN' }), n, h('span', { class: 'wp-muted', tx: 'wiring.study.banca' }), banca),
+      h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'wiring.study.quizMake', on: { click: async () => {
+        if (!topic.value.trim()) return;
+        const r = await busy(() => call('study.quiz.make', { topic: topic.value.trim(), n: +n.value, banca: banca.value, lang: locale() }, { timeout: 600000 }));
+        if (r?.refused) { notify({ title: r.message || t('wiring.failed'), tone: 'warn' }); return; }
+        if (r?.questions) { S.quiz = r; S.answers = {}; S.graded = null; paint(); }
+      } } }))));
+  }
+
+  function paintQuestions() {
+    const q = S.quiz;
+    const byId = new Map((S.graded?.items || []).map((x) => [x.id, x]));
+    const full = new Map((S.graded?.questions || []).map((x) => [x.id, x]));
+    if (S.graded) body.append(h('div', { class: 'wp-card' }, h('h3', { text: t('wiring.study.score', { right: S.graded.right, total: S.graded.total, pct: fmtNumber(S.graded.percent) }) }),
+      S.graded.tri ? h('p', { class: 'wp-muted', text: t('wiring.study.tri', { score: fmtNumber(Math.round(S.graded.tri.score)) }) }) : null));
+    q.questions.forEach((x, i) => {
+      const res = byId.get(x.id);
+      const opts = x.options?.length ? x.options.map((o, k) => [String.fromCharCode(65 + k), o]) : [['C', t('wiring.study.certo')], ['E', t('wiring.study.errado')]];
+      const box = h('fieldset', { class: 'wp-card wp-q' }, h('legend', { class: 'wp-muted', text: t('wiring.study.qn', { n: i + 1, total: q.questions.length }) }), h('p', { text: x.stem }));
+      for (const [letter, text] of opts) {
+        const cls = res ? (letter === res.answer ? ' ok' : letter === res.given ? ' bad' : '') : '';
+        box.append(h('label', { class: `wp-opt${cls}` },
+          h('input', { type: 'radio', name: `wq-${x.id}`, value: letter, disabled: !!S.graded, checked: S.answers[x.id] === letter, on: { change: () => { S.answers[x.id] = letter; } } }),
+          h('span', { text: `${letter}) ${text}` })));
+      }
+      const exp = full.get(x.id)?.explanation;
+      if (exp) box.append(h('p', { class: 'wp-muted', text: exp }));
+      body.append(box);
+    });
+    body.append(h('div', { class: 'wp-row' },
+      S.graded ? null : h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'wiring.study.grade', on: { click: async () => {
+        const r = await call('study.quiz.grade', { quizId: q.quizId, answers: S.answers });
+        if (r) { S.graded = r; paint(); }
+      } } }),
+      h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'wiring.study.quizAnother', on: { click: () => { S.quiz = null; S.graded = null; paint(); } } })));
+  }
+
+  /* ---------- projects ---------- */
+  async function loadProjects() {
+    const r = await call('study.projects', {}, { quiet: true });
+    S.projects = r?.projects || [];
+    paint();
+  }
+
+  async function openProject(id) {
+    const r = await call('study.project.get', { id });
+    if (r) { S.project = r; paint(); }
+  }
+
+  function paintProjects() {
+    if (S.project) { paintProject(); return; }
+    const title = h('input', { class: 'wp-in wp-grow', tp: 'wiring.study.projTitle' });
+    const kind = h('select', { class: 'wp-sel', 'aria-label': t('wiring.study.projKind') },
+      ['trabalho', 'tcc', 'monografia', 'dissertacao', 'tese', 'artigo', 'relatorio'].map((k) => h('option', { value: k, text: t(`wiring.study.kind.${k}`) })));
+    const style = h('select', { class: 'wp-sel', 'aria-label': t('wiring.study.projStyle') }, ['abnt', 'apa', 'mla'].map((s) => h('option', { value: s, text: s.toUpperCase() })));
+    body.append(h('div', { class: 'wp-card' }, h('h3', { tx: 'wiring.study.projNew' }), h('div', { class: 'wp-row' }, title, kind, style,
+      h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'wiring.study.projCreate', on: { click: async () => {
+        if (!title.value.trim()) return;
+        const r = await call('study.project.create', { title: title.value.trim(), kind: kind.value, style: style.value, lang: locale() });
+        if (r) { S.project = r; paint(); }
+      } } }))));
+    if (!S.projects?.length) { body.append(h('div', { class: 'wp-empty', tx: 'wiring.study.projEmpty' })); return; }
+    for (const p of S.projects) {
+      body.append(h('div', { class: 'wp-item' }, icon('playbook'),
+        h('div', { class: 'wp-grow' }, h('b', { text: p.title }),
+          h('span', { class: 'wp-muted', text: t('wiring.study.projLine', { kind: t(`wiring.study.kind.${p.kind}`), done: p.done, total: p.chapters, words: fmtNumber(p.words || 0), refs: p.references || 0 }) }),
+          h('div', { class: 'wp-bar' }, h('i', { style: `width:${Math.max(0, Math.min(100, p.pct || 0))}%` }))),
+        h('button', { type: 'button', class: 'btn btn-xs btn-quiet', tx: 'wiring.open', on: { click: () => openProject(p.id) } })));
+    }
+  }
+
+  function paintProject() {
+    const { project: p, progress: pr } = S.project;
+    body.append(h('div', { class: 'wp-row' },
+      h('button', { type: 'button', class: 'btn btn-xs btn-quiet', on: { click: () => { S.project = null; loadProjects(); } } }, icon('arrow'), h('span', { tx: 'wiring.back' })),
+      h('h3', { class: 'wp-grow', text: p.title }),
+      h('button', { type: 'button', class: 'btn btn-xs btn-quiet', tx: 'wiring.study.export', on: { click: () => exportProject(p.id) } }),
+      h('button', { type: 'button', class: 'ibtn', ta: 'wiring.remove', title: t('wiring.remove'), on: { click: async () => {
+        if (!(await ask({ title: t('wiring.remove'), text: t('wiring.study.projRemoveAsk', { title: p.title }), yes: t('wiring.remove') }))) return;
+        if (await call('study.project.remove', { id: p.id })) { S.project = null; loadProjects(); }
+      } } }, icon('x'))));
+    if (pr) body.append(h('p', { class: 'wp-muted', text: t('wiring.study.projProgress', { pct: pr.pct ?? 0, words: fmtNumber(pr.words || 0) }) }));
+    const stats = new Map((pr?.chapters || []).map((c) => [c.id, c]));
+    for (const c of p.chapters || []) {
+      const s = stats.get(c.id);
+      const item = h('div', { class: 'wp-item' },
+        h('div', { class: 'wp-grow' }, h('b', { text: c.title }),
+          h('span', { class: 'wp-muted', text: `${t(`wiring.study.status.${c.status}`)} · ${t('wiring.study.words', { n: fmtNumber(s?.words || 0) })}` }),
+          c.sections?.length ? h('span', { class: 'wp-muted', text: c.sections.join(' · ') }) : null),
+        h('button', { type: 'button', class: 'btn btn-xs btn-quiet', tx: 'wiring.study.outline', on: { click: () => chapterCmd('study.project.outline', p.id, c.id) } }),
+        h('button', { type: 'button', class: 'btn btn-xs btn-quiet', tx: 'wiring.study.draft', on: { click: () => chapterCmd('study.project.draft', p.id, c.id) } }));
+      body.append(item);
+      if (c.markdown) body.append(h('details', { class: 'wp-card' }, h('summary', { class: 'wp-muted', tx: 'wiring.study.read' }), h('pre', { class: 'wp-pre', text: c.markdown })));
+    }
+  }
+
+  async function chapterCmd(type, id, chapterId) {
+    const r = await busy(() => call(type, { id, chapterId, lang: locale() }, { timeout: 900000 }));
+    if (r?.refused) { notify({ title: r.message || t('wiring.failed'), tone: 'warn' }); return; }
+    if (r?.project) S.project = { project: r.project, progress: r.progress, checks: r.checks };
+    else if (r) await openProject(id);
+    paint();
+  }
+
+  async function exportProject(id) {
+    const r = await busy(() => call('study.project.export', { id, formats: ['pdf', 'docx'] }, { timeout: 300000 }));
+    for (const f of r?.files || []) {
+      const a = h('a', { href: net.withToken(`${f.url}&download=1`), download: f.name });
+      document.body.append(a);
+      a.click();
+      a.remove();
+    }
+  }
+
+  /* ---------- progress ---------- */
+  async function loadProgress() {
+    S.progress = await call('study.progress', {}, { quiet: true });
+    paint();
+  }
+
+  function paintProgress() {
+    const p = S.progress;
+    if (!p) { body.append(h('div', { class: 'wp-empty', tx: 'wiring.study.noProgress' })); return; }
+    body.append(h('div', { class: 'wp-stats' },
+      stat(p.streak || 0, 'wiring.study.streak'), stat(p.today?.reviews || 0, 'wiring.study.today'),
+      stat(p.total?.cards || 0, 'wiring.study.cardsN'), stat(p.total?.due || 0, 'wiring.study.dueN')));
+    if (!p.subjects?.length) { body.append(h('div', { class: 'wp-empty', tx: 'wiring.study.noProgress' })); return; }
+    for (const s of p.subjects) {
+      body.append(h('div', { class: 'wp-item' },
+        h('div', { class: 'wp-grow' }, h('b', { text: s.subject || t('wiring.study.general') }),
+          h('span', { class: 'wp-muted', text: t('wiring.study.subjLine', { acc: s.accuracy == null ? '-' : `${s.accuracy}%`, q: s.questions, cards: s.cards, due: s.due }) }))));
+    }
+  }
+  const stat = (n, key) => h('div', { class: 'wp-stat' }, h('b', { text: fmtNumber(n) }), h('span', { class: 'wp-muted', tx: key }));
+
+  const off = net.on('live', (f) => { if (f.type === 'study.progress' && S.busy) ctx.setSub?.(String(f.data?.label || f.data?.step || '')); });
+  const offL = onLocale(paint);
+  ctx.onDispose?.(() => { off(); offL(); });
+  go(S.tab);
+}
+
+definePanel({ id: 'study', titleKey: 'wiring.study.title', icon: 'achievements', size: [760, 620], build });
+
+/** Opens Study on a tab: review | cards | quiz | projects | progress. */
+export const open = (tab) => openPanel('study', { tab });
+
+let installed = false;
+/** Called once by the desktop (main.js). */
+export function install() {
+  if (installed) return;
+  installed = true;
+  (globalThis.hivedeskPalette ||= []).push(() => {
+    const group = t('wiring.study.title');
+    return [
+      { group, label: t('wiring.study.pal.review'), icon: 'achievements', chat: true, run: () => open('review') },
+      { group, label: t('wiring.study.pal.quiz'), icon: 'qa', chat: true, run: () => open('quiz') },
+      { group, label: t('wiring.study.pal.projects'), icon: 'playbook', chat: true, run: () => open('projects') },
+    ];
+  });
+  window.hivedeskChat?.addFeatures?.({ studyReview: () => open('review'), studyProjects: () => open('projects') });
+  window.hivedeskStudy = { open };
+}

@@ -288,16 +288,28 @@ function stt(audio, o) {
 
 /* ---------- the conversation ---------- */
 
+// Just talk (ui/talk) borrows the hands free loop: while attached, each heard turn goes to its handler and the
+// floating orb of this module stays hidden (the talk view has its own).
+let hook = null;
+/**
+ * @param {{ turn: (text: string) => Promise<any>, cancel?: () => void, onState?: (state: string, phase: string) => void, onError?: (message: string) => void }} h
+ * @returns {() => void} detach
+ */
+export function attach(h) {
+  hook = h;
+  return () => { if (hook === h) { hook = null; conv.close(); } };
+}
+
 const mic = createMic({ onFrame: (s) => conv.frame(s) });
 conv = createConversation({
   mic,
   stt,
-  session,
+  session: { turn: (text) => (hook ? hook.turn(text) : session.turn(text)) },
   speaker,
   wake: (text) => matchWake(text, vt, locale()),
-  cancelReply: () => { if (currentReply) command('voice.reply.cancel', { replyId: currentReply }).catch(() => {}); },
+  cancelReply: () => { if (hook) hook.cancel?.(); else if (currentReply) command('voice.reply.cancel', { replyId: currentReply }).catch(() => {}); },
   chime: (kind) => play(kind === 'open' ? 'tick' : 'task'),
-  onState: (state, phase) => setPhase(phase, state),
+  onState: (state, phase) => { setPhase(phase, state); hook?.onState?.(state, phase); },
   onError: (err) => showError(err?.code || err?.name || 'error', err),
   onSpeechStart: () => { if (sttChoice().engine === 'browser') ensureListener()?.start(); },
   prefs: () => ({ handsFree: prefs.talk !== 'push', wake: prefs.wake }),
@@ -313,8 +325,8 @@ function showError(code, err) {
     stt_missing: 'voice.ui.errSttMissing', stt_blocked: 'voice.ui.errSttBlocked', stt_start: 'voice.ui.errSttStart', stt_model: 'voice.ui.errSttModel',
   }[code];
   session.state.reply = key ? vt(key) : vt('voice.say.failed', { message: err?.message || code });
-  showOrb();
-  paint();
+  if (hook) hook.onError?.(session.state.reply);
+  else { showOrb(); paint(); }
   if (code === 'needs_download') openSttConsent();
   if (code === 'needs_browser_consent') openBrowserNotice();
 }
@@ -329,7 +341,7 @@ async function ready() {
 }
 
 export async function start() {
-  showOrb();
+  if (!hook) showOrb();
   audioOut(); // the click is the user gesture that allows audio output
   if (!(await ready())) return;
   if (conv.state === 'off' || conv.state === 'dormant') conv.open();
@@ -744,4 +756,4 @@ export function voiceSettings() {
 loadStrings();
 refreshStatus().then(() => { if (prefs.wake && sttChoice().engine) conv.rest(); });
 
-window.hivedeskVoice = { supported, start, stop, toggle, say, get pending() { return session.pending; }, session, conv, get state() { return conv.state; }, openSttConsent, openPiperConsent };
+window.hivedeskVoice = { supported, start, stop, toggle, say, attach, speaker, get pending() { return session.pending; }, session, conv, get state() { return conv.state; }, openSttConsent, openPiperConsent };
