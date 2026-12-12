@@ -374,6 +374,7 @@ feature('study', '/study/index.js', (m) => { m.install(); dockFor('study', t('wi
 feature('learned', '/learn/index.js', (m) => { m.install(); dockFor('learned', t('wiring.learn.title'), 'user', () => m.open()); });
 feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', t('wiring.browser.title'), 'globe', () => m.open()); });
 feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-models', t('wiring.hf.title'), 'model', () => m.open()); });
+feature('documents', '/docs/index.js', (m) => { m.install(); dockFor('docs', t('docs.title'), 'doc', () => m.open()); });
 feature('areas', '/kits/index.js', (m) => { m.install(); dock.addDockItem({ id: 'kits', label: t('kits.title'), content: h('span', { class: 'dk-hex' }, icon('compass')), onClick: () => m.open() }); });
 initOffice({ desk, barRight: bar.querySelector('.bar-right'), addDockItem: dock.addDockItem });
 initCity({ desk, addDockItem: dock.addDockItem, office: { addView, setMode, getMode } });

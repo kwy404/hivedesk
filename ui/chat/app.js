@@ -43,6 +43,7 @@ const TOOLS = [
   { group: 'create', items: [
     { id: 'image', icon: 'image', action: 'image' },
     { id: 'editor', icon: 'edit', action: 'editor' },
+    { id: 'docs', icon: 'file', action: 'docs' },
     { id: 'video', icon: 'video', action: 'video' },
   ] },
   { group: 'screen', items: [
