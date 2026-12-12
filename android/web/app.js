@@ -25,6 +25,9 @@ import { followViewport } from './viewport.js';
 import { runTune, profileValid, recordSpeed, markBad } from './tuner.js';
 import { createWatch } from './thermal.js';
 import { createDownloads } from './download.js';
+import * as chatStore from '../chat/store.js';
+import { createContinuity, sendFile, receiveFile } from '../chat/continuity.js';
+import { defaultEffort, rememberEffort } from '../chat/effort-picker.js';
 
 const S = {
   version: '', // from android/build.json (package.json at build time), then the installed versionName
@@ -54,6 +57,7 @@ let chatUi;
 let link;
 let downloads;
 let heat;
+let continuity;
 
 // ---------------------------------------------------------------- start
 
@@ -102,7 +106,7 @@ async function boot() {
   chatUi = mountChat({
     root, backend: chat, mode: 'mobile', devFeatures: false,
     profile: () => S.profile,
-    features: { image: makePicture, route: routePicture, askImage, editor: openPictureEditor, fileCard, imageCard },
+    features: FEATURES,
     status: () => S.status,
     onStatus: (fn) => { statusListeners.add(fn); return () => statusListeners.delete(fn); },
     speak: (text) => N.voice.speak(text, { lang: locale() })
@@ -117,9 +121,97 @@ async function boot() {
 
   if (link.paired && S.mode === 'computer') link.connect().catch(() => {});
   heat.start();
+  startContinuity();
   await refreshStatus();
   if (!S.mode) firstRun();
   else checkUpdates(false);
+}
+
+// The chat's features on the phone. sendTo and sendLabel ("Send to the computer") are set while paired.
+const FEATURES = { image: makePicture, route: routePicture, askImage, editor: openPictureEditor, fileCard, imageCard };
+
+// ---------------------------------------------------------------- continuity with the computer
+
+/**
+ * Chats, language and thinking effort follow the person between this phone and their computer, and files go
+ * both ways (ui/chat/continuity.js; the computer keeps the shared copy, src/sync). Only while paired, connected
+ * and allowed, and only when the person did not turn it off in Settings.
+ */
+async function startContinuity() {
+  S.syncOn = await N.getPref('syncChats', true);
+  continuity = createContinuity({
+    store: chatStore,
+    call: (op, a) => link.cmd(op === 'push' ? 'sync.push' : 'sync.pull', a),
+    batchChars: 400_000, // a phone command stays under 512 KB
+    state: { get: () => N.getPref('syncState', {}), set: (st) => N.setPref('syncState', st) },
+    settings: {
+      read: () => ({ locale: locale(), effort: defaultEffort() }),
+      apply: (k, v) => { if (k === 'locale') setLocale(v); else if (k === 'effort') rememberEffort(v); },
+      load: () => N.getPref('syncSettings', {}),
+      save: (m) => N.setPref('syncSettings', m),
+      get: () => link.cmd('sync.settings', {}),
+      put: (settings) => link.cmd('sync.settings', { settings })
+    },
+    onSynced: () => { if (S.linkState === 'on') checkInbox(); }
+  });
+  const follow = () => {
+    const ready = link.paired && S.linkState === 'on' && link.grants.includes('phone.crew');
+    FEATURES.sendTo = link.paired ? sendToComputer : null;
+    FEATURES.sendLabel = link.paired ? () => t('android.sync.sendPc') : null;
+    if (ready && S.syncOn) continuity.start(); else continuity.stop();
+  };
+  link.on('state', follow);
+  link.on('removed', follow);
+  link.on('paired', follow);
+  link.on('sync.changed', (b) => {
+    if (b?.what === 'file') checkInbox();
+    else if (S.syncOn) continuity.syncNow();
+  });
+  follow();
+}
+
+async function sendToComputer(item) {
+  N.haptic('light');
+  try {
+    let bytes;
+    if (item.blob) bytes = new Uint8Array(await item.blob.arrayBuffer());
+    else if (item.dataUrl || String(item.url || '').startsWith('data:')) {
+      const f = dataUrlToFile(item.dataUrl || item.url, item.name);
+      bytes = new Uint8Array(await f.arrayBuffer());
+      item = { ...item, mime: item.mime || f.type };
+    } else throw Object.assign(new Error('nothing to send'), { code: 'bad_request' });
+    toast(t('android.sync.sending', { name: item.name }));
+    await sendFile({ call: (op, a) => link.cmd(`file.${op}`, a), bytes, name: item.name || 'file', mime: item.mime });
+    N.haptic('success');
+    toast(t('android.sync.sent', { host: link.hostName }));
+  } catch (err) {
+    N.haptic('error');
+    toast(describe(err) || t('android.sync.failed'));
+  }
+}
+
+let inboxBusy = false;
+/** Files the computer sent to this phone: taken, checked, then offered to save or share. */
+async function checkInbox() {
+  if (inboxBusy || !link.paired || S.linkState !== 'on') return;
+  inboxBusy = true;
+  try {
+    const { files = [] } = await link.cmd('file.list', {});
+    for (const f of files.filter((x) => !x.delivered).slice(0, 5)) {
+      const bytes = await receiveFile({ call: (op, a) => link.cmd('file.read', a), file: f });
+      await link.cmd('file.done', { fileId: f.fileId }).catch(() => {});
+      N.haptic('success');
+      const s = sheet('android.sync.got.title', [
+        h('p', { class: 'ad-lead', text: t('android.sync.got.text', { host: link.hostName, name: f.name, size: fmtBytes(f.size) }) }),
+        h('button', { type: 'button', class: 'cx-btn cx-btn-q ad-wide', on: { click: async () => { await N.shareFile({ name: f.name, mime: f.mime, bytes }, f.name); s.close(); } } }, ic('share'), h('span', { tx: 'android.sync.got.share' })),
+        h('button', { type: 'button', class: 'cx-btn ad-wide', tx: 'android.close', on: { click: () => s.close() } })
+      ]);
+    }
+  } catch {
+    /* tried again at the next sync */
+  } finally {
+    inboxBusy = false;
+  }
 }
 
 // ---------------------------------------------------------------- theme
@@ -652,8 +744,16 @@ async function settingsSheet() {
   const lang = h('select', { class: 'ad-input', 'aria-label': t('android.settings.language'), on: { change: () => setLocale(lang.value) } },
     LOCALES.map((l) => h('option', { value: l.code, text: l.name, selected: l.code === locale() })));
   const computer = link.paired
-    ? h('div', { class: 'ad-row' }, h('span', { class: 'ad-grow', text: t('android.pair.pairedWith', { host: link.hostName }) }),
-      h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.pair.forget', on: { click: async () => { await link.forget(); backend.setRemote(null); await setMode('local'); s.close(); } } }))
+    ? [h('div', { class: 'ad-row' }, h('span', { class: 'ad-grow', text: t('android.pair.pairedWith', { host: link.hostName }) }),
+      h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.pair.forget', on: { click: async () => { await link.forget(); backend.setRemote(null); await setMode('local'); s.close(); } } })),
+    choice([
+      { id: 'on', icon: 'link', title: t('android.sync.toggle', { host: link.hostName }), text: t('android.sync.toggle.d') },
+      { id: 'off', title: t('android.sync.off') }
+    ], S.syncOn ? 'on' : 'off', async (id) => {
+      S.syncOn = id === 'on';
+      await N.setPref('syncChats', S.syncOn);
+      if (S.syncOn && S.linkState === 'on') continuity.start(); else continuity.stop();
+    })]
     : h('button', { type: 'button', class: 'cx-btn ad-wide', on: { click: () => pairSheet() } }, ic('link'), h('span', { tx: 'android.pair.button' }));
   const s = sheet('android.settings.title', [
     section('android.settings.where', where),
@@ -661,7 +761,7 @@ async function settingsSheet() {
       h('div', { class: 'ad-row' },
         h('span', { class: 'ad-grow', text: S.tune ? t('android.tune.speed', { words: words(S.tune.ref?.tps), threads: S.tune.threads }) : t('android.tune.never') }),
         h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.tune.again', on: { click: () => { s.close(); tunePhone(true); } } }))),
-    section('android.settings.computer', computer),
+    section('android.settings.computer', ...[computer].flat()),
     section('android.settings.focus', choice([
       { id: 'all', title: t('android.focus.all') }, { id: 'everyday', title: t('android.focus.everyday') }, { id: 'study', title: t('android.focus.study') }
     ], S.profile, (id) => { S.profile = id; N.setPref('profile', id); chatUi.newChat(); })),

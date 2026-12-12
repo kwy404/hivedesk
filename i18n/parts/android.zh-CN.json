@@ -184,5 +184,15 @@
   "android.tune.offer.keep": "保留当前模型",
   "android.tune.speed": "实测速度：每秒约 {words} 个词（{threads} 个核心）",
   "android.tune.never": "尚未测试速度",
-  "android.tune.again": "测试速度"
+  "android.tune.again": "测试速度",
+  "android.sync.sendPc": "发送到电脑",
+  "android.sync.sending": "正在发送 {name}",
+  "android.sync.sent": "已发送到 {host}",
+  "android.sync.failed": "发送失败。请确认电脑上的 HiveDesk 已打开。",
+  "android.sync.got.title": "来自电脑的文件",
+  "android.sync.got.text": "{host} 发送了 {name}（{size}）。",
+  "android.sync.got.share": "保存或分享",
+  "android.sync.toggle": "与 {host} 同步对话",
+  "android.sync.toggle.d": "在这里开始对话，在电脑上继续。内容直接发到你的电脑，不经过互联网。",
+  "android.sync.off": "对话只保存在这部手机上"
 }

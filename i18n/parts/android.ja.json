@@ -184,5 +184,15 @@
   "android.tune.offer.keep": "今のモデルのままにする",
   "android.tune.speed": "測定した速度：毎秒約 {words} 語（{threads} コア）",
   "android.tune.never": "速度はまだテストしていません",
-  "android.tune.again": "速度をテスト"
+  "android.tune.again": "速度をテスト",
+  "android.sync.sendPc": "パソコンに送る",
+  "android.sync.sending": "{name} を送信中",
+  "android.sync.sent": "{host} に送信しました",
+  "android.sync.failed": "送信できませんでした。パソコンで HiveDesk が開いているか確認してください。",
+  "android.sync.got.title": "パソコンからのファイル",
+  "android.sync.got.text": "{host} から {name}（{size}）が届きました。",
+  "android.sync.got.share": "保存または共有",
+  "android.sync.toggle": "{host} と会話を同期する",
+  "android.sync.toggle.d": "ここで会話を始めて、パソコンで続けられます。インターネットではなく、あなたのパソコンに直接届きます。",
+  "android.sync.off": "会話はこのスマートフォンだけに保存"
 }

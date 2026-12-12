@@ -207,6 +207,8 @@ export class ComputerLink extends Emitter {
 
   _message(m) {
     const b = m?.body || {};
+    // The computer says chats, settings or files changed (src/sync/index.js): the app syncs.
+    if (m?.t === 'sync.changed') return void this.emit('sync.changed', b);
     const s = typeof b.streamId === 'string' && this.streams.get(b.streamId);
     if (!s) return;
     if (m.t === 'ai.delta' && typeof b.text === 'string') s.delta(b.text);
@@ -238,6 +240,17 @@ export class ComputerLink extends Emitter {
         });
       });
     });
+  }
+
+  /** One session command on the computer (sync.*, file.*), once connected and allowed. */
+  async cmd(op, args) {
+    const client = await this._ready();
+    try {
+      return await client.cmd(op, args);
+    } catch (e) {
+      if (e?.code === 'bad_request' && /unknown command/.test(e.message)) throw err('old_desktop', 'update HiveDesk on your computer to use this');
+      throw e;
+    }
   }
 
   /** The backend link (ui/chat/backend-android.js `remote`). */

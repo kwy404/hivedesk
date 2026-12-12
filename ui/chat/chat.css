@@ -167,6 +167,8 @@
 .cx-file { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--cx-line-2); border-radius: var(--cx-r); background: var(--cx-panel); color: var(--cx-text); text-decoration: none; font-size: 14px; }
 .cx-file:hover { background: var(--cx-panel-2); }
 .cx-file-s { color: var(--cx-muted); font-size: 12.5px; }
+.cx-sendwrap { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 6px; max-width: 100%; }
+.cx-sendto { color: var(--cx-muted); }
 .cx-img { max-width: min(100%, 512px); border-radius: var(--cx-r); border: 1px solid var(--cx-line); }
 .cx-errbox { display: flex; gap: 10px; margin-top: 8px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--cx-bad) 35%, transparent); border-radius: var(--cx-r); background: color-mix(in srgb, var(--cx-bad) 8%, transparent); }
 .cx-errbox > .cx-ic { color: var(--cx-bad); margin-top: 2px; }

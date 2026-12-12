@@ -99,6 +99,8 @@ export class PhoneHub extends EventEmitter {
     this.started = false;
     // Plain chat with this computer's model for the Android app (ai.* commands, src/phone/ai.js).
     this.ai = createPhoneAi({ ai: o.ai || null });
+    // Chats, settings and files shared with this computer (sync.* and file.* commands, src/sync/index.js).
+    this.sync = o.sync || null;
   }
 
   async start() {
@@ -369,6 +371,20 @@ export class PhoneHub extends EventEmitter {
     this._changed();
   }
 
+  /**
+   * Sends a session message to every open session of a phone that has `grant` (the sync plug-in says
+   * "something changed, sync" this way). Returns how many sessions got it.
+   */
+  notify(type, body = {}, grant = 'phone.crew') {
+    let n = 0;
+    for (const rec of this.sessions.values()) {
+      if (!rec.accepted || rec.session?.state !== 'open') continue;
+      if (!this.store?.get(rec.deviceId)?.grants?.[grant]) continue;
+      try { rec.session.send(type, body); n += 1; } catch { /* closing */ }
+    }
+    return n;
+  }
+
   sessionsOf(deviceId) {
     return [...this.sessions.values()].filter((r) => r.deviceId === deviceId && r.accepted && r.session.state === 'open');
   }
@@ -424,13 +440,14 @@ export class PhoneHub extends EventEmitter {
       this._auditRefused(op, 'not_granted', rec.deviceId);
       return reply({ ok: false, error: { code: 'not_granted', message: `${op} needs ${spec.grant}`, grant: spec.grant } });
     }
-    if (!this._rateOk(`${rec.deviceId}|${op}`, spec.rate) || !this._rateOk(`${rec.deviceId}|*`, [60, 10_000])) {
+    // File parts (spec.bulk) have their own, higher limit and do not count toward the overall one.
+    if (!this._rateOk(`${rec.deviceId}|${op}`, spec.rate) || (!spec.bulk && !this._rateOk(`${rec.deviceId}|*`, [60, 10_000]))) {
       this._auditRefused(op, 'rate_limited', rec.deviceId);
       return reply({ ok: false, error: { code: 'rate_limited', message: 'too many commands, wait a few seconds' } });
     }
     try {
       const result = await this._run(op, a || {}, rec, phone);
-      if (op !== 'state.get' && op !== 'chat.log' && op !== 'approval.get' && op !== 'ai.status' && op !== 'ai.stop') this._audit('phone.cmd', { deviceId: rec.deviceId, op, ok: true, ...this._auditArgs(op, a) });
+      if (op !== 'state.get' && op !== 'chat.log' && op !== 'approval.get' && op !== 'ai.status' && op !== 'ai.stop' && !OPS[op].quiet) this._audit('phone.cmd', { deviceId: rec.deviceId, op, ok: true, ...this._auditArgs(op, a) });
       reply({ ok: true, result: result ?? {} });
     } catch (err) {
       const code = typeof err?.code === 'string' && /^[a-z_]{2,40}$/.test(err.code) ? err.code : 'failed';
@@ -464,6 +481,10 @@ export class PhoneHub extends EventEmitter {
       return w.id;
     };
     if (op.startsWith('ai.')) return this.ai.run(op, a, rec);
+    if (op.startsWith('sync.') || op.startsWith('file.')) {
+      if (!this.sync) throw new PhoneError('old_desktop', 'this computer cannot share chats and files yet');
+      return this.sync.run(op, a, { deviceId: rec.deviceId });
+    }
     switch (op) {
       case 'state.get':
         return statusView(state, phone.grants);

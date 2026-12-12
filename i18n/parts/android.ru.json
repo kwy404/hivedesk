@@ -184,5 +184,15 @@
   "android.tune.offer.keep": "Оставить текущую",
   "android.tune.speed": "Измеренная скорость: около {words} слов в секунду ({threads} ядер)",
   "android.tune.never": "Скорость ещё не проверена",
-  "android.tune.again": "Проверить скорость"
+  "android.tune.again": "Проверить скорость",
+  "android.sync.sendPc": "Отправить на компьютер",
+  "android.sync.sending": "Отправка {name}",
+  "android.sync.sent": "Отправлено на {host}",
+  "android.sync.failed": "Не удалось отправить. Проверьте, что HiveDesk открыт на компьютере.",
+  "android.sync.got.title": "Файл с вашего компьютера",
+  "android.sync.got.text": "{host} отправил {name} ({size}).",
+  "android.sync.got.share": "Сохранить или поделиться",
+  "android.sync.toggle": "Синхронизировать чаты с {host}",
+  "android.sync.toggle.d": "Начните разговор здесь и продолжите на компьютере. Всё идёт прямо на ваш компьютер, не в интернет.",
+  "android.sync.off": "Хранить чаты только на этом телефоне"
 }

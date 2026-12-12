@@ -184,5 +184,15 @@
   "android.tune.offer.keep": "현재 모델 유지",
   "android.tune.speed": "측정 속도: 초당 약 {words}단어 (코어 {threads}개)",
   "android.tune.never": "아직 속도를 테스트하지 않았습니다",
-  "android.tune.again": "속도 테스트"
+  "android.tune.again": "속도 테스트",
+  "android.sync.sendPc": "컴퓨터로 보내기",
+  "android.sync.sending": "{name} 보내는 중",
+  "android.sync.sent": "{host}(으)로 보냈습니다",
+  "android.sync.failed": "보내지 못했습니다. 컴퓨터에서 HiveDesk가 열려 있는지 확인하세요.",
+  "android.sync.got.title": "컴퓨터에서 온 파일",
+  "android.sync.got.text": "{host}에서 {name}({size})을(를) 보냈습니다.",
+  "android.sync.got.share": "저장 또는 공유",
+  "android.sync.toggle": "{host}와(과) 대화 동기화",
+  "android.sync.toggle.d": "여기서 대화를 시작하고 컴퓨터에서 이어가세요. 인터넷이 아니라 내 컴퓨터로 바로 갑니다.",
+  "android.sync.off": "대화를 이 휴대폰에만 보관"
 }

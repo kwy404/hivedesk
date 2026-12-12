@@ -34,7 +34,18 @@ export const OPS = Object.freeze({
   'ai.status': { grant: 'phone.crew', rate: [30, 10_000] },
   'ai.chat': { grant: 'phone.crew', rate: [30, 60_000] },
   'ai.stop': { grant: 'phone.crew', rate: [30, 60_000] },
-  'ai.image': { grant: 'phone.crew', rate: [6, 60_000] }
+  'ai.image': { grant: 'phone.crew', rate: [6, 60_000] },
+  // Chats, settings and files shared between the phone and this computer (src/sync/index.js). File parts are
+  // bulk: their own limit, outside the overall one. quiet: not written to the audit log one by one.
+  'sync.push': { grant: 'phone.crew', rate: [30, 60_000], quiet: true },
+  'sync.pull': { grant: 'phone.crew', rate: [60, 60_000], quiet: true },
+  'sync.settings': { grant: 'phone.crew', rate: [30, 60_000], quiet: true },
+  'file.begin': { grant: 'phone.crew', rate: [30, 60_000] },
+  'file.chunk': { grant: 'phone.crew', rate: [400, 10_000], bulk: true, quiet: true },
+  'file.end': { grant: 'phone.crew', rate: [30, 60_000] },
+  'file.list': { grant: 'phone.crew', rate: [30, 60_000], quiet: true },
+  'file.read': { grant: 'phone.crew', rate: [400, 10_000], bulk: true, quiet: true },
+  'file.done': { grant: 'phone.crew', rate: [60, 60_000], quiet: true }
 });
 
 export const OP_NAMES = Object.freeze(Object.keys(OPS));

@@ -184,5 +184,15 @@
   "android.tune.offer.keep": "Das aktuelle behalten",
   "android.tune.speed": "Gemessene Geschwindigkeit: etwa {words} Wörter pro Sekunde ({threads} Kerne)",
   "android.tune.never": "Geschwindigkeit noch nicht getestet",
-  "android.tune.again": "Geschwindigkeit testen"
+  "android.tune.again": "Geschwindigkeit testen",
+  "android.sync.sendPc": "An den Computer senden",
+  "android.sync.sending": "{name} wird gesendet",
+  "android.sync.sent": "An {host} gesendet",
+  "android.sync.failed": "Senden hat nicht geklappt. Prüfe, ob HiveDesk auf dem Computer geöffnet ist.",
+  "android.sync.got.title": "Eine Datei von deinem Computer",
+  "android.sync.got.text": "{host} hat {name} gesendet ({size}).",
+  "android.sync.got.share": "Speichern oder teilen",
+  "android.sync.toggle": "Chats mit {host} abgleichen",
+  "android.sync.toggle.d": "Beginne hier einen Chat und mach am Computer weiter. Er geht direkt an deinen Computer, nie ins Internet.",
+  "android.sync.off": "Chats nur auf diesem Handy behalten"
 }

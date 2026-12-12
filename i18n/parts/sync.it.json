@@ -1,0 +1,7 @@
+{
+  "sync.send.phone": "Invia al telefono",
+  "sync.sent.phone": "{name} è pronto per il telefono. Arriverà alla prossima connessione del telefono.",
+  "sync.err.send": "Non è stato possibile inviarlo al telefono. Riprova.",
+  "sync.got.file": "Il telefono ha inviato {name}",
+  "sync.save": "Salva"
+}

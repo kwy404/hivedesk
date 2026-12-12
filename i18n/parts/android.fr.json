@@ -184,5 +184,15 @@
   "android.tune.offer.keep": "Garder l'actuel",
   "android.tune.speed": "Vitesse mesurée : environ {words} mots par seconde ({threads} cœurs)",
   "android.tune.never": "Vitesse pas encore testée",
-  "android.tune.again": "Tester la vitesse"
+  "android.tune.again": "Tester la vitesse",
+  "android.sync.sendPc": "Envoyer à l'ordinateur",
+  "android.sync.sending": "Envoi de {name}",
+  "android.sync.sent": "Envoyé à {host}",
+  "android.sync.failed": "L'envoi a échoué. Vérifiez que HiveDesk est ouvert sur l'ordinateur.",
+  "android.sync.got.title": "Un fichier de votre ordinateur",
+  "android.sync.got.text": "{host} a envoyé {name} ({size}).",
+  "android.sync.got.share": "Enregistrer ou partager",
+  "android.sync.toggle": "Garder les conversations synchronisées avec {host}",
+  "android.sync.toggle.d": "Commencez une conversation ici et continuez sur l'ordinateur. Elle va directement à votre ordinateur, jamais sur Internet.",
+  "android.sync.off": "Garder les conversations sur ce téléphone uniquement"
 }
