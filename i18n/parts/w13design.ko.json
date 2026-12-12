@@ -1,0 +1,15 @@
+{
+  "cx.model.chip": "모델",
+  "cx.model.loading": "이 컴퓨터의 모델을 찾는 중...",
+  "cx.model.manage": "모델 관리",
+  "cx.model.none": "이 컴퓨터에 아직 다른 모델이 없습니다.",
+  "cx.model.switching": "{name}(으)로 바꾸는 중...",
+  "cx.model.failed": "모델을 바꾸지 못했습니다.",
+  "cx.tips.title": "몇 가지 팁",
+  "cx.tips.palette": "{keys}를 눌러 대화, 도구, 설정을 바로 찾으세요.",
+  "cx.tips.attach": "입력창 아래 버튼으로 파일, 사진, 음성 메모를 첨부하세요.",
+  "cx.tips.effort": "작은 버튼에서 생각의 깊이와 답할 모델을 고르세요.",
+  "cx.tips.side": "왼쪽 위 메뉴를 열어 대화, 프로젝트, 어시스턴트를 보세요.",
+  "cx.tips.ok": "알겠습니다",
+  "cx.tips.close": "지금은 숨기기"
+}

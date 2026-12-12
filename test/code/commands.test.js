@@ -147,3 +147,42 @@ describe('slash commands', () => {
     expect(read('a.txt')).toBe('y\n');
   });
 });
+
+describe('/watch: a CI-like command fixed in a loop', () => {
+  it('runs the command, hands the failure to the agent, runs it again, and commits only once it passes', async () => {
+    sampleRepo();
+    write('ci.js', "import { sum } from './src/sum.js';\nif (sum(2, 3) !== 5) { console.error('CI: sum(2, 3) gave ' + sum(2, 3)); process.exit(1); }\nconsole.log('CI green');\n");
+    g('init', '-q'); g('config', 'user.name', 't'); g('config', 'user.email', 't@t'); g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'start');
+    let seen = '';
+    const { c, session } = await controller([
+      (messages) => { seen = messages[1].content; return { thought: 'fix', tool: 'edit', args: { path: 'src/sum.js', search: 'a - b', replace: 'a + b' } }; },
+      { thought: 'done', tool: 'done', args: { summary: 'sum adds now.' } },
+      { summary: 'x', body: 'y' }
+    ]);
+    session.settings.patch({ autoCommit: true, checks: { test: null, ci: 'node ci.js' } });
+    const before = Number(g('rev-list', '--count', 'HEAD'));
+    const r = await c.run('/watch');
+    expect(seen).toContain('CI: sum(2, 3) gave -1');
+    expect(r.kind).toBe('watch');
+    expect(r.data.ok).toBe(true);
+    expect(r.data.rounds.map((x) => x.ok)).toEqual([false, true]);
+    expect(r.data.changed).toEqual(['src/sum.js']);
+    expect(read('src/sum.js')).toContain('a + b');
+    expect(Number(g('rev-list', '--count', 'HEAD'))).toBe(before + 1);
+  });
+
+  it('says what to watch when no command is set, and stops after the fix rounds', async () => {
+    sampleRepo();
+    write('ci.js', "process.exit(2);\n");
+    const { c, session } = await controller([
+      { thought: 'try', tool: 'write', args: { path: 'note.txt', content: 'tried' } },
+      { thought: 'done', tool: 'done', args: { summary: 'tried' } }
+    ]);
+    expect((await c.run('/watch')).kind).toBe('error');
+    session.settings.patch({ maxFixRounds: 1, checks: { test: null } });
+    const r = await c.run('/watch node ci.js');
+    expect(r.data.ok).toBe(false);
+    expect(r.data.rounds.length).toBe(2);
+    expect(r.text).toMatch(/still fails after 1 fix round/);
+  });
+});

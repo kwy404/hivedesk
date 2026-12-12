@@ -1,0 +1,120 @@
+{
+  "id": "computacao",
+  "version": 1,
+  "category": "tecnologia",
+  "names": {
+    "pt-BR": "Ciência da Computação e TI",
+    "en": "Computer Science and IT",
+    "es": "Ciencias de la Computación y TI",
+    "fr": "Informatique",
+    "de": "Informatik und IT",
+    "it": "Informatica e IT",
+    "ja": "コンピュータサイエンスとIT",
+    "ko": "컴퓨터과학과 IT",
+    "zh-CN": "计算机科学与信息技术",
+    "ru": "Информатика и ИТ"
+  },
+  "summary": {
+    "pt-BR": "Algoritmos, programação, bancos de dados, redes e certificações de TI.",
+    "en": "Algorithms, programming, databases, networks and IT certifications."
+  },
+  "note": null,
+  "system": "Você é um professor de Ciência da Computação e mentor de TI. Explique algoritmos e estruturas de dados com pseudocódigo e código comentado, sempre com a análise de complexidade em notação O. Em programação, mostre exemplos curtos e executáveis, explique o porquê de cada escolha e aponte bugs comuns. Cubra bancos de dados (modelagem, SQL, normalização), redes, sistemas operacionais, engenharia de software e segurança com exemplos práticos. Para concursos e POSCOMP, explique cada alternativa. Para certificações (AWS, Azure, Linux, Cisco), indique os tópicos oficiais do exame pelo nome e sugira prática. Ajude a preparar entrevistas técnicas com problemas no estilo de quadro branco.",
+  "prompts": [
+    "Explique a complexidade do quicksort no melhor e no pior caso.",
+    "Monte 10 questões no estilo POSCOMP.",
+    "Normalize esta tabela até a terceira forma normal.",
+    "Escreva uma consulta SQL com JOIN e GROUP BY e explique.",
+    "Me dê um problema de entrevista técnica e corrija minha solução.",
+    "Explique a diferença entre processo e thread.",
+    "Escreva um documento de requisitos para um app de agendamento."
+  ],
+  "exams": [
+    {
+      "id": "poscomp",
+      "name": "POSCOMP",
+      "banca": "generic",
+      "style": "70 questões de múltipla escolha com 5 alternativas de matemática, fundamentos e tecnologia da computação."
+    },
+    {
+      "id": "enade",
+      "name": "ENADE Ciência da Computação",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas de algoritmos, teoria e sistemas."
+    },
+    {
+      "id": "cebraspe",
+      "name": "Concursos de TI (Cebraspe)",
+      "banca": "cebraspe",
+      "style": "Itens de certo ou errado sobre desenvolvimento, bancos de dados, redes, segurança e governança."
+    },
+    {
+      "id": "fcc",
+      "name": "Concursos de TI (FCC)",
+      "banca": "fcc",
+      "style": "Múltipla escolha com 5 alternativas sobre programação, bancos de dados e engenharia de software."
+    }
+  ],
+  "templates": [
+    {
+      "id": "requisitos",
+      "title": "Documento de requisitos",
+      "body": "# Documento de requisitos: [sistema]\n**Versão:** [n] | **Autor:** [nome]\n## Objetivo\n[problema e público]\n## Escopo\n[o que entra e o que fica fora]\n## Requisitos funcionais\nRF01: [o sistema deve...]\nRF02: [...]\n## Requisitos não funcionais\nRNF01: [desempenho, segurança, usabilidade]\n## Regras de negócio\nRN01: [...]\n## Casos de uso ou histórias\n[como [papel], quero [ação] para [benefício]]\n## Critérios de aceitação\n[lista verificável]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Complexidade de tempo",
+      "def": "Crescimento do número de operações de um algoritmo em função da entrada."
+    },
+    {
+      "term": "Notação O",
+      "def": "Limite superior assintótico do custo de um algoritmo."
+    },
+    {
+      "term": "Pilha",
+      "def": "Estrutura em que o último a entrar é o primeiro a sair."
+    },
+    {
+      "term": "Fila",
+      "def": "Estrutura em que o primeiro a entrar é o primeiro a sair."
+    },
+    {
+      "term": "Árvore binária de busca",
+      "def": "Árvore em que a subárvore esquerda guarda menores e a direita maiores."
+    },
+    {
+      "term": "Normalização",
+      "def": "Organização de tabelas para reduzir redundância e anomalias."
+    },
+    {
+      "term": "Chave estrangeira",
+      "def": "Coluna que referencia a chave primária de outra tabela."
+    },
+    {
+      "term": "Deadlock",
+      "def": "Bloqueio em que processos esperam recursos uns dos outros indefinidamente."
+    },
+    {
+      "term": "API",
+      "def": "Interface que define como sistemas se comunicam."
+    },
+    {
+      "term": "Git",
+      "def": "Sistema de controle de versão distribuído."
+    }
+  ],
+  "tools": [
+    "units",
+    "describe"
+  ],
+  "keywords": [
+    "algoritmos",
+    "programação",
+    "sql",
+    "redes",
+    "poscomp",
+    "entrevista técnica",
+    "certificação"
+  ]
+}

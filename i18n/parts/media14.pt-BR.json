@@ -1,0 +1,14 @@
+{
+ "media14.im.compare": "Antes e depois",
+ "media14.im.before": "Antes",
+ "media14.im.after": "Depois",
+ "media14.im.steps": "Edições até aqui (escolha uma para comparar)",
+ "media14.im.original": "Original",
+ "media14.im.attachToEdit": "Anexe a imagem que você quer mudar (ou crie uma antes) e mande o pedido de novo.",
+ "media14.nb.title": "Foto do caderno para notas",
+ "media14.nb.text": "Tire uma foto de uma página escrita à mão: ela vira notas organizadas com títulos, contas em LaTeX, desenhos guardados como imagens, um resumo e flashcards para este baralho. Lido neste computador.",
+ "media14.nb.open": "Ler foto de página",
+ "media14.nb.working": "Lendo sua página neste computador. Pode levar um ou dois minutos; as notas abrem na janela Caderno quando prontas.",
+ "media14.nb.done": "{cards} flashcards estão na janela Caderno; um clique manda para Estudos.",
+ "media14.nb.failed": "Não deu para ler a página."
+}

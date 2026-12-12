@@ -98,10 +98,10 @@ export function agentSvg(worker = {}, opts = {}) {
   const title = opts.title ?? (worker.name ? `${worker.name}` : 'agent');
   const initial = (worker.name || '?').trim().charAt(0).toUpperCase().replace(/[<&>"']/g, '');
   const mark = GLYPH[k]
-    ? `<g transform="translate(0 -9)" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${GLYPH[k]}</g>`
-    : `<text x="32" y="36.4" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="${c}">${initial}</text>`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="agent agent-${k}" role="img" aria-label="${String(title).replace(/"/g, '&quot;')}">`
-    + `<circle cx="32" cy="32" r="30" fill="${c}" fill-opacity=".14"/><circle cx="32" cy="32" r="29.5" fill="none" stroke="${c}" stroke-opacity=".38" stroke-width="1"/>`
+    ? `<g transform="translate(0 -9)" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${GLYPH[k]}</g>`
+    : `<text x="32" y="36.4" text-anchor="middle" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" fill="currentColor">${initial}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="agent agent-${k}" color="${c}" role="img" aria-label="${String(title).replace(/"/g, '&quot;')}">`
+    + `<circle cx="32" cy="32" r="30" fill="currentColor" fill-opacity=".14"/><circle cx="32" cy="32" r="29.5" fill="none" stroke="currentColor" stroke-opacity=".38" stroke-width="1"/>`
     + `<g transform="translate(32 32) scale(1.35) translate(-32 -32)">${mark}</g></svg>`;
 }
 

@@ -1,0 +1,38 @@
+/* "Evolucao" (ui/evolve): the self-improvement dashboard. Theme tokens only, light and dark, fits 320px. */
+.ev { display: flex; flex-direction: column; gap: var(--s-2, 8px); padding: var(--s-3, 12px); min-width: 0; }
+.ev-top { display: flex; flex-wrap: wrap; gap: var(--s-2, 8px); align-items: center; }
+.ev-switch { display: inline-flex; gap: 6px; align-items: center; font-size: var(--fs-14, 14px); }
+.ev-badge { padding: 1px 8px; font-size: var(--fs-11, 11px); color: var(--text-2); background: var(--panel-3); border: 1px solid var(--line); border-radius: var(--r-pill, 999px); }
+.ev-badge.ok, .ev-badge.approved { color: var(--ok); border-color: var(--ok-line, var(--ok)); }
+.ev-badge.failed, .ev-badge.rejected { color: var(--bad); border-color: var(--bad-line, var(--bad)); }
+.ev-badge.waiting { color: var(--warn); border-color: var(--warn-line, var(--warn)); }
+.ev-step { margin: 0; padding: 6px var(--s-3, 12px); font-size: var(--fs-13, 13px); background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-ctl, 6px); }
+.ev-set { align-items: center; font-size: var(--fs-13, 13px); }
+.ev-set .wp-in { flex: 1 1 160px; min-width: 0; width: auto; }
+.ev-set .ev-num { flex: 0 0 72px; }
+.ev-sec { display: flex; flex-direction: column; gap: var(--s-2, 8px); min-width: 0; }
+.ev-h { margin: var(--s-2, 8px) 0 0; font-size: var(--fs-14, 14px); font-weight: var(--fw-semi, 600); color: var(--text); }
+.ev-curves { display: flex; flex-direction: column; gap: 6px; }
+.ev-chart { width: 100%; height: 140px; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); }
+.ev-grid { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ev-line { fill: none; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.ev-legend { display: flex; flex-wrap: wrap; gap: var(--s-3, 12px); font-size: var(--fs-12, 12px); color: var(--text-2); }
+.ev-legend i { display: inline-block; width: 10px; height: 2px; margin-right: 6px; vertical-align: middle; border-radius: 1px; }
+.ev-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--s-2, 8px); }
+.ev-stat { display: flex; flex-direction: column; gap: 2px; padding: var(--s-2, 8px); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); font-size: var(--fs-12, 12px); color: var(--text-2); }
+.ev-stat b { font-size: var(--fs-16, 16px); color: var(--text); font-weight: var(--fw-semi, 600); }
+.ev-events, .ev-list, .ev-limits { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.ev-ev { display: flex; gap: var(--s-2, 8px); font-size: var(--fs-13, 13px); line-height: 1.45; padding-left: 8px; border-left: 2px solid var(--line); overflow-wrap: anywhere; }
+.ev-ev.ok { border-left-color: var(--ok); }
+.ev-ev.bad { border-left-color: var(--bad); }
+.ev-ev.warn { border-left-color: var(--warn); }
+.ev-when { flex: none; color: var(--muted-t, var(--text-2)); font-size: var(--fs-11, 11px); padding-top: 2px; }
+.ev-item { display: flex; flex-wrap: wrap; gap: var(--s-2, 8px); align-items: center; justify-content: space-between; padding: var(--s-2, 8px) var(--s-3, 12px); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); min-width: 0; }
+.ev-item.col { flex-direction: column; align-items: stretch; }
+.ev-item.on { border-color: var(--accent-line); }
+.ev-item-main { display: flex; flex-wrap: wrap; gap: 6px var(--s-2, 8px); align-items: baseline; min-width: 0; flex: 1; }
+.ev-muted { color: var(--text-2); font-size: var(--fs-12, 12px); overflow-wrap: anywhere; margin: 0; }
+.ev-limits li { display: flex; justify-content: space-between; gap: var(--s-2, 8px); font-size: var(--fs-13, 13px); padding: 4px 0; border-bottom: 1px solid var(--line); }
+.ev-diff { max-height: 320px; overflow: auto; font-family: var(--font-mono); font-size: var(--fs-12, 12px); }
+.ev-diff .add { color: var(--ok); }
+.ev-diff .del { color: var(--bad); }

@@ -83,6 +83,16 @@ describe('image engine', () => {
     await expect(r.promise).rejects.toMatchObject({ code: 'out_of_memory' });
   });
 
+  it('out of graphics memory: tries once more with the weights in RAM and the decoder in tiles', async () => {
+    const { engine, runs } = setup({ env: { FAKE_SD_OOM_GPU: '1' } });
+    const r = await engine.generate({ prompt: 'a lighthouse', seed: 3 });
+    const out = await r.promise;
+    expect(out.length).toBe(1);
+    const all = runs();
+    expect(all.length).toBe(2);
+    expect(all[1]).toEqual(expect.arrayContaining(['--offload-to-cpu', '--vae-tiling']));
+  });
+
   it('edits: inpaint with a mask, remove with the neutral fill, outpaint grows the canvas, variations use new seeds', async () => {
     const { engine, runs } = setup({ models: ['sd15-lcm', 'sd15-inpaint'] });
     const base = (await (await engine.generate({ prompt: 'a table', seed: 1 })).promise)[0];

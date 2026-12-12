@@ -1,0 +1,14 @@
+{
+ "media14.im.compare": "Antes y después",
+ "media14.im.before": "Antes",
+ "media14.im.after": "Después",
+ "media14.im.steps": "Ediciones hasta ahora (elige una para comparar)",
+ "media14.im.original": "Original",
+ "media14.im.attachToEdit": "Adjunta la imagen que quieres cambiar (o crea una antes) y vuelve a enviar el pedido.",
+ "media14.nb.title": "Foto del cuaderno a apuntes",
+ "media14.nb.text": "Haz una foto de una página escrita a mano: se convierte en apuntes ordenados con títulos, fórmulas en LaTeX, dibujos guardados como imágenes, un resumen y tarjetas para este mazo. Se lee en este equipo.",
+ "media14.nb.open": "Leer foto de página",
+ "media14.nb.working": "Leyendo tu página en este equipo. Puede tardar uno o dos minutos; los apuntes se abren en la ventana Cuaderno al terminar.",
+ "media14.nb.done": "{cards} tarjetas están en la ventana Cuaderno; un clic las envía a Estudio.",
+ "media14.nb.failed": "No se pudo leer la página."
+}

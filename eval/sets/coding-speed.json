@@ -1,0 +1,222 @@
+{
+ "set": "coding-speed",
+ "about": "Fixed edit tasks on a file of about 40 lines. Measures the same model in two ways: writing the whole file again (before) and answering with search and replace blocks merged by src/fastcode/apply.js (after). Scores time, output tokens and the share of tests passed. Run with node eval/fastcode.mjs.",
+ "items": [
+  {
+   "id": "s01",
+   "file": "utils.js",
+   "fn": "slugify",
+   "task": "Fix slugify so it also removes accents (for example 'Ola Mundo Cafe' with accents becomes 'ola-mundo-cafe') and never returns leading or trailing dashes.",
+   "source": "// Small helpers used across the app.\nexport function clamp(x, lo, hi) {\n  return Math.min(hi, Math.max(lo, x));\n}\n\nexport function chunk(list, size) {\n  const out = [];\n  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));\n  return out;\n}\n\nexport function uniq(list) {\n  return [...new Set(list)];\n}\n\nexport function pick(obj, keys) {\n  const out = {};\n  for (const k of keys) if (k in obj) out[k] = obj[k];\n  return out;\n}\n\nexport function sum(list) {\n  let s = 0;\n  for (const x of list) s += x;\n  return s;\n}\n\nexport function slugify(text) {\n  return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-');\n}\n",
+   "edit": {
+    "search": "  return String(text).toLowerCase().replace(/[^a-z0-9]+/g, '-');",
+    "replace": "  return String(text).normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');"
+   },
+   "tests": [
+    [
+     [
+      "Olá Mundo Café"
+     ],
+     "ola-mundo-cafe"
+    ],
+    [
+     [
+      "  Hello, World!  "
+     ],
+     "hello-world"
+    ],
+    [
+     [
+      "a--b"
+     ],
+     "a-b"
+    ]
+   ]
+  },
+  {
+   "id": "s02",
+   "file": "utils.js",
+   "fn": "median",
+   "task": "median returns the wrong value for lists with an even number of items; it must return the mean of the two middle values. It must not change the input list.",
+   "source": "// Small helpers used across the app.\nexport function clamp(x, lo, hi) {\n  return Math.min(hi, Math.max(lo, x));\n}\n\nexport function chunk(list, size) {\n  const out = [];\n  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));\n  return out;\n}\n\nexport function uniq(list) {\n  return [...new Set(list)];\n}\n\nexport function pick(obj, keys) {\n  const out = {};\n  for (const k of keys) if (k in obj) out[k] = obj[k];\n  return out;\n}\n\nexport function sum(list) {\n  let s = 0;\n  for (const x of list) s += x;\n  return s;\n}\n\nexport function median(list) {\n  const s = list.sort((a, b) => a - b);\n  return s[Math.floor(s.length / 2)];\n}\n",
+   "edit": {
+    "search": "  const s = list.sort((a, b) => a - b);\n  return s[Math.floor(s.length / 2)];",
+    "replace": "  const s = [...list].sort((a, b) => a - b);\n  const m = Math.floor(s.length / 2);\n  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;"
+   },
+   "tests": [
+    [
+     [
+      [
+       3,
+       1,
+       2
+      ]
+     ],
+     2
+    ],
+    [
+     [
+      [
+       4,
+       1,
+       3,
+       2
+      ]
+     ],
+     2.5
+    ],
+    [
+     [
+      [
+       5
+      ]
+     ],
+     5
+    ]
+   ]
+  },
+  {
+   "id": "s03",
+   "file": "utils.js",
+   "fn": "parseDuration",
+   "task": "parseDuration only understands seconds ('30s'). Make it also understand minutes ('5m'), hours ('2h') and combined values like '1h30m', returning seconds.",
+   "source": "// Small helpers used across the app.\nexport function clamp(x, lo, hi) {\n  return Math.min(hi, Math.max(lo, x));\n}\n\nexport function chunk(list, size) {\n  const out = [];\n  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));\n  return out;\n}\n\nexport function uniq(list) {\n  return [...new Set(list)];\n}\n\nexport function pick(obj, keys) {\n  const out = {};\n  for (const k of keys) if (k in obj) out[k] = obj[k];\n  return out;\n}\n\nexport function sum(list) {\n  let s = 0;\n  for (const x of list) s += x;\n  return s;\n}\n\nexport function parseDuration(text) {\n  const m = /^(\\d+)s$/.exec(String(text).trim());\n  return m ? Number(m[1]) : null;\n}\n",
+   "edit": {
+    "search": "  const m = /^(\\d+)s$/.exec(String(text).trim());\n  return m ? Number(m[1]) : null;",
+    "replace": "  const t = String(text).trim();\n  if (!/^(\\d+[hms])+$/.test(t)) return null;\n  let total = 0;\n  for (const [, n, u] of t.matchAll(/(\\d+)([hms])/g)) total += Number(n) * (u === 'h' ? 3600 : u === 'm' ? 60 : 1);\n  return total;"
+   },
+   "tests": [
+    [
+     [
+      "30s"
+     ],
+     30
+    ],
+    [
+     [
+      "5m"
+     ],
+     300
+    ],
+    [
+     [
+      "1h30m"
+     ],
+     5400
+    ],
+    [
+     [
+      "abc"
+     ],
+     null
+    ]
+   ]
+  },
+  {
+   "id": "s04",
+   "file": "utils.js",
+   "fn": "formatBytes",
+   "task": "formatBytes shows '1024 B' for 1024; make it use KB, MB and GB with one decimal (1536 becomes '1.5 KB'), and keep plain bytes below 1024.",
+   "source": "// Small helpers used across the app.\nexport function clamp(x, lo, hi) {\n  return Math.min(hi, Math.max(lo, x));\n}\n\nexport function chunk(list, size) {\n  const out = [];\n  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));\n  return out;\n}\n\nexport function uniq(list) {\n  return [...new Set(list)];\n}\n\nexport function pick(obj, keys) {\n  const out = {};\n  for (const k of keys) if (k in obj) out[k] = obj[k];\n  return out;\n}\n\nexport function sum(list) {\n  let s = 0;\n  for (const x of list) s += x;\n  return s;\n}\n\nexport function formatBytes(n) {\n  return `${n} B`;\n}\n",
+   "edit": {
+    "search": "  return `${n} B`;",
+    "replace": "  const units = ['B', 'KB', 'MB', 'GB'];\n  let i = 0;\n  let v = n;\n  while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }\n  return i === 0 ? `${n} B` : `${v.toFixed(1)} ${units[i]}`;"
+   },
+   "tests": [
+    [
+     [
+      512
+     ],
+     "512 B"
+    ],
+    [
+     [
+      1536
+     ],
+     "1.5 KB"
+    ],
+    [
+     [
+      1048576
+     ],
+     "1.0 MB"
+    ]
+   ]
+  },
+  {
+   "id": "s05",
+   "file": "utils.js",
+   "fn": "groupBy",
+   "task": "Add an exported function groupBy(list, key) that returns an object mapping each value of item[key] to the array of items with that value, keeping the order.",
+   "source": "// Small helpers used across the app.\nexport function clamp(x, lo, hi) {\n  return Math.min(hi, Math.max(lo, x));\n}\n\nexport function chunk(list, size) {\n  const out = [];\n  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));\n  return out;\n}\n\nexport function uniq(list) {\n  return [...new Set(list)];\n}\n\nexport function pick(obj, keys) {\n  const out = {};\n  for (const k of keys) if (k in obj) out[k] = obj[k];\n  return out;\n}\n\nexport function sum(list) {\n  let s = 0;\n  for (const x of list) s += x;\n  return s;\n}\n\nexport function last(list) {\n  return list[list.length - 1];\n}\n",
+   "edit": {
+    "search": "export function last(list) {",
+    "replace": "export function groupBy(list, key) {\n  const out = {};\n  for (const item of list) (out[item[key]] ||= []).push(item);\n  return out;\n}\n\nexport function last(list) {"
+   },
+   "tests": [
+    [
+     [
+      [
+       {
+        "t": "a",
+        "n": 1
+       },
+       {
+        "t": "b",
+        "n": 2
+       },
+       {
+        "t": "a",
+        "n": 3
+       }
+      ],
+      "t"
+     ],
+     {
+      "a": [
+       {
+        "t": "a",
+        "n": 1
+       },
+       {
+        "t": "a",
+        "n": 3
+       }
+      ],
+      "b": [
+       {
+        "t": "b",
+        "n": 2
+       }
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "id": "s06",
+   "file": "utils.js",
+   "fn": "titleCase",
+   "task": "titleCase capitalizes every word, but small words (a, an, the, of, and, or, in, on) must stay lowercase unless they are the first word.",
+   "source": "// Small helpers used across the app.\nexport function clamp(x, lo, hi) {\n  return Math.min(hi, Math.max(lo, x));\n}\n\nexport function chunk(list, size) {\n  const out = [];\n  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));\n  return out;\n}\n\nexport function uniq(list) {\n  return [...new Set(list)];\n}\n\nexport function pick(obj, keys) {\n  const out = {};\n  for (const k of keys) if (k in obj) out[k] = obj[k];\n  return out;\n}\n\nexport function sum(list) {\n  let s = 0;\n  for (const x of list) s += x;\n  return s;\n}\n\nexport function titleCase(text) {\n  return String(text).split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');\n}\n",
+   "edit": {
+    "search": "  return String(text).split(' ').map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');",
+    "replace": "  const small = new Set(['a', 'an', 'the', 'of', 'and', 'or', 'in', 'on']);\n  return String(text).split(' ').map((w, i) => (i > 0 && small.has(w.toLowerCase()) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join(' ');"
+   },
+   "tests": [
+    [
+     [
+      "the lord of the rings"
+     ],
+     "The Lord of the Rings"
+    ],
+    [
+     [
+      "war AND peace"
+     ],
+     "War and Peace"
+    ]
+   ]
+  }
+ ]
+}

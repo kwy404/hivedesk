@@ -33,6 +33,42 @@ export function createController(o) {
     data: r
   });
 
+  /**
+   * Watches a CI-like command (npm run ci, a test script, a build): runs it, and while it fails hands the output to
+   * the agent to fix the code, then runs it again, up to the fix rounds of the project. The fixes are committed
+   * once the command passes, when commit automatico is on (never while it still fails).
+   */
+  function watch(command, opts = {}) {
+    return work('watch', `watch ${command}`, async ({ signal, progress }) => {
+      const max = s.settings.get().maxFixRounds ?? 3;
+      const rounds = [];
+      const changed = new Set();
+      for (let round = 0; ; round++) {
+        progress(`run ${round + 1}: ${command}`);
+        const r = await s.exec(command, { signal });
+        const out = `${r.stdout || ''}\n${r.stderr || ''}`.trim();
+        const row = { round, exitCode: r.exitCode, ok: r.exitCode === 0, ms: r.ms ?? null };
+        rounds.push(row);
+        if (r.refused) return { kind: 'watch', text: `Not run: ${r.stderr}`, data: { command, ok: false, rounds, refused: true } };
+        if (r.exitCode === 0) {
+          let git = null;
+          if (changed.size && s.settings.get().autoCommit) {
+            try { git = await s.gitflow.afterStep({ task: `Make ${command} pass`, passing: true }); } catch (err) { git = { error: String(err.message || err) }; }
+          }
+          const fixed = [...changed];
+          return { kind: 'watch', text: [round ? `${command} passes after ${round} fix round${round === 1 ? '' : 's'}.` : `${command} passes.`, fixed.length ? `Changed: ${fixed.join(', ')}` : '', git?.committed ? `Committed ${String(git.committed.sha).slice(0, 8)}: ${git.committed.message}` : ''].filter(Boolean).join('\n'), data: { command, ok: true, rounds, changed: fixed, git } };
+        }
+        if (round >= max || signal?.aborted) break;
+        progress(`${command} failed (exit ${r.exitCode}); fixing, round ${round + 1}`);
+        const fix = await s.act(`The command \`${command}\` fails (exit ${r.exitCode}). Read its output, fix the cause in the code (do not change the command or weaken the checks), then finish; it runs again after you.\nOutput:\n${out.slice(-6000)}`, { signal, commit: false });
+        row.fix = { changed: fix.changed, summary: fix.summary };
+        for (const f of fix.changed) changed.add(f);
+        if (!fix.changed.length) return { kind: 'watch', text: `${command} fails and I could not find a fix: ${fix.summary}`, data: { command, ok: false, rounds } };
+      }
+      return { kind: 'watch', text: `${command} still fails after ${max} fix rounds.`, data: { command, ok: false, rounds, changed: [...changed] } };
+    }, opts);
+  }
+
   async function act(task, opts = {}) {
     lastLive = opts.live !== false;
     return work('act', task, async ({ signal }) => actResult(await s.act(task, { signal, ...opts })), opts);
@@ -143,6 +179,9 @@ export function createController(o) {
         return work('ci', 'watch CI', async ({ signal, progress }) => {
           for (let round = 1; round <= 3; round++) {
             const ci = await s.gitflow.watchCi({ signal, onProgress: (c) => progress(`CI ${c.state}: ${c.checks.map((x) => `${x.name} ${x.conclusion || x.status}`).join(', ')}`) });
+            // No pull request to watch: the project's local CI command (checks.ci) stands in for it.
+            const local = s.settings.get().checks?.ci;
+            if (ci.reason && round === 1 && local) return watch(local, {});
             if (ci.state !== 'failure') return { kind: 'ci', text: ci.reason ? `Cannot watch CI: ${ci.reason}` : `CI: ${ci.state}.`, data: ci };
             progress(`CI failed (${ci.failed.map((x) => x.name).join(', ')}); fixing, round ${round}`);
             const r = await s.act(`CI failed on the pull request. Failed checks: ${ci.failed.map((x) => x.name).join(', ')}.\n${ci.logs ? `Logs:\n${ci.logs}` : 'Reproduce the failure with the local checks.'}\nFix the cause.`, { signal });
@@ -152,6 +191,11 @@ export function createController(o) {
           }
           return { kind: 'ci', text: 'CI still fails after three fix rounds.' };
         }, { background: opts.background });
+      }
+      case 'watch': {
+        const command = a || s.settings.get().checks?.ci;
+        if (!command) return { kind: 'error', text: 'Say which command to watch, for example /watch npm run ci, or set it with /settings checks.ci=<command>.' };
+        return watch(command, { background: opts.background });
       }
       case 'comments': {
         const c = await s.gitflow.reviewComments();

@@ -46,7 +46,9 @@ import '../models/index.js'; // Models window, first launch analysis and consent
 import '../themes/index.js'; // Themes window, theme editor, live theme tokens, Ctrl K entries
 import '../extensions/index.js'; // Extensions window, permission prompt, widget frames, Ctrl K entries
 import '../profile/ui.js'; // the local profile: top bar avatar, Profile window, avatar gallery (docs/1.0/PROFILE.md)
-import './appearance.js'; // animation tiers (perf.js), the optional Matrix look and its rain, Settings: Appearance and use
+import './appearance.js'; // animation tiers (perf.js), Settings: Appearance and use
+import { install as installA11y } from './a11y.js'; // accessibility: font, contrast, text size, spacing, motion, screen reader and focus modes
+installA11y();
 
 const V = window.V;
 
@@ -93,10 +95,10 @@ function desktopMenu() {
       { label: t('menu.workerChat'), icon: 'chat', items: () => S().crew.map((w) => ({ label: w.name, iconEl: dockAv(w), action: () => wm.open('worker', w.id) })) },
       { label: t('dock.settings'), icon: 'model', action: open('settings') },
       { label: t('dock.lend'), icon: 'lend', action: open('lend') },
-      { label: 'Brief and report', icon: 'plan', action: open('brief') },
-      { label: 'Memory', icon: 'playbook', action: open('memory') },
-      { label: 'Providers', icon: 'key', action: open('providers') },
-      { label: 'Prompts (debug)', icon: 'code', action: open('prompts') },
+      { label: t('brief.title'), icon: 'plan', action: open('brief') },
+      { label: t('mem.title'), icon: 'playbook', action: open('memory') },
+      { label: t('prov.title'), icon: 'key', action: open('providers') },
+      { label: t('prompts.menu'), icon: 'code', action: open('prompts') },
       { label: libT('library.dock'), icon: 'playbook', action: open('library') },
     ] },
     { label: t('menu.arrange'), icon: 'plan', items: [
@@ -357,18 +359,52 @@ const chatShell = await import('/chat/shell.js');
 chatShell.install({ app, bar });
 dock.init(dockEl, desktopMenu);
 // Features that plug into the chat and the desk: pictures and video (ui/imagine), screen vision, live mode and
-// computer control (ui/live), Matrix missions (ui/matrix) and the live build canvas (ui/canvas). Each loads on
-// its own; one that fails to load never stops the others.
+// computer control (ui/live), Matrix missions (ui/matrix, its own dock entry), the live build canvas (ui/canvas),
+// MCP servers and the store (ui/mcp), Just talk (ui/talk), Study (ui/study), What I learned about you
+// (ui/learn), the agent browser live view (ui/browser) and the Hugging Face model search (ui/models/hf.js).
+// Each loads on its own; one that fails to load never stops the others. Each adds its Ctrl K entries (the
+// chat safe ones marked for Chat mode) and its chat tools; the dock entries below are for the Dev desk.
 const feature = (name, url, run) => import(url).then(run).catch((err) => console.error(name, err));
+const dockFor = (id, label, glyph, run) => dock.addDockItem({ id, label, content: h('span', { class: 'dk-hex' }, icon(glyph)), onClick: run });
 feature('pictures', '/imagine/index.js', (m) => m.install());
 feature('live mode', '/live/index.js', (m) => m.install());
-feature('matrix', '/matrix/index.js', (m) => {
-  m.install();
-  dock.addDockItem({ id: 'matrix', label: t('matrix.title'), content: h('span', { class: 'dk-hex' }, icon('plan')), onClick: () => m.open() });
-});
-feature('build canvas', '/canvas/canvas.js', (m) => {
-  dock.addDockItem({ id: 'canvas', label: t('canvas.title'), content: h('span', { class: 'dk-hex' }, icon('eye')), onClick: () => m.openCanvas() });
-});
+feature('matrix', '/matrix/index.js', (m) => m.install());
+feature('build canvas', '/canvas/canvas.js', (m) => dockFor('canvas', t('canvas.title'), 'preview', () => m.openCanvas()));
+feature('mcp', '/mcp/index.js', (m) => { m.install(); dockFor('mcp', t('wiring.mcp.title'), 'link', () => m.open()); });
+feature('talk', '/talk/index.js', (m) => { m.install(); dockFor('talk', t('wiring.talk.title'), 'mic', () => m.open()); });
+feature('study', '/study/index.js', (m) => { m.install(); dockFor('study', t('wiring.study.title'), 'cap', () => m.open()); });
+feature('learned', '/learn/index.js', (m) => { m.install(); dockFor('learned', t('wiring.learn.title'), 'user', () => m.open()); });
+feature('knowledge', '/knowledge/index.js', (m) => { m.install(); dockFor('knowledge', t('kn.zim.title'), 'offline', () => m.open()); });
+feature('second brain', '/brain/index.js', (m) => { m.install(); dockFor('brain', t('kn.brain.title'), 'notes', () => m.open()); });
+feature('captions', '/captions/index.js', (m) => { m.install(); dockFor('captions', t('captions.title'), 'words', () => m.open()); });
+feature('notes', '/notes/index.js', (m) => { m.install(); dockFor('notes', t('notes.title'), 'playbook', () => m.open()); });
+feature('music studio', '/music/index.js', (m) => { m.install(); dockFor('music', t('music.title'), 'music', () => m.open()); });
+feature('3d models', '/three/index.js', (m) => { m.install(); dockFor('three', t('three.title'), 'cube', () => m.open()); });
+feature('groups', '/groups/index.js', (m) => { m.install(); dockFor('groups', t('groups.title'), 'people', () => m.open()); });
+// Chirp (ui/chirp): the living social network of AI characters; also a link in the chat side list.
+feature('chirp', '/chirp/index.js', (m) => { m.install(); dockFor('chirp', t('chirp.title'), 'chat', () => m.open()); });
+feature('chirp social', '/chirp/social/index.js', (m) => m.install());
+feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', t('wiring.browser.title'), 'globe', () => m.open()); });
+feature('code project', '/devpro/index.js', (m) => { m.install(); dockFor('dev-pro', t('devpro.title'), 'code', () => m.open()); });
+// Dev mode opens as a chat ("What do you want to create?") with the result beside it (ui/devchat).
+feature('dev chat', '/devchat/index.js', (m) => m.install({ app }));
+feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-models', t('wiring.hf.title'), 'model', () => m.open()); });
+feature('documents', '/docs/index.js', (m) => { m.install(); dockFor('docs', t('docs.title'), 'doc', () => m.open()); });
+feature('video editor', '/video-studio/index.js', (m) => { m.install(); dockFor('video-studio', t('vs.title'), 'film', () => m.open()); });
+feature('video player', '/player/index.js', (m) => m.install());
+feature('gif studio', '/gif/index.js', (m) => { m.install(); dockFor('gif-studio', t('gif.title'), 'film', () => m.open()); });
+feature('svg studio', '/svg/index.js', (m) => { m.install(); dockFor('svg-studio', t('svg.title'), 'pen', () => m.open()); });
+feature('wow features', '/wow/index.js', (m) => { m.install(); dockFor('wow', t('wow.group'), 'sparkle', () => m.openHub()); });
+feature('big helpers', '/absurd/index.js', (m) => { m.install(); dockFor('absurd', t('ab.group'), 'star', () => m.openHub()); });
+feature('look at my screen', '/look/index.js', (m) => { m.install(); dockFor('look', t('screenlook.title'), 'eye', () => m.open()); });
+feature('self-improvement', '/evolve/index.js', (m) => { m.install(); dockFor('evolve', t('evolve.title'), 'sparkle', () => m.open()); });
+feature('fast code', '/fastcode/index.js', (m) => { m.install(); dockFor('fastcode', t('fastcode.title'), 'code', () => m.open()); });
+feature('terms and privacy', '/legal/index.js', (m) => m.install());
+feature('live info and location', '/world/index.js', (m) => m.install());
+feature('markets', '/markets/index.js', (m) => { m.install(); dockFor('markets', t('mk.title'), 'chart', () => m.open()); });
+feature('routines', '/routines/index.js', (m) => { m.install(); dockFor('routines', t('rt.title'), 'clock', () => m.open()); });
+feature('phone control', '/phonectl/index.js', (m) => { m.install(); dockFor('phone-control', t('phonectl.title'), 'phone', () => m.open()); });
+feature('areas', '/kits/index.js', (m) => { m.install(); dock.addDockItem({ id: 'kits', label: t('kits.title'), content: h('span', { class: 'dk-hex' }, icon('compass')), onClick: () => m.open() }); });
 initOffice({ desk, barRight: bar.querySelector('.bar-right'), addDockItem: dock.addDockItem });
 initCity({ desk, addDockItem: dock.addDockItem, office: { addView, setMode, getMode } });
 menu.provide(desk, (target) => {

@@ -126,3 +126,33 @@ describe('a cap from the theme', () => {
     expect(cappedTier('full', 'bogus')).toBe('full');
   });
 });
+
+describe('the live monitor loop (watchFrames)', () => {
+  it('restarts from a tier and drops one step after two slow samples, leaving a pinned tier alone', async () => {
+    const perf = await import('../../ui/js/perf.js');
+    const root = { dataset: {} };
+    let now = 0;
+    const slowFrame = 50; // 20 fps
+    const realPerformance = globalThis.performance;
+    globalThis.document = { documentElement: root, hidden: false };
+    globalThis.performance = { now: () => now };
+    globalThis.requestAnimationFrame = (fn) => { now += slowFrame; queueMicrotask(() => fn(now)); return 1; };
+    try {
+      const stop = perf.watchFrames({ sampleMs: 300, everyMs: 5, from: 'full' });
+      expect(root.dataset.motion).toBe('full');
+      const until = Date.now() + 3000;
+      while (root.dataset.motion === 'full' && Date.now() < until) await new Promise((r) => setTimeout(r, 10));
+      stop();
+      expect(root.dataset.motion).toBe('light');
+      expect(perf.info().fps).toBe(20);
+      perf.setOverride('full');
+      perf.watchFrames({ sampleMs: 300, everyMs: 5, from: 'minimal' })();
+      expect(root.dataset.motion).toBe('full');
+      perf.setOverride('auto');
+    } finally {
+      globalThis.performance = realPerformance;
+      delete globalThis.document;
+      delete globalThis.requestAnimationFrame;
+    }
+  });
+});

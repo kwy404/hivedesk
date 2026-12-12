@@ -77,7 +77,6 @@ function chip(state, prefix) {
 function mountView(host, ctx, opts = {}) {
   ensureCss(CSS);
   host.classList.add('mx');
-  host.setAttribute('data-rain', '');
   let sel = opts.missionId || null;
   let stepSel = null;
   let tab = 'missions';

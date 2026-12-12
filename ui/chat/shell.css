@@ -3,8 +3,8 @@
 .mode-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--hover); }
 .mode-switch button { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--muted-t); font: 500 13px/1 var(--font-sans); cursor: pointer; transition: background var(--t-fast), color var(--t-fast); }
 .mode-switch button:hover { color: var(--text); }
-.mode-switch button[aria-selected="true"] { background: var(--panel-3); color: var(--text); box-shadow: 0 1px 2px rgb(0 0 0 / .25); }
-.mode-switch .cx-ic { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.mode-switch button[aria-selected="true"] { background: var(--panel-3); color: var(--text); box-shadow: var(--shadow-1); }
+.mode-switch .cx-ic { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .mode-switch button:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
 
 .chat-layer { grid-row: 2; grid-column: 1; min-height: 0; overflow: hidden; }
@@ -18,6 +18,30 @@
 .app[data-mode=chat] .topbar .ask, .app[data-mode=chat] .topbar .strip { display: none; }
 .app[data-mode=chat] .topbar [data-ta="top.approvals"], .app[data-mode=chat] .topbar [data-ta="top.palette"], .app[data-mode=chat] .topbar .bar-right > .pill.model { display: none; }
 .app[data-mode=chat] .topbar::after { content: ""; }
+/* The top bar has five places, each part in its own by name: the switch this file adds after the brand
+   must not move the build box into the 0 px column of the hidden strip (up to 1280 px) or push the buttons
+   on the right to a second row under the bar (wider screens). Phones keep their own two row bar. */
+@media (min-width: 761px) {
+  .topbar { grid-template-columns: auto auto minmax(200px, 1fr) auto auto; }
+  .topbar > .row { grid-column: 1; }
+  .topbar > .mode-switch { grid-column: 2; }
+  .topbar > .ask { grid-column: 3; }
+  .topbar > .strip { grid-column: 4; }
+  .topbar > .bar-right { grid-column: 5; }
+  .app[data-mode=chat] .topbar { grid-template-columns: auto auto 1fr 0 auto; }
+}
+@media (max-width: 1280px) and (min-width: 761px) {
+  .topbar { grid-template-columns: auto auto minmax(160px, 1fr) 0 auto; }
+}
+/* 125 % and 150 % scaling of a 1280 px screen (1024 and 853 CSS px): the switch shows its icons, the version
+   number goes to About, so the build box keeps room. */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .mode-switch button span { display: none; }
+  .mode-switch button { padding: 0 9px; }
+  .topbar .brand small { display: none; }
+  .topbar { column-gap: var(--s-2); }
+  .topbar .bar-right { gap: 2px; }
+}
 
 /* first run */
 .ob-scrim { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 24px; background: var(--bg); opacity: 0; transition: opacity .22s ease; overflow-y: auto; }
@@ -33,7 +57,7 @@
 .ob-card:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .ob-card:active { transform: scale(.99); }
 .ob-ic { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--accent-a); color: var(--accent); }
-.ob-ic .cx-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ob-ic .cx-ic { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .ob-t { font-size: 15px; font-weight: 600; }
 .ob-d { font-size: 13.5px; color: var(--muted-t); line-height: 1.45; }
 .ob-foot { margin: 22px 0 0; font-size: 12.5px; color: var(--faint); }

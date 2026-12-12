@@ -1,0 +1,19 @@
+/* "Olha essa tela" (ui/look): the panel, the region picker and the visible "Assiste comigo" bar.
+   Theme tokens only, light and dark, fits 320px. */
+.lk-panel { display: flex; flex-direction: column; gap: var(--s-2, 8px); padding: var(--s-3, 12px); min-width: 0; }
+.lk-row { display: flex; flex-wrap: wrap; gap: var(--s-2, 8px); align-items: center; }
+.lk-label { font-size: var(--fs-12, 12px); color: var(--text-2); }
+.lk-h { margin: var(--s-3, 12px) 0 0; font-size: var(--fs-14, 14px); font-weight: var(--fw-semi, 600); color: var(--text); }
+.lk-small { font-size: var(--fs-12, 12px); }
+.lk-reg { position: fixed; inset: 0; z-index: var(--z-dialog, 1000); display: flex; flex-direction: column; background: var(--scrim, rgba(0, 0, 0, 0.6)); }
+.lk-reg-top { display: flex; gap: var(--s-2, 8px); align-items: center; justify-content: space-between; padding: var(--s-2, 8px) var(--s-3, 12px); background: var(--panel); border-bottom: 1px solid var(--line); }
+.lk-reg-hint { margin: 0; font-size: var(--fs-13, 13px); color: var(--text); }
+.lk-reg-stage { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; padding: var(--s-2, 8px); cursor: crosshair; touch-action: none; user-select: none; }
+.lk-reg-img { display: block; max-width: 100%; max-height: 100%; border-radius: var(--r-ctl, 6px); pointer-events: none; }
+.lk-reg-box { position: absolute; border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: var(--r-sm, 4px); pointer-events: none; }
+.lk-watch { position: fixed; left: 50%; bottom: calc(var(--dock-h, 56px) + var(--s-3, 12px)); transform: translateX(-50%); z-index: var(--z-toast, 900);
+  display: flex; flex-wrap: wrap; gap: var(--s-2, 8px); align-items: center; max-width: calc(100vw - 16px); padding: 6px var(--s-3, 12px);
+  font-size: var(--fs-13, 13px); color: var(--text); background: var(--panel); border: 1px solid var(--accent-line); border-radius: var(--r-lg, 10px); box-shadow: var(--shadow-pop); }
+.lk-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+.lk-muted { color: var(--text-2); font-size: var(--fs-12, 12px); }
+.lk-sel { width: auto; }

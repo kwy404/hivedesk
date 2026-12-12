@@ -10,6 +10,10 @@
 //   code.search { root, query, regex?, glob? } -> { hits: [{ path, line, text }], engine }
 //   code.symbols { root, query?, file? }       -> { symbols: [{ name, kind, path, line }] }
 //   code.read { root, path, from?, to? }       -> { path, text }
+//   code.write { root, path, text, review? }   -> { path, bytes, checkpoint } the person's edit, saved with a checkpoint
+//                                                (review: true proposes it in the change set instead: code.changes shows it)
+//   code.exec { root, command }                -> { command, exitCode, stdout, stderr, refused, timedOut, ms } (the window's Run;
+//                                                output also as code.event output frames; code.stop ends it)
 //   code.ask { root, question }                -> { answer, sources }
 //   code.plan { root, task }                   -> plan { task, summary, steps, state }
 //   code.plan.edit { root, summary?, steps? }  -> plan
@@ -24,18 +28,27 @@
 //   code.settings { root, patch? }             -> settings
 //   code.tasks {} / code.task { id } / code.task.stop { id }
 //   code.answer { id, yes }                    -> { ok }  (the answer to a code.confirm frame)
+//   code.longrun.start { root, request, replace? } -> long project view (src/longrun: plan, board, works in the background)
+//   code.longrun.status / code.longrun.pause / code.longrun.resume / code.longrun.stop { root } -> long project view
 // Live frames: code.event { root, ...event } (indexed, thinking, step, result, change, command, output,
-// checks, fix, plan, act, subagent, git, hook), code.task { task }, code.confirm { id, root, kind, text }.
+// checks, fix, plan, act, subagent, git, hook), code.task { task }, code.confirm { id, root, kind, text },
+// code.longrun { root, status, counts, current, milestones, log } after every change of a long project.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createSession } from './agent.js';
 import { createController } from './commands.js';
 import { createTaskManager } from './tasks.js';
 import { readInstructions, detectChecks } from './project.js';
+import { resolveInside } from './repo.js';
+import { createLongRun } from '../longrun/index.js';
 import { checkContent } from '../policy/content.js';
+import { availableMemory } from '../brain/hardware.js';
 
 const WORKER = 'code';
 const CONFIRM_MS = 5 * 60_000;
+const MAX_WRITE = 4 * 1024 * 1024;
+const MAX_OUTPUT = 64 * 1024;
+const tail = (s) => { const t = String(s || ''); return t.length > MAX_OUTPUT ? t.slice(t.length - MAX_OUTPUT) : t; };
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
 
@@ -94,12 +107,26 @@ export default function codePlugin(ctx) {
     return root;
   }
 
+  /** The long project runner of a folder (made on first use; a project left running before a restart waits as interrupted). */
+  function longrunOf(e) {
+    if (!e.longrun) {
+      const root = e.session.root;
+      e.longrun = createLongRun({
+        root,
+        chat,
+        act: (task, { signal }) => e.session.act(task, { signal, live: true }),
+        live: (v) => live('code.longrun', { root, ...v })
+      });
+    }
+    return e.longrun;
+  }
+
   async function entry(d) {
     const root = rootOf(d);
     let e = open.get(root);
     if (!e) {
       const session = await createSession({
-        root, home: config.home, chat, mcp: await mcpToolset(), runCommand: ctx.runCommand,
+        root, home: config.home, chat, mcp: await mcpToolset(), runCommand: ctx.runCommand, freeRam: () => availableMemory(),
         onEvent: (ev) => live('code.event', { root, ...ev }),
         allowOutside: (command, reasons) => ask('command', root, `Run "${command}"? It reaches outside the project: ${reasons.join('; ')}.`)
       });
@@ -135,17 +162,20 @@ export default function codePlugin(ctx) {
     let git = null;
     try { git = await s.gitflow.status(); } catch { git = { isRepo: false }; }
     const ins = readInstructions(s.root);
-    return { root: s.root, name: path.basename(s.root), stats: repo.stats, instructions: ins ? { file: ins.file, truncated: ins.truncated } : null, settings: s.settings.get(), git, checks: s.settings.get().checks || detectChecks(s.root) };
+    const longrun = fs.existsSync(path.join(s.root, '.hivedesk', 'longrun', 'state.json')) ? longrunOf(e).status() : null;
+    return { root: s.root, name: path.basename(s.root), longrun, stats: repo.stats, instructions: ins ? { file: ins.file, truncated: ins.truncated } : null, settings: s.settings.get(), git, checks: s.settings.get().checks || detectChecks(s.root) };
   });
   cmd('code.close', (d) => {
     const root = rootOf(d);
     const e = open.get(root);
     e?.ctrl?.abort();
+    if (e?.longrun?.running) return { closed: false, reason: 'a long project is being built here' };
     return { closed: open.delete(root) };
   });
   cmd('code.run', async (d) => {
     const e = await entry(d);
     policy(d.line);
+    e.live = null; // the controller knows whether its last act wrote as it went
     if (d.background) return e.controller.run(String(d.line || ''), { background: true, live: d.live !== false });
     return foreground(e, (signal) => e.controller.run(String(d.line || ''), { live: d.live !== false, signal }));
   });
@@ -162,6 +192,39 @@ export default function codePlugin(ctx) {
   cmd('code.read', async (d) => {
     const r = await (await entry(d)).session.index();
     return { path: String(d.path || ''), text: r.read(String(d.path || ''), { from: Number(d.from) || 1, to: Number(d.to) || undefined }) };
+  });
+  cmd('code.write', async (d) => {
+    const e = await entry(d);
+    const s = e.session;
+    const rel = String(d.path || '').replace(/\\/g, '/').replace(/^\.\//, '');
+    if (!rel) throw fail('bad_request', 'path is required');
+    if (typeof d.text !== 'string') throw fail('bad_request', 'text is required');
+    if (Buffer.byteLength(d.text) > MAX_WRITE) throw fail('too_large', 'the file is too large to save from the window');
+    const abs = resolveInside(s.root, rel);
+    if (d.review) {
+      e.live = false;
+      const file = s.changes.propose(rel, d.text);
+      live('code.event', { root: s.root, at: Date.now(), type: 'change', path: rel, file: file ? { path: rel, added: file.added, removed: file.removed } : null });
+      return { path: rel, review: true, file };
+    }
+    const existed = fs.existsSync(abs);
+    const ck = await s.checkpoints.create([rel], { label: `edit ${rel}` });
+    fs.mkdirSync(path.dirname(abs), { recursive: true });
+    fs.writeFileSync(abs, d.text);
+    if (!existed) s.invalidate();
+    live('code.event', { root: s.root, at: Date.now(), type: 'saved', path: rel });
+    return { path: rel, bytes: Buffer.byteLength(d.text), checkpoint: ck.id, created: !existed };
+  });
+  cmd('code.exec', async (d) => {
+    const e = await entry(d);
+    const command = String(d.command || '').trim();
+    if (!command) throw fail('bad_request', 'command is required');
+    return foreground(e, async (signal) => {
+      const t0 = Date.now();
+      const r = await e.session.exec(command, { signal });
+      e.session.invalidate();
+      return { command, exitCode: r.exitCode ?? null, stdout: tail(r.stdout), stderr: tail(r.stderr || r.error), refused: !!r.refused, timedOut: !!r.timedOut, background: !!r.background, url: r.url || null, ms: r.ms ?? Date.now() - t0 };
+    });
   });
   cmd('code.ask', async (d) => {
     const e = await entry(d);
@@ -182,6 +245,8 @@ export default function codePlugin(ctx) {
     const task = plan ? plan.task : String(d.task || '');
     if (!task.trim()) throw fail('bad_request', 'task is required');
     policy(task);
+    // Whether the changes are on disk already (live) or kept for review decides what a reject does.
+    e.live = d.live !== false;
     const run = (signal) => s.act(task, { signal, live: d.live !== false, approvedPlan: plan || undefined });
     if (d.background) return { taskId: tasks.start('act', task, ({ signal }) => run(signal), { root: s.root }) };
     return foreground(e, run);
@@ -197,7 +262,8 @@ export default function codePlugin(ctx) {
     const e = await entry(d);
     const decision = String(d.decision || '');
     const hunk = d.hunk === undefined || d.hunk === null ? null : Number(d.hunk);
-    return e.session.decide(String(d.file || ''), hunk, decision, { live: e.controller.live || !!e.session.changes.view().applied });
+    const live = (typeof e.live === 'boolean' ? e.live : e.controller.live) || !!e.session.changes.view().applied;
+    return e.session.decide(String(d.file || ''), hunk, decision, { live });
   });
   cmd('code.apply', async (d) => (await entry(d)).session.applyReviewed());
   cmd('code.checkpoints', async (d) => ({ checkpoints: (await entry(d)).session.checkpoints.list() }));
@@ -214,6 +280,15 @@ export default function codePlugin(ctx) {
     const s = (await entry(d)).session;
     return d.patch && typeof d.patch === 'object' ? s.settings.patch(d.patch) : s.settings.get();
   });
+  cmd('code.longrun.start', async (d) => {
+    const e = await entry(d);
+    policy(d.request);
+    return longrunOf(e).start({ request: String(d.request || ''), replace: !!d.replace, stack: d.stack && typeof d.stack === 'object' ? d.stack : undefined });
+  });
+  cmd('code.longrun.status', async (d) => longrunOf(await entry(d)).status());
+  cmd('code.longrun.pause', async (d) => longrunOf(await entry(d)).pause('person'));
+  cmd('code.longrun.resume', async (d) => longrunOf(await entry(d)).resume());
+  cmd('code.longrun.stop', async (d) => longrunOf(await entry(d)).stop());
   cmd('code.tasks', () => ({ tasks: tasks.list() }));
   cmd('code.task', (d) => {
     const t = tasks.get(String(d.id || ''));
@@ -232,7 +307,7 @@ export default function codePlugin(ctx) {
     tasks,
     sessions: open,
     close() {
-      for (const e of open.values()) e.ctrl?.abort();
+      for (const e of open.values()) { e.ctrl?.abort(); e.longrun?.close(); }
       for (const fn of pending.values()) fn(false);
       open.clear();
       tasks.close();

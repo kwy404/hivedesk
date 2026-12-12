@@ -131,5 +131,19 @@
   "voice.ui.setVoiceKind": "Mel の声",
   "voice.ui.setLang": "言語",
   "voice.ui.keys": "Ctrl Space で会話を開始または終了します (押して話すモードでは押し続けます)。Ctrl Shift Space でマイクをミュートします。Esc で終了します。",
-  "voice.ui.talkNow": "Mel と話す"
+  "voice.ui.talkNow": "Mel と話す",
+  "voice.ui.pickVoice": "このパソコンの音声",
+  "voice.ui.kindNatural": "自然",
+  "voice.ui.kindStandard": "標準",
+  "voice.ui.listen": "聴く",
+  "voice.ui.listenFirst": "聴くにはこの音声をダウンロードしてください",
+  "voice.ui.sampleText": "こんにちは。こんな声で話します。おしゃべりしましょうか？",
+  "voice.ui.score": "聞き取りやすさ {clarity}% · {speed}",
+  "voice.ui.scoreNone": "まだ測定していません",
+  "voice.ui.speedWord.fast": "すぐに答えます",
+  "voice.ui.speedWord.ok": "少しで答えます",
+  "voice.ui.speedWord.slow": "性能の低いパソコンでは遅め",
+  "voice.ui.naturalTitle": "より自然な声",
+  "voice.ui.naturalLead": "この声は本物の人に近く聞こえ、このパソコンで動きます。標準の声より大きく、プロセッサーを少し多く使います。「ダウンロード」を押すまで何もダウンロードされません。",
+  "voice.ui.voiceLocal": "ローカル音声（このパソコン）"
 }

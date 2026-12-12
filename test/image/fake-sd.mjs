@@ -3,6 +3,7 @@
 // and sampling bars the way sd does (rewritten with "\r"), and writes a small PNG to -o.
 //   FAKE_SD_STEP_MS  time per step (default 5)
 //   FAKE_SD_FAIL     print an error line and exit 1
+//   FAKE_SD_OOM_GPU  the same, unless the run keeps the weights in RAM (--offload-to-cpu)
 //   FAKE_SD_LOG      append the arguments (JSON, one line per run) to this file
 import fs from 'node:fs';
 import { encodePng } from '../../src/image/png.js';
@@ -18,7 +19,7 @@ const mode = get('-M', 'img_gen');
 process.stderr.write("[I] loading model from 'fake.gguf' --- model.cpp:120\n");
 for (let i = 1; i <= 4; i++) process.stdout.write(`  |${'='.repeat(i * 10)}>${' '.repeat(40 - i * 10)}| ${i}/4 - 900.00MB/s\r`);
 process.stdout.write('\n');
-if (process.env.FAKE_SD_FAIL) {
+if (process.env.FAKE_SD_FAIL || (process.env.FAKE_SD_OOM_GPU && !process.argv.includes('--offload-to-cpu'))) {
   process.stderr.write('[E] fake failure: could not allocate the buffer --- ggml.c:1\n');
   process.exit(1);
 }

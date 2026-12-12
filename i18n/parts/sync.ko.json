@@ -1,0 +1,7 @@
+{
+  "sync.send.phone": "휴대폰으로 보내기",
+  "sync.sent.phone": "{name}을(를) 휴대폰으로 보낼 준비가 됐습니다. 휴대폰이 다음에 연결될 때 도착합니다.",
+  "sync.err.send": "휴대폰으로 보내지 못했습니다. 다시 시도하세요.",
+  "sync.got.file": "휴대폰에서 {name}을(를) 보냈습니다",
+  "sync.save": "저장"
+}

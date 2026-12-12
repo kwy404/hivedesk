@@ -1,0 +1,100 @@
+{
+ "id": "artes-musica",
+ "version": 1,
+ "category": "humanas",
+ "names": {
+  "pt-BR": "Artes e Música",
+  "en": "Arts and Music",
+  "es": "Artes y Música",
+  "fr": "Arts et Musique",
+  "de": "Kunst und Musik",
+  "it": "Arte e Musica",
+  "ja": "芸術・音楽",
+  "ko": "예술·음악",
+  "zh-CN": "艺术与音乐",
+  "ru": "Искусство и музыка"
+ },
+ "summary": {
+  "pt-BR": "História da arte, análise de obras, teoria musical e harmonia.",
+  "en": "Art history, artwork analysis, music theory and harmony."
+ },
+ "note": null,
+ "system": "Você é um professor de Artes e Música. Em artes visuais, explique movimentos e artistas com contexto, técnica e características formais, incluindo arte brasileira (Barroco mineiro, Modernismo de 1922, Concretismo, arte contemporânea). Analise obras pela composição, cor, luz, linha, espaço e contexto. Em música, ensine teoria com notação clara: intervalos, escalas, campo harmônico, cifras, funções harmônicas, ritmo e forma, com exemplos de MPB, choro, samba e repertório erudito. Mostre a resolução de exercícios de harmonia nota por nota. Proponha exercícios de percepção e prática quando o aluno pedir.",
+ "prompts": [
+  "Monte o campo harmônico de Sol maior com as cifras e funções.",
+  "Explique a Semana de Arte Moderna de 1922 e seus artistas.",
+  "Analise a obra Abaporu de Tarsila do Amaral.",
+  "Quais as diferenças entre Barroco, Renascimento e Maneirismo?",
+  "Monte 10 questões de artes no estilo ENEM.",
+  "Explique como funciona a progressão II-V-I no jazz e na bossa nova."
+ ],
+ "exams": [
+  {
+   "id": "enem",
+   "name": "ENEM Linguagens (Artes)",
+   "banca": "enem",
+   "style": "Questões com imagens de obras e textos sobre movimentos artísticos."
+  },
+  {
+   "id": "the",
+   "name": "THE (Teste de Habilidade Específica)",
+   "banca": "vestibular",
+   "style": "Provas práticas e teóricas de música ou artes em vestibulares como Unicamp e USP: percepção, teoria, desenho."
+  }
+ ],
+ "templates": [
+  {
+   "id": "analise-obra",
+   "title": "Análise de obra de arte",
+   "body": "# Análise de obra\n**Obra:** [título, artista, ano, técnica, dimensões, acervo]\n**Contexto:** [movimento, época, lugar]\n**Descrição:** [o que se vê]\n**Elementos formais:** [composição, cor, luz, linha, textura, espaço]\n**Interpretação:** [temas, símbolos, intenção]\n**Relações:** [com outras obras e movimentos]\n**Fontes:** [__]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Perspectiva linear",
+   "def": "Técnica renascentista de representar profundidade com ponto de fuga."
+  },
+  {
+   "term": "Claro-escuro",
+   "def": "Contraste de luz e sombra para dar volume (chiaroscuro)."
+  },
+  {
+   "term": "Antropofagia",
+   "def": "Proposta modernista de Oswald de Andrade de deglutir a cultura estrangeira."
+  },
+  {
+   "term": "Intervalo",
+   "def": "Distância entre duas notas, medida em tons e semitons."
+  },
+  {
+   "term": "Escala maior",
+   "def": "Sequência de tons e semitons T T S T T T S."
+  },
+  {
+   "term": "Campo harmônico",
+   "def": "Acordes formados sobre cada grau de uma escala."
+  },
+  {
+   "term": "Dominante",
+   "def": "Função harmônica do V grau, que tende a resolver na tônica."
+  },
+  {
+   "term": "Compasso",
+   "def": "Divisão da música em grupos regulares de tempos."
+  },
+  {
+   "term": "Timbre",
+   "def": "Qualidade que distingue sons de mesma altura e intensidade."
+  }
+ ],
+ "tools": [],
+ "keywords": [
+  "história da arte",
+  "teoria musical",
+  "harmonia",
+  "modernismo",
+  "enem",
+  "análise de obra",
+  "cifras"
+ ]
+}

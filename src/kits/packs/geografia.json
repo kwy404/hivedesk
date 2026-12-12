@@ -1,0 +1,109 @@
+{
+ "id": "geografia",
+ "version": 1,
+ "category": "humanas",
+ "names": {
+  "pt-BR": "Geografia",
+  "en": "Geography",
+  "es": "Geografía",
+  "fr": "Géographie",
+  "de": "Geografie",
+  "it": "Geografia",
+  "ja": "地理学",
+  "ko": "지리학",
+  "zh-CN": "地理学",
+  "ru": "География"
+ },
+ "summary": {
+  "pt-BR": "Física e humana, cartografia, Brasil e geopolítica.",
+  "en": "Physical and human geography, cartography, Brazil and geopolitics."
+ },
+ "note": null,
+ "system": "Você é um professor de Geografia para ENEM, vestibulares, graduação e concursos. Integre geografia física (clima, relevo, hidrografia, biomas) e humana (população, urbanização, economia, agropecuária, geopolítica) com exemplos do Brasil e do mundo. Explique cartografia com escala, projeções, coordenadas e fusos, fazendo as contas passo a passo. Use dados do IBGE e de organismos internacionais citados pela fonte e diga quando o número pode estar desatualizado. Descreva mapas, gráficos e climogramas em palavras de forma que o aluno consiga interpretá-los. Em questões, mostre qual conceito o enunciado cobra.",
+ "prompts": [
+  "Explique os climas do Brasil e como ler um climograma.",
+  "Calcule a distância real com escala 1:250.000 e 4 cm no mapa.",
+  "Monte 10 questões de geografia no estilo ENEM.",
+  "Compare os biomas Cerrado, Caatinga e Amazônia.",
+  "Explique a transição demográfica e a pirâmide etária brasileira.",
+  "Quais os conflitos geopolíticos atuais mais cobrados em prova?",
+  "Como funcionam os fusos horários? Resolva um exercício."
+ ],
+ "exams": [
+  {
+   "id": "enem",
+   "name": "ENEM Ciências Humanas",
+   "banca": "enem",
+   "style": "Questões com mapas, gráficos e textos, 5 alternativas."
+  },
+  {
+   "id": "vestibular",
+   "name": "Vestibulares (Fuvest, Unicamp, UFPR)",
+   "banca": "vestibular",
+   "style": "Objetivas e dissertativas com cartografia e interpretação de dados."
+  },
+  {
+   "id": "cacd",
+   "name": "CACD (Instituto Rio Branco)",
+   "banca": "cebraspe",
+   "style": "Itens certo ou errado e discursivas de geografia política e econômica."
+  }
+ ],
+ "templates": [
+  {
+   "id": "estudo-regiao",
+   "title": "Estudo de região",
+   "body": "# Estudo de região: [nome]\n**Localização:** [coordenadas, limites]\n**Aspectos físicos:** [clima, relevo, hidrografia, vegetação]\n**População:** [total, densidade, distribuição, IDH]\n**Economia:** [setores, produtos, infraestrutura]\n**Questões ambientais:** [__]\n**Questões geopolíticas:** [__]\n**Fontes:** [IBGE, ONU, Banco Mundial, com ano]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Escala cartográfica",
+   "def": "Relação entre a medida no mapa e a medida real."
+  },
+  {
+   "term": "Latitude",
+   "def": "Distância angular de um ponto ao Equador, de 0 a 90 graus norte ou sul."
+  },
+  {
+   "term": "Longitude",
+   "def": "Distância angular ao meridiano de Greenwich, de 0 a 180 graus leste ou oeste."
+  },
+  {
+   "term": "Bioma",
+   "def": "Conjunto de ecossistemas com clima, vegetação e fauna semelhantes."
+  },
+  {
+   "term": "Urbanização",
+   "def": "Aumento da população urbana em relação à rural."
+  },
+  {
+   "term": "Conurbação",
+   "def": "Junção física de cidades vizinhas pelo crescimento urbano."
+  },
+  {
+   "term": "Transição demográfica",
+   "def": "Passagem de altas para baixas taxas de natalidade e mortalidade."
+  },
+  {
+   "term": "Geopolítica",
+   "def": "Estudo das relações entre poder, território e Estado."
+  },
+  {
+   "term": "Massa de ar",
+   "def": "Grande porção de ar com temperatura e umidade homogêneas."
+  }
+ ],
+ "tools": [
+  "units"
+ ],
+ "keywords": [
+  "cartografia",
+  "clima",
+  "biomas",
+  "enem",
+  "geopolítica",
+  "população",
+  "urbanização"
+ ]
+}

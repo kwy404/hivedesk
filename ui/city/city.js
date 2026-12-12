@@ -536,7 +536,7 @@ function paintNote(n, x) {
   n.style.setProperty('--strip', a?.color || ROOM_COLOR[x.room] || '#FFB531');
   clear(n);
   n.append(
-    h('div', { class: 'ct-note-t', text: x.title }),
+    h('div', { class: 'ct-note-t', 'data-user-content': '', text: x.title }), // the plan's own words (written by the model)
     h('div', { class: 'ct-note-m' },
       h('span', { class: 'ct-tag', style: `--c:${ROOM_COLOR[x.room] || '#FFB531'}`, text: roomName(x.room) }),
       h('span', { class: 'ct-faint', text: tr(`city.task.status.${x.status}`) }),
@@ -1003,7 +1003,7 @@ function roomPanel(id) {
   for (const x of tasks) {
     const a = x.assignee && v.agents[x.assignee];
     tl.append(h('div', { class: 'ct-rtask', dataset: { s: x.status } },
-      h('button', { type: 'button', class: 'ct-linkbtn ct-note-t', text: x.title, on: { click: () => openTask(x.id) } }),
+      h('button', { type: 'button', class: 'ct-linkbtn ct-note-t', 'data-user-content': '', text: x.title, on: { click: () => openTask(x.id) } }),
       h('div', { class: 'ct-note-m' }, h('span', { class: 'ct-faint', text: tr(`city.task.status.${x.status}`) }), a ? h('span', { class: 'ct-who' }, beeAvatar(avatarOf(a), 16, { ring: false }), h('span', { text: a.name })) : null,
         x.loops ? h('span', { class: 'ct-faint', text: tr('city.task.loops', { n: x.loops, max: x.maxLoops }) }) : null),
       x.issues?.length ? h('div', { class: 'ct-issues', text: x.issues.slice(0, 2).join(' · ') }) : null,

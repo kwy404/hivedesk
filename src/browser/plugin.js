@@ -13,12 +13,20 @@
 //   browser.settings { speed?: 'slow'|'normal'|'fast'|'instant', fps? }
 //   browser.install  { consent: true }      downloads the browser when none is installed (frames browser.install)
 //   browser.close    {}                      closes the browser
+//   browser.snapshot {}                      { url, title, elements, forms, walls } the page as the agent reads it
+//   browser.act      { action, label? }      one step through the same confirmation rule as the agent
+//                                            (label picks the element by its words when there is no id)
+//                                            -> { refused, ok, result, gate, step }
+//   browser.adblock  { enabled? }            { enabled, blocked, rules, builtin, lists: [...] } the ad and tracker blocker
+//   browser.adblock.update { consent: true } downloads EasyList and EasyPrivacy (frames browser.filters { id, received, total })
+//   browser.adblock.remove {}                deletes the downloaded lists (the built-in list stays)
 // Live frames: browser.state, browser.frame, browser.cursor, browser.target, browser.type, browser.download (session.js),
 //   browser.step { id, n, kind, label, text?, say?, reason?, at }, browser.needs_you { id, reason, url },
 //   browser.confirm { id, confirmId, kind, reason, target, say }, browser.done { id, done, answer, stoppedBy, error, steps },
-//   browser.install { received, total, done?, error? }
+//   browser.install { received, total, done?, error? }, browser.blocked { total, page, host, kind } (session.js)
 import { createBrowserSession } from './session.js';
-import { runBrowserTask } from './agent.js';
+import { runBrowserTask, doStep, ACTIONS } from './agent.js';
+import { createAdblock } from './adblock.js';
 import { findBrowser, BrowserError } from './launch.js';
 import { chromiumOffer, installChromium } from './chromium.js';
 
@@ -26,14 +34,24 @@ const CONFIRM_TIMEOUT_MS = 5 * 60_000;
 const POLL_MS = 2000;
 const MAX_LOG = 200;
 
+/** The id of the element whose words match a label best (exact, then starts with, then contains). */
+export function findByLabel(snap, label) {
+  const want = String(label || '').trim().toLowerCase();
+  if (!want) return null;
+  const els = snap?.elements || [];
+  const norm = (e) => String(e.label || '').trim().toLowerCase();
+  return (els.find((e) => norm(e) === want) || els.find((e) => norm(e).startsWith(want)) || els.find((e) => norm(e).includes(want)))?.id ?? null;
+}
+
 /**
  * The engine side without the server (unit tested with a fake DevTools endpoint).
  * @param {{ home: string, bus?: { live: Function }, scheduler?: { turn: Function }, turn?: Function, session?: object,
- *   sessionOptions?: object, confirmTimeoutMs?: number, pollMs?: number, find?: Function }} o
+ *   sessionOptions?: object, confirmTimeoutMs?: number, pollMs?: number, find?: Function, adblock?: object, fetchImpl?: typeof fetch }} o
  */
 export function createBrowser(o) {
   const live = (type, data) => { try { o.bus?.live(type, data); } catch { /* a viewer must not break the browser */ } };
-  const session = o.session || createBrowserSession({ home: o.home, live, ...(o.sessionOptions || {}) });
+  const adblock = o.adblock || createAdblock({ home: o.home, fetchImpl: o.fetchImpl });
+  const session = o.session || createBrowserSession({ home: o.home, live, adblock, ...(o.sessionOptions || {}) });
   const turn = o.turn || ((messages, options) => o.scheduler.turn({ workerId: 'browser', messages, options, signal: options?.signal }));
   let task = null;
   let seq = 0;
@@ -123,6 +141,7 @@ export function createBrowser(o) {
 
   const api = {
     session,
+    adblock,
     runTask,
     /** Starts a task in the background; resolves { id } at once. */
     async start(d = {}) {
@@ -130,7 +149,7 @@ export function createBrowser(o) {
       if (!goal) throw new BrowserError('bad_request', 'say what to do');
       if (task) throw new BrowserError('conflict', 'The browser is already doing something. Stop it first or wait.');
       await session.ensure();
-      const p = runTask({ goal, url: d.url });
+      const p = runTask({ goal, url: d.url, maxSteps: d.maxSteps ? Math.max(1, Math.min(25, Number(d.maxSteps) || 1)) : undefined });
       p.catch(() => {});
       return { id: task?.id || null, started: true };
     },
@@ -187,7 +206,7 @@ export function createBrowser(o) {
         task: task ? { id: task.id, goal: task.goal, startedAt: task.startedAt } : null,
         steps: log.slice(),
         pending: [...pending.keys()],
-        available: { found: !!found, source: found?.source || null, offer: found ? null : chromiumOffer() }
+        available: { found: !!found, source: found?.source || null, brave: !!found?.brave, offer: found ? null : chromiumOffer() }
       };
     },
     async install(d = {}) {
@@ -200,6 +219,42 @@ export function createBrowser(o) {
       await session.refreshFrame();
       return api.status();
     },
+    async snapshot() {
+      await session.ensure();
+      return session.snapshot();
+    },
+    /** One step chosen outside the model (the person, a test), through the same gate and log as the agent. */
+    async act(d = {}) {
+      if (task) throw new BrowserError('conflict', 'The browser is already doing something. Stop it first or wait.');
+      const a = d.action && typeof d.action === 'object' ? { ...d.action } : null;
+      if (!a || !ACTIONS.includes(a.action) || ['done', 'ask'].includes(a.action)) throw new BrowserError('bad_request', 'give one browser action');
+      await session.ensure();
+      const snap = await session.snapshot();
+      if (a.id == null && d.label) {
+        a.id = findByLabel(snap, d.label);
+        if (a.id == null) throw new BrowserError('not_found', `Nothing on the page says "${String(d.label).slice(0, 60)}".`);
+      }
+      const id = `act_${Date.now().toString(36)}_${++seq}`;
+      const steps = [];
+      session.setBusy(true);
+      try {
+        const r = await doStep({ session, action: a, snap, confirm: (c) => askConfirm(id, c), onStep: (s) => { steps.push(s); pushStep(id, s); } });
+        return { ...r, steps, url: session.state().url };
+      } finally {
+        for (const fn of pending.values()) fn(false);
+        session.setBusy(false);
+      }
+    },
+    adblockStatus(d = {}) {
+      if (typeof d.enabled === 'boolean') { adblock.setEnabled(d.enabled); live('browser.state', session.state()); }
+      return { ...adblock.status(), page: session.blockedCount().page, session: session.blockedCount().total };
+    },
+    async adblockUpdate(d = {}) {
+      const r = await adblock.update({ consent: d.consent === true, onProgress: (p) => live('browser.filters', p) });
+      live('browser.filters', { done: true, updated: r.updated, failed: r.failed });
+      return r;
+    },
+    adblockRemove() { return adblock.remove(); },
     async close() {
       task?.ctrl.abort();
       wakeAll();
@@ -244,5 +299,10 @@ export default function browserPlugin({ bus, scheduler, server, config = {}, ses
   cmd('browser.settings', (d) => b.settings(d));
   cmd('browser.install', (d) => b.install(d));
   cmd('browser.close', () => b.close());
+  cmd('browser.snapshot', () => b.snapshot());
+  cmd('browser.act', (d) => b.act(d));
+  cmd('browser.adblock', (d) => b.adblockStatus(d));
+  cmd('browser.adblock.update', (d) => b.adblockUpdate(d));
+  cmd('browser.adblock.remove', () => b.adblockRemove());
   return b;
 }

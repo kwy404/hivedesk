@@ -1,6 +1,7 @@
 // Workspace scoped file access. Every path is checked so nothing can leave the workspace.
 import fs from 'node:fs';
 import path from 'node:path';
+import { applyEdit } from '../fastcode/apply.js';
 
 export const MAX_WRITE = 512 * 1024;
 export const MAX_READ = 256 * 1024;
@@ -129,7 +130,12 @@ export class Workspace {
     if (typeof search !== 'string' || search === '') throw new Error('search must be a non empty string');
     const before = this.read(rel);
     const count = before.split(search).length - 1;
-    if (count === 0) throw new Error(`search text not found in ${rel}`);
+    if (count === 0) {
+      // fast apply: the same lines with another indent or a small copying slip still land (src/fastcode/apply.js)
+      const r = applyEdit(before, search, replace);
+      if (r.ok) return this.write(rel, r.text);
+      throw new Error(`search text not found in ${rel}`);
+    }
     if (count > 1 && !all) {
       // Show where, so a small model can add a neighboring line to the search text.
       const lines = before.split('\n');

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanName, cleanAvatar, cleanBio, publicProfile, shortPeer, NAME_MAX } from '../../src/profile/sanitize.js';
 import { ProfileStore, readProfile, PROFILE_FILE, STATS_FILE } from '../../src/profile/index.js';
-import { AVATARS, AVATAR_IDS, avatarSvg, monogramSvg, initials } from '../../ui/profile/avatars.js';
+import { AVATARS, AVATAR_IDS, avatarSvg, monogramSvg, initials, galleryId } from '../../ui/profile/avatars.js';
 import { blankStats, applyEvent, summary, streak, bestStreak, normalizeStats, domainOf } from '../../ui/profile/stats.js';
 import { ACHIEVEMENTS, unlock, badgeSvg } from '../../ui/profile/achievements.js';
 import { messageSpec } from '../../src/p2p/messages.js';
@@ -41,6 +41,11 @@ describe('profile sanitizing', () => {
 
   it('draws every avatar, the monogram fallback and the badges as plain SVG', () => {
     for (const a of AVATARS) expect(avatarSvg(a.id)).toMatch(/^<svg [^>]*viewBox="0 0 64 64"/);
+    // no bee in the gallery any more; the older bee ids stay valid and draw as the abstract facet mark
+    expect(AVATARS.some((a) => /bee/.test(a.id))).toBe(false);
+    expect(AVATAR_IDS.has('bee-amber')).toBe(true);
+    expect(galleryId('bee-amber')).toBe('facet-amber');
+    expect(avatarSvg('bee-amber')).toBe(avatarSvg('facet-amber'));
     expect(initials('Rita Lopes')).toBe('RL');
     expect(initials('')).toBe('?');
     expect(monogramSvg('<b>x</b>')).not.toMatch(/<b>/);

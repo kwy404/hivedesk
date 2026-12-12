@@ -48,7 +48,8 @@ function normalize(obj, known) {
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
   const fn = obj.function && typeof obj.function === 'object' ? obj.function : null;
   const name = String(obj.tool ?? obj.name ?? fn?.name ?? '').trim();
-  if (!name || !/^[a-z][a-z0-9_]{1,40}$/i.test(name)) return null;
+  // MCP tools are named <server id>__<tool>: server ids have hyphens and the whole name can be long.
+  if (!name || !/^[a-z][\w.-]{1,120}$/i.test(name)) return null;
   if (known && !known.has(name)) return { tool: name, args: {}, unknown: true };
   let args = obj.args ?? obj.arguments ?? obj.parameters ?? obj.input ?? fn?.arguments ?? {};
   if (typeof args === 'string') args = looseJson(args) ?? { input: args };

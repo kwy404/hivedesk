@@ -10,6 +10,7 @@ import { tr, why, fmtLeft, cmd, store, onState, refresh, transferList, chatPanel
 import { MediaLink } from './media.js';
 import { normalizePoint, wheelUnits, buttonOf, InputBatcher, HeldInput } from './pointer.js';
 import { pullSignals } from './host.js';
+import { viewerExtras } from './extras.js';
 
 export const viewers = new Map();   // session id -> controller
 
@@ -89,6 +90,10 @@ wm.register('remote', {
     const batch = new InputBatcher((events) => { net.command('remote.input', { sessionId, events }).catch(() => {}); });
     const v = { link: null, view: null, update, connected: false, streams: [], current: 0, side: false, controlOn: false, drawerKind: null, chat: null };
     viewers.set(sessionId, v);
+    // Record and Send a folder (ui/remote/extras.js)
+    const extras = viewerExtras(sessionId, v);
+    tb.insertBefore(extras.els[1], chatBtn);
+    tb.insertBefore(extras.els[0], fullBtn);
     const timer = setInterval(() => { if (v.view?.expiresAt) left.textContent = tr('remote.bar.left', { time: fmtLeft(v.view.expiresAt - Date.now()) }); }, 1000);
 
     const granted = () => v.view?.state === 'granted';
@@ -150,6 +155,7 @@ wm.register('remote', {
     function update() {
       const view = (store.state?.views || []).find((x) => x.sessionId === sessionId) || null;
       v.view = view;
+      extras.update(view);
       if (!view) { note.textContent = ''; return; }
       ctx.setTitle(`${view.name}${view.address ? ` (${view.address.replace(/^(\d{3})(\d{3})(\d{3})(\d)$/, '$1 $2 $3 $4')})` : ''}`);
       if (view.state === 'asking') { note.textContent = tr('remote.view.waiting', { name: view.name }); return; }
@@ -249,6 +255,7 @@ wm.register('remote', {
     ctx.onDispose(() => {
       off();
       clearInterval(timer);
+      extras.dispose();
       for (const e of held.releaseEvents()) batch.push(e);
       batch.flush();
       v.panel?.dispose?.();

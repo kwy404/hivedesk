@@ -5,13 +5,35 @@
 //   cmd ai.chat  { messages, options: { maxTokens?, temperature?, task?, lang?, effort? } } -> { streamId }, then 'ai.delta' { streamId, text } ...,
 //                                         then 'ai.done' { streamId, text } or 'ai.error' { streamId, code, message }
 //   cmd ai.stop  { streamId? }         -> { stopped }
-//   cmd ai.image { prompt }            -> { streamId }, then 'ai.image' { streamId, mime, data (base64) } or 'ai.error'
+//   cmd ai.image { prompt, parts?, image? } -> { streamId }, then 'ai.image' { streamId, mime, data (base64) } or 'ai.error'
+//                                         image (a JPEG or PNG data URL under 256 KB): the phone's picture changed by the
+//                                         words in prompt on the computer (image.edit mode words: editor or close redraw)
+//                                         A phone that sends parts: true gets a large picture as 'ai.image.part' { streamId, i, n, data }
+//                                         frames of at most IMAGE_PART_CHARS, then 'ai.image' { streamId, mime, parts: n } (no data).
+//                                         One frame used to carry the whole picture, so pictures over about 1.1 MB never arrived.
 // The engine passes `ai` to the phone plug-in: { status(), chat({ messages, signal, onToken, options }),
 // image?({ prompt, signal }) }. Nothing is stored here; chat text never goes to the audit log.
 
 import { checkContent } from '../policy/content.js';
 
 export const AI_LIMITS = Object.freeze({ messages: 80, chars: 24_000, images: 4, imageChars: 6_000_000, maxTokens: 4096 });
+/** Base64 characters per picture part: under the 256 KB string bound of ui/phone/core/messages.js. */
+export const IMAGE_PART_CHARS = 240_000;
+export const IMAGE_MAX_PARTS = 100;
+
+/**
+ * The session messages that carry one picture to the phone: [type, body] pairs. A phone that understands
+ * parts gets anything over one part in pieces, then the closing 'ai.image'; an older phone gets the one frame.
+ */
+export function imageFrames(streamId, mime, data, parts = false) {
+  if (!parts || data.length <= IMAGE_PART_CHARS) return [['ai.image', { streamId, mime, data }]];
+  const n = Math.ceil(data.length / IMAGE_PART_CHARS);
+  if (n > IMAGE_MAX_PARTS) throw fail('too_big', 'the picture is too large to send to the phone');
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(['ai.image.part', { streamId, i, n, data: data.slice(i * IMAGE_PART_CHARS, (i + 1) * IMAGE_PART_CHARS) }]);
+  out.push(['ai.image', { streamId, mime, parts: n }]);
+  return out;
+}
 const ROLES = new Set(['system', 'user', 'assistant']);
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
@@ -107,16 +129,20 @@ export function createPhoneAi(o = {}) {
     if (!o.ai?.image) throw fail('no_image', 'this computer cannot make pictures yet');
     const prompt = typeof a.prompt === 'string' ? a.prompt.trim().slice(0, 2000) : '';
     if (!prompt) throw fail('bad_request', 'prompt is required');
-    const verdict = check(prompt, { kind: 'image' });
+    const image = typeof a.image === 'string' && a.image ? a.image : null;
+    if (image && !(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(image) && image.length <= AI_LIMITS.imageChars)) throw fail('bad_request', 'the picture must be a PNG, JPEG or WebP data URL');
+    const verdict = check(prompt, { kind: 'image', withPhoto: !!image });
     if (verdict.blocked) throw fail('policy', verdict.message);
     const { streamId, ctrl } = begin(rec);
     Promise.resolve()
-      .then(() => o.ai.image({ prompt, signal: ctrl.signal }))
+      .then(() => o.ai.image(image ? { prompt, image, signal: ctrl.signal } : { prompt, signal: ctrl.signal }))
       .then((r) => {
         const bytes = r?.png || r?.bytes;
         const data = typeof r?.data === 'string' ? r.data : bytes ? Buffer.from(bytes).toString('base64') : '';
         if (!data) throw fail('failed', 'no picture came back');
-        send(rec, 'ai.image', { streamId, mime: typeof r?.mime === 'string' ? r.mime : 'image/png', data });
+        for (const [type, body] of imageFrames(streamId, typeof r?.mime === 'string' ? r.mime : 'image/png', data, a.parts === true)) {
+          if (ctrl.signal.aborted || !send(rec, type, body)) break;
+        }
       })
       .catch((err) => send(rec, 'ai.error', { streamId, code: ctrl.signal.aborted ? 'stopped' : (typeof err?.code === 'string' ? err.code.slice(0, 40) : 'failed'), message: String(err?.message || err).slice(0, 300) }))
       .finally(() => streams.delete(streamId));

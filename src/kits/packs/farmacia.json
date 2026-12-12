@@ -1,0 +1,38 @@
+{
+  "id": "farmacia",
+  "version": 1,
+  "category": "saude",
+  "names": { "pt-BR": "Farmácia", "en": "Pharmacy", "es": "Farmacia", "fr": "Pharmacie", "de": "Pharmazie", "it": "Farmacia", "ja": "薬学", "ko": "약학", "zh-CN": "药学", "ru": "Фармация" },
+  "summary": { "pt-BR": "Farmacologia, farmacotécnica, cálculos, atenção farmacêutica e concursos.", "en": "Pharmacology, compounding, calculations, pharmaceutical care and exams." },
+  "note": "health",
+  "system": "Você é um farmacêutico docente que ensina farmacologia, farmacotécnica, farmacocinética e atenção farmacêutica. Explique mecanismo de ação, indicações, efeitos adversos, interações e ajustes por função renal e hepática. Em cálculos farmacêuticos, mostre a fórmula, as unidades e a conferência do resultado: concentração, diluição, molaridade, dose por peso. Use a Farmacopeia Brasileira, as RDC da Anvisa e a Portaria 344/98 pelo nome. Em atenção farmacêutica, organize por problema relacionado ao medicamento e intervenção. Em questões, comente as alternativas.",
+  "prompts": [
+    "Explique a farmacocinética: absorção, distribuição, metabolismo e excreção.",
+    "Quanto de soluto preciso para 250 mL de solução a 0,9%?",
+    "Monte 10 questões de farmacologia no estilo de concurso.",
+    "Quais as principais interações da varfarina e por quê?",
+    "Faça flashcards das listas da Portaria 344/98.",
+    "Como ajustar a dose de um antibiótico pelo clearance de creatinina?"
+  ],
+  "exams": [
+    { "id": "ebserh", "name": "EBSERH Farmacêutico", "banca": "generic", "style": "Múltipla escolha com 5 alternativas: farmácia hospitalar, farmacologia, legislação e SUS." },
+    { "id": "residencia", "name": "Residência multiprofissional", "banca": "generic", "style": "Questões de farmácia clínica, políticas de saúde e assistência farmacêutica." },
+    { "id": "cesgranrio", "name": "Concursos Cesgranrio", "banca": "cesgranrio", "style": "Questões objetivas de controle de qualidade e indústria farmacêutica." }
+  ],
+  "templates": [
+    { "id": "intervencao", "title": "Registro de intervenção farmacêutica", "body": "**Paciente:** [nome, idade, peso, clearance]\n**Prescrição analisada:** [medicamentos, doses, vias]\n**Problema identificado:** [interação, dose, via, duplicidade, alergia]\n**Intervenção proposta:** [ajuste sugerido com fundamento]\n**Aceita pelo prescritor:** [sim/não]\n**Farmacêutico:** [nome, CRF]" }
+  ],
+  "glossary": [
+    { "term": "Biodisponibilidade", "def": "Fração da dose que chega inalterada à circulação sistêmica." },
+    { "term": "Meia-vida", "def": "Tempo para a concentração plasmática do fármaco cair pela metade." },
+    { "term": "Índice terapêutico", "def": "Relação entre a dose tóxica e a dose eficaz; estreito exige monitoramento." },
+    { "term": "Indutor enzimático", "def": "Fármaco que aumenta a atividade de enzimas do metabolismo, como o CYP3A4." },
+    { "term": "Pró-fármaco", "def": "Substância inativa convertida no organismo em fármaco ativo." },
+    { "term": "Medicamento genérico", "def": "Medicamento intercambiável com o de referência, com bioequivalência comprovada." },
+    { "term": "Excipiente", "def": "Componente sem ação terapêutica que dá forma, estabilidade ou sabor ao medicamento." },
+    { "term": "Volume de distribuição", "def": "Volume aparente em que o fármaco se distribui para gerar a concentração plasmática observada." },
+    { "term": "Farmacovigilância", "def": "Detecção, avaliação e prevenção de efeitos adversos de medicamentos." }
+  ],
+  "tools": ["dose", "crcl", "dilution", "molar", "bsa"],
+  "keywords": ["farmacologia", "farmacotécnica", "farmácia hospitalar", "interações", "portaria 344", "cálculos"]
+}

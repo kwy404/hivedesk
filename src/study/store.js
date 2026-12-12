@@ -1,6 +1,7 @@
 // Where the study data lives on this computer: <home>/study/ with one JSON file per project (projects/<id>.json),
 // the flashcards (cards.json), the review log (reviews.json, the last 20000), quiz and simulado results
-// (results.json), study plans (plans.json) and saved quizzes waiting for answers (quizzes.json, the last 50).
+// (results.json), study plans (plans.json), saved quizzes waiting for answers (quizzes.json, the last 50) and the
+// person's own paper templates, "minha universidade" (templates.json).
 // Writes go to a temporary file first and are renamed, so a crash never leaves half a file.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -53,6 +54,7 @@ export function createStudyStore(home) {
     reviews: list('reviews', 20000),
     results: list('results', 5000),
     plans: list('plans', 50),
-    quizzes: list('quizzes', 50)
+    quizzes: list('quizzes', 50),
+    templates: list('templates', 200)
   };
 }

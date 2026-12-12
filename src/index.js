@@ -141,13 +141,27 @@ export async function startHive(opts) {
   const plug = { route: server.route, command: server.command };
   let mcp = null;
   try { mcp = (await import('./mcp/index.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`mcp plug-in failed to load: ${err.message}`); }
+  // Real-time world info (src/world/): the local clock, live lookups (weather, rates, holidays, news) and their chat cards.
+  let world = null;
+  try { world = (await import('./world/plugin.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`world plug-in failed to load: ${err.message}`); }
+  // Markets and finance (src/markets): quotes, charts, rates and calculators in the chat, the watchlist and its alerts.
+  let markets = null;
+  try { markets = (await import('./markets/plugin.js')).default({ bus, server: plug, config: { home }, world, routines: () => extra.routines }); } catch (err) { log(`markets plug-in failed to load: ${err.message}`); }
+  // Terms of use and privacy (src/legal/): which version the person accepted, kept in <home>/legal.json.
+  try { (await import('./legal/plugin.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`legal plug-in failed to load: ${err.message}`); }
   // What the assistant learns (src/learn/) and the assisted answer around each chat turn (src/assist/): memories,
   // the brief of a sloppy request, documents, calculator, JavaScript, web search with sources, self-check, style.
   let learn = null;
   let runJs = null;
   try {
     runJs = (await import('./assist/sandbox.js')).runSandboxed;
-    learn = (await import('./learn/index.js')).default({ bus, server: plug, config: { home }, runJs, extraTools: () => mcp?.chatToolset?.() || null });
+    // chat tools beside the built in ones: the MCP servers and the offline knowledge packs (src/knowledge)
+    const { combineToolsets } = await import('./mcp/chat-tools.js');
+    const extraTools = () => {
+      const sets = [mcp?.chatToolset?.(), extra.knowledge?.chatToolset?.(), extra.brain?.chatToolset?.(), world?.chatToolset?.()].filter(Boolean);
+      return sets.length > 1 ? combineToolsets(...sets) : sets[0] || null;
+    };
+    learn = (await import('./learn/index.js')).default({ bus, server: plug, config: { home }, runJs, extraTools });
   } catch (err) { log(`learn plug-in failed to load: ${err.message}`); }
   // The everyday chat (src/chat/, Chat mode): one assistant answer at a time through the scheduler.
   let assist = null;
@@ -157,7 +171,13 @@ export async function startHive(opts) {
       ctxSize: () => brains?.brain?.info?.()?.contextSize || 4096,
       brainInfo: () => { const i = brains?.brain?.info?.() || {}; return { model: i.model || null }; },
       assisted: learn ? (a) => learn.assistant.answer(a) : undefined,
-      runJs: runJs || undefined
+      learned: learn ? (text) => learn.assistant.context(text) : undefined,
+      runJs: runJs || undefined,
+      // live data and the clock of each turn; the human writing style and brief settings for the fast answers
+      world: world || undefined,
+      style: learn ? () => learn.settings() : undefined,
+      // custom assistants (src/agents, loaded below): instructions and cited knowledge files per chat turn
+      agents: (id, q) => extra.agents?.context?.(id, q) || null
     });
   } catch (err) { log(`chat plug-in failed to load: ${err.message}`); }
   try { await (await import('./github/index.js')).default({ bus, hive, scheduler, toolbox, server: { route: server.route, command: server.command }, config: { dir, home, workspace: paths.workspace, demo: !!opts.demo, version: VERSION, github: opts.github } }); } catch (err) { log(`github plug-in failed to load: ${err.message}`); }
@@ -228,6 +248,12 @@ export async function startHive(opts) {
     } catch (err) { log(`pooled models over p2p failed to start: ${err.message}`); }
   }
 
+  // Phone and computer continuity (src/sync/): chats, settings and files shared with the paired phone, no cloud.
+  let sync = null;
+  if (fs.existsSync(path.join(PACKAGE_ROOT, 'src', 'sync', 'index.js'))) {
+    try { sync = (await import('./sync/index.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`sync plug-in failed to load: ${err.message}`); }
+  }
+
   // The phone remote (src/phone/, docs/1.0/protocol/phone.md): a paired phone, by QR, with grants per phone.
   // Its commands are local only; what a phone may start runs as the person who paired it, within those grants.
   let phone = null;
@@ -239,7 +265,7 @@ export async function startHive(opts) {
       const runAsUser = (type, data) => server.runCommand(type, data, null, { kind: 'user' });
       // Connected chat for the Android app: the everyday chat, the vision model and the picture engine of this computer.
       const ai = assist ? (await import('./phone/engine-ai.js')).createEngineAi({ chat: assist, bus, run: runAsUser, home }) : null;
-      phone = await (await import('./phone/index.js')).default({ bus, server: { route: server.route, command: server.command }, home, p2p, hostName, run: runAsUser, ai });
+      phone = await (await import('./phone/index.js')).default({ bus, server: { route: server.route, command: server.command }, home, p2p, hostName, run: runAsUser, ai, sync });
     } catch (err) { log(`phone remote failed to load: ${err.message}`); }
   }
 
@@ -267,15 +293,55 @@ export async function startHive(opts) {
   // versions (src/stacks) and the coding agent on any folder (src/code). Each is optional: the engine runs without it.
   const extra = {};
   const load = async (name, fn) => { try { extra[name] = await fn(); } catch (err) { log(`${name} plug-in failed to load: ${err.message}`); } };
+  // The owner's libraries (src/libs): libs.status, and the structured error log behind libs.errors.
+  await load('libs', async () => (await import('./libs/plugin.js')).default({ server: plug, config: { home }, log }));
   await load('image', async () => (await import('./image/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('video', async () => (extra.image ? (await import('./video/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice }) : null));
-  await load('study', async () => (await import('./study/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
+  // The video editor (src/video/studio): timeline projects, social presets, proxies, captions, silences, reframe.
+  await load('studio', async () => (await import('./video/studio/plugin.js')).default({ bus, server: plug, config: { home }, image: extra.image, voice, video: extra.video, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler), vision }));
+  // The one video player (src/player), the GIF studio (src/gif) and the SVG studio (src/svg).
+  await load('player', async () => (await import('./player/plugin.js')).default({ bus, server: plug, config: { home }, studio: extra.studio, video: extra.video, voice, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
+  await load('gif', async () => (await import('./gif/plugin.js')).default({ bus, server: plug, config: { home }, player: extra.player, image: extra.image }));
+  await load('svg', async () => (await import('./svg/plugin.js')).default({ bus, server: plug, config: { home }, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
+  // Music studio and music from words (src/music; MP3 through the video maker's ffmpeg) and 3D models (src/three).
+  await load('music', async () => (await import('./music/plugin.js')).default({ bus, server: plug, config: { home }, video: extra.video, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
+  await load('three', async () => (await import('./three/plugin.js')).default({ bus, server: plug, config: { home }, image: extra.image }));
+  await load('files', async () => (await import('./files/plugin.js')).default({ server: plug, config: { home } }));
+  await load('docs', async () => (await import('./docs/index.js')).default({ server: plug, config: { home }, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
+  // Prose the model writes outside the chat (study material, Areas answers, notes) gets the human writing style.
+  const styled = (await import('./style/scheduler.js')).withHumanStyle(scheduler, { settings: () => learn?.settings?.() || {} });
+  await load('study', async () => (await import('./study/plugin.js')).default({ bus, scheduler: styled, server: plug, config: { home } }));
+  await load('kits', async () => (await import('./kits/index.js')).default({ bus, scheduler: styled, server: plug, config: { home }, log }));
   await load('browser', async () => (await import('./browser/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('matrix', async () => (await import('./matrix/index.js')).default({ bus, scheduler, server: plug, config: { home }, mcp, control }));
   await load('canvas', async () => (await import('./canvas/index.js')).default({ bus, hive, toolbox, server: plug }));
   await load('stacks', async () => (await import('./stacks/index.js')).default({ bus, hive, toolbox, server: plug, config: { dir, workspace: paths.workspace, demo: !!opts.demo } }));
   await load('code', async () => (await import('./code/index.js')).default({ bus, scheduler, server: plug, config: { home, dir }, mcp }));
+  // Chat first Dev mode (src/devchat): open folders from the OS and the CLI, clone, watch, file actions, and the Dev tools.
+  await load('devchat', async () => (await import('./devchat/plugin.js')).default({ bus, server: plug, config: { home }, toolbox, log }));
   await load('hf', async () => (await import('./brain/hf/index.js')).default({ bus, server: plug, config: { home } }));
+  await load('knowledge', async () => (await import('./knowledge/index.js')).default({ bus, server: plug, config: { home }, onRead: (a) => extra.brain?.recordRead?.(a) }));
+  await load('brain', async () => (await import('./learn/second-brain.js')).default({ bus, server: plug, config: { home }, learn }));
+  await load('a11y', async () => (await import('./a11y/plugin.js')).default({ server: plug, config: { home } }));
+  await load('captions', async () => (await import('./captions/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
+  await load('notes', async () => (await import('./notes/plugin.js')).default({ bus, scheduler: styled, server: plug, config: { home }, voice }));
+  // Chirp (src/chirp): the living social network of AI characters, with its social side and economy when present.
+  await load('chirp', async () => (await import('./chirp/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice, video: extra.video, world, log }));
+  // The wow features (src/wow): podcast from files, sketch to app, PC time machine, own voice, camera, lip sync, course, airplane mode.
+  await load('wow', async () => (await import('./wow/plugin.js')).default({ bus, scheduler, server: plug, config: { home, workspace: paths.workspace }, voice, vision, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }), log }));
+  // The absurd level features (src/absurd): overnight queue, watch and learn, phone agent, examiners, notebook photo, debate, game maker, site to app, nightly tuning.
+  await load('absurd', async () => (await import('./absurd/plugin.js')).default({ bus, scheduler, server: plug, config: { home, workspace: paths.workspace }, voice, vision, control, phone, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }), log }));
+  // "Olha essa tela" and "Assiste comigo" (src/look), self-improvement "Evolucao" (src/evolve), fast code writing (src/fastcode).
+  await load('look', async () => (await import('./look/plugin.js')).default({ bus, scheduler, server: plug, vision, live }));
+  await load('evolve', async () => (await import('./evolve/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, learn, runJs, brain: brains }));
+  await load('fastcode', async () => (await import('./fastcode/plugin.js')).default({ bus, server: plug, config: { home, workspace: paths.workspace }, brain: brains }));
+  // Custom assistants and their gallery (src/agents); deep research and reminders of the chat (src/chat/power.js).
+  await load('agents', async () => (await import('./agents/index.js')).default({ server: plug, config: { home } }));
+  await load('chatpower', async () => (await import('./chat/power.js')).default({ bus, scheduler, server: plug, config: { home }, chat: assist, knowledge: () => extra.knowledge, webSearch: (await import('./assist/web.js')).webSearch, log }));
+  // Group chat between computers over the p2p sessions, no server (src/groups/); "@hive" asks this computer's model.
+  await load('groups', async () => (p2p ? (await import('./groups/index.js')).default({ bus, server: plug, config: { home }, p2p, name: () => profile?.store?.profile?.name || '', ask: assist ? ((ai) => ({ text, signal }) => ai.chat({ messages: [{ role: 'user', content: text }], signal }))((await import('./phone/engine-ai.js')).createEngineAi({ chat: assist, bus, home })) : undefined }) : null));
+  // Routines (src/routines): what runs by itself in the background, made from plain words, the Rotinas screen and the tray.
+  await load('routines', async () => (await import('./routines/plugin.js')).default({ bus, server: plug, scheduler, config: { home }, markets: markets?.markets, world, chat: assist, mcp, phone: () => phone, runJs, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }), log }));
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
   try {
     const { default: startProfile } = await import('./profile/index.js');
@@ -326,38 +392,48 @@ export async function startHive(opts) {
   }
 
   return {
-    bus, hive, scheduler, approvals, playbooks, toolbox, server, brains, paths, home, memory, city, tasks, router, dir, compute, p2p, remote, workbench, phone, live, mcp, learn, extra,
+    bus, hive, scheduler, approvals, playbooks, toolbox, server, brains, paths, home, memory, city, tasks, router, dir, compute, p2p, remote, workbench, phone, sync, live, mcp, learn, extra,
     url: server.url,
     async close() {
+      // Every part gets a few seconds: one that hangs (a stuck child process, a socket that never closes) is
+      // named in the log and skipped, so quitting the app never stalls.
+      const part = async (name, fn, ms = 5000) => {
+        let timer;
+        const r = await Promise.race([Promise.resolve().then(fn).then(() => true, () => true), new Promise((res) => { timer = setTimeout(() => res(false), ms); timer.unref?.(); })]);
+        clearTimeout(timer);
+        if (!r) log(`closing ${name} took over ${ms / 1000} s, going on`);
+      };
       if (demoTimer) clearInterval(demoTimer);
       if (demoFallback) clearTimeout(demoFallback);
       demoCtrl.abort();
       crewRunner.close();
       membership?.close();
-      try { await workbench?.close(); } catch { /* closing anyway */ }
+      await part('workbench', () => workbench?.close());
       workbenchPort?.close();
       try { remote?.close(); } catch { /* closing anyway */ }
-      try { await phone?.close(); } catch { /* closing anyway */ }
+      await part('phone', () => phone?.close());
+      try { sync?.close(); } catch { /* closing anyway */ }
       profile?.close();
       computeTasks?.close();
-      await city?.close();
+      await part('city', () => city?.close());
       extensions?.close();
       voice?.close();
-      for (const name of ['hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'video', 'image']) {
-        try { await extra[name]?.close?.(); } catch { /* closing anyway */ }
-      }
-      try { await mcp?.close?.(); } catch { /* closing anyway */ }
+      for (const name of ['fastcode', 'evolve', 'look', 'chirp', 'absurd', 'chatpower', 'agents', 'knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'studio', 'video', 'image']) await part(name, () => extra[name]?.close?.());
+      await part('routines', () => extra.routines?.close?.());
+      await part('markets', () => markets?.close?.());
+      await part('groups', () => extra.groups?.close?.());
+      await part('mcp', () => mcp?.close?.());
       try { live?.close(); control?.close(); vision?.close?.(); } catch { /* closing anyway */ }
       dev?.close();
-      await hive.close();
+      await part('hive', () => hive.close());
       tasks.close();
-      await brains?.close();
-      await compute?.close();
-      try { await p2p?.close?.(); } catch { /* closing anyway */ }
-      await scheduler.close();
+      await part('brains', () => brains?.close(), 8000);
+      await part('compute', () => compute?.close());
+      await part('p2p', () => p2p?.close?.());
+      await part('scheduler', () => scheduler.close());
       bus.emit('session.stopped', { reason: 'closed' });
       bus.close();
-      await server.close();
+      await part('server', () => server.close());
       // The demo home is ephemeral: identity, peers, settings and agents of a demo do not outlive it.
       if (opts.demo) { try { fs.rmSync(home, { recursive: true, force: true }); } catch { /* still open: the OS temp cleanup takes it */ } }
     }

@@ -81,7 +81,7 @@ export function modelFacts(m) {
  * Plans one file on this machine.
  * @param {{ name?: string, bytes: number, params?: number, activeParams?: number, shape?: any }} model
  * @param {any} hw detectHardware()
- * @param {{ ctx?: number, disk?: 'ssd'|'hdd'|'unknown', measuredTps?: number|null, kv?: 'f16'|'q8_0'|'q4_0'|null, useGpu?: boolean }} [o]
+ * @param {{ ctx?: number, disk?: 'ssd'|'hdd'|'unknown', measuredTps?: number|null, kv?: 'f16'|'q8_0'|'q4_0'|null, useGpu?: boolean, noMoeSplit?: boolean }} [o]
  */
 export function planModel(model, hw, o = {}) {
   const ctx = o.ctx || 8192;
@@ -102,7 +102,8 @@ export function planModel(model, hw, o = {}) {
     const overhead = kvBytes + COMPUTE + RUNTIME_RESERVE;
     if (b.gpu && !b.unified && b.vram > overhead + 0.3e9) {
       const room = b.vram - overhead;
-      if (f.moe && room >= shared) {
+      // noMoeSplit: the in-process runtime cannot keep experts in RAM apart from the layers (no tensor overrides).
+      if (f.moe && room >= shared && !o.noMoeSplit) {
         // Shared layers on the GPU, then as many layers' experts as fit; the rest of the experts in RAM.
         const gpuExpertShare = Math.min(1, (room - shared) / Math.max(1, experts));
         const cpuBytes = experts * (1 - gpuExpertShare);
@@ -160,13 +161,13 @@ function option({ where, kv, t, cap, vram, ram, overflow, config, moe }) {
  * without streaming from the disk, else the fastest. Measured speeds (the auto-tuner) replace estimates.
  * @param {{ name: string, bytes: number, quant?: string, dynamic?: boolean, shape?: any }[]} variants
  * @param {any} hw
- * @param {{ ctx?: number, disk?: string, measured?: Record<string, number>, minTps?: number, params?: number, activeParams?: number }} [o]
+ * @param {{ ctx?: number, disk?: string, measured?: Record<string, number>, minTps?: number, params?: number, activeParams?: number, noMoeSplit?: boolean }} [o]
  */
 export function rankVariants(variants, hw, o = {}) {
   const minTps = o.minTps ?? 6;
   const rows = variants.map((v) => {
     const q = v.quant ? { quant: v.quant, dynamic: !!v.dynamic } : quantOf(v.name);
-    const plan = planModel({ name: v.name, bytes: v.bytes, shape: v.shape, params: o.params, activeParams: o.activeParams }, hw, { ctx: o.ctx, disk: o.disk, measuredTps: o.measured?.[v.name] });
+    const plan = planModel({ name: v.name, bytes: v.bytes, shape: v.shape, params: o.params, activeParams: o.activeParams }, hw, { ctx: o.ctx, disk: o.disk, measuredTps: o.measured?.[v.name], noMoeSplit: o.noMoeSplit });
     return { ...v, quant: q.quant, dynamic: q.dynamic, keep: quantKeep(q.quant, q.dynamic), plan };
   });
   const usable = (r) => r.plan.streamBytes === 0 && r.plan.tps >= minTps && r.keep >= 0.7;

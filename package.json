@@ -1,6 +1,6 @@
 {
   "name": "hivedesk",
-  "version": "1.1.0",
+  "version": "1.5.0",
   "description": "A crew of AI workers that plan, talk and build real files on your machine with a local model.",
   "type": "module",
   "bin": {
@@ -67,6 +67,8 @@
   "devDependencies": {
     "@xterm/addon-fit": "0.10.0",
     "@xterm/xterm": "5.5.0",
+    "a11ymedic": "0.2.0",
+    "happy-dom": "21.0.4",
     "monaco-editor": "0.52.2",
     "playwright-core": "1.63.0",
     "vitest": "^3.2.4"
@@ -75,6 +77,12 @@
     "node-pty": "1.1.0"
   },
   "dependencies": {
-    "deadlynx": "0.1.1"
+    "@kwy404/graphemely": "1.2.0",
+    "deadlynx": "0.1.1",
+    "faultferry": "0.1.1",
+    "lockbadger": "0.1.1",
+    "numberparrot": "1.2.0",
+    "stacktern": "0.1.0",
+    "ttyhawk": "0.1.1"
   }
 }

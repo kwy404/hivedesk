@@ -121,5 +121,6 @@
   "live.widget.openMain": "hivedesk を開く",
   "live.widget.needsSetup": "先に画面モデルの準備が必要です。準備のために hivedesk を開きます。",
   "live.widget.screenAsk": "画面に何が表示されていますか？簡単に説明してください。",
-  "live.widget.noAnswer": "今回は回答がありませんでした。もう一度お試しください。"
+  "live.widget.noAnswer": "今回は回答がありませんでした。もう一度お試しください。",
+  "live.ui.hk.ask": "どこからでもすぐに質問"
 }

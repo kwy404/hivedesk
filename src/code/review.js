@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { diffLines, unifiedDiff } from '../tools/diff.js';
 import { resolveInside } from './repo.js';
+import { applyEdit } from '../fastcode/apply.js';
 
 /**
  * Splits the change between two texts into hunks: each run of changed lines between unchanged
@@ -108,6 +109,11 @@ export function createChangeSet(o) {
       const text = cur ? cur.after : read(p);
       if (text == null) return { ok: false, error: `${p} does not exist` };
       const n = text.split(search).length - 1;
+      if (search && n === 0) {
+        // fast apply: the same lines with another indent or a small copying slip still land (src/fastcode/apply.js)
+        const r = applyEdit(text, search, replace);
+        if (r.ok) { set.propose(p, r.text); return { ok: true, how: r.how }; }
+      }
       if (!search || n === 0) return { ok: false, error: `the text to replace was not found in ${p}; read the file again and copy it exactly` };
       if (n > 1) return { ok: false, error: `the text to replace appears ${n} times in ${p}; include more surrounding lines so it is unique` };
       set.propose(p, text.replace(search, () => replace));

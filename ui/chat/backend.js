@@ -40,7 +40,7 @@ export function createEngineBackend() {
       o.signal?.addEventListener('abort', onAbort, { once: true });
       if (o.control) o.control.answerNow = () => net.command('assist.answerNow', { reqId }).then((r) => !!r?.ok).catch(() => false);
       try {
-        return await net.command('assist.send', { reqId, messages: o.messages, task: o.task, lang: o.lang, profile: o.profile, effort: o.effort, convId: o.convId }, { timeout: 45 * 60 * 1000 });
+        return await net.command('assist.send', { reqId, messages: o.messages, task: o.task, lang: o.lang, profile: o.profile, effort: o.effort, convId: o.convId, kit: o.kit, agent: o.agent, instructions: o.instructions, file: o.file, brief: o.brief }, { timeout: 45 * 60 * 1000 });
       } finally {
         off();
         o.signal?.removeEventListener('abort', onAbort);
@@ -50,6 +50,10 @@ export function createEngineBackend() {
     /** Puts the start of a conversation into the model's cache while the person types (best effort). */
     warm({ messages, task, lang, profile, convId }) {
       return net.command('assist.warm', { messages, task, lang, profile, convId }, { timeout: 60000 }).catch(() => ({ warmed: false }));
+    },
+    /** The brief of a request a chat feature runs (video, computer control): { brief, fixes, request }. */
+    understand({ text, mode, lang }) {
+      return net.command('assist.understand', { text, mode, lang }, { timeout: 120000 });
     },
     async title(text, lang) {
       try { return (await net.command('assist.title', { text, lang }, { timeout: 60000 })).title || ''; } catch { return ''; }

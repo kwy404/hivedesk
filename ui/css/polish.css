@@ -3,7 +3,6 @@
    Only transform and opacity animate, 150 to 250 ms, no overshoot; everything stops under reduced motion. */
 @import url("motion.css");
 @import url("orb.css");
-@import url("matrix.css");
 
 /* ---------- CJK and long strings ---------- */
 :root[data-script=cjk] {
@@ -18,6 +17,9 @@
 .btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ask-send { white-space: nowrap; }
 .seg button { white-space: nowrap; }
+/* A row of tabs wider than its window (a 320 px screen, a long language) scrolls inside itself. */
+.seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg button { flex: none; }
 .tb { flex-wrap: wrap; row-gap: 6px; }
 .set-row { flex-wrap: wrap; }
 .set-row select.input { max-width: 100%; min-width: 0; }
@@ -30,8 +32,11 @@
 .strip { max-width: 380px; }
 .bar-right { gap: 4px; min-width: 0; }
 .pill.model .pill-txt { max-width: 170px !important; }
-@media (max-width: 1500px) and (min-width: 761px) {
+@media (max-width: 1600px) and (min-width: 761px) {
   .strip-label { display: none; }
+  /* City, Office and Desktop show their icons (names in the tooltip and for screen readers): on a 1366 px laptop
+     and on a 1920 px screen at 125 % (1536 px) the labels pushed the buttons on the right of the bar off the screen. */
+  .of-seg button span { display: none; }
   .pill.model .pill-txt { max-width: 110px !important; }
 }
 @media (max-width: 1280px) and (min-width: 761px) {
@@ -103,13 +108,37 @@
 .skel { height: auto; background: none; animation: none; display: flex; flex-direction: column; gap: 9px; padding: 12px; }
 .skel-line, .skel-dot {
   display: block; height: 11px; border-radius: var(--r-ctl);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--text) 5%, transparent) 20%, color-mix(in srgb, var(--text) 10%, transparent) 40%, color-mix(in srgb, var(--text) 5%, transparent) 60%);
-  background-size: 300% 100%; animation: skelshine 1.5s linear infinite;
+  background: color-mix(in srgb, var(--text) 7%, transparent); animation: skelshine 1.4s ease-in-out infinite alternate;
 }
 .skel-row { display: flex; align-items: center; gap: 10px; }
 .skel-dot { width: 24px; height: 24px; flex: none; border-radius: var(--r-ctl); }
 .skel-row .skel-line { flex: none; }
-@keyframes skelshine { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+@keyframes skelshine { to { opacity: .5; } }
+/* .sk: the shared skeleton block. A neutral flat block shaped like the content it stands for (a line, a circle for
+   an avatar, a card), softly pulsing until the data arrives; still under prefers-reduced-motion. Compose with
+   .sk-line, .sk-title, .sk-circle, .sk-card, .sk-media, and .sk-w30 .. .sk-w90 for widths. */
+.sk-wrap { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; }
+.sk-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sk-col { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
+.sk { display: block; flex: none; border-radius: var(--r-sm, 6px); background: color-mix(in srgb, var(--text) 8%, transparent); animation: sk-pulse 1.4s ease-in-out infinite alternate; }
+.sk-line { height: 11px; width: 100%; }
+.sk-title { height: 15px; width: 45%; }
+.sk-circle { width: 40px; height: 40px; border-radius: 50%; }
+.sk-circle.sk-s { width: 28px; height: 28px; }
+.sk-card { width: 100%; height: 120px; border-radius: var(--r-lg, 10px); }
+.sk-media { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-lg, 10px); }
+.sk-num { height: 26px; width: 40%; }
+.sk-w30 { width: 30%; } .sk-w50 { width: 50%; } .sk-w70 { width: 70%; } .sk-w90 { width: 90%; }
+.sk-sep { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.sk-circle.sk-xl { width: 72px; height: 72px; }
+.sk-amt { width: 64px; height: 12px; }
+.sk-card.sk-chart { height: 160px; }
+.sk-card.sk-bubble { height: 38px; border-radius: 12px; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sk-media.sk-sq { aspect-ratio: 1; }
+.sk-wrap .sk-media { max-width: 520px; }
+@keyframes sk-pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .sk, .skel-line, .skel-dot, .skel { animation: none; } }
 .typing-dots { display: inline-flex; gap: 3px; }
 .typing-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--muted-t); opacity: .4; animation: tdot 1.2s infinite; }
 .typing-dots i:nth-child(2) { animation-delay: .15s; }
@@ -176,6 +205,8 @@
   transition: left var(--t-slow) var(--ease), top var(--t-slow) var(--ease), opacity var(--t); animation: bubblein var(--t-slow) var(--ease);
 }
 .tour-bubble:focus { outline: none; }
+/* A long step on a short screen (1280x720 at 150 % is 480 CSS px tall) scrolls inside the bubble. */
+.tour-bubble { max-height: calc(100dvh - 20px); overflow-y: auto; overscroll-behavior: contain; }
 @keyframes bubblein { from { opacity: 0; transform: translateY(6px); } }
 .tour-bubble.sheet { left: 10px !important; right: 10px; bottom: calc(env(safe-area-inset-bottom) + 10px); top: auto !important; width: auto; }
 .tour-head { display: flex; gap: 10px; align-items: flex-start; }
@@ -199,7 +230,7 @@
 .vo {
   position: fixed; left: 50%; bottom: calc(var(--dock-h) + 16px); z-index: 9750; width: min(420px, calc(100vw - 20px));
   padding: var(--s-3); border-radius: var(--r-win); background: var(--glass-2); border: 1px solid var(--glass-line);
-  box-shadow: var(--shadow-pop); backdrop-filter: var(--blur);
+  box-shadow: var(--shadow-pop); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
   opacity: 0; transform: translate(-50%, 8px); transition: opacity var(--t) var(--ease), transform var(--t-slow) var(--ease);
 }
 .vo.on { opacity: 1; transform: translate(-50%, 0); }
@@ -256,6 +287,28 @@
   .vo { bottom: calc(var(--dock-h) + 8px); }
   .tour-spot { border-radius: var(--r-win); }
   .tour-text { font-size: var(--fs-13); }
+  /* Chat mode has no build box: the phone bar is one 48 px row (brand, Chat | Dev, the buttons), not the two
+     row Dev bar with an empty second row, and its buttons may shrink instead of pushing the bar past the edge. */
+  :root[data-app-mode=chat] { --bar-h: 48px; }
+  /* html raises these over the Chat mode bar of chat/shell.css, which loads later */
+  html .app[data-mode=chat] .topbar { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: 48px; column-gap: 6px; }
+  html .app[data-mode=chat] .topbar > .row { grid-column: 1; }
+  html .app[data-mode=chat] .topbar > .mode-switch { grid-column: 2; }
+  html .app[data-mode=chat] .topbar > .bar-right { grid-column: 3; grid-row: 1; justify-self: end; min-width: 0; }
+}
+/* 761 to 900 px (a tablet upright, a small window): the Dev bar keeps the build box. The name, the model's
+   words and the buttons that have a key or a Settings place (help, sound, Ctrl K) step back, as on phones;
+   before, the bar needed 839 px at 768. */
+@media (max-width: 900px) and (min-width: 761px) {
+  .topbar .brand > span + span { display: none; }
+  .bar-right .help-btn, .bar-right .ibtn[data-ta="top.sound"], .bar-right .ibtn[data-ta="top.palette"] { display: none; }
+  .pill.model .pill-txt, .pill.model .sep, .pill.model .num { display: none; }
+  .pill.model { padding: 0 9px; gap: 6px; }
+}
+/* 320 to 420 px: the logo alone stands for the name, so the switch and the buttons keep their room. */
+@media (max-width: 420px) {
+  .topbar .brand > span + span { display: none; }
+  .topbar { padding: 0 6px; }
 }
 
 /* ---------- reduced motion ---------- */

@@ -131,5 +131,19 @@
   "voice.ui.setVoiceKind": "Voz da Mel",
   "voice.ui.setLang": "Idioma",
   "voice.ui.keys": "Ctrl Space inicia ou encerra uma conversa (segurando, no modo apertar para falar). Ctrl Shift Space desliga o microfone. Esc encerra.",
-  "voice.ui.talkNow": "Falar com a Mel"
+  "voice.ui.talkNow": "Falar com a Mel",
+  "voice.ui.pickVoice": "Vozes neste computador",
+  "voice.ui.kindNatural": "natural",
+  "voice.ui.kindStandard": "padrão",
+  "voice.ui.listen": "Ouvir",
+  "voice.ui.listenFirst": "Baixe esta voz para ouvir",
+  "voice.ui.sampleText": "Oi! É assim que eu falo. Vamos conversar?",
+  "voice.ui.score": "Clareza {clarity}% · {speed}",
+  "voice.ui.scoreNone": "Ainda não medida",
+  "voice.ui.speedWord.fast": "responde rápido",
+  "voice.ui.speedWord.ok": "responde em instantes",
+  "voice.ui.speedWord.slow": "mais lenta em computador simples",
+  "voice.ui.naturalTitle": "Uma voz mais natural",
+  "voice.ui.naturalLead": "Esta voz soa mais parecida com uma pessoa de verdade e roda neste computador. Ela é maior que a voz padrão e usa um pouco mais do processador. Nada é baixado antes de você tocar em Baixar.",
+  "voice.ui.voiceLocal": "Voz local (neste computador)"
 }

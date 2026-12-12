@@ -1,0 +1,9 @@
+{
+  "cx.cv.history": "버전",
+  "cx.cv.v.original": "원본",
+  "cx.cv.v.edit": "내 편집",
+  "cx.cv.v.restored": "복원됨",
+  "cx.cv.v.saved": "채팅에 저장됨",
+  "cx.cv.restoredNote": "이전 버전으로 돌아갔습니다. 바로 전 버전은 버전 목록에 남아 있습니다.",
+  "ui.sk.loading": "불러오는 중"
+}

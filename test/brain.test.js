@@ -289,14 +289,14 @@ describe('brain manager (first run pipeline)', () => {
     expect(t.bus.events.find((e) => e.type === 'hardware.detected')).toBeTruthy();
   });
 
-  it('falls back to the 1.5B model on the CPU when the GPU fails', async () => {
+  it('loads the same model on the CPU when the GPU fails (never another model)', async () => {
     const t = make({ gpuFails: true });
     t.cache(MODELS[2]);
     t.cache(MODELS[1]);
     await t.m.start();
-    expect(t.loaded.map((o) => [o.name, o.gpu])).toEqual([[MODELS[2].name, true], [MODELS[1].name, false]]);
+    expect(t.loaded.map((o) => [o.name, o.gpu])).toEqual([[MODELS[2].name, true], [MODELS[2].name, false]]);
     const fb = t.bus.events.find((e) => e.type === 'brain.fallback');
-    expect(fb.data.to).toMatchObject({ gpu: false, model: MODELS[1].name });
+    expect(fb.data.to).toMatchObject({ gpu: false, model: MODELS[2].name });
     expect(t.bus.state.brain.state).toBe('ready');
   });
 
@@ -455,11 +455,13 @@ describe('local brain guards', () => {
     const mod = { getLlama: async () => { touched = true; throw new Error('should not load'); } };
     const file = path.join(tmpDir(), 'm.gguf');
     fs.writeFileSync(file, 'x');
-    await expect(createLocalBrain({ mod, modelPath: file, gpu: false, freeMem: () => 1e9 })).rejects.toMatchObject({ code: 'no_memory' });
+    await expect(createLocalBrain({ mod, modelPath: file, gpu: false, freeMem: () => 0.2e9 })).rejects.toMatchObject({ code: 'no_memory' });
     expect(touched).toBe(false);
-    expect(ramNeeded(4.7e9, true)).toBe(2.5e9);
-    expect(ramNeeded(4.7e9, false)).toBeCloseTo(6.2e9);
-    expect(ramNeeded(1e9, false)).toBe(4e9);
+    // The weights stay in VRAM on a discrete GPU; on the CPU the file, the KV cache and the runtime count.
+    expect(ramNeeded(4.7e9, true)).toBe(0.6e9);
+    expect(ramNeeded(4.7e9, false)).toBeGreaterThan(5.1e9);
+    expect(ramNeeded(4.7e9, false)).toBeLessThan(5.6e9);
+    expect(ramNeeded(1e9, false)).toBeLessThan(1.6e9);
   });
 
   it('asks for as many GPU layers as fit the context, memory mapped, and fails when too few fit', async () => {

@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { encodePng } from '../../src/image/png.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-export const ROOT = path.join(HERE, '..', '..', 'node_modules', '.cache', 'image-test');
+// One folder per test file (each file's afterAll removes its own ROOT; a shared one raced between files run in parallel).
+export const ROOT = path.join(HERE, '..', '..', 'node_modules', '.cache', 'image-test', `${process.pid}-${Math.random().toString(36).slice(2, 10)}`);
 export const FAKE_SD = path.join(HERE, 'fake-sd.mjs');
 export const FAKE_FFMPEG = path.join(HERE, '..', 'video', 'fake-ffmpeg.mjs');
 

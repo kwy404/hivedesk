@@ -18,7 +18,7 @@ export const ASSETS = Object.freeze({
   'linux-x64-appimage': 'hivedesk-linux-x86_64.AppImage'
 });
 /**
- * The Android app, in its own top level "android" entry (not in assets: desktop apps before 1.2.0 reject
+ * The Android app, in its own top level "android" entry (not in assets: desktop apps before 1.5.0 reject
  * unknown asset keys, and they ignore unknown top level keys). The phone opens the APK in the browser.
  */
 export const ANDROID_ASSET = 'hivedesk-android.apk';

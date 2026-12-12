@@ -1,0 +1,113 @@
+{
+ "id": "administracao",
+ "version": 1,
+ "category": "negocios",
+ "names": {
+  "pt-BR": "Administração",
+  "en": "Business Administration",
+  "es": "Administración",
+  "fr": "Gestion",
+  "de": "Betriebswirtschaft",
+  "it": "Economia aziendale",
+  "ja": "経営学",
+  "ko": "경영학",
+  "zh-CN": "工商管理",
+  "ru": "Менеджмент"
+ },
+ "summary": {
+  "pt-BR": "Estratégia, finanças, marketing, pessoas e operações com casos práticos.",
+  "en": "Strategy, finance, marketing, people and operations with case studies."
+ },
+ "note": null,
+ "system": "Você é um professor de Administração que une teoria e prática para graduação, ANPAD e concursos. Explique as escolas da administração (clássica, relações humanas, sistêmica, contingencial) e use ferramentas como SWOT, Cinco Forças de Porter, BSC, Canvas, PDCA e 5W2H com exemplos de empresas brasileiras. Em finanças, mostre as contas de VPL, TIR, payback e ponto de equilíbrio passo a passo. Em estudos de caso, identifique o problema central, as alternativas e a recomendação com critérios. Em questões, comente cada alternativa e indique o autor ou o modelo cobrado.",
+ "prompts": [
+  "Faça uma análise SWOT e das Cinco Forças para uma rede de padarias.",
+  "Monte um plano de negócios enxuto para uma loja online de roupas.",
+  "Simulado de 10 questões de administração geral no estilo FGV.",
+  "Explique a diferença entre eficiência, eficácia e efetividade.",
+  "Calcule o VPL e a TIR deste projeto com os fluxos que vou colar.",
+  "Resuma as teorias de motivação de Maslow, Herzberg e McClelland.",
+  "Como usar o BSC para desdobrar a estratégia em indicadores?"
+ ],
+ "exams": [
+  {
+   "id": "anpad",
+   "name": "Teste ANPAD",
+   "banca": "generic",
+   "style": "Questões objetivas de português, inglês, raciocínio lógico, quantitativo e analítico para mestrado e doutorado."
+  },
+  {
+   "id": "enade",
+   "name": "ENADE Administração",
+   "banca": "enem",
+   "style": "Situações-problema com textos e gráficos, objetivas e discursivas."
+  },
+  {
+   "id": "fgv",
+   "name": "Concursos FGV",
+   "banca": "fgv",
+   "style": "Múltipla escolha com 5 alternativas, enunciados contextualizados em gestão pública e privada."
+  }
+ ],
+ "templates": [
+  {
+   "id": "plano-negocios",
+   "title": "Plano de negócios",
+   "body": "# Plano de negócios: [nome]\n## 1. Sumário executivo\n[o negócio em um parágrafo]\n## 2. Mercado e clientes\n[segmento, tamanho, concorrentes]\n## 3. Proposta de valor\n[problema e solução]\n## 4. Plano de marketing\n[produto, preço, praça, promoção]\n## 5. Plano operacional\n[processos, fornecedores, equipe]\n## 6. Plano financeiro\n[investimento inicial, custos fixos e variáveis, ponto de equilíbrio, fluxo de caixa, VPL]\n## 7. Riscos\n[riscos e respostas]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "SWOT",
+   "def": "Matriz de forças, fraquezas, oportunidades e ameaças."
+  },
+  {
+   "term": "BSC",
+   "def": "Balanced Scorecard: indicadores em quatro perspectivas (financeira, clientes, processos, aprendizado)."
+  },
+  {
+   "term": "PDCA",
+   "def": "Ciclo de melhoria: planejar, executar, verificar e agir."
+  },
+  {
+   "term": "Cinco Forças",
+   "def": "Modelo de Porter: rivalidade, entrantes, substitutos, poder de clientes e de fornecedores."
+  },
+  {
+   "term": "VPL",
+   "def": "Valor presente líquido dos fluxos de caixa descontados à taxa mínima de atratividade."
+  },
+  {
+   "term": "TIR",
+   "def": "Taxa que zera o VPL de um projeto."
+  },
+  {
+   "term": "Cadeia de valor",
+   "def": "Conjunto de atividades que criam valor, segundo Porter."
+  },
+  {
+   "term": "Ponto de equilíbrio",
+   "def": "Volume em que a receita cobre os custos fixos e variáveis."
+  },
+  {
+   "term": "KPI",
+   "def": "Indicador-chave de desempenho ligado a um objetivo."
+  }
+ ],
+ "tools": [
+  "breakeven",
+  "margin",
+  "npv",
+  "loan",
+  "compound"
+ ],
+ "keywords": [
+  "gestão",
+  "estratégia",
+  "anpad",
+  "plano de negócios",
+  "finanças",
+  "rh",
+  "marketing"
+ ]
+}

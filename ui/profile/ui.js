@@ -11,7 +11,7 @@ import { notify } from '/js/notify.js';
 import { ui } from '/js/store.js';
 import { t as ti, has, locale, fmtNumber, fmtDate } from '/js/i18n.js';
 import { format } from '/i18n/index.js';
-import { AVATARS, avatarSvg, monogramSvg } from './avatars.js';
+import { AVATARS, avatarSvg, monogramSvg, galleryId } from './avatars.js';
 import { badgeSvg } from './achievements.js';
 
 /* ---------- strings: the merged tables first, then the design part from the engine ---------- */
@@ -76,7 +76,7 @@ export function avatarPicker(current, onPick, { size = 40, name = '' } = {}) {
   }));
   add(null, monogramSvg(name || '?', { size }), pt('profile.avatar.monogram'));
   for (const a of AVATARS) add(a.id, avatarSvg(a.id, { size }), a.id.replace('-', ' '));
-  paint(current);
+  paint(current ? galleryId(current) : current);
   return grid;
 }
 
@@ -116,7 +116,7 @@ function page(body, ctx) {
       h('div', { class: 'pf-who' },
         h('h2', { text: p.name || pt('profile.you') }),
         p.bio ? h('p', { class: 'pf-bio', text: p.bio }) : null,
-        h('div', { class: 'pf-meta' }, h('span', { text: pt('profile.memberSince', { date: date(p.createdAt) }) }), ui.demo ? h('span', { class: 'hchip hchip-info', text: 'Demo' }) : null)),
+        h('div', { class: 'pf-meta' }, h('span', { text: pt('profile.memberSince', { date: date(p.createdAt) }) }), ui.demo ? h('span', { class: 'hchip hchip-info', text: ti('top.demo') }) : null)),
       h('button', { type: 'button', class: 'btn btn-sm btn-quiet pf-edit', text: pt('profile.edit'), on: { click: () => { editing = true; Object.assign(draft, { name: p.name, bio: p.bio, avatar: p.avatar }); paint(); } } }));
     body.append(head);
     // identity rows

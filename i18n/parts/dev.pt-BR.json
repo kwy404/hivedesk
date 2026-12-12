@@ -29,5 +29,11 @@
   "tip.preview.devServer.help": "Um servidor de desenvolvimento está rodando. Alterne entre ele e os arquivos da pasta.",
   "tip.preview.devServer.title": "Servidor ou arquivos",
   "tip.preview.devStop.help": "Para o servidor que a equipe iniciou. Seus arquivos continuam como estão.",
-  "tip.preview.devStop.title": "Parar o servidor"
+  "tip.preview.devStop.title": "Parar o servidor",
+  "dev.say.starterUsed": "O modelo não conseguiu escrever \"{title}\" a tempo ({reason}). Para você não ficar sem nada, escrevi {files} a partir da página inicial pronta, com as suas palavras. Um modelo maior em Configurações faz uma página feita sob medida para o seu pedido.",
+  "dev.task.starterUsed": "escreveu {files} a partir da página inicial pronta (o modelo não terminou a tempo)",
+  "dev.task.fixQa": "Corrigir os problemas do QA (rodada {round})",
+  "dev.task.checkFixes": "Conferir as correções",
+  "dev.job.tasksFailed": "{count} tarefas falharam",
+  "dev.task.noResult": "sem resultado depois de {turns} turnos"
 }

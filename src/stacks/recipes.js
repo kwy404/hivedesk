@@ -272,6 +272,18 @@ export const RECIPES = [
     guidance: ['main.py with argparse and a main() function, the work in functions of a module, tests in tests/ with pytest, dependencies pinned in requirements.txt.']
   },
   {
+    // The owner's full-stack framework, used when the request names it (src/stacks/owner.js offers it beside
+    // Next.js). create-raiko wants a new folder with a plain name, so the app lives in app/.
+    id: 'raiko', label: 'Raiko.js full-stack TypeScript app', category: 'fullstack', domain: 'backend', cli: 'create-raiko',
+    toolchains: ['node'], packages: [npm('create-raiko'), npm('raiko.js')], docs: ['node', 'typescript'],
+    scaffold: (v) => [`npx --yes create-raiko@${v('npm', 'create-raiko')} app --yes --no-git --pm npm`],
+    install: 'npm --prefix app install', build: 'npm --prefix app run build', test: 'npm --prefix app run build', dev: 'npm --prefix app run dev', verify: ['npm --prefix app run build'],
+    guidance: [
+      'The Raiko.js app is in app/: pages are folders in app/app/ (page.tsx, async server components), API routes are typed with t.Object schemas and get docs at /docs, the database and auth come from the choices create-raiko wrote.',
+      'Run commands with --prefix app (npm --prefix app run dev serves http://localhost:3000); keep secrets in app/.env, never in code.'
+    ]
+  },
+  {
     id: 'fullstack-node', label: 'Full-stack web app (Node API, SQLite, several pages)', category: 'fullstack', domain: 'backend',
     toolchains: ['node'], packages: [], docs: ['node', 'sqlite'],
     scaffold: () => ['npm init -y'],

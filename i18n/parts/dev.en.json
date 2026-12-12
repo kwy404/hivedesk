@@ -29,5 +29,11 @@
   "tip.preview.devServer.help": "A dev server is running. Switch between it and the files in the folder.",
   "tip.preview.devServer.title": "Dev server or files",
   "tip.preview.devStop.help": "Stops the server the crew started. Your files stay as they are.",
-  "tip.preview.devStop.title": "Stop the dev server"
+  "tip.preview.devStop.title": "Stop the dev server",
+  "dev.say.starterUsed": "The model could not write \"{title}\" in time ({reason}). So you do not end with nothing, I wrote {files} from the starter page, with your words. A bigger model in Settings makes a page fully shaped for your request.",
+  "dev.task.starterUsed": "wrote {files} from the starter page (the model did not finish in time)",
+  "dev.task.fixQa": "Fix the QA issues (round {round})",
+  "dev.task.checkFixes": "Check the fixes",
+  "dev.job.tasksFailed": "{count} tasks failed",
+  "dev.task.noResult": "no result after {turns} turns"
 }

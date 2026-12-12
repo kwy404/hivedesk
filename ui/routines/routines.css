@@ -1,0 +1,66 @@
+/* Rotinas: the screen, the flow editor and the chat cards (ui/routines/index.js). Tokens only, light and dark, from 320px. */
+.rt-row { align-items: center; }
+.rt-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.rt-main b { font-weight: var(--fw-medium, 500); }
+.rt-meta { font-size: var(--fs-11, 11px); }
+.rt-acts { display: flex; gap: 2px; flex: none; }
+.rt-acts svg, .rt-node-tools svg, .rt-cond svg, .rt-bar svg, .rt-panel .wp-row svg { width: 14px; height: 14px; }
+.rt-sw { display: flex; align-items: center; flex: none; padding-top: 2px; }
+.rt-ok { color: var(--ok); }
+.rt-fail { color: var(--bad); }
+.rt-tag { font-size: var(--fs-11, 11px); padding: 1px 6px; border: 1px solid var(--line-2); border-radius: var(--r-sm, 4px); color: var(--text-2); }
+.rt-needs { margin: 0; padding: 6px 10px; font-size: var(--fs-12, 12px); color: var(--text); background: var(--warn-a, var(--panel-2)); border: 1px solid var(--warn-line, var(--line)); border-radius: var(--r-ctl, 6px); }
+.rt-tpls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--s-2, 8px); }
+.rt-tpl { justify-content: space-between; }
+.rt-tpl b { font-weight: var(--fw-medium, 500); font-size: var(--fs-13, 13px); }
+.rt-tpl .btn { align-self: flex-start; }
+.rt-set > summary, .rt-opts > summary { cursor: pointer; font-weight: var(--fw-medium, 500); font-size: var(--fs-13, 13px); }
+.rt-chk { display: flex; align-items: center; gap: 8px; font-size: var(--fs-13, 13px); }
+.rt-f { display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-12, 12px); color: var(--muted-t); min-width: 0; }
+.rt-f > span { color: var(--text-2); }
+.rt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 130px), 1fr)); gap: var(--s-2, 8px); }
+.rt-mono { font-family: var(--font-mono); font-size: var(--fs-12, 12px); }
+.rt-days { display: flex; flex-wrap: wrap; gap: 4px; }
+.rt-panel .mk-chip, .rt-editor .mk-chip { font: inherit; font-size: var(--fs-12, 12px); padding: 2px 8px; color: var(--text-2); background: transparent; border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); cursor: pointer; }
+.rt-panel .mk-chip[aria-pressed="true"], .rt-editor .mk-chip[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: var(--panel-3); }
+.rt-panel .mk-ranges { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* the flow: nodes joined by a line, the picked node's form beside it */
+.rt-split { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-3, 12px); align-items: start; }
+.rt-flow { display: flex; flex-direction: column; min-width: 0; }
+.rt-step { position: relative; padding-bottom: 14px; min-width: 0; }
+.rt-step:not(:last-child)::after { content: ""; position: absolute; left: 21px; bottom: 0; width: 1.5px; height: 14px; background: var(--line-2); }
+.rt-node { display: flex; align-items: center; gap: 4px; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-win, 8px); }
+.rt-node[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-line, var(--accent)); }
+.rt-node-b { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; font: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; border-radius: var(--r-win, 8px); }
+.rt-node-b:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.rt-node-b > svg { width: 18px; height: 18px; flex: none; color: var(--accent); margin-top: 1px; }
+.rt-node-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-13, 13px); }
+.rt-node-t b { font-weight: var(--fw-semi, 600); font-size: var(--fs-12, 12px); text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
+.rt-node-tools { display: flex; gap: 2px; padding-right: 6px; flex: none; }
+.rt-node-tools .btn:first-child svg { transform: rotate(-90deg); }
+.rt-node-cond .rt-node-b > svg { color: var(--text-2); }
+.rt-add { align-self: flex-start; }
+.rt-form { gap: var(--s-2, 8px); }
+.rt-cond { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); }
+.rt-cond .wp-in { width: 110px; flex: 1 1 90px; }
+.rt-run { gap: 4px; }
+.rt-run.rt-bad { border-color: var(--bad-line, var(--line)); }
+.rt-stepout { display: flex; flex-direction: column; gap: 2px; padding-top: 4px; border-top: 1px solid var(--line); font-size: var(--fs-12, 12px); }
+.rt-table { display: grid; gap: 2px; font-size: var(--fs-12, 12px); overflow-x: auto; }
+.rt-tr { display: grid; grid-template-columns: minmax(120px, 3fr) repeat(5, minmax(56px, 1fr)); gap: 8px; padding: 4px 6px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.rt-th { color: var(--muted-t); }
+
+/* chat: the routine card and the examples on the start screen */
+.rt-card { flex-basis: 100%; }
+.rt-card .und-ct { display: flex; align-items: center; gap: 4px; }
+.rt-card .und-ct svg { width: 15px; height: 15px; color: var(--cx-accent, var(--accent)); }
+.rt-start { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; max-width: 100%; }
+.rt-start-h { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--fs-12, 12px); color: var(--cx-muted, var(--muted-t)); }
+.rt-start-h svg { width: 14px; height: 14px; }
+.rt-start-l { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100%; }
+.rt-start-b { display: inline-flex; gap: 8px; max-width: 100%; }
+.rt-start-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rt-start-b b { font-weight: 500; color: var(--cx-accent, var(--accent)); }
+
+@media (max-width: 640px) { .rt-split { grid-template-columns: minmax(0, 1fr); } .rt-row { flex-wrap: wrap; } .rt-acts { margin-left: auto; } }

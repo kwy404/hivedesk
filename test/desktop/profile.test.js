@@ -57,8 +57,8 @@ describe('profile', () => {
 describe('the installer gallery and the profile module', () => {
   it('uses the avatar ids the profile module accepts, so an installer choice survives the first start', async () => {
     const { GALLERY } = await import('../../desktop/profile/index.js');
-    const { AVATAR_IDS } = await import('../../ui/profile/avatars.js');
-    expect(GALLERY.avatars.length).toBe(AVATAR_IDS.size);
+    const { AVATARS, AVATAR_IDS } = await import('../../ui/profile/avatars.js');
+    expect(GALLERY.avatars.map((a) => a.id)).toEqual(AVATARS.map((a) => a.id));
     for (const a of GALLERY.avatars) expect(AVATAR_IDS.has(a.id)).toBe(true);
     expect(AVATAR_IDS.has(GALLERY.default)).toBe(true);
   });

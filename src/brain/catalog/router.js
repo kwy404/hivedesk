@@ -18,6 +18,8 @@ import { CONTEXTS } from './estimate.js';
 export const PROFILES = {
   plan: { task: 'reasoning', speed: 'quality', label: 'planning' },
   think: { task: 'reasoning', speed: 'quality', label: 'hard questions' },
+  // a simple edit (rename, change a text or a color): a fast coder model (src/fastcode/route.js)
+  edit: { task: 'coding', speed: 'fast', label: 'quick edits' },
   code: { task: 'coding', speed: 'balanced', label: 'code' },
   design: { task: 'coding', speed: 'balanced', label: 'design' },
   review: { task: 'coding', speed: 'fast', label: 'review' },
@@ -101,7 +103,8 @@ export function route(input) {
       // Memory free right now: a model that is not loaded must fit next to what is.
       if (!c.resident && pl.where === 'gpu' && input.freeVram != null && c.need > input.freeVram && !c.skip) c.skip = 'not enough free VRAM now';
       if (!c.resident && pl.where === 'cpu' && input.freeRam != null && c.need > input.freeRam && !c.skip) c.skip = 'not enough free RAM now';
-      if (pl.where === 'none' && !c.skip) c.skip = 'does not fit this PC';
+      // A model that is loaded already runs here, whatever the estimate says.
+      if (pl.where === 'none' && c.resident) { c.where = 'cpu'; c.tps = c.tps || 2; } else if (pl.where === 'none' && !c.skip) c.skip = 'does not fit this PC';
     }
     if ((!local || c.skip === 'does not fit this PC') && input.peers?.[p.id]?.length) {
       c.where = 'peer';
@@ -125,7 +128,11 @@ export function route(input) {
   const usable = candidates.filter((c) => !c.skip);
   // An override for this task wins, then a pin for this role, while they can run.
   const forced = usable.find((c) => c.override) || usable.find((c) => c.pinned);
-  const choice = forced || usable[0] || null;
+  // Nothing usable, but a loaded model sits out a cooldown after a slow or failed turn: trying it again beats
+  // answering "no model" (with one small model, one slow turn used to block every answer for minutes).
+  const loadedAgain = usable.length ? null : candidates.find((c) => c.resident && c.skip && c.skip !== 'excluded') || null;
+  if (loadedAgain) { delete loadedAgain.skip; loadedAgain.score = loadedAgain.score || 1; }
+  const choice = forced || usable[0] || loadedAgain;
   const why = [];
   if (choice) {
     if (choice.override) why.push({ k: 'override' });

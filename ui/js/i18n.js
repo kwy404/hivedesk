@@ -105,6 +105,7 @@ export function retranslate(root = document) {
   for (const el of root.querySelectorAll('[data-tx]')) el.textContent = t(el.dataset.tx, args(el, 'data-tx-args'));
   for (const el of root.querySelectorAll('[data-ta]')) el.setAttribute('aria-label', t(el.dataset.ta, args(el, 'data-tx-args')));
   for (const el of root.querySelectorAll('[data-tp]')) el.setAttribute('placeholder', t(el.dataset.tp, args(el, 'data-tx-args')));
+  for (const el of root.querySelectorAll('[data-tt]')) el.setAttribute('title', t(el.dataset.tt, args(el, 'data-tx-args')));
 }
 
 /* ---------- Intl formatting in the current language ---------- */

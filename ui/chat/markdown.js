@@ -19,6 +19,8 @@ export function inline(text) {
   let s = String(text).replace(/\u0000/g, '');
   s = s.replace(/`([^`\n]+)`/g, (m, c) => put(`<code class="ic">${esc(c)}</code>`));
   s = s.replace(/\\\((.+?)\\\)/g, (m, tex) => put(texToMathml(tex)));
+  // $$...$$ inside a sentence: display math where it stands (the line start case is a block, below).
+  s = s.replace(/\$\$([^$\n]+?)\$\$|\\\[(.+?)\\\]/g, (m, a, b) => put(texToMathml((a ?? b).trim(), { display: true })));
   s = s.replace(/(^|[^\\$\w])\$(?!\s)([^$\n]+?)(?<!\s)\$(?![\w$])/g, (m, pre, tex) => (/^\d+([.,]\d+)?$/.test(tex.trim()) ? m : `${pre}${put(texToMathml(tex))}`));
   s = esc(s);
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (m, alt, url) => {
@@ -109,6 +111,9 @@ export function renderMarkdown(md, o = {}) {
       if (closed || !o.streaming) {
         flushPara();
         out.push(`<div class="cx-math">${texToMathml(buf.join('\n').trim(), { display: true })}</div>`);
+        // Text after the closing $$ on the same line is the start of the next paragraph, never dropped.
+        const after = closed ? rest.slice(rest.indexOf(closeTok) + closeTok.length).trim() : '';
+        if (after) para.push(after);
         i = j;
         continue;
       }

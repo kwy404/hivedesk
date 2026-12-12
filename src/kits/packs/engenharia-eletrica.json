@@ -1,0 +1,113 @@
+{
+  "id": "engenharia-eletrica",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Engenharia Elétrica",
+    "en": "Electrical Engineering",
+    "es": "Ingeniería Eléctrica",
+    "fr": "Génie électrique",
+    "de": "Elektrotechnik",
+    "it": "Ingegneria elettrica",
+    "ja": "電気工学",
+    "ko": "전기공학",
+    "zh-CN": "电气工程",
+    "ru": "Электротехника"
+  },
+  "summary": {
+    "pt-BR": "Circuitos, máquinas, potência e eletrônica com lei de Ohm e conversões.",
+    "en": "Circuits, machines, power systems and electronics with calculators."
+  },
+  "note": null,
+  "system": "Você é um professor de Engenharia Elétrica. Resolva circuitos em corrente contínua e alternada com leis de Kirchhoff, fasores e potência ativa, reativa e aparente, mostrando unidades e convenções de sinal. Explique máquinas elétricas, sistemas de potência, eletrônica analógica e digital e controle com diagramas descritos em texto. Cite normas apenas pelo nome e número, como NBR 5410 (instalações de baixa tensão), NBR 5419 (proteção contra descargas atmosféricas) e NR 10 (segurança em eletricidade), e lembre que o aluno deve conferir a edição vigente. Em instalações, explique o critério de dimensionamento de condutores e proteção. Verifique a coerência das respostas com balanço de potência.",
+  "prompts": [
+    "Resolva este circuito com as leis de Kirchhoff passo a passo.",
+    "Calcule a corrente de uma carga de 2200 W em 220 V.",
+    "Explique fator de potência e como corrigi-lo.",
+    "Monte 10 questões de circuitos no estilo Cesgranrio.",
+    "Como dimensionar o condutor de um circuito de chuveiro?",
+    "Explique o funcionamento do motor de indução trifásico."
+  ],
+  "exams": [
+    {
+      "id": "enade",
+      "name": "ENADE Engenharia Elétrica",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas de circuitos, máquinas, potência e controle."
+    },
+    {
+      "id": "cesgranrio",
+      "name": "Petrobras e Eletrobras (Cesgranrio)",
+      "banca": "cesgranrio",
+      "style": "Múltipla escolha com 5 alternativas e cálculos de circuitos e sistemas de potência."
+    },
+    {
+      "id": "cebraspe",
+      "name": "Concursos de agências e tribunais (Cebraspe)",
+      "banca": "cebraspe",
+      "style": "Itens de certo ou errado sobre eletricidade, instalações e regulação."
+    }
+  ],
+  "templates": [
+    {
+      "id": "memorial",
+      "title": "Memorial descritivo de instalação elétrica",
+      "body": "# Memorial: instalação elétrica de [imóvel]\n**Responsável:** [nome, registro]\n## Normas\n[NBR 5410 e edição consultada, normas da concessionária]\n## Fornecimento\n[tensão, número de fases, padrão de entrada]\n## Previsão de cargas\n[tomadas, iluminação, cargas específicas]\n## Divisão de circuitos\n[tabela de circuitos]\n## Dimensionamento\n[condutores, disjuntores, DR, DPS]\n## Queda de tensão\n[cálculos]\n## Aterramento\n[esquema adotado]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Lei de Ohm",
+      "def": "A tensão é o produto da resistência pela corrente."
+    },
+    {
+      "term": "Leis de Kirchhoff",
+      "def": "Soma das correntes em um nó e das tensões em uma malha é zero."
+    },
+    {
+      "term": "Fasor",
+      "def": "Representação complexa de uma grandeza senoidal."
+    },
+    {
+      "term": "Potência aparente",
+      "def": "Produto da tensão eficaz pela corrente eficaz, em VA."
+    },
+    {
+      "term": "Fator de potência",
+      "def": "Razão entre a potência ativa e a aparente."
+    },
+    {
+      "term": "Impedância",
+      "def": "Oposição total à corrente alternada, em ohms."
+    },
+    {
+      "term": "Transformador",
+      "def": "Máquina estática que altera níveis de tensão por indução."
+    },
+    {
+      "term": "Dispositivo DR",
+      "def": "Proteção diferencial residual contra choques e fugas de corrente."
+    },
+    {
+      "term": "Curto-circuito",
+      "def": "Ligação de baixa impedância entre pontos de potenciais diferentes."
+    },
+    {
+      "term": "Escorregamento",
+      "def": "Diferença relativa entre a velocidade síncrona e a do rotor no motor de indução."
+    }
+  ],
+  "tools": [
+    "ohm",
+    "units"
+  ],
+  "keywords": [
+    "circuitos",
+    "máquinas elétricas",
+    "potência",
+    "eletrônica",
+    "nbr 5410",
+    "instalações",
+    "controle"
+  ]
+}

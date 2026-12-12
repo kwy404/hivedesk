@@ -34,7 +34,7 @@ export async function openPip() {
     return null;
   }
   const doc = pipWin.document;
-  doc.title = 'hivedesk mini';
+  doc.title = 'hivedesk mini'; // i18n-ok: the name of the mini window, like ui/widget.html
   const style = doc.createElement('style');
   style.textContent = 'html,body{margin:0;height:100%;background:#0A0B0D;overflow:hidden}iframe{border:0;width:100%;height:100%;display:block}';
   doc.head.append(style);

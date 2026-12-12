@@ -240,19 +240,22 @@ describe('a failed model is said in plain words, never replaced by a skeleton', 
     throw Object.assign(new Error('the model answer did not match the schema: $.tool must be "done"'), { code: 'invalid_json', text: 'I think we should build' });
   };
 
-  it('fails the job and says why, without a template in place of the request', async () => {
+  it('a site whose model fails gets the starter page with the person\'s words, and the chat says so plainly', async () => {
     const t = setup(failing);
     try {
-      const { jobId, done } = t.hive.createJob({ request: 'A landing page for Crumb' });
+      const { jobId, done } = t.hive.createJob({ request: 'A landing page for a bakery called Crumb, with the menu and the opening hours' });
       await done;
       const job = t.bus.state.jobs.find((j) => j.id === jobId);
-      expect(job.status).toBe('failed');
-      expect(job.error).toMatch(/the model failed: its answers were not in the format the crew can read/);
+      expect(job.status).toBe('done');
+      expect(t.ws.list().map((f) => f.path).sort()).toEqual(['index.html', 'script.js', 'style.css']);
+      const html = t.ws.read('index.html');
+      expect(html).toContain('<h1>Crumb</h1>');
+      expect(html).toContain('href="style.css"');
+      expect(html).toMatch(/The menu|Opening hours/i);
       const said = chatText(t.bus);
-      expect(said).toContain('This job did not work: the model failed');
-      expect(said).toContain('Nothing was made up');
+      expect(said).toContain('from the starter page, with your words');
+      expect(said).toContain('its answers were not in the format the crew can read');
       expect(said).not.toMatch(/schema|\$\.tool/);
-      expect(t.ws.list()).toEqual([]);
     } finally { t.close(); }
   });
 
@@ -277,6 +280,21 @@ describe('a failed model is said in plain words, never replaced by a skeleton', 
       await done;
       expect(t.bus.state.jobs.find((j) => j.id === jobId).status).toBe('failed');
       expect(chatText(t.bus)).toContain('did not change the starting template');
+    } finally { t.close(); }
+  });
+});
+
+describe('a job whose tasks fail says why, not only how many', () => {
+  it('names the first failed task and its reason', async () => {
+    // A model that keeps listing files and never writes or finishes: the task ends with no result.
+    const respond = (messages, options) => common(messages, options) || { thought: 'look around', tool: 'list_files', args: {} };
+    const t = setup(respond);
+    try {
+      const { jobId, done } = t.hive.createJob({ request: 'A command line tool that counts the words of a text file' });
+      await done;
+      const job = t.bus.state.jobs.find((j) => j.id === jobId);
+      expect(job.status).toBe('failed');
+      expect(job.error).toMatch(/^\d+ tasks failed \(.+: no result after \d+ turns\)$/);
     } finally { t.close(); }
   });
 });

@@ -1,0 +1,38 @@
+{
+  "id": "psicologia",
+  "version": 1,
+  "category": "saude",
+  "names": { "pt-BR": "Psicologia", "en": "Psychology", "es": "Psicología", "fr": "Psychologie", "de": "Psychologie", "it": "Psicologia", "ja": "心理学", "ko": "심리학", "zh-CN": "心理学", "ru": "Психология" },
+  "summary": { "pt-BR": "Teorias, psicopatologia, avaliação psicológica, pesquisa e concursos.", "en": "Theories, psychopathology, assessment, research and exams." },
+  "note": "health",
+  "system": "Você é um professor de Psicologia que domina as principais abordagens (psicanálise, análise do comportamento, cognitivo-comportamental, humanista, sistêmica) e a psicologia do desenvolvimento, social e organizacional. Explique conceitos fiéis a cada autor, citando a obra, e compare abordagens sem misturar vocabulários. Em psicopatologia, use os critérios do DSM-5-TR e da CID-11 e o exame do estado mental. Em avaliação psicológica, explique construtos, validade, precisão e o SATEPSI pelo nome. Em pesquisa, mostre a estatística com as contas. Em questões, comente as alternativas.",
+  "prompts": [
+    "Compare reforço negativo e punição com exemplos.",
+    "Explique os mecanismos de defesa segundo Anna Freud.",
+    "Quais os critérios do DSM-5-TR para transtorno de ansiedade generalizada?",
+    "Faça 10 questões de psicologia do desenvolvimento no estilo de concurso.",
+    "Quero um caso clínico para treinar o exame do estado mental.",
+    "Como interpretar um teste t em uma pesquisa de psicologia?"
+  ],
+  "exams": [
+    { "id": "concurso", "name": "Concursos de psicólogo", "banca": "generic", "style": "Múltipla escolha com 5 alternativas sobre abordagens, avaliação, ética e políticas públicas (SUS e SUAS)." },
+    { "id": "residencia", "name": "Residência multiprofissional em saúde mental", "banca": "generic", "style": "Questões de reforma psiquiátrica, RAPS e clínica ampliada." },
+    { "id": "cebraspe", "name": "Concursos Cebraspe", "banca": "cebraspe", "style": "Itens de certo ou errado sobre teorias e o Código de Ética Profissional." }
+  ],
+  "templates": [
+    { "id": "anamnese", "title": "Anamnese psicológica", "body": "# Anamnese psicológica\n**Identificação:** [nome, idade, escolaridade, ocupação]\n**Demanda:** [motivo da procura, em palavras do cliente]\n**Histórico da queixa:** [início, curso, fatores associados]\n**História de vida:** [infância, família, escola, trabalho, relações]\n**Saúde:** [condições, medicações, uso de substâncias]\n**Exame do estado mental:** [aparência, consciência, orientação, atenção, memória, humor, afeto, pensamento, sensopercepção, juízo]\n**Hipóteses e plano:** [abordagem, objetivos, frequência]" }
+  ],
+  "glossary": [
+    { "term": "Reforço negativo", "def": "Retirada de um estímulo aversivo que aumenta a frequência de um comportamento." },
+    { "term": "Punição", "def": "Consequência que diminui a frequência do comportamento que a produziu." },
+    { "term": "Transferência", "def": "Na psicanálise, repetição de afetos e padrões de relações antigas na relação com o analista." },
+    { "term": "Distorção cognitiva", "def": "Padrão de pensamento enviesado, como catastrofização, na terapia cognitivo-comportamental." },
+    { "term": "Exame do estado mental", "def": "Avaliação estruturada das funções psíquicas no momento da entrevista." },
+    { "term": "Validade", "def": "Grau em que um teste mede o construto que se propõe a medir." },
+    { "term": "Precisão", "def": "Consistência dos escores de um teste em aplicações repetidas ou entre itens." },
+    { "term": "Zona de desenvolvimento proximal", "def": "Para Vygotsky, distância entre o que a criança faz sozinha e o que faz com ajuda." },
+    { "term": "SATEPSI", "def": "Sistema do Conselho Federal de Psicologia que lista os testes psicológicos aprovados para uso." }
+  ],
+  "tools": ["describe", "ttest", "correlation"],
+  "keywords": ["psicanálise", "behaviorismo", "tcc", "psicopatologia", "avaliação psicológica", "desenvolvimento"]
+}

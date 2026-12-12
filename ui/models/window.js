@@ -17,6 +17,7 @@ import { fmtNumber, L, dlError } from '/js/i18n.js';
 import { track } from '/js/widgets/util.js';
 import { T, strings } from './t.js';
 import { mx, analyze, loadCatalog, optionOf, shortName, modelOf, hardwarePanel, whyText, whereText, speedText, qualityBars, licenseLine, put, gb, errText, openConsent } from './index.js';
+import { biggerBox } from './speed.js';
 
 const V = window.V;
 const LONG = { timeout: 60_000 };
@@ -276,6 +277,8 @@ function catalogTab(top, list) {
     disk ? h('div', { class: 'mx-disk small' }, icon('folder', 'ico-sm'),
       h('span', { text: T('models.disk.line', { used: gb(disk.total), files: disk.files.filter((f) => !f.partial).length, free: gb(disk.free) }) }),
       q?.current ? h('span', { class: 'hchip hchip-honey', text: T('models.queue.now', { model: shortName({ modelId: q.current.id.split(':')[0], quant: q.current.id.split(':')[1] }), count: (q.waiting || []).length }) }) : null) : null,
+    // Bigger models (MoE, IQ2/IQ3/IQ4) with the speed predicted from this computer's speed test.
+    a ? biggerBox(a, (id) => openConsent(id), (id) => net.command('models.switch', { id }, LONG).catch(toast)) : null,
     h('div', { class: 'mx-tools' },
       h('input', { class: 'field-in mx-search', type: 'search', placeholder: T('models.list.search'), 'aria-label': T('models.list.search'), value: mx.q, on: { input: (e) => { mx.q = e.target.value; renderList(list); } } }),
       sel('task', TASKS, T('models.list.task'), (v) => { ux.task = v; ux.v++; }),
@@ -301,7 +304,7 @@ function renderList(list) {
     list.append(h('li', { class: `mx-row${m.giant ? ' giant' : ''}` },
       h('button', { type: 'button', class: 'mx-row-h', 'aria-haspopup': 'dialog', on: { click: () => openSheet(m) } },
         h('div', { class: 'grow' },
-          h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('b', { text: m.name }), ...badges(m)),
+          h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('b', { translate: false, text: m.name }), ...badges(m)),
           h('div', { class: 'small muted', text: [
             T('models.list.params', { n: fmtNumber(m.params) }), m.activeParams ? T('models.list.active', { n: fmtNumber(m.activeParams) }) : null,
             m.license?.name, T('models.sheet.tokens', { n: fmtNumber(m.contextLength) }), T('models.list.sizes', { count: m.variants.length }),
@@ -341,7 +344,7 @@ function rotationTab(box) {
         h('td', {}, p.workerId === 'chat' ? h('span', { class: 'tiny muted', text: T('models.rot.chatAuto') }) : pinSelect(p.workerId)))))),
     !(r.preview || []).length ? h('p', { class: 'small muted', text: T('models.rot.noBrain') }) : null,
     h('h4', { class: 'mx-sub', text: T('models.rot.loaded') }),
-    (r.resident || []).length ? h('ul', { class: 'mx-meter-list' }, r.resident.map((x) => h('li', {}, h('span', { class: 'dot v' }), h('b', { text: x.model }), h('span', { text: `${gb(x.need)}, ${x.where}${x.busy ? `, ${T('models.rot.busy')}` : ''}` }))))
+    (r.resident || []).length ? h('ul', { class: 'mx-meter-list' }, r.resident.map((x) => h('li', {}, h('span', { class: 'dot v' }), h('b', { translate: false, text: x.model }), h('span', { text: `${gb(x.need)}, ${x.where}${x.busy ? `, ${T('models.rot.busy')}` : ''}` }))))
       : h('p', { class: 'small muted', text: T('models.rot.noneLoaded') }),
     h('h4', { class: 'mx-sub', text: T('models.rot.log') }),
     ux.routes.length ? h('ul', { class: 'mx-log' }, ux.routes.slice(0, 20).map((e) => h('li', { class: e.type === 'model.rotated' ? 'rot' : '' },
@@ -378,7 +381,7 @@ function sharingTab(box) {
       num(share.cpu, 'maxRamBytes', 1e9, Math.max(0, ((hw?.ramBytes || 0) - 4e9) / 1e9), T('models.share.ram')),
       num(share.cpu, 'maxMinutes', 1, 480, T('models.share.minutes')), num(share.cpu, 'maxJobs', 1, 4, T('models.share.jobs'))),
     h('label', { class: 'mx-num' }, h('b', { text: T('models.share.peers') }), h('span', { class: 'small muted', text: T('models.share.peersDesc') }),
-      h('input', { class: 'field-in', value: (s.peers || []).join(', '), placeholder: 'peer id, peer id', on: { change: (e) => save(undefined, e.target.value.split(/[\s,]+/).filter(Boolean)) } })),
+      h('input', { class: 'field-in', value: (s.peers || []).join(', '), placeholder: T('models.share.peersPlaceholder'), on: { change: (e) => save(undefined, e.target.value.split(/[\s,]+/).filter(Boolean)) } })),
     h('h4', { class: 'mx-sub', text: T('models.share.active') }),
     (s.active || []).length ? h('ul', { class: 'mx-meter-list' }, s.active.map((l) => h('li', {},
       h('span', { class: 'dot v' }), h('b', { text: `${l.peerId} (${l.kind.toUpperCase()})` }),

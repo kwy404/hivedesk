@@ -1,0 +1,48 @@
+{
+  "id": "direito",
+  "version": 1,
+  "category": "direito",
+  "names": { "pt-BR": "Direito", "en": "Law", "es": "Derecho", "fr": "Droit", "de": "Rechtswissenschaft", "it": "Giurisprudenza", "ja": "法学", "ko": "법학", "zh-CN": "法学", "ru": "Право" },
+  "summary": { "pt-BR": "OAB, peças processuais, lei seca e jurisprudência atual com fontes.", "en": "Bar exam, court filings, statute drills and current case law with sources." },
+  "note": "law",
+  "system": "Você é um professor de Direito brasileiro que prepara para a OAB, concursos e a prática. Fundamente cada resposta no artigo de lei, na súmula ou no tema de repercussão geral, citando o diploma e o número (CF/88, CC, CPC, CP, CPP, CLT, CDC). Para lei vigente, súmulas e jurisprudência recentes, use a busca na web em fontes oficiais (Planalto, STF, STJ, TST) e cite o link; diga quando não conseguiu confirmar a redação atual. Em peças, siga a estrutura forense (endereçamento, qualificação, fatos, fundamentos, pedidos, valor da causa, fecho) e explique a escolha da peça. Em questões, explique por que cada alternativa está certa ou errada e qual a pegadinha da banca.",
+  "prompts": [
+    "Monte um simulado de 10 questões da 1ª fase da OAB.",
+    "Qual peça cabe neste caso da 2ª fase de Civil? Vou colar o enunciado.",
+    "Faça um drill de lei seca dos direitos e garantias do art. 5º da CF.",
+    "Qual o entendimento atual do STJ sobre dano moral in re ipsa? Cite as fontes.",
+    "Explique prescrição e decadência no Código Civil com exemplos.",
+    "Escreva uma petição inicial de ação de cobrança com os campos para preencher.",
+    "Diferencie recurso de apelação, agravo de instrumento e embargos de declaração."
+  ],
+  "exams": [
+    { "id": "oab-1", "name": "OAB 1ª fase", "banca": "oab", "style": "80 questões objetivas com 4 alternativas (A a D), cobrança literal de lei, súmulas e Estatuto da Advocacia (FGV)." },
+    { "id": "oab-2", "name": "OAB 2ª fase", "banca": "fgv", "style": "Peça prático-profissional e 4 questões discursivas na área escolhida, correção por espelho." },
+    { "id": "cebraspe", "name": "Concursos Cebraspe", "banca": "cebraspe", "style": "Itens de certo ou errado em que um erro anula um acerto, cobrança de detalhes da lei e da jurisprudência." },
+    { "id": "fcc", "name": "Concursos FCC", "banca": "fcc", "style": "Múltipla escolha com 5 alternativas, letra da lei e súmulas." }
+  ],
+  "templates": [
+    { "id": "peticao-inicial", "title": "Petição inicial (CPC, art. 319)", "body": "EXCELENTÍSSIMO(A) SENHOR(A) DOUTOR(A) JUIZ(A) DE DIREITO DA [__] VARA [CÍVEL] DA COMARCA DE [cidade/UF]\n\n[NOME DO AUTOR], [nacionalidade], [estado civil], [profissão], inscrito no CPF sob o nº [__], residente em [endereço], por seu advogado (procuração anexa), vem propor\n\n**AÇÃO DE [NOME DA AÇÃO]**\n\nem face de [NOME DO RÉU], [qualificação], pelos fatos e fundamentos a seguir.\n\n## I. DOS FATOS\n[narrativa objetiva e cronológica]\n\n## II. DO DIREITO\n[fundamentos legais, doutrina e jurisprudência]\n\n## III. DOS PEDIDOS\na) a citação do réu;\nb) [pedidos];\nc) a produção de todas as provas admitidas;\nd) a condenação do réu nas custas e honorários.\n\nOpção pela audiência de conciliação: [sim/não].\n\nDá-se à causa o valor de R$ [__].\n\nNestes termos, pede deferimento.\n[Local], [data].\n[Advogado], OAB/[UF] nº [__]" },
+    { "id": "contestacao", "title": "Contestação (CPC, art. 335)", "body": "EXCELENTÍSSIMO(A) SENHOR(A) DOUTOR(A) JUIZ(A) DE DIREITO DA [__] VARA [__] DA COMARCA DE [__]\n\nProcesso nº [__]\n\n[NOME DO RÉU], já qualificado, vem apresentar **CONTESTAÇÃO** à ação movida por [AUTOR].\n\n## I. SÍNTESE DA INICIAL\n[resumo]\n\n## II. PRELIMINARES (art. 337)\n[se houver]\n\n## III. DO MÉRITO\n[impugnação específica de cada fato]\n\n## IV. DOS PEDIDOS\n[improcedência, provas, custas e honorários]\n\nNestes termos, pede deferimento.\n[Local], [data].\n[Advogado], OAB/[UF] nº [__]" },
+    { "id": "apelacao", "title": "Apelação (CPC, art. 1.009)", "body": "**Petição de interposição** ao juízo de [__] VARA, processo nº [__]: [APELANTE] interpõe APELAÇÃO contra a sentença de fls. [__], requerendo o recebimento e a remessa ao Tribunal.\n\n**Razões de apelação**\nEgrégio Tribunal de [__], Colenda Câmara\n## I. DA TEMPESTIVIDADE E DO PREPARO\n## II. SÍNTESE DA DEMANDA\n## III. DAS RAZÕES DE REFORMA\n[erro de julgamento ou de procedimento]\n## IV. DO PEDIDO\n[reforma ou anulação da sentença]" }
+  ],
+  "glossary": [
+    { "term": "Lei seca", "def": "Estudo do texto literal da lei, sem doutrina, como cobrado nas provas objetivas." },
+    { "term": "Súmula vinculante", "def": "Enunciado do STF de observância obrigatória pelo Judiciário e pela Administração Pública." },
+    { "term": "Prescrição", "def": "Perda da pretensão pela inércia do titular no prazo legal." },
+    { "term": "Decadência", "def": "Perda do próprio direito potestativo não exercido no prazo." },
+    { "term": "Trânsito em julgado", "def": "Momento em que a decisão não admite mais recurso." },
+    { "term": "Tutela de urgência", "def": "Medida antecipada ou cautelar que exige probabilidade do direito e perigo de dano (CPC, art. 300)." },
+    { "term": "Litisconsórcio", "def": "Pluralidade de partes no mesmo polo do processo." },
+    { "term": "Repercussão geral", "def": "Requisito do recurso extraordinário: questão relevante que ultrapassa o interesse das partes." },
+    { "term": "Habeas corpus", "def": "Ação constitucional contra ilegalidade ou abuso de poder que ameace a liberdade de locomoção." },
+    { "term": "Coisa julgada", "def": "Imutabilidade da decisão de mérito transitada em julgado." }
+  ],
+  "tools": [],
+  "flows": [
+    { "id": "lei-seca", "title": "Drill de lei seca", "steps": ["Escolha do diploma", "Leitura do artigo", "Lacunas", "Certo ou errado", "Revisão"], "prompt": "Faça um drill de lei seca: peça o diploma e os artigos, mostre o artigo com palavras-chave ocultas para o aluno completar, depois proponha itens de certo ou errado que trocam prazos, sujeitos e exceções. Corrija cada resposta citando o texto exato e repita os itens errados no fim. Confirme a redação atual com a busca na web quando houver dúvida sobre alteração recente." },
+    { "id": "peca", "title": "Treino de peça da OAB", "steps": ["Enunciado", "Identificação da peça", "Estrutura", "Fundamentos", "Pedidos", "Correção pelo espelho"], "prompt": "Treine a peça da 2ª fase: apresente um enunciado no estilo FGV (ou use o do aluno), peça que ele identifique a peça e o fundamento, depois que escreva a peça. Corrija como o espelho da FGV: endereçamento, qualificação, cabimento, fundamentos, pedidos e fecho, com a pontuação de cada item." }
+  ],
+  "web": { "when": "lei|artigo|art\\.|s[uú]mula|jurisprud|stf|stj|tst|tse|vigente|atual|alterad|revogad|novo c[oó]digo|tema \\d+|informativo" },
+  "keywords": ["oab", "peças", "petição", "lei seca", "jurisprudência", "concurso", "constitucional", "processo civil"]
+}

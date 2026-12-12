@@ -7,6 +7,7 @@ const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-
 
 /** [recipe id, pattern, needs (a second pattern that must also match, for common words)] */
 const WORDS = [
+  ['raiko', /\braiko(\.?js)?\b|\bcreate-raiko\b/],
   ['next', /\bnext\.?js\b|\bnext (app router|13|14|15|16)\b/],
   ['expo', /\bexpo\b|\breact[- ]native\b|\brn app\b/],
   ['flutter', /\bflutter\b/],
@@ -34,7 +35,7 @@ const ADDONS = [
 ];
 
 /** Recipes that are the same project seen from two words: the first one wins. */
-const PRIORITY = ['next', 'expo', 'flutter', 'svelte', 'vue', 'astro', 'tauri', 'electron', 'phaser', 'three', 'fastapi', 'django', 'fastify', 'express', 'go', 'fullstack-node', 'react-vite', 'python-script', 'node-script'];
+const PRIORITY = ['raiko', 'next', 'expo', 'flutter', 'svelte', 'vue', 'astro', 'tauri', 'electron', 'phaser', 'three', 'fastapi', 'django', 'fastify', 'express', 'go', 'fullstack-node', 'react-vite', 'python-script', 'node-script'];
 
 /**
  * The stack a request names.
@@ -80,6 +81,7 @@ export function detectFromFiles(files, read) {
   if (have.has('manage.py')) return out('django', ['manage.py']);
   const py = ['requirements.txt', 'pyproject.toml'].find((f) => have.has(f));
   if (py && /\bfastapi\b/i.test(safe(py) || '')) return out('fastapi', [py]);
+  if (have.has('app/package.json') && /"raiko\.js"/.test(safe('app/package.json') || '')) return out('raiko', ['app/package.json (raiko.js)']);
   if (have.has('src-tauri/tauri.conf.json') || have.has('src-tauri/Cargo.toml')) return out('tauri', ['src-tauri/']);
   if (have.has('package.json')) {
     let pkg = {};

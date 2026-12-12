@@ -1,0 +1,15 @@
+{
+  "cx.model.chip": "モデル",
+  "cx.model.loading": "このコンピューターのモデルを探しています...",
+  "cx.model.manage": "モデルを管理",
+  "cx.model.none": "このコンピューターにはまだ他のモデルがありません。",
+  "cx.model.switching": "{name} に切り替えています...",
+  "cx.model.failed": "モデルを切り替えられませんでした。",
+  "cx.tips.title": "いくつかのヒント",
+  "cx.tips.palette": "{keys} でチャット、ツール、設定をすぐに探せます。",
+  "cx.tips.attach": "入力欄の下のボタンでファイル、写真、音声メモを添付できます。",
+  "cx.tips.effort": "小さなボタンで考える深さと答えるモデルを選べます。",
+  "cx.tips.side": "左上のメニューでチャット、プロジェクト、アシスタントを表示します。",
+  "cx.tips.ok": "わかりました",
+  "cx.tips.close": "今は隠す"
+}

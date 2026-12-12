@@ -2,7 +2,8 @@
 // small always on top window while the main window is minimized or in the tray, or with the global hotkey.
 //   - the orb: drag it anywhere (it snaps to the nearest screen edge and remembers the place), click it to
 //     open the card; a red dot while live mode or computer control is on,
-//   - the card: a text box, the mic (hold to talk, or hands free in live mode), and quick actions: ask
+//   - the card: a text box (a question is answered right here by the chat model; with live mode on it goes to
+//     the tutor), the mic (hold to talk, or hands free in live mode), and quick actions: ask
 //     about the screen, a screenshot with marks in the main window, start or stop live mode, open hivedesk.
 // It talks to the same engine as the main window (its own WebSocket, same token). While it is shown it is
 // the one that speaks the live tutor's answers, so the main window stays quiet (see ui/live/index.js).
@@ -51,6 +52,7 @@ function build() {
   const btn = (key, fn, cls = '') => h('button', { type: 'button', class: `lv-btn ${cls}`.trim(), tx: key, on: { click: fn } });
   const askScreen = btn('live.widget.screen', () => askAboutScreen(input.value));
   const shot = btn('live.widget.shot', () => mainDo('screenshot'));
+  const opinion = btn('screenlook.widget', () => opinionOnScreen(input.value));
   const liveBtn = btn('live.widget.live', () => toggleLive(), 'primary');
   const doBtn = btn('live.widget.do', () => { const v = input.value.trim(); if (v) { input.value = ''; send(v, 'do'); } else input.focus(); });
   const openMain = btn('live.widget.openMain', () => shell('openMain'));
@@ -59,11 +61,11 @@ function build() {
   const card = h('div', { class: 'lv-fl-card', hidden: true },
     h('div', { class: 'lv-fl-top' }, h('b', { tx: 'live.widget.label' }), hide),
     status, said, form,
-    h('div', { class: 'lv-fl-row' }, askScreen, shot),
+    h('div', { class: 'lv-fl-row' }, askScreen, opinion, shot),
     h('div', { class: 'lv-fl-row' }, liveBtn, doBtn),
     h('div', { class: 'lv-fl-row' }, openMain));
   clear(root).append(handle, card);
-  Object.assign(el, { orb, dot, handle, said, input, mic, card, liveBtn, askScreen, status });
+  Object.assign(el, { orb, dot, handle, said, input, mic, card, liveBtn, askScreen, opinion, status });
 
   // drag the orb (moves the window), a click without moving opens the card
   const drag = widgetDrag({
@@ -107,6 +109,7 @@ function paint() {
   el.liveBtn.textContent = t(active ? 'live.ui.stop' : 'live.widget.live');
   el.liveBtn.className = `lv-btn ${active ? 'stop' : 'primary'}`;
   el.askScreen.disabled = busy;
+  el.opinion.disabled = busy;
   const line = S.control.running ? (S.control.say || t('live.ctl.working'))
     : S.error ? t('live.ui.error', { reason: S.error.message || S.error.code })
       : S.step ? t('live.ui.step', { n: S.step.n, label: S.step.label })
@@ -129,9 +132,34 @@ async function send(text, mode) {
   const q = String(text || '').trim();
   if (!q) return;
   say(q, 'user');
+  // live mode on, or "do it": the tutor and computer control; otherwise a plain question, answered right here
+  if (!mode && !isActive(S)) { await answer(q); return; }
   try {
     await net.command('live.say', { text: q, lang: locale(), ...(mode ? { mode } : {}) }, { timeout: 60000 });
   } catch (err) { failed(err); }
+}
+
+const history = [];
+/** A question to the everyday chat model; the answer streams into the card (the last turns are kept for follow ups). */
+async function answer(q) {
+  busy = true;
+  paint();
+  const line = say('...');
+  let text = '';
+  try {
+    const { createEngineBackend } = await import('../chat/backend.js');
+    const messages = [...history.slice(-6), { role: 'user', content: q }];
+    const r = await createEngineBackend().chat({ messages, effort: 'fast', lang: locale(), onToken: (tk) => { text += tk; line.textContent = text; el.said.scrollTop = el.said.scrollHeight; } });
+    const final = String(r?.text || text || '').trim();
+    line.textContent = final || t('live.widget.noAnswer');
+    if (final) history.push({ role: 'user', content: q }, { role: 'assistant', content: final });
+  } catch (err) {
+    line.remove();
+    failed(err);
+  } finally {
+    busy = false;
+    paint();
+  }
 }
 
 function failed(err) {
@@ -176,6 +204,34 @@ async function askAboutScreen(question) {
   }
 }
 
+/** "Olha essa tela" from here: an opinion by kind (src/look), with marks drawn on the screen; this window hides while the picture is taken. */
+async function opinionOnScreen(question) {
+  if (busy) return;
+  busy = true;
+  paint();
+  const q = String(question || '').trim();
+  if (q) { el.input.value = ''; say(q, 'user'); }
+  const line = say('...');
+  const show = () => { document.body.style.opacity = ''; };
+  const off = net.on('live', (f) => { if (f?.type === 'look.state' && f.data?.phase !== 'capture') show(); });
+  const safety = setTimeout(show, 5000);
+  try {
+    document.body.style.opacity = '0';
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120))));
+    const r = await net.command('look.screen', { target: 'screen', question: q, lang: locale() }, { timeout: 240000 });
+    line.textContent = r.refused ? (r.message || t('live.say.refused')) : [r.opinion, r.verdict].filter(Boolean).join(' ') || t('live.widget.noAnswer');
+  } catch (err) {
+    line.remove();
+    failed(err);
+  } finally {
+    off();
+    clearTimeout(safety);
+    show();
+    busy = false;
+    paint();
+  }
+}
+
 /** Something only the main window has (the screenshot with marks): the main window opens and does it. */
 async function mainDo(id) {
   await shell('openMain');
@@ -198,6 +254,15 @@ async function ensureVoice() {
   return voice;
 }
 
+function caption(d) {
+  if (!el.cap) {
+    el.cap = h('div', { class: 'lv-fl-said lv-fl-cap', role: 'log', 'aria-live': 'polite' });
+    el.said.before(el.cap);
+  }
+  el.cap.replaceChildren(h('p', { text: String(d.text || '') }), d.translation ? h('p', { text: String(d.translation), style: 'font-weight:600' }) : '');
+  if (!open) setOpen(true);
+}
+
 net.on('live', (f) => {
   const type = f.type || '';
   const d = f.data || {};
@@ -209,6 +274,9 @@ net.on('live', (f) => {
   if (type === 'live.hush') { voice?.hush(); return; }
   if (type === 'live.listen') { if (visible) ensureVoice().then((v) => { if (v && !v.listening) v.listen(true); }); return; }
   if (type === 'live.transcript' && d.who !== 'user' && d.text) say(String(d.text));
+  // live captions (ui/captions): the last line, and its translation, in the open card over other windows
+  if (type === 'captions.line') { caption(d); return; }
+  if (type === 'captions.state' && !d.running) { el.cap?.remove(); el.cap = null; return; }
   if (type.startsWith('live.') || type.startsWith('control.')) {
     const before = S;
     S = reduceLive(S, type, d);

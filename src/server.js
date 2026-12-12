@@ -14,6 +14,7 @@ import { createRouter, CommandError } from './core/router.js';
 import { USER } from './core/origin.js';
 import { guestOf, checkGuest } from './collab/policy.js';
 import { createPreviewServer, previewType } from './tools/preview.js';
+import { VERSION } from './version.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const PACKAGE_ROOT = path.resolve(HERE, '..');
@@ -72,7 +73,7 @@ export function createServer(opts) {
   const uiDir = opts.uiDir || path.join(PACKAGE_ROOT, 'ui');
   const assetsDir = opts.assetsDir || path.join(PACKAGE_ROOT, 'assets');
   const i18nDir = opts.i18nDir || path.join(PACKAGE_ROOT, 'i18n');
-  const version = opts.version || '0.0.0';
+  const version = opts.version || VERSION;
   const clients = new Set();
   const routes = [];
   // Every command goes through the router (src/core/router.js): it checks who asks before the handler runs.
@@ -450,6 +451,9 @@ export function createServer(opts) {
       else res.end();
     }
   });
+  // Every socket, upgraded ones included (WebSockets of plug-ins), so close() never waits on one left open.
+  const sockets = new Set();
+  server.on('connection', (s) => { sockets.add(s); s.on('close', () => sockets.delete(s)); });
 
   // ---- WebSocket ----
   server.on('upgrade', (req, socket, head) => {
@@ -540,6 +544,7 @@ export function createServer(opts) {
       const closed = new Promise((resolve) => server.close(() => resolve()));
       server.closeAllConnections?.();
       for (const c of clients) c.conn.socket.destroy();
+      for (const s of sockets) s.destroy();
       await closed;
       await preview?.close();
     },

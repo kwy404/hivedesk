@@ -4,7 +4,7 @@
 .ph-intro { margin: 0; color: var(--text-2, var(--text)); line-height: 1.5; max-width: 34em; }
 .ph-show { display: inline-flex; align-items: center; gap: 8px; }
 .ph-scan { font-weight: 600; color: var(--honey); }
-.ph-qr { width: min(260px, 70vw); aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #F7EEDF; box-shadow: 0 0 0 1px var(--line-2, rgb(255 255 255 / .1)), 0 18px 40px -16px rgb(0 0 0 / .7); }
+.ph-qr { width: min(260px, 70vw); aspect-ratio: 1; border-radius: var(--r-lg); overflow: hidden; background: var(--paper); box-shadow: var(--shadow-pop); }
 .ph-qr svg { display: block; width: 100%; height: 100%; }
 .ph-countdown { color: var(--warn); font-variant-numeric: tabular-nums; }
 .ph-status { min-height: 1.4em; }

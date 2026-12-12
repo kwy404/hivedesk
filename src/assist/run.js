@@ -153,7 +153,7 @@ export async function runAssisted(o) {
       const verdictText = await o.turn([
         { role: 'system', content: 'You are a careful fact checker. Check the draft answer against the question and the evidence (tool results and sources). Look for wrong numbers, wrong math, claims the sources contradict, invented citations, and parts of the question left unanswered. Reply with JSON only: {"ok": true} or {"ok": false, "problems": ["..."]}.' },
         { role: 'user', content: `QUESTION:\n${question.slice(0, 6000)}\n\nEVIDENCE:\n${evidence.join('\n\n').slice(0, 8000) || '(no tools were used)'}\n\nDRAFT:\n${text.slice(0, 8000)}` }
-      ], { maxTokens: 400, temperature: 0, signal: o.signal }).then((x) => String(x?.text || '')).catch(() => '');
+      ], { maxTokens: 400, temperature: 0, signal: o.signal, purpose: 'check' }).then((x) => String(x?.text || '')).catch(() => '');
       check.rounds++;
       const v = parseVerdict(verdictText);
       emit({ type: 'check', phase: 'done', round: r + 1, ok: v.ok, problems: v.problems });

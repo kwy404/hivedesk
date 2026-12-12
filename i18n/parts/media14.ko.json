@@ -1,0 +1,14 @@
+{
+ "media14.im.compare": "전과 후",
+ "media14.im.before": "전",
+ "media14.im.after": "후",
+ "media14.im.steps": "지금까지의 편집 (비교할 것을 선택)",
+ "media14.im.original": "원본",
+ "media14.im.attachToEdit": "바꿀 이미지를 첨부하거나 먼저 만든 다음 다시 보내 주세요.",
+ "media14.nb.title": "공책 사진을 노트로",
+ "media14.nb.text": "손으로 쓴 페이지를 찍으면 제목이 있는 정리된 노트, LaTeX 수식, 그림으로 남는 도표, 요약, 이 덱의 플래시카드가 됩니다. 이 컴퓨터에서 읽습니다.",
+ "media14.nb.open": "페이지 사진 읽기",
+ "media14.nb.working": "이 컴퓨터에서 페이지를 읽는 중입니다. 1~2분 걸릴 수 있으며, 준비되면 노트 창에서 열립니다.",
+ "media14.nb.done": "플래시카드 {cards}장이 노트 창에 있습니다. 한 번 클릭하면 학습으로 보냅니다.",
+ "media14.nb.failed": "페이지를 읽을 수 없었습니다."
+}

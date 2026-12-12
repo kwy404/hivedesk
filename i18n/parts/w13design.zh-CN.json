@@ -1,0 +1,15 @@
+{
+  "cx.model.chip": "模型",
+  "cx.model.loading": "正在查找这台电脑上的模型...",
+  "cx.model.manage": "管理模型",
+  "cx.model.none": "这台电脑上还没有其他模型。",
+  "cx.model.switching": "正在切换到 {name}...",
+  "cx.model.failed": "无法切换模型。",
+  "cx.tips.title": "几个小提示",
+  "cx.tips.palette": "按 {keys} 查找任何对话、工具或设置。",
+  "cx.tips.attach": "用输入框下方的按钮附加文件、照片或语音。",
+  "cx.tips.effort": "在小按钮中选择思考深度和回答的模型。",
+  "cx.tips.side": "打开左上角的菜单查看对话、项目和助手。",
+  "cx.tips.ok": "知道了",
+  "cx.tips.close": "暂时隐藏"
+}

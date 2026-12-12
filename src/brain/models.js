@@ -4,6 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { once } from 'node:events';
 import { diskFree, formatBytes } from './hardware.js';
+import { withFileLock } from '../libs/lock.js';
+import { errorLog } from '../libs/errors.js';
 
 const HF = 'https://huggingface.co';
 
@@ -171,14 +173,15 @@ const sleep = (ms, signal) => new Promise((resolve) => {
   signal?.addEventListener('abort', () => { clearTimeout(t); resolve(); }, { once: true });
 });
 
-/** Downloads in progress, by target file: a second download of the same model waits for the first. */
+/** Downloads in progress, by target file: a second download of the same model waits for the first. Another
+ * process (a second window, the CLI) waits on the cross-process lock `<first part>.lock` instead. */
 const inflight = new Map();
 
 /**
  * Downloads a model into the cache with resume (`.part`) and SHA-256 verification of every file.
  * A split model (catalog picks of the biggest files) downloads its parts one after the other.
  * @param {{ name: string, bytes: number, file?: string, url?: string, sha256?: string | null, files?: { file?: string, path?: string, bytes: number, sha256: string, url: string }[] }} model
- * @param {{ home: string, dir?: string, onProgress?: (p: { received: number, total: number, bps: number, part?: number, parts?: number }) => void, signal?: AbortSignal, fetchImpl?: typeof fetch, freeBytes?: number | null, retryDelayMs?: number }} opts
+ * @param {{ home: string, dir?: string, onProgress?: (p: { received: number, total: number, bps: number, part?: number, parts?: number }) => void, signal?: AbortSignal, fetchImpl?: typeof fetch, freeBytes?: number | null, retryDelayMs?: number, onLockWait?: () => void, lockStaleMs?: number }} opts
  * @returns {Promise<string>} the path to load (the first part)
  */
 export async function downloadModel(model, opts) {
@@ -192,7 +195,14 @@ export async function downloadModel(model, opts) {
   }
   const key = path.resolve(dir, parts[0].file).toLowerCase();
   while (inflight.has(key)) { try { await inflight.get(key); } catch { /* this one tries for itself */ } }
-  const job = downloadParts(model, parts, dir, opts);
+  // Another hivedesk process downloading the same file holds the lock: wait for it, then the finished file is
+  // found complete and nothing is downloaded twice or written by two processes at once.
+  const job = withFileLock(path.join(dir, parts[0].file), () => downloadParts(model, parts, dir, opts), { signal: opts.signal, onWait: opts.onLockWait, stale: opts.lockStaleMs, what: `download ${parts[0].file}` })
+    .catch(async (err) => {
+      const e = opts.signal?.aborted && !(err instanceof DownloadError) ? new DownloadError('aborted', 'The download was stopped.', 'Press Retry to continue where it stopped.') : err;
+      if (e?.code !== 'aborted' && opts.home) await errorLog({ home: opts.home }).record('model download', e, { model: model.name, code: e?.code || null });
+      throw e;
+    });
   inflight.set(key, job);
   try { return await job; } finally { inflight.delete(key); }
 }
@@ -222,7 +232,23 @@ async function downloadParts(model, parts, dir, opts) {
     const p = parts[i];
     const final = path.join(dir, p.file);
     if (sizeOf(final) !== p.bytes) {
-      await downloadFile(p, final, { ...opts, name: model.name, offset: done, total, index: i, count: parts.length });
+      // A dropped or stalled connection resumes by itself a few times (the .part keeps what arrived) before
+      // the person sees an error; a stopped download, a full disk or a bad file never retries here.
+      for (let tries = 0; ; tries++) {
+        const before = sizeOf(final + '.part');
+        try {
+          await downloadFile(p, final, { ...opts, name: model.name, offset: done, total, index: i, count: parts.length });
+          break;
+        } catch (err) {
+          // Only when bytes arrived before the drop: a server that cannot be reached at all fails at once.
+          const grew = sizeOf(final + '.part') > before;
+          const again = grew && err instanceof DownloadError && ['no_network', 'server'].includes(err.code) && !opts.signal?.aborted && tries < (opts.netRetries ?? 0);
+          if (!again) throw err;
+          opts.onRetry?.({ attempt: tries + 1, code: err.code, message: err.message });
+          await sleep((opts.netRetryDelayMs ?? 3000) * (tries + 1), opts.signal);
+          if (opts.signal?.aborted) throw new DownloadError('aborted', 'The download was stopped.', 'Press Retry to continue where it stopped.');
+        }
+      }
     }
     done += p.bytes;
   }
@@ -299,12 +325,31 @@ async function downloadFile(p, final, opts) {
   }
   const report = (received, bps) => opts.onProgress?.({ received: opts.offset + received, total: opts.total, bps, ...(opts.count > 1 ? { part: opts.index + 1, parts: opts.count } : {}) });
   const aborted = () => new DownloadError('aborted', 'The download was stopped.', 'Press Retry to continue where it stopped.');
+  // A connection that stays open but sends nothing (a sleeping Wi-Fi, a proxy) used to keep the download at
+  // the same percent forever: no byte for stallMs (60 s) ends it as a dropped connection, which resumes.
+  const ctrl = new AbortController();
+  const onOuterAbort = () => ctrl.abort();
+  if (opts.signal?.aborted) ctrl.abort(); else opts.signal?.addEventListener('abort', onOuterAbort, { once: true });
+  let stalled = false;
+  let stallTimer = null;
+  const arm = () => { clearTimeout(stallTimer); stallTimer = setTimeout(() => { stalled = true; ctrl.abort(); }, opts.stallMs ?? 60_000); stallTimer.unref?.(); };
+  const disarm = () => { clearTimeout(stallTimer); opts.signal?.removeEventListener('abort', onOuterAbort); };
+  const stalledError = (at) => new DownloadError('no_network', `The download stopped receiving data at ${formatBytes(opts.offset + at)} of ${formatBytes(opts.total)}.`, 'Check the connection and press Retry; the download continues where it stopped.');
+  try {
+    return await fetchAndWrite();
+  } finally {
+    disarm();
+  }
+
+  async function fetchAndWrite() {
   let res;
   for (let tries = 0; ; tries++) {
     try {
-      res = await f(p.url, { headers: have ? { range: `bytes=${have}-` } : {}, redirect: 'follow', signal: opts.signal });
+      arm();
+      res = await f(p.url, { headers: have ? { range: `bytes=${have}-` } : {}, redirect: 'follow', signal: ctrl.signal });
     } catch (err) {
       if (opts.signal?.aborted) throw aborted();
+      if (stalled) throw stalledError(have);
       if (networkCode(err)) {
         throw new DownloadError('no_network', `Could not reach ${host} to download ${opts.name}.`,
           'Check the connection and press Retry, or use --model <file.gguf>, or --demo to look around.');
@@ -348,7 +393,9 @@ async function downloadFile(p, final, opts) {
     out = fs.createWriteStream(part, { flags: have ? 'a' : 'w' });
     // A write error (disk full, the file locked) must end the download, never crash or hang it.
     out.on('error', (e) => { wErr ||= e; });
+    arm();
     for await (const chunk of res.body) {
+      arm();
       if (wErr) throw wErr;
       hash.update(chunk);
       received += chunk.length;
@@ -370,6 +417,7 @@ async function downloadFile(p, final, opts) {
     res.body?.cancel?.().catch(() => {});
     if (err?.tooBig) { fs.rmSync(part, { force: true }); throw new DownloadError('checksum', `The server sent more than the ${formatBytes(p.bytes)} of ${opts.name}.`, 'It was deleted; press Retry to download it again.'); }
     if (opts.signal?.aborted) throw aborted();
+    if (stalled) throw stalledError(received);
     if (e?.code === 'ENOSPC') throw new DownloadError('no_disk', 'The disk is full.', 'Free some space and press Retry; the download continues where it stopped.');
     if (LOCKED.test(e?.code || '')) {
       throw new DownloadError('locked', `${part} is in use by another program (${e.code}).`,
@@ -388,5 +436,7 @@ async function downloadFile(p, final, opts) {
     fs.rmSync(part, { force: true });
     throw new DownloadError('checksum', `The downloaded file for ${opts.name} is corrupt (checksum mismatch).`, 'It was deleted; press Retry to download it again.');
   }
+  disarm();
   return moveIntoPlace(part, final, opts);
+  }
 }

@@ -29,5 +29,11 @@
   "tip.preview.devServer.help": "Un serveur de dev tourne. Passez de lui aux fichiers du dossier.",
   "tip.preview.devServer.title": "Serveur de dev ou fichiers",
   "tip.preview.devStop.help": "Arrête le serveur lancé par l'équipe. Vos fichiers restent tels quels.",
-  "tip.preview.devStop.title": "Arrêter le serveur de dev"
+  "tip.preview.devStop.title": "Arrêter le serveur de dev",
+  "dev.say.starterUsed": "Le modèle n’a pas pu écrire « {title} » à temps ({reason}). Pour que vous ne restiez pas sans rien, j’ai écrit {files} à partir de la page de départ, avec vos mots. Un modèle plus grand dans les Réglages fait une page entièrement adaptée à votre demande.",
+  "dev.task.starterUsed": "a écrit {files} à partir de la page de départ (le modèle n’a pas fini à temps)",
+  "dev.task.fixQa": "Corriger les problèmes du QA (tour {round})",
+  "dev.task.checkFixes": "Vérifier les corrections",
+  "dev.job.tasksFailed": "{count} tâches ont échoué",
+  "dev.task.noResult": "aucun résultat après {turns} tours"
 }

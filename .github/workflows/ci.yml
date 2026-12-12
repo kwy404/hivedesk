@@ -35,8 +35,16 @@ jobs:
         run: node scripts/lint.mjs
       - name: Rules check
         run: node scripts/check-rules.mjs
+      - name: CSS check (fits 320 px, -webkit- prefixes)
+        run: node scripts/check-css.mjs
+      - name: CSS variables check (no undefined var() without a fallback)
+        run: node scripts/check-css-vars.mjs
       - name: Tests
-        run: npx vitest run
+        run: npx vitest run --exclude test/ui/desktop-views.test.js
+      # The whole desktop booted against a real engine and measured at five screen sizes: minutes of layout work,
+      # in its own step so it does not hold up the progress messages of the rest.
+      - name: Desktop views at five screen sizes
+        run: npx vitest run test/ui/desktop-views.test.js
       - name: Site check
         run: node scripts/check-site.mjs
       - name: Doctor runs

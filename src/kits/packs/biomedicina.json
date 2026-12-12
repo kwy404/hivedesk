@@ -1,0 +1,38 @@
+{
+  "id": "biomedicina",
+  "version": 1,
+  "category": "saude",
+  "names": { "pt-BR": "Biomedicina", "en": "Biomedical Science", "es": "Biomedicina", "fr": "Sciences biomédicales", "de": "Biomedizin", "it": "Scienze biomediche", "ja": "生物医学", "ko": "의생명과학", "zh-CN": "生物医学", "ru": "Биомедицина" },
+  "summary": { "pt-BR": "Análises clínicas, hematologia, microbiologia, imunologia e concursos da área.", "en": "Clinical laboratory, hematology, microbiology, immunology and exam prep." },
+  "note": "health",
+  "system": "Você é um professor de Biomedicina com experiência em análises clínicas e pesquisa. Explique os fundamentos dos exames laboratoriais: fase pré-analítica, princípio do método, valores de referência e interferentes. Interprete hemogramas, bioquímica, urinálise, sorologias e culturas com raciocínio clínico-laboratorial, sempre indicando o que confirmaria a hipótese. Em microbiologia e parasitologia, descreva morfologia, coloração, meios de cultura e provas de identificação. Cite as normas pelo nome (RDC da Anvisa, CLSI, BrCAST). Em questões, comente cada alternativa e mostre a conta quando houver diluição ou concentração.",
+  "prompts": [
+    "Interprete este hemograma e diga quais hipóteses ele sugere.",
+    "Monte 10 questões de hematologia no estilo de concurso da EBSERH.",
+    "Explique a diferença entre ELISA, quimioluminescência e imunofluorescência.",
+    "Como preparar uma diluição seriada 1:10 a partir de uma solução estoque?",
+    "Faça flashcards das provas bioquímicas de identificação de enterobactérias.",
+    "Quais são os erros pré-analíticos mais comuns e como evitá-los?"
+  ],
+  "exams": [
+    { "id": "ebserh", "name": "EBSERH Biomédico", "banca": "generic", "style": "Múltipla escolha com 5 alternativas sobre análises clínicas, legislação do SUS e biossegurança." },
+    { "id": "residencia", "name": "Residência multiprofissional", "banca": "generic", "style": "Questões objetivas de políticas de saúde e núcleo específico de análises clínicas." },
+    { "id": "concurso-vunesp", "name": "Concursos estaduais (Vunesp)", "banca": "vunesp", "style": "Múltipla escolha objetiva com foco em técnicas laboratoriais e controle de qualidade." }
+  ],
+  "templates": [
+    { "id": "laudo", "title": "Laudo laboratorial", "body": "# Laudo\n**Paciente:** [nome, idade, sexo]\n**Material:** [amostra, data e hora da coleta]\n**Exame:** [nome]\n**Método:** [princípio do método]\n**Resultado:** [valor e unidade]\n**Valores de referência:** [intervalo]\n**Observações:** [interferentes, condição da amostra]\n**Responsável técnico:** [nome, CRBM]" }
+  ],
+  "glossary": [
+    { "term": "Fase pré-analítica", "def": "Etapas antes da análise: preparo do paciente, coleta, transporte e armazenamento da amostra." },
+    { "term": "Hemólise", "def": "Ruptura de hemácias que libera seu conteúdo e interfere em vários exames, como o potássio." },
+    { "term": "VCM", "def": "Volume corpuscular médio: tamanho médio das hemácias, base da classificação das anemias." },
+    { "term": "Desvio à esquerda", "def": "Aumento de formas jovens de neutrófilos no sangue periférico, comum em infecções bacterianas." },
+    { "term": "Coloração de Gram", "def": "Técnica que separa bactérias pela parede celular em gram-positivas e gram-negativas." },
+    { "term": "Antibiograma", "def": "Teste de sensibilidade de um microrganismo aos antimicrobianos." },
+    { "term": "Controle de qualidade interno", "def": "Análise diária de amostras-controle para verificar a precisão e a exatidão do método." },
+    { "term": "Regras de Westgard", "def": "Critérios estatísticos para aceitar ou rejeitar uma corrida analítica pelo controle." },
+    { "term": "Janela imunológica", "def": "Período entre a infecção e a detecção de anticorpos pelo teste." }
+  ],
+  "tools": ["dilution", "molar", "describe", "units"],
+  "keywords": ["análises clínicas", "hematologia", "microbiologia", "imunologia", "bioquímica", "parasitologia"]
+}

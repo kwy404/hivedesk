@@ -60,7 +60,8 @@ export class Scheduler {
    * lane: 'peer' puts the turn behind every owner turn. eligible(brainId, brain) limits the brains it may use.
    * onStart() runs when a brain takes the turn. noRetry: a failure is reported, never retried here.
    * @param {{ workerId: string, taskId?: string, jobId?: string, messages: any[], options?: any, signal?: AbortSignal, budget?: any,
-   *           lane?: 'owner' | 'peer', eligible?: (brainId: string, brain: any) => boolean, onStart?: (brainId: string, brain: any) => void, noRetry?: boolean }} req
+   *           lane?: 'owner' | 'peer', eligible?: (brainId: string, brain: any) => boolean, onStart?: (brainId: string, brain: any) => void, noRetry?: boolean,
+   *           purpose?: string }} req   purpose: what the turn is for ('answer', 'brief', 'check', 'title'), kept with its prompt (turn.recent)
    */
   turn(req) {
     return new Promise((resolve, reject) => {
@@ -85,7 +86,7 @@ export class Scheduler {
   /** Picks the next turn: the worker served longest ago, then the oldest turn. */
   _remember(item, brainId) {
     this.prompts.set(item.turnId, {
-      turnId: item.turnId, workerId: item.workerId, taskId: item.taskId, jobId: item.jobId, brainId,
+      turnId: item.turnId, workerId: item.workerId, taskId: item.taskId, jobId: item.jobId, brainId, purpose: item.purpose || null,
       messages: item.messages.map((m) => ({ role: m.role, content: String(m.content).slice(0, 40000) })),
       budget: item.budget || null, response: null, ts: new Date().toISOString()
     });

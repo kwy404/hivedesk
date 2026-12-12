@@ -1,5 +1,4 @@
-/* Matrix mission control (ui/matrix/index.js). Neutral by default; with html[data-fx=matrix] the rain from
-   ui/js/rain.js runs behind it (data-rain on the root) and working agents glow (data-agent-active). */
+/* Matrix mission control (ui/matrix/index.js), in the neutral look of the app. */
 .mx { position: relative; display: flex; flex-direction: column; gap: var(--s-3, 12px); padding: var(--s-3, 12px); min-height: 100%; box-sizing: border-box; }
 .mx > * { position: relative; z-index: 1; }
 .mx-lab { display: block; font-size: var(--fs-12, 12px); color: var(--text-2); margin-bottom: var(--s-1, 4px); }
@@ -87,10 +86,6 @@
 .mx-out { padding: var(--s-2, 8px); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); }
 .mx-out h4 { margin-top: 0; }
 .mx-pre { margin: 0; max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--fs-12, 12px); color: var(--text-2); }
-
-/* The Matrix look: monospace accents and a green tint on the states, readable over the rain. */
-:root[data-fx=matrix] .mx-row, :root[data-fx=matrix] .mx-step, :root[data-fx=matrix] .mx-stat, :root[data-fx=matrix] .mx-new, :root[data-fx=matrix] .mx-out { background: color-mix(in srgb, var(--panel-2) 88%, transparent); }
-:root[data-fx=matrix] .mx-dt, :root[data-fx=matrix] .mx-row-t { font-family: var(--font-mono); }
 
 @media (max-width: 760px) {
   .mx-main { grid-template-columns: minmax(0, 1fr); }

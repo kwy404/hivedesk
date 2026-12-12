@@ -7,8 +7,12 @@ const JS_KW = 'await break case catch class const continue debugger default dele
 const PY_KW = 'and as assert async await break class continue def del elif else except False finally for from global if import in is lambda None nonlocal not or pass raise return True try while with yield';
 const CSS_KW = 'important media supports keyframes import from to and not only screen';
 
+// Names a code fence uses for a language ("```javascript", "```python"), as the extension the rules know.
+const ALIAS = { javascript: 'js', typescript: 'ts', node: 'js', python: 'py', python3: 'py', bash: 'sh', shell: 'sh', zsh: 'sh', console: 'sh', powershell: 'ps1', xml: 'xml', yaml: 'txt' };
+
 function langOf(path = '') {
-  const ext = path.split('.').pop().toLowerCase();
+  const raw = path.split('.').pop().toLowerCase();
+  const ext = ALIAS[raw] || raw;
   if (['js', 'mjs', 'cjs', 'ts', 'tsx', 'jsx'].includes(ext)) return 'js';
   if (ext === 'json') return 'json';
   if (['css', 'scss'].includes(ext)) return 'css';

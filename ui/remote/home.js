@@ -8,6 +8,7 @@ import * as wm from '../js/wm.js';
 import { notify } from '../js/notify.js';
 import { tr, cmd, store, onState, refresh } from './common.js';
 import { checkAddress, groupDigits } from './digits.js';
+import { wolSection } from './extras.js';
 
 const HINT_KEY = 'hivedesk.remote.hintSeen';
 
@@ -123,7 +124,8 @@ wm.register('remote-home', {
         h('label', { class: 'rd-check' }, uClip, h('span', { text: tr('remote.unattended.allowClipboard') })),
         h('label', { class: 'rd-check' }, uFiles, h('span', { text: tr('remote.unattended.allowFiles') })),
         h('label', { class: 'rd-check' }, uKnown, h('span', { text: tr('remote.unattended.knownOnly') })),
-        uSave));
+        uSave),
+      wolSection());
 
     const render = (s) => {
       unavailable.hidden = !!s?.available;

@@ -68,10 +68,10 @@ export function releaseLock(file, pid = process.pid) {
 }
 
 /**
- * Asks a running instance to show its window.
+ * Asks a running instance to show its window (and to open folders or files in Dev mode: open).
  * @returns {Promise<object | null>} the running instance, or null when there is none (stale locks are removed)
  */
-export async function focusRunning(file, { fetchImpl = globalThis.fetch, alive = isAlive, timeoutMs = 2000, start } = {}) {
+export async function focusRunning(file, { fetchImpl = globalThis.fetch, alive = isAlive, timeoutMs = 2000, start, open } = {}) {
   const cur = readLock(file);
   if (!cur) return null;
   if (cur.pid === process.pid) return null;
@@ -83,7 +83,7 @@ export async function focusRunning(file, { fetchImpl = globalThis.fetch, alive =
     const res = await fetchImpl(`http://127.0.0.1:${cur.port}/api/desktop/focus`, {
       method: 'POST', signal: ctl.signal,
       headers: { authorization: `Bearer ${cur.token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ start: start || null })
+      body: JSON.stringify({ start: start || null, ...(open?.length ? { open } : {}) })
     });
     clearTimeout(timer);
     if (res.ok) return cur;

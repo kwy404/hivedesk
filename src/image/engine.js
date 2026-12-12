@@ -24,6 +24,7 @@ import { buildSdArgs } from './args.js';
 import { createProgressParser } from './progress.js';
 import { Gallery, newId, validId } from './gallery.js';
 import { cropRgba, decodePng, encodePng, expandCanvas, imageSize, isPng, pasteFeathered, resizeRgba } from './png.js';
+import { parseEditRequest, classifyEdit, instructPrompt, fallbackPlan, autoMask, meanLuma, isDarker, toneShift } from './wordedit.js';
 
 export class ImageError extends Error {
   constructor(code, message, extra) { super(message); this.code = code; if (extra) Object.assign(this, extra); }
@@ -372,9 +373,17 @@ export function createImageEngine(o) {
       const t = job.tasks[i];
       const id = newId();
       const out = path.join(gallery.tmp, `${id}.png`);
-      const args = buildSdArgs({ ...t.args, output: out });
       const t0 = Date.now();
-      const r = await runSd(job, bin, args, t.kind === 'upscale' ? 'upscale' : 'generate', i);
+      let r;
+      try {
+        r = await runSd(job, bin, buildSdArgs({ ...t.args, output: out }), t.kind === 'upscale' ? 'upscale' : 'generate', i);
+      } catch (err) {
+        // Out of graphics memory (a small or shared GPU, a Mac VM): once more with the weights kept in RAM and the
+        // decoder in tiles, which fits far smaller cards; only a second failure reaches the person.
+        if (err.code !== 'out_of_memory' || job.cancelled || (t.args.offload && t.args.vaeTiling)) throw err;
+        bus.live('image.progress', { jobId: job.id, index: i, count: job.tasks.length, phase: 'retry_low_memory', fraction: i / job.tasks.length });
+        r = await runSd(job, bin, buildSdArgs({ ...t.args, offload: true, vaeTiling: true, output: out }), t.kind === 'upscale' ? 'upscale' : 'generate', i);
+      }
       if (!fs.existsSync(out)) throw new ImageError('failed', r.error || 'the picture engine finished without a picture');
       if (t.post) t.post(out);
       const ms = Date.now() - t0;
@@ -420,7 +429,7 @@ export function createImageEngine(o) {
         if (job.cancelled) return reject(new ImageError('cancelled', 'stopped'));
         if (code !== 0) {
           const msg = parser.lastError || `the picture engine stopped (${signal || `exit code ${code}`})`;
-          const mem = /out of memory|alloc|cudaMalloc|ErrorOutOfDeviceMemory/i.test(parser.tail(40));
+          const mem = /out of memory|alloc|cudaMalloc|ErrorOutOfDeviceMemory|buffer is nil|ggml_metal_synchronize|command buffer \d+ failed/i.test(parser.tail(40));
           return reject(new ImageError(mem ? 'out_of_memory' : 'failed', msg, mem ? { hint: 'Try a smaller size, or close other programs that use the graphics card.' } : { log: parser.tail(20) }));
         }
         resolve({ secondsPerStep: sps, error: parser.lastError });
@@ -456,6 +465,8 @@ export function createImageEngine(o) {
 
   async function needReady() {
     const h = await hardware();
+    // The Mac build draws with Metal only; a virtual Mac's Metal cannot hold the model (src/brain/hardware.js).
+    if (h.virtualGpu && (h.os || process.platform) === 'darwin') throw new ImageError('virtual_gpu', 'this Mac runs as a virtual machine and its graphics chip cannot make pictures', { hint: 'Pictures work on a Mac with its own graphics chip, or through a paired PC.' });
     if (!binary(h)) throw new ImageError('needs_install', 'the picture engine is not installed yet', { needsInstall: true });
     const m = await currentModel();
     if (!m) throw new ImageError('needs_install', 'no picture model is installed yet', { needsInstall: true });
@@ -501,9 +512,9 @@ export function createImageEngine(o) {
    * @param {{ mode: 'img2img'|'inpaint'|'remove'|'outpaint'|'variations', imageId?: string, image?: string, mask?: string, prompt?: string,
    *   negative?: string, strength?: number, grow?: { left?: number, right?: number, top?: number, bottom?: number }, count?: number, seed?: number, steps?: number }} d
    */
-  async function edit(d = {}) {
+  async function edit(d = {}, internal = null) {
     const mode = String(d.mode || '');
-    if (!['img2img', 'inpaint', 'remove', 'outpaint', 'variations', 'instruct', 'detail'].includes(mode)) throw new ImageError('bad_request', 'unknown edit');
+    if (!['img2img', 'inpaint', 'remove', 'outpaint', 'variations', 'instruct', 'detail', 'words'].includes(mode)) throw new ImageError('bad_request', 'unknown edit');
     const input = resolveInput(d);
     let prompt = String(d.prompt || '').trim();
     if (mode === 'remove') prompt = prompt || REMOVE_PROMPT;
@@ -513,7 +524,8 @@ export function createImageEngine(o) {
     const refPhoto = Array.isArray(d.refs) && d.refs.some((x) => !(typeof x === 'string' && validId(x) && !gallery.get(x)?.fromPhoto));
     const refused = refusal(`${prompt}\n${d.negative || ''}`, input.fromPhoto || refPhoto);
     if (refused) return refused;
-    if (mode === 'instruct') return instruct(d, input, prompt);
+    if (mode === 'words') return editByWords(d, input, prompt);
+    if (mode === 'instruct') return instruct(d, input, prompt, internal);
     if (mode === 'detail') return detail(d, input, prompt);
     const { h, model: genModel } = await needReady();
     const inpaintModel = INPAINT.find(installed);
@@ -532,6 +544,11 @@ export function createImageEngine(o) {
       parent = newId();
       gallery.add(parent, srcBuf, { mode: 'upload', fromPhoto: input.fromPhoto, ...(imageSize(srcBuf) || {}) });
       initFile = gallery.filePath(parent);
+    }
+    if (internal?.initBuf) {
+      initFile = tmp('pre.png');
+      fs.writeFileSync(initFile, internal.initBuf);
+      made.push(initFile);
     }
     let size = imageSize(srcBuf);
     let maskFile = null;
@@ -567,7 +584,7 @@ export function createImageEngine(o) {
     for (let i = 0; i < count; i++) {
       const seed = (seed0 + i) % 2 ** 31;
       const args = { mode: sdMode, model, paths: pathsOf(model), prompt: prompt || 'continue the picture naturally', negative, ...dim, steps, seed, init: initFile, mask: maskFile, strength, threads: threadsFor(h), vaeTiling: vaeTiling(h, dim.width, dim.height), offload: offloadFor(h, model) };
-      tasks.push({ kind: 'generate', model, args, meta: { mode, prompt, negative: negative || undefined, seed, ...dim, steps, strength, parent, fromPhoto: input.fromPhoto || undefined, model: model.id, modelName: model.name, grow } });
+      tasks.push({ kind: 'generate', model, args, post: internal?.post, meta: { mode, prompt, negative: negative || undefined, seed, ...dim, steps, strength, parent, fromPhoto: input.fromPhoto || undefined, model: model.id, modelName: model.name, grow, ...(internal?.meta || {}) } });
     }
     const one = estimateSeconds(model, h, { ...dim, steps: Math.max(1, Math.round(steps * Math.min(1, strength))), measured: measured(model.id) });
     const job = enqueue({ id: jobId, kind: 'edit', mode, tasks, cleanup, estimate: { seconds: one.seconds * count, low: one.low * count, high: one.high * count, measured: one.measured } });
@@ -633,7 +650,7 @@ export function createImageEngine(o) {
     return instructJob({ h, model, refs, prompt, dim, d, mode: 'reference', parent: refs[0]?.id });
   }
 
-  function instructJob({ h, model, refs, prompt, dim, d, mode, parent }) {
+  function instructJob({ h, model, refs, prompt, dim, d, mode, parent, internal = null }) {
     const count = Math.max(1, Math.min(MAX_COUNT, Math.round(Number(d.count) || 1)));
     const steps = Math.max(1, Math.min(150, Math.round(Number(d.steps) || model.defaults.steps)));
     const seed0 = Number.isInteger(d.seed) && d.seed >= 0 ? d.seed : randomSeed();
@@ -642,7 +659,7 @@ export function createImageEngine(o) {
     for (let i = 0; i < count; i++) {
       const seed = (seed0 + i) % 2 ** 31;
       const args = { mode: 'instruct', model, paths: pathsOf(model), prompt, negative: d.negative, ...dim, steps, seed, refs: refs.map((r) => r.file), threads: threadsFor(h), vaeTiling: vaeTiling(h, dim.width, dim.height), offload: offloadFor(h, model) };
-      tasks.push({ kind: 'generate', model, args, meta: { mode, prompt, negative: d.negative || undefined, seed, ...dim, steps, parent, refs: refs.map((r) => r.id), fromPhoto, model: model.id, modelName: model.name } });
+      tasks.push({ kind: 'generate', model, args, post: internal?.post, meta: { mode, prompt, negative: d.negative || undefined, seed, ...dim, steps, parent, refs: refs.map((r) => r.id), fromPhoto, model: model.id, modelName: model.name, ...(internal?.meta || {}) } });
     }
     const one = estimateSeconds(model, h, { ...dim, steps, measured: measured(model.id) });
     const job = enqueue({ id: newId('job'), kind: 'edit', mode, tasks, estimate: { seconds: one.seconds * count, low: one.low * count, high: one.high * count, measured: one.measured } });
@@ -653,7 +670,7 @@ export function createImageEngine(o) {
    * "Change only this" on a picture ("now make the background blue"): the instruction editor gets the picture
    * (and up to its limit of extra reference pictures) and the request; everything else stays.
    */
-  async function instruct(d, input, prompt) {
+  async function instruct(d, input, prompt, internal = null) {
     const { h, model } = await needEditor();
     let parent = input.rec?.id;
     let file = input.file;
@@ -667,7 +684,46 @@ export function createImageEngine(o) {
     const refs = [{ file, id: parent, fromPhoto: input.fromPhoto }, ...extra];
     const size = imageSize(buf);
     const dim = workSize(model, size.width, size.height);
-    return instructJob({ h, model, refs, prompt, dim, d, mode: 'instruct', parent });
+    return instructJob({ h, model, refs, prompt, dim, d, mode: 'instruct', parent, internal });
+  }
+
+  /**
+   * Edit by plain words ("deixa de noite", "troca o fundo por uma praia"): the instruction editor when one is
+   * installed (the person's words, the English line for the kind of change and "keep everything else"), else a
+   * close redraw on this machine: a masked inpaint of only the area (automatic background, sky or clothes mask)
+   * on a PNG, or one img2img pass with a strength by kind, a night grade before it for "make it night" and a
+   * levels fix before it for "fix the light". "Make it night" is checked after: a result that did not come out
+   * darker gets the night grade, so the asked change is always there. The answer says which way was taken.
+   * @param {{ basePrompt?: string, preferClose?: boolean }} d plus the usual imageId or image
+   */
+  async function editByWords(d, input, words) {
+    const instruction = parseEditRequest(words)?.instruction || words;
+    const c = classifyEdit(instruction);
+    const buf = input.buf || fs.readFileSync(input.file);
+    let src = null;
+    try { if (isPng(buf)) src = decodePng(buf); } catch { src = null; }
+    const before = src ? meanLuma(src) : null;
+    const post = c.tone === 'darker' ? (out) => {
+      try {
+        const img = decodePng(fs.readFileSync(out));
+        if (!isDarker(before, meanLuma(img))) fs.writeFileSync(out, encodePng(toneShift(img, 'darken', 0.45)));
+      } catch { /* the picture stays as made */ }
+    } : null;
+    const meta = { words: instruction.slice(0, 300), editKind: c.kind };
+    const editor = d.preferClose ? null : await currentEditor().catch(() => null);
+    if (editor && binary(await hardware())) {
+      const r = await instruct({ ...d, mode: 'instruct' }, input, instructPrompt(c, instruction), { post, meta: { ...meta, route: 'editor' } });
+      return { ...r, plan: { route: 'editor', kind: c.kind, model: editor.id } };
+    }
+    const base = String(d.basePrompt || input.rec?.prompt || '').slice(0, 600);
+    const plan = fallbackPlan(c, { png: !!src, basePrompt: base });
+    const pass = { ...d, imageId: d.imageId, image: d.imageId ? undefined : d.image, prompt: plan.prompt, strength: plan.strength, count: 1 };
+    let initBuf = null;
+    if (plan.mode === 'inpaint') pass.mask = `data:image/png;base64,${encodePng(autoMask(src, plan.region)).toString('base64')}`;
+    else if (plan.pre && src) initBuf = encodePng(toneShift(src, plan.pre));
+    const r = await edit({ ...pass, mode: plan.mode }, { initBuf, post, meta: { ...meta, route: 'close', region: plan.region || undefined } });
+    if (r?.refused) return r;
+    return { ...r, plan: { route: 'close', kind: c.kind, mode: plan.mode, region: plan.region } };
   }
 
   async function upscale(d = {}) {

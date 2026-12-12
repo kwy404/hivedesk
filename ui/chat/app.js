@@ -2,23 +2,43 @@
 // at the bottom. Works on the desktop (the engine backend) and in the Android app (on-device or paired),
 // in every UI language. Developer features stay out of here; the desktop shell adds them through `features`.
 import { h } from '../js/dom.js';
-import { t, locale, onLocale, fmtBytes } from '../js/i18n.js';
+import { place as placeFloating } from '../js/position.js';
+import { t, locale, onLocale, fmtBytes, fmtKeys } from '../js/i18n.js';
 import { renderMarkdown, plainText } from './markdown.js';
 import { ic } from './icons.js';
 import * as store from './store.js';
 import { detectImage, detectVideo, detectFile, detectScreen, detectControl, detectTask, fileName } from './intents.js';
+import { detectMusic, detectModel3d, detectGif, detectSvg } from './intents-media.js';
+import { createPlayer, isVideoFile } from '../js/widgets/player.js';
 import { contentFor, formatsFor } from './export.js';
 import { createEffortPicker, defaultEffort, isCycleKey, thinkView, statsLine, debugOn } from './effort-picker.js';
+import { createModelChip } from './model-chip.js';
+import { tipsCard } from './tips.js';
 import { createStreamRenderer } from './stream-render.js';
 import { normalizeEffort } from './effort.js';
+import { mountPower } from './power.js';
+import { briefView, worldView } from './understand-view.js';
 
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|html?|css|js|mjs|ts|tsx|jsx|py|java|c|cc|cpp|h|cs|go|rs|rb|php|sh|ps1|sql|yml|yaml|toml|ini|log|srt|vtt|tex)$/i;
 const DOC_EXT = /\.(pdf|docx|pptx|xlsx|odt|odp|ods|epub|rtf)$/i;
 const IMG_EXT = /\.(png|jpe?g|webp|gif|bmp)$/i;
 const MAX_ATTACH = 60 * 1024 * 1024;
 
-/** Tools of the composer menu. `task` sets the assistant's focus; `action` calls a feature of the shell. */
+/** Tools of the composer menu. `task` sets the assistant's focus; `action` calls a feature of the shell; `dev` tools
+ * show only for the profiles that program (like the code group). */
 const TOOLS = [
+  // the chat's power features (ui/chat/power.js)
+  { group: 'power', items: [
+    { id: 'research', icon: 'search', action: 'research' },
+    { id: 'compare', icon: 'compare', action: 'compare' },
+    { id: 'interactive', icon: 'chart', action: 'interactive' },
+    { id: 'canvas', icon: 'canvas', action: 'canvasOpen' },
+    { id: 'reminders', icon: 'clock', action: 'reminders' },
+    { id: 'agents', icon: 'people', action: 'agents' },
+    { id: 'chirp', icon: 'people', action: 'chirp' },
+    { id: 'shareChat', icon: 'share', action: 'shareChat' },
+    { id: 'quickAsk', icon: 'spark', action: 'quickAsk' },
+  ] },
   { group: 'study', items: [
     { id: 'explain', icon: 'book', task: 'explain' },
     { id: 'summarize', icon: 'file', task: 'summarize' },
@@ -30,6 +50,14 @@ const TOOLS = [
     { id: 'planner', icon: 'tools', task: 'planner' },
     { id: 'slides', icon: 'screen', task: 'slides' },
     { id: 'references', icon: 'book', task: 'references' },
+    { id: 'citations', icon: 'book', action: 'citations' },
+    { id: 'areas', icon: 'book', action: 'areas' },
+    { id: 'review', icon: 'check', action: 'studyReview' },
+    { id: 'notes', icon: 'mic', action: 'notes' },
+    { id: 'wowCourse', icon: 'video', action: 'wowCourse' },
+    { id: 'wowPodcast', icon: 'speaker', action: 'wowPodcast' },
+    { id: 'abExam', icon: 'book', action: 'abExam' },
+    { id: 'abNotebook', icon: 'pen', action: 'abNotebook' },
   ] },
   { group: 'write', items: [
     { id: 'formal', icon: 'pen', task: 'formal' },
@@ -39,15 +67,45 @@ const TOOLS = [
   { group: 'create', items: [
     { id: 'image', icon: 'image', action: 'image' },
     { id: 'editor', icon: 'edit', action: 'editor' },
+    { id: 'docs', icon: 'file', action: 'docs' },
     { id: 'video', icon: 'video', action: 'video' },
+    { id: 'music', icon: 'music', action: 'music' },
+    { id: 'model3d', icon: 'cube', action: 'model3d' },
+    { id: 'videostudio', icon: 'video', action: 'videoStudio' },
+    { id: 'gifstudio', icon: 'video', action: 'gifStudio' },
+    { id: 'svgstudio', icon: 'pen', action: 'svgStudio' },
+    { id: 'wowSketch', icon: 'pen', action: 'wowSketch' },
+    { id: 'abGame', icon: 'spark', action: 'abGame' },
   ] },
   { group: 'screen', items: [
     { id: 'screenshot', icon: 'screen', action: 'screenshot' },
     { id: 'record', icon: 'video', action: 'record' },
     { id: 'live', icon: 'live', action: 'live' },
     { id: 'control', icon: 'spark', action: 'control' },
+    { id: 'phoneControl', icon: 'phone', action: 'phoneControl' },
+    { id: 'wowCamera', icon: 'image', action: 'wowCamera' },
+    { id: 'wowTimeMachine', icon: 'clock', action: 'wowTimeMachine' },
+    { id: 'abTeach', icon: 'screen', action: 'abTeach' },
+    { id: 'abPhone', icon: 'phone', action: 'abPhone' },
   ] },
-  { group: 'code', items: [{ id: 'code', icon: 'code', task: 'code' }] },
+  { group: 'assist', items: [
+    { id: 'talk', icon: 'speaker', action: 'talk' },
+    { id: 'learned', icon: 'pin', action: 'learned' },
+    { id: 'groups', icon: 'people', action: 'groups' },
+    { id: 'knowledge', icon: 'book', action: 'knowledge' },
+    { id: 'brain', icon: 'search', action: 'brain' },
+    { id: 'captions', icon: 'globe', action: 'captions' },
+    { id: 'browser', icon: 'globe', action: 'browser', dev: true },
+    { id: 'matrix', icon: 'spark', action: 'matrix', dev: true },
+    { id: 'mcp', icon: 'tools', action: 'mcp', dev: true },
+    { id: 'wowVoice', icon: 'mic', action: 'wowVoice' },
+    { id: 'wowAvatar', icon: 'live', action: 'wowAvatar' },
+    { id: 'wowAirplane', icon: 'gauge', action: 'wowAirplane' },
+    { id: 'abOvernight', icon: 'clock', action: 'abOvernight' },
+    { id: 'abDebate', icon: 'people', action: 'abDebate' },
+    { id: 'abNightly', icon: 'gauge', action: 'abNightly' },
+  ] },
+  { group: 'code', items: [{ id: 'code', icon: 'code', task: 'code' }, { id: 'abSiteApp', icon: 'code', action: 'abSiteApp', dev: true }] },
 ];
 
 const STARTERS = {
@@ -69,11 +127,11 @@ export function mountChat(o) {
   try { const v = localStorage.getItem('hivedesk.chat.side'); if (v && o.mode !== 'mobile') S.sideOpen = v !== '0'; } catch {}
 
   /* ---------- layout ---------- */
-  const list = h('nav', { class: 'cx-list', 'aria-label': t('cx.side.list') });
-  const search = h('input', { class: 'cx-search', type: 'search', tp: 'cx.side.search', on: { input: () => { S.query = search.value; paintList(); } } });
+  const list = h('nav', { class: 'cx-list', ta: 'cx.side.list' });
+  const search = h('input', { class: 'cx-search', type: 'search', tp: 'cx.side.search', ta: 'cx.side.search', on: { input: () => { S.query = search.value; paintList(); } } });
   const side = h('aside', { class: 'cx-side' },
     h('div', { class: 'cx-side-top' },
-      h('button', { type: 'button', class: 'cx-new', on: { click: () => newChat() } }, ic('plus'), h('span', { tx: 'cx.new' }), h('kbd', { text: 'Ctrl Shift O' })),
+      h('button', { type: 'button', class: 'cx-new', on: { click: () => newChat() } }, ic('plus'), h('span', { tx: 'cx.new' }), h('kbd', { text: fmtKeys('Ctrl Shift O').join(' ') })),
       h('button', { type: 'button', class: 'cx-ib', ta: 'cx.side.hide', on: { click: () => toggleSide(false) } }, ic('side'))),
     h('label', { class: 'cx-search-wrap' }, ic('search'), search),
     list,
@@ -101,6 +159,8 @@ export function mountChat(o) {
     close: () => closeMenu(),
     onDebug: () => paintThread()
   });
+  // The model chip (desktop engine only): which model answers, the installed ones and Manage models.
+  const modelChip = createModelChip({ backend: o.backend, popup: (anchor, content, dir) => popup(anchor, content, dir), close: () => closeMenu(), manage: features.model, toast: (s) => toast(s) });
   const composer = h('form', { class: 'cx-composer', on: { submit: (e) => { e.preventDefault(); send(); } } },
     chips,
     input,
@@ -108,6 +168,7 @@ export function mountChat(o) {
       h('button', { type: 'button', class: 'cx-ib', ta: 'cx.attach', on: { click: () => fileIn.click() } }, ic('clip')),
       toolBtn,
       o.backend.kind === 'engine' || o.backend.effort ? effort.el : null,
+      modelChip.el,
       h('span', { class: 'cx-grow' }),
       micBtn,
       sendBtn),
@@ -117,6 +178,10 @@ export function mountChat(o) {
   const el = h('div', { class: `cx cx-${o.mode || 'desktop'}` }, side, main, h('div', { class: 'cx-scrim', on: { click: () => toggleSide(false) } }));
   o.root.append(el);
   el.dataset.side = S.sideOpen ? 'open' : 'closed';
+  // Projects, assistants, branches, canvas, live results, research, reminders, compare, quick ask, share, read
+  // aloud and voice notes (ui/chat/power.js) through a few hooks below.
+  const P = mountPower({ el, side, input, micBtn, backend: o.backend, features, mode: o.mode, S, toast, menu, popup, closeMenu, confirmBox, paintList, paintThread, paintChips, reload, send, save, ensureConv, newChat, openConv, answerWith, setBusy, autosize, toBottom, api: () => api, history: () => historyOf(S.cur) });
+  list.before(P.sideEl);
 
   /* ---------- side list ---------- */
   function toggleSide(force) {
@@ -126,8 +191,10 @@ export function mountChat(o) {
   }
 
   function paintList() {
-    const items = store.search(S.convs, S.query);
+    const items = store.search(P.filter(S.convs), S.query);
     list.replaceChildren();
+    const scopeHead = P.scopeHead();
+    if (scopeHead) list.append(scopeHead);
     if (!items.length) {
       list.append(h('p', { class: 'cx-list-empty', tx: S.query ? 'cx.side.noMatch' : 'cx.side.empty' }));
       return;
@@ -139,6 +206,7 @@ export function mountChat(o) {
       const row = h('div', { class: `cx-item${S.cur?.id === c.id ? ' on' : ''}` },
         h('button', { type: 'button', class: 'cx-item-b', text: c.title || t('cx.untitled'), title: c.title || '', on: { click: () => openConv(c.id) } }),
         h('button', { type: 'button', class: 'cx-ib cx-item-m', ta: 'cx.item.menu', 'aria-haspopup': 'menu', on: { click: (e) => itemMenu(e.currentTarget, c) } }, ic('more')));
+      P.row(row, c);
       list.append(row);
     }
   }
@@ -147,9 +215,11 @@ export function mountChat(o) {
     menu(anchor, [
       { label: t('cx.item.rename'), icon: 'edit', run: () => rename(c) },
       { label: t(c.pinned ? 'cx.item.unpin' : 'cx.item.pin'), icon: 'pin', run: async () => { c.pinned = !c.pinned; await store.put(c); await reload(); } },
-      { label: t('cx.item.export'), icon: 'download', run: () => exportConv(c) },
+      ...P.itemMenu(c),
+      // opt this chat in (or out) of the personal knowledge base and the second brain (ui/brain)
+      features.rememberChat ? { label: t(c.remember ? 'kn.brain.forget' : 'kn.brain.remember'), icon: 'book', run: async () => { c.remember = !c.remember; await store.put(c); await features.rememberChat(c); await reload(); } } : null,
       { label: t('cx.item.delete'), icon: 'trash', danger: true, run: () => del(c) },
-    ]);
+    ].filter(Boolean));
   }
 
   async function rename(c) {
@@ -170,11 +240,6 @@ export function mountChat(o) {
     if (S.cur?.id === c.id) S.cur = null;
     await reload();
     paintThread();
-  }
-
-  function exportConv(c) {
-    const md = (c.messages || []).map((m) => `### ${m.role === 'user' ? t('cx.you') : 'hivedesk'}\n\n${m.content}`).join('\n\n');
-    saveFile('md', `# ${c.title || t('cx.untitled')}\n\n${md}`, c.title);
   }
 
   async function reload() {
@@ -216,6 +281,7 @@ export function mountChat(o) {
     const now = Date.now();
     S.cur = { id: store.newId(), title: '', titled: false, task: S.task || 'chat', effort: normalizeEffort(S.effort), created: now, updated: now, messages: [] };
     S.cur.title = firstText.replace(/\s+/g, ' ').slice(0, 60);
+    P.onNewConv(S.cur);
     return S.cur;
   }
 
@@ -228,17 +294,26 @@ export function mountChat(o) {
     paintTitle();
     thread.replaceChildren();
     if (!S.cur || !S.cur.messages.length) { thread.append(emptyState()); return; }
-    S.cur.messages.forEach((m, i) => thread.append(msgEl(m, i)));
+    // The answer being written keeps its live node: a repaint meanwhile (language, effort, a feature message)
+    // must not leave the stream writing into a detached copy.
+    S.cur.messages.forEach((m, i) => thread.append(S.live?.msg === m ? S.live.node : msgEl(m, i)));
   }
 
   function emptyState() {
+    const own = P.empty();
+    if (own) return own;
     const p = profile();
-    const cards = (STARTERS[p] || STARTERS.all).map((k) => h('button', { type: 'button', class: 'cx-card', on: { click: () => starter(k) } },
+    // Without developer features (the Android app, Chat mode only) the coding starters give way to everyday ones.
+    const keys = (STARTERS[p] || STARTERS.all).map((k) => (o.devFeatures === false && STARTERS.dev.includes(k) ? 'explain' : k));
+    const cards = [...new Set(keys)].map((k) => h('button', { type: 'button', class: 'cx-card', on: { click: () => starter(k) } },
       h('span', { class: 'cx-card-t', tx: `cx.start.${k}.title` }), h('span', { class: 'cx-card-d', tx: `cx.start.${k}.text` })));
     return h('div', { class: 'cx-empty' },
       h('div', { class: 'cx-mark', html: MARK }),
       h('h2', { class: 'cx-hello', tx: p === 'study' ? 'cx.hello.study' : 'cx.hello' }),
-      h('div', { class: 'cx-cards' }, cards));
+      h('div', { class: 'cx-cards' }, cards),
+      features.areas ? h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-areas', on: { click: () => features.areas() } }, ic('book'), h('span', { tx: 'kits.home' })) : null,
+      features.routineExamples ? features.routineExamples() : null,
+      tipsCard({ mode: o.mode }));
   }
 
   function starter(k) {
@@ -259,27 +334,48 @@ export function mountChat(o) {
     for (const f of m.files || []) extras.append(fileChip(f));
     for (const im of m.images || []) extras.append(imageEl(im));
     const think = !isUser && (m.thought || m.thinking) ? thinkView(m).el : null;
-    const node = h('article', { class: `cx-msg ${isUser ? 'cx-u' : 'cx-a'}${m.error ? ' cx-err' : ''}`, dataset: { i: String(i) } }, extras.childNodes.length && isUser ? extras : null, think, body, !isUser && extras.childNodes.length ? extras : null);
+    const pre = understandEl(m, i);
+    const node = h('article', { class: `cx-msg ${isUser ? 'cx-u' : 'cx-a'}${m.error ? ' cx-err' : ''}`, dataset: { i: String(i) } }, extras.childNodes.length && isUser ? extras : null, think, isUser ? null : pre, body, isUser ? pre : null, !isUser && extras.childNodes.length ? extras : null);
     if (m.error) node.append(errorBox(m.error));
     if (!isUser && m.stats && debugOn()) node.append(h('div', { class: 'cx-stats', text: statsLine(m.stats) }));
+    P.decorate(node, m, i, body);
     if (m.streaming) node.append(h('div', { class: 'cx-typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
-    else node.append(actions(m, i));
+    else node.append(actions(m, i, body));
     return node;
   }
 
-  function actions(m, i) {
+  /** The brief of a short or sloppy request and the live data cards of an answer (ui/chat/understand-view.js). */
+  function understandEl(m, i) {
+    const last = S.cur && i === S.cur.messages.length - 1;
+    const kids = [
+      m.brief ? briefView(m.brief, { fixes: m.briefFixes, onApply: m.role === 'assistant' && last ? (b) => regenerate({ brief: b }) : undefined }) : null,
+      m.world?.length ? worldView(m.world, { onSettings: features.worldSettings }) : null
+    ].filter(Boolean);
+    return kids.length ? h('div', { class: 'cx-pre' }, kids) : null;
+  }
+
+  /** The brief of a request a feature runs (video, computer control), from the engine (assist.understand). */
+  async function understandFor(text, mode) {
+    if (!o.backend.understand) return null;
+    return o.backend.understand({ text, mode, lang: locale() }).catch(() => null);
+  }
+
+  function actions(m, i, body) {
     const last = i === S.cur.messages.length - 1;
     const row = h('div', { class: 'cx-acts' });
     const btn = (icon, key, run) => h('button', { type: 'button', class: 'cx-ib cx-act', ta: key, title: t(key), on: { click: run } }, ic(icon));
     if (m.role === 'user') {
       row.append(btn('copy', 'cx.copy', () => copyText(m.content)));
-      if (!S.busy && i === lastUserIndex()) row.append(btn('edit', 'cx.edit', () => editLast()));
+      // editing any question makes a new version; the arrows go back to the old one (ui/chat/branches.js)
+      if (!S.busy) row.append(btn('edit', 'cx.edit', () => P.edit(i)));
+      P.actions(row, m, i, body);
       return row;
     }
     if (!m.content) return row;
     row.append(btn('copy', 'cx.copy', () => copyText(m.content)));
     if (last && !S.busy) row.append(btn('retry', 'cx.regenerate', () => regenerate()));
-    if (o.speak) row.append(btn('speaker', 'cx.speak', () => o.speak(plainText(m.content))));
+    // read aloud with highlighted words, open in the side canvas
+    P.actions(row, m, i, body);
     row.append(h('button', { type: 'button', class: 'cx-ib cx-act cx-export', 'aria-haspopup': 'menu', title: t('cx.export'), on: { click: (e) => exportMenu(e.currentTarget, m) } }, ic('download'), h('span', { tx: 'cx.export' })));
     if (m.stopped) row.append(h('span', { class: 'cx-flag', tx: 'cx.stopped' }));
     if (m.truncated) row.append(h('button', { type: 'button', class: 'cx-flag cx-flag-b', tx: 'cx.continue', on: { click: () => { input.value = t('cx.continuePrompt'); send(); } } }));
@@ -300,15 +396,25 @@ export function mountChat(o) {
     return box;
   }
 
+  /** "Send to the phone" (desktop) or "Send to the computer" (phone) under a file or a picture, when paired (features.sendTo). */
+  function withSend(el, item) {
+    if (!features.sendTo || !(item.blob || item.url || item.dataUrl)) return el;
+    const label = features.sendLabel?.() || '';
+    return h('div', { class: 'cx-sendwrap' }, el,
+      h('button', { type: 'button', class: 'cx-btn cx-btn-s cx-sendto', title: label, on: { click: () => features.sendTo(item) } }, ic('send'), h('span', { text: label })));
+  }
+
   function fileChip(f) {
-    if (features.fileCard) { try { return features.fileCard(f); } catch { /* the plain chip below */ } }
+    if (isVideoFile(f) && (f.url || f.blob)) return withSend(createPlayer({ src: f.url || URL.createObjectURL(f.blob), title: f.name, download: f.url || null, compact: true }).el, { kind: 'file', name: f.name, mime: f.mime, blob: f.blob, url: f.url });
+    if (features.fileCard) { try { return withSend(features.fileCard(f), { kind: 'file', name: f.name, mime: f.mime, blob: f.blob, url: f.url }); } catch { /* the plain chip below */ } }
     const a = h('a', { class: 'cx-file', href: f.url || (f.blob ? URL.createObjectURL(f.blob) : '#'), download: f.name }, ic('file'), h('span', { class: 'cx-file-n', text: f.name }), f.bytes ? h('span', { class: 'cx-file-s', text: fmtBytes(f.bytes) }) : null, ic('download'));
-    return a;
+    return withSend(a, { kind: 'file', name: f.name, mime: f.mime, blob: f.blob, url: f.url });
   }
 
   function imageEl(im) {
-    if (features.imageCard) { try { return features.imageCard(im, api); } catch { /* the plain image below */ } }
-    return h('img', { class: 'cx-img', src: im.url || im.dataUrl, alt: im.prompt || '', loading: 'lazy' });
+    const item = { kind: 'image', name: im.name || `hivedesk-${Date.now()}.png`, url: im.url, dataUrl: im.dataUrl };
+    if (features.imageCard) { try { return withSend(features.imageCard(im, api), item); } catch { /* the plain image below */ } }
+    return withSend(h('img', { class: 'cx-img', src: im.url || im.dataUrl, alt: im.prompt || '', loading: 'lazy' }), item);
   }
 
   /* ---------- scrolling ---------- */
@@ -357,7 +463,12 @@ export function mountChat(o) {
   el.addEventListener('drop', (e) => { el.classList.remove('cx-drop'); if (e.dataTransfer?.files?.length) { e.preventDefault(); addFiles([...e.dataTransfer.files]); } });
 
   function paintChips() {
-    chips.replaceChildren();
+    chips.replaceChildren(...P.chips());
+    const kit = features.kitChip?.();
+    if (kit) {
+      chips.append(h('span', { class: 'cx-chip cx-chip-task' }, ic('book'), h('button', { type: 'button', class: 'cx-chip-n', text: kit.label, on: { click: () => kit.open() } }),
+        h('button', { type: 'button', class: 'cx-chip-x', ta: 'kits.leave', on: { click: () => { kit.clear(); paintChips(); } } }, ic('x'))));
+    }
     if (S.task) {
       const tool = TOOLS.flatMap((g) => g.items).find((x) => x.task === S.task);
       chips.append(h('span', { class: 'cx-chip cx-chip-task' }, ic(tool?.icon || 'spark'), h('span', { tx: `cx.tool.${tool?.id || S.task}` }),
@@ -375,7 +486,7 @@ export function mountChat(o) {
   async function addFiles(files) {
     for (const f of files) {
       if (f.size > MAX_ATTACH) { toast(t('cx.tooBig', { name: f.name })); continue; }
-      const a = { name: f.name, size: f.size, kind: IMG_EXT.test(f.name) || f.type.startsWith('image/') ? 'image' : 'doc', loading: true, text: '' };
+      const a = { name: f.name, size: f.size, kind: IMG_EXT.test(f.name) || f.type.startsWith('image/') ? 'image' : 'doc', loading: true, text: '', file: f };
       S.attach.push(a);
       paintChips();
       try {
@@ -405,7 +516,8 @@ export function mountChat(o) {
 
   /* ---------- tools ---------- */
   function openTools(anchor) {
-    const groups = TOOLS.map((g) => ({ ...g, items: g.items.filter((x) => x.task || features[x.action]) })).filter((g) => g.items.length && (g.group !== 'code' || o.devFeatures !== false));
+    const dev = o.devFeatures !== false;
+    const groups = TOOLS.map((g) => ({ ...g, items: g.items.filter((x) => (x.task || features[x.action]) && (!x.dev || dev)) })).filter((g) => g.items.length && (g.group !== 'code' || dev));
     const box = h('div', { class: 'cx-tools', role: 'menu' });
     for (const g of groups) {
       box.append(h('div', { class: 'cx-tools-g', tx: `cx.group.tools.${g.group}` }));
@@ -450,6 +562,17 @@ export function mountChat(o) {
     input.value = '';
     input.placeholder = t('cx.placeholder');
     autosize();
+    // The GIF and SVG studios: "faz um gif disso" (an attached video or the chat's last video), "cria um icone svg de casa".
+    const gifAsk = text && features.gif ? detectGif(text) : null;
+    const svgAsk = text && !gifAsk && features.svg ? detectSvg(text) : null;
+    if (gifAsk || svgAsk) {
+      const files = S.attach.filter((a) => a.file).map((a) => a.file);
+      const pics = ready.filter((a) => a.kind === 'image').map((a) => ({ name: a.name, dataUrl: a.dataUrl }));
+      remember(text);
+      if (S.attach.length) { S.attach = []; paintChips(); }
+      if (gifAsk) features.gif({ ...gifAsk, files, chat: api }); else features.svg({ ...svgAsk, images: pics, chat: api });
+      return;
+    }
     // A feature may take the message first: a change to the last picture ("now make the background blue"), or a
     // new picture of the person or product in the attached photos.
     if (features.route && text) {
@@ -459,14 +582,20 @@ export function mountChat(o) {
         return;
       }
     }
+    // Research and compare modes, and "remind me ..." sentences.
+    if (text && await P.intercept(text, ready)) { if (ready.length) { S.attach = []; paintChips(); } return; }
     // Requests that go to a feature instead of a text answer.
     if (!ready.length) {
+      const mus = detectMusic(text);
+      if (mus && features.music) { remember(text); features.music({ prompt: mus.prompt, chat: api }); return; }
+      const m3d = detectModel3d(text);
+      if (m3d && features.model3d) { remember(text); features.model3d({ prompt: m3d.prompt, chat: api }); return; }
       const img = detectImage(text);
       if (img && features.image) { remember(text); features.image({ prompt: img.prompt, chat: api }); return; }
       const vid = detectVideo(text);
-      if (vid && features.video) { remember(text); features.video({ topic: vid.topic, chat: api }); return; }
+      if (vid && features.video) { const u = await understandFor(text, 'video'); remember(text, u); features.video({ topic: u?.brief ? u.request : vid.topic, brief: u?.brief || undefined, chat: api }); return; }
       if (detectScreen(text) && features.screenshot) { features.screenshot({ question: text, chat: api }); return; }
-      if (detectControl(text) && features.control) { remember(text); features.control({ goal: text, chat: api }); return; }
+      if (detectControl(text) && features.control) { const u = await understandFor(text, 'control'); remember(text, u); features.control({ goal: u?.brief ? u.request : text, brief: u?.brief || undefined, chat: api }); return; }
     }
     const images = ready.filter((a) => a.kind === 'image');
     if (images.length && features.askImage) {
@@ -483,7 +612,7 @@ export function mountChat(o) {
     const task = S.task || detectTask(text) || null;
     conv.task = task || conv.task || 'chat';
     const want = detectFile(text);
-    conv.messages.push({ id: store.newId('m'), role: 'user', content: text, ts: Date.now(), attachments: ready.map((a) => ({ name: a.name, text: a.text, pages: a.pages })) });
+    P.pushUser(conv, { id: store.newId('m'), role: 'user', content: text, ts: Date.now(), attachments: ready.map((a) => ({ name: a.name, text: a.text, pages: a.pages })) });
     S.attach = [];
     paintChips();
     await save();
@@ -492,18 +621,24 @@ export function mountChat(o) {
     await answer({ task, want });
   }
 
-  function remember(text) {
+  function remember(text, u) {
     const conv = ensureConv(text);
-    conv.messages.push({ id: store.newId('m'), role: 'user', content: text, ts: Date.now() });
+    conv.messages.push({ id: store.newId('m'), role: 'user', content: text, ts: Date.now(), ...(u?.brief ? { brief: u.brief, briefFixes: u.fixes } : {}) });
     save().then(() => { paintThread(); toBottom(true); });
   }
 
-  async function answer({ task, want } = {}) {
+  /** The conversation as the model reads it. */
+  function historyOf(conv) {
+    return (conv?.messages || []).filter((m) => !m.error && (m.role === 'user' || m.content)).map((m) => ({ role: m.role, content: m.role === 'user' ? modelContent(m) : m.content }));
+  }
+
+  async function answer({ task, want, brief } = {}) {
     const conv = S.cur;
-    const history = conv.messages.filter((m) => !m.error && (m.role === 'user' || m.content)).map((m) => ({ role: m.role, content: m.role === 'user' ? modelContent(m) : m.content }));
+    const history = historyOf(conv);
+    const lastText = [...conv.messages].reverse().find((m) => m.role === 'user')?.content || '';
     const result = await answerWith((onToken, signal, hooks) => o.backend.chat({
-      messages: history, task: task || (conv.task !== 'chat' ? conv.task : undefined), lang: locale(), profile: profile(),
-      effort: normalizeEffort(conv.effort || S.effort), convId: conv.id, onToken, signal, ...hooks
+      messages: history, task: task || (conv.task !== 'chat' ? conv.task : undefined), lang: locale(), profile: profile(), kit: features.kit?.() || undefined,
+      effort: normalizeEffort(conv.effort || S.effort), convId: conv.id, ...P.chatExtra(conv, lastText), file: want || undefined, brief: brief || undefined, onToken, signal, ...hooks
     }));
     if (result && want && !result.error && result.text) await makeFileFor(result.msg, want);
     if (result && !conv.titled && conv.messages.length <= 2 && o.backend.title) {
@@ -529,10 +664,12 @@ export function mountChat(o) {
     setBusy(true);
     const body = h('div', { class: 'cx-body' });
     const tv = thinkView(msg, { onAnswerNow: () => S.control?.answerNow?.() });
-    const node = h('article', { class: 'cx-msg cx-a', dataset: { i: String(conv.messages.length - 1) } }, tv.el, body,
+    const pre = h('div', { class: 'cx-pre' });
+    const node = h('article', { class: 'cx-msg cx-a', dataset: { i: String(conv.messages.length - 1) } }, tv.el, pre, body,
       h('div', { class: 'cx-typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
     const md = createStreamRenderer(body, (src, growing) => renderMarkdown(src, { highlight: o.highlight, copyLabel: t('cx.copy'), streaming: growing }));
     thread.append(node);
+    S.live = { msg, node };
     toBottom(true);
     let pending = false;
     const repaint = () => {
@@ -549,7 +686,12 @@ export function mountChat(o) {
       onThought: (tk) => { if (!msg.thinking && !msg.thought) msg.thinkStart = Date.now(); if (!msg.thinkMs) msg.thinking = true; msg.thought = (msg.thought || '') + tk; later(); },
       onPhase: (p) => { if (p?.phase === 'answering') { endThinking(); if (p.cut) msg.answeredNow = true; later(); } },
       onStats: (st) => { msg.stats = st; },
-      onReset: () => { msg.content = ''; md.reset(); later(); }
+      onReset: () => { msg.content = ''; md.reset(); later(); },
+      // the brief of a sloppy request and the live data cards arrive before the answer
+      onEvent: (e) => {
+        if (e?.type === 'brief' && e.brief) { msg.brief = e.brief; msg.briefFixes = e.fixes; } else if (e?.type === 'world' && Array.isArray(e.cards)) msg.world = e.cards; else return;
+        pre.replaceChildren(...[understandEl(msg, -1)].filter(Boolean));
+      }
     };
     const onToken = (tk) => { endThinking(); msg.content += tk; later(); };
     let out = null;
@@ -563,13 +705,17 @@ export function mountChat(o) {
       if (typeof r?.thought === 'string' && r.thought) msg.thought = r.thought;
       if (r?.thoughtMs) msg.thinkMs = r.thoughtMs;
       if (r?.answeredNow) msg.answeredNow = true;
+      if (r?.brief && !msg.brief) msg.brief = r.brief;
+      if (r?.world?.cards?.length && !msg.world) msg.world = r.world.cards;
       if (r?.stats) msg.stats = { ...r.stats, plan: r.plan ? `${t(`effort.${r.plan.effort}`)}${r.plan.requested === 'auto' ? ` (${t('effort.auto')})` : ''}` : undefined, model: r.model || undefined };
+      P.after(msg, r);
       out = { msg, text: msg.content };
     } catch (err) {
       if (S.ctrl?.signal.aborted) { msg.stopped = true; out = { msg, text: msg.content }; }
       else { msg.error = { code: err.code || 'failed', message: String(err.message || '') }; if (err.partial) msg.content = err.partial; out = { msg, error: true }; }
     } finally {
       clearInterval(ticker);
+      if (S.live?.msg === msg) S.live = null;
       endThinking();
       delete msg.thinkStart;
       msg.streaming = false;
@@ -595,34 +741,26 @@ export function mountChat(o) {
 
   function stop() { S.ctrl?.abort(); }
 
-  async function regenerate() {
+  async function regenerate({ brief } = {}) {
     if (S.busy || !S.cur) return;
     const msgs = S.cur.messages;
     while (msgs.length && msgs[msgs.length - 1].role === 'assistant') msgs.pop();
     if (!msgs.length) return;
     paintThread();
-    await answer({});
+    await answer({ brief });
   }
 
   function editLast() {
     if (S.busy || !S.cur) return;
     const i = lastUserIndex();
-    if (i < 0) return;
-    const m = S.cur.messages[i];
-    S.cur.messages.splice(i);
-    input.value = m.content;
-    S.attach = (m.attachments || []).filter((a) => a.text).map((a) => ({ name: a.name, text: a.text, pages: a.pages, kind: 'doc', size: a.text.length }));
-    paintChips();
-    paintThread();
-    autosize();
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
+    if (i >= 0) P.edit(i);
   }
 
   async function save() {
     if (!S.cur) return;
     S.cur.updated = Date.now();
     await store.put({ ...S.cur, messages: S.cur.messages.map(({ streaming, thinking, thinkStart, ...m }) => m) });
+    if (S.cur.remember && !S.cur.messages.some((m) => m.streaming)) features.rememberChat?.(S.cur);
     await reload();
   }
 
@@ -661,12 +799,10 @@ export function mountChat(o) {
     closeMenu();
     const box = h('div', { class: 'cx-pop' }, content);
     document.body.append(box);
-    const r = anchor.getBoundingClientRect();
-    const pr = box.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth;
-    const vh = document.documentElement.clientHeight;
-    box.style.left = `${Math.max(8, Math.min(r.left, vw - pr.width - 8))}px`;
-    box.style.top = dir === 'up' && r.top - pr.height - 8 > 8 ? `${r.top - pr.height - 8}px` : `${Math.min(r.bottom + 6, vh - pr.height - 8)}px`;
+    // The shared placement (ui/js/position.js): flips above or below, stays inside the screen and scrolls
+    // inside when taller than the room (a long list on a 125 % or 150 % scaled laptop screen).
+    const first = dir === 'up' ? 'top-start' : 'bottom-start';
+    placeFloating(box, anchor, { placement: first, fallbacks: [dir === 'up' ? 'bottom-start' : 'top-start'], offset: 6, maxWidth: 560 });
     openPop = box;
     setTimeout(() => document.addEventListener('pointerdown', outside, true));
     box.addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeMenu(); anchor.focus(); } });
@@ -718,6 +854,8 @@ export function mountChat(o) {
     const s = o.status ? o.status() : null;
     statusEl.replaceChildren();
     if (!s) return;
+    // The model chip names the new model once a switch or a first load is done.
+    if (statusEl.dataset.ready !== (s.ready ? '1' : '0') && s.ready) modelChip.paint();
     statusEl.dataset.ready = s.ready ? '1' : '0';
     statusEl.append(h('span', { class: 'cx-dot' }), h('span', { class: 'cx-status-t', text: s.label }));
     if (s.progress != null) statusEl.append(h('span', { class: 'cx-bar' }, h('i', { style: `width:${Math.round(s.progress * 100)}%` })));
@@ -735,14 +873,14 @@ export function mountChat(o) {
     else if (e.key === '/' && document.activeElement === document.body) { e.preventDefault(); input.focus(); }
   };
   document.addEventListener('keydown', onKey);
-  const offLocale = onLocale(() => { paintThread(); paintList(); paintChips(); paintStatus(); effort.paint(); });
+  const offLocale = onLocale(() => { paintThread(); paintList(); paintChips(); paintStatus(); effort.paint(); modelChip.paint(); });
 
   /* ---------- the public handle for features ---------- */
   const api = {
     /** Adds an assistant message made by a feature (an image, a video, a screen answer). */
     async addAssistant(m) {
       const conv = ensureConv(m.title || m.content || t('cx.newTitle'));
-      const msg = { id: store.newId('m'), role: 'assistant', content: m.content || '', ts: Date.now(), files: m.files, images: m.images };
+      const msg = { id: store.newId('m'), role: 'assistant', content: m.content || '', ts: Date.now(), files: m.files, images: m.images, ...(Array.isArray(m.world) ? { world: m.world } : {}) };
       conv.messages.push(msg);
       await save();
       paintThread();
@@ -760,6 +898,7 @@ export function mountChat(o) {
     stream: (call) => { ensureConv(''); return answerWith(call); },
     send: (text) => send(text),
     setTask: (task) => { S.task = task; paintChips(); },
+    refreshChips: () => paintChips(),
     /** The thinking effort of the current chat ('auto', 'fast', 'balanced', 'think', 'max'). */
     get effort() { return normalizeEffort(S.cur?.effort || S.effort); },
     setEffort: (e) => { S.effort = normalizeEffort(e); if (S.cur) S.cur.effort = S.effort; effort.paint(); },
@@ -768,12 +907,23 @@ export function mountChat(o) {
     newChat,
     openConv,
     get current() { return S.cur; },
+    /** The power features (projects, assistants, canvas, research, compare, share, voice notes). */
+    get power() { return P; },
   };
 
   reload().then(() => { paintThread(); paintStatus(); autosize(); });
+  // Chats that changed on the other device (phone or computer, ui/chat/continuity.js): the list, and the open one when idle.
+  const offSync = store.onChange(async (e) => {
+    if (!e?.synced) return;
+    await reload();
+    if (!S.cur || S.busy || !e.ids?.includes(S.cur.id)) return;
+    S.cur = await store.get(S.cur.id);
+    paintThread();
+  });
   paintThread();
   paintChips();
-  return { ...api, el, refreshStatus: paintStatus, refresh: () => paintThread(), destroy() { document.removeEventListener('keydown', onKey); offLocale(); offStatus?.(); el.remove(); } };
+  // Copied with their getters: a spread would freeze `current` and `effort` at their first value (null).
+  return Object.defineProperties({ el, refreshStatus: paintStatus, refresh: () => paintThread(), destroy() { document.removeEventListener('keydown', onKey); P.destroy(); offLocale(); offStatus?.(); offSync(); el.remove(); } }, Object.getOwnPropertyDescriptors(api));
 }
 
 function readAs(file, how) {
@@ -786,4 +936,4 @@ function readAs(file, how) {
 }
 
 // The brand mark of the empty state: a calm abstract orb (the assistant), not a character.
-const MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="cxg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="var(--cx-accent-2)"/><stop offset="1" stop-color="var(--cx-accent)"/></radialGradient></defs><circle cx="32" cy="32" r="22" fill="url(#cxg)"/><circle cx="32" cy="32" r="28.5" fill="none" stroke="var(--cx-accent)" stroke-opacity=".28"/></svg>';
+const MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="cxg" cx="38%" cy="32%" r="70%"><stop offset="0" style="stop-color:var(--cx-accent-2)"/><stop offset="1" style="stop-color:var(--cx-accent)"/></radialGradient></defs><circle cx="32" cy="32" r="22" fill="url(#cxg)"/><circle cx="32" cy="32" r="28.5" fill="none" style="stroke:var(--cx-accent)" stroke-opacity=".28"/></svg>';

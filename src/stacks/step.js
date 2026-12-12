@@ -11,6 +11,7 @@ import { testCommand, devCommand, verifyCommands } from './recipes.js';
 import { detectToolchains, missingFor } from './toolchains.js';
 import { research, researchNotes, versionsOf, pinPackageJson, pinRequirements } from '../research/index.js';
 import { stackText } from './text.js';
+import { ownerOptions, ownerNotes } from './owner.js';
 
 /**
  * @typedef {{
@@ -36,14 +37,18 @@ const fill = (s, p) => String(s).replace(/\{(\w+)\}/g, (_, k) => (p[k] ?? `{${k}
  * Runs the stack step. Returns null when the job names no stack (the domain defaults stay).
  * @param {StepCtx} ctx
  * @param {{ job: any, run: any, domain: string, files: string[], signal?: AbortSignal }} a
- * @returns {Promise<null | { recipe: string, label: string, replaces: boolean, notes: string[], scaffolded: string[], missing: any[], research: any, test: string, verify: string[] }>}
+ * @returns {Promise<null | { recipe: string | null, label: string, replaces: boolean, notes: string[], scaffolded: string[], missing: any[], research: any, test: string, verify: string[] }>}
  */
 export async function stackStep(ctx, { job, run, files, signal }) {
   const { hive } = ctx;
   const ws = hive.toolbox.ws;
   const read = (p) => { try { return ws.read(p); } catch { return null; } };
   const det = detectStack({ text: `${job.request} ${job.brief || ''}`, files, read });
-  if (!det.recipe && !det.addons.length) return null;
+  // The owner's libraries the request names (used) or that fit it (offered beside the official choice).
+  const owner = ownerNotes(ownerOptions({ text: `${job.request} ${job.brief || ''}`, recipe: det.recipe?.id || null, addons: det.addons.map((a) => a.id) }));
+  if (!det.recipe && !det.addons.length) {
+    return owner.length ? { recipe: null, label: '', replaces: false, notes: owner, scaffolded: [], missing: [], research: null, test: '', verify: [] } : null;
+  }
   const recipe = det.recipe;
   const all = [recipe, ...det.addons].filter(Boolean);
   const from = 'mel';
@@ -123,7 +128,7 @@ export async function stackStep(ctx, { job, run, files, signal }) {
   const outdated = pinManifests(hive, ws, job, worker, res, { write: fresh, scaffolded });
   if (outdated.length) sayLine(hive, job, from, 'stacks.say.outdated', { list: outdated.slice(0, 6).map((o) => `${o.name} ${o.have} (now ${o.latest})`).join(', ') }, fill('This project uses older major versions: {list}. I keep them unless you ask to upgrade, since a major upgrade can need code changes.', { list: outdated.slice(0, 6).map((o) => `${o.name} ${o.have} (now ${o.latest})`).join(', ') }));
 
-  const notes = recipeNotes(all, { ctx: ctxRun, research: res, docs, missing, cliFailed, scaffolded: ran && !cliFailed, existing: det.source === 'files' });
+  const notes = [...recipeNotes(all, { ctx: ctxRun, research: res, docs, missing, cliFailed, scaffolded: ran && !cliFailed, existing: det.source === 'files' }), ...owner];
   const test = testCommand(recipe, ctxRun);
   const verify = all.flatMap((r) => verifyCommands(r, ctxRun));
   if (run) run.stack = { recipe: recipe?.id || null, addons: det.addons.map((a) => a.id), test, verify, dev: devCommand(recipe, ctxRun) };

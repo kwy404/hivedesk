@@ -7,9 +7,9 @@
 // WebCrypto is asynchronous, so sending and receiving each run through one queue to keep the order.
 // A session ends after 2^24 messages in one direction (the phone reconnects with fresh keys).
 
-import { Emitter } from '../../lend/core/emitter.js?v=53d0e78805';
-import { aesKey, seal, open, nonceOf, b64u, fromB64u } from './crypto.js?v=53d0e78805';
-import { readMessage, messageSpec, PhoneMessageError } from './messages.js?v=53d0e78805';
+import { Emitter } from '../../lend/core/emitter.js?v=81875a987e';
+import { aesKey, seal, open, nonceOf, b64u, fromB64u } from './crypto.js?v=81875a987e';
+import { readMessage, messageSpec, PhoneMessageError } from './messages.js?v=81875a987e';
 
 export const MAX_MESSAGES = 2 ** 24;
 export const MAX_FRAME_CHARS = 1_500_000;
@@ -101,7 +101,7 @@ export class FrameSession extends Emitter {
     if (f.n <= this.recvMax) return this._refuse('replay', `counter ${f.n} was seen`);
     let plain;
     try {
-      plain = await open(this.recvKey, nonceOf(f.s, f.n), fromB64u(f.ct), aadOf(this.id, f.s, f.n));
+      plain = await open(this.recvKey, nonceOf(f.s, f.n), fromB64u(f.ct, undefined, MAX_FRAME_CHARS), aadOf(this.id, f.s, f.n));
     } catch {
       return this._refuse('bad_frame', 'could not open the frame');
     }

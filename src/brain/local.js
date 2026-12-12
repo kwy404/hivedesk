@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import { simplifySchema, validate, extractJson } from './schema.js';
+import { availableMemory } from './hardware.js';
 
 /** Size of a GGUF file, adding the other parts of a split model (name-00001-of-00003.gguf). */
 export function fileSize(file) {
@@ -18,9 +19,36 @@ export function fileSize(file) {
   return total;
 }
 
-/** Free RAM needed before a load: little when the weights go to the GPU (memory mapped), the whole file plus room on the CPU. */
-export function ramNeeded(fileBytes, gpu) {
-  return gpu ? 2.5e9 : Math.max(4e9, fileBytes + 1.5e9);
+/**
+ * Available RAM needed before a load. On a discrete GPU the weights go to VRAM, so only the runtime and its
+ * buffers stay in RAM; on the CPU (and on Apple unified memory) the weights, the KV cache of the context and
+ * the runtime. The KV cache grows with the context and roughly with the size of the model (about 64 KB per
+ * token for a 7B model in f16). The old rule asked for 4 GB free even for a 0.4 GB model and 2.5 GB with a
+ * GPU, which most laptops with a browser open (and every Mac, whose os.freemem() is tiny) never had.
+ * @param {number} fileBytes
+ * @param {boolean} gpu
+ * @param {{ ctx?: number, unified?: boolean }} [o]
+ */
+export function ramNeeded(fileBytes, gpu, o = {}) {
+  const ctx = Number(o.ctx) || 4096;
+  const kv = ctx * 65536 * Math.min(1.5, Math.max(0.15, (fileBytes || 0) / 4.5e9));
+  if (gpu && !o.unified) return Math.round(0.6e9);
+  return Math.round((fileBytes || 0) + kv + 0.4e9);
+}
+
+/**
+ * The CPU threads of a model that runs on the CPU when no speed profile says otherwise. The runtime's own
+ * default takes every logical CPU; with the window, the browser and the engine also wanting one, its threads
+ * wait on each other (measured on 4 thread CI machines: 0.1 to 1.7 tokens per second with all 4, 12 to 44
+ * with 3), so answers timed out and crew tasks failed. One logical CPU stays free, and no more threads than
+ * physical cores (hyper threads do not add speed to the evaluation).
+ * @param {{ logical?: number, cores?: number | null }} [o]
+ */
+export function cpuThreads(o = {}) {
+  const logical = Math.max(1, Math.floor(Number(o.logical) || os.cpus().length || 1));
+  if (logical <= 2) return logical;
+  const cores = Math.floor(Number(o.cores) || 0);
+  return Math.max(1, Math.min(logical - 1, cores > 0 ? Math.max(cores, Math.min(logical - 1, 3)) : logical - 1));
 }
 
 /** The reply limit when the caller gives none: half the context, between 1024 and 8192 tokens. */
@@ -54,7 +82,12 @@ export class MemoryError extends Error {
  *                                  reused across its turns instead of evaluated again
  *   flashAttention?: boolean,      default on where supported; the context is created again without it when it fails
  *   draftModelPath?: string,       a small model of the same family for speculative decoding
+ *   promptLookup?: boolean,        n-gram speculation from the prompt when there is no draft model (code and edits)
  *   kvCacheType?: 'f16'|'q8_0'|'q4_0'  KV cache type (src/brain/tune picks it), f16 by default
+ *   threads?: number,              CPU threads of the evaluation (the auto-tuner's measured best); on the CPU cpuThreads() by default
+ *   cpuCores?: number | null,      physical cores (src/brain/hardware.js), for that default
+ *   mmap?: boolean,                memory map the weights (the auto-tuner may turn it off); default as described below
+ *   tuned?: boolean                the options come from a saved speed profile (reported by info())
  * }} opts
  */
 export async function createLocalBrain(opts) {
@@ -62,49 +95,72 @@ export async function createLocalBrain(opts) {
   const gpuWanted = opts.gpu !== false;
   const ctxSize = opts.contextSize || 4096;
   const fileBytes = fileSize(opts.modelPath);
-  const free = (opts.freeMem || os.freemem)();
-  const need = ramNeeded(fileBytes, gpuWanted);
+  const free = (opts.freeMem || availableMemory)();
+  const need = ramNeeded(fileBytes, gpuWanted, { ctx: ctxSize, unified: !!opts.unified });
   if (free < need) {
     throw new MemoryError(`Not enough free RAM to load the model: ${(free / 1e9).toFixed(1)} GB free, ${(need / 1e9).toFixed(1)} GB needed.`,
       'Close some apps and press Retry, or use a smaller model, or Ollama or LM Studio.');
   }
-  const llama = await getLlama({ gpu: gpuWanted ? 'auto' : false, logLevel: LlamaLogLevel?.error ?? 'error', build: 'never' })
-    .catch(async (err) => {
-      // No prebuilt binary for this GPU: let the runtime pick, which may build or fall back.
-      if (!gpuWanted) throw err;
-      return getLlama({ gpu: 'auto', logLevel: LlamaLogLevel?.error ?? 'error' });
-    });
+  // Prebuilt binaries only (build: 'never'): building llama.cpp from source needs a compiler and CMake that a
+  // normal PC does not have, and it used to run for many minutes before failing while the chat waited.
+  let llama;
+  try {
+    try {
+      llama = await getLlama({ gpu: gpuWanted ? 'auto' : false, logLevel: LlamaLogLevel?.error ?? 'error', build: 'never' });
+    } catch (err) {
+      // macOS ships only the Metal build (no CPU-only binary): CPU then means that build with 0 GPU layers.
+      if (gpuWanted || !/NoBinaryFound/i.test(`${err?.name} ${err?.message}`)) throw err;
+      llama = await getLlama({ gpu: 'auto', logLevel: LlamaLogLevel?.error ?? 'error', build: 'never' });
+    }
+  } catch (err) {
+    throw Object.assign(new Error(`${gpuWanted ? 'the GPU build' : 'the CPU build'} of the local runtime did not start: ${String(err?.message || err).slice(0, 300)}`),
+      { code: gpuWanted ? 'no_gpu' : 'runtime_broken' });
+  }
   if (gpuWanted && !llama.gpu) {
     await llama.dispose?.();
-    throw new Error('no GPU backend (CUDA, Vulkan or Metal) could be loaded');
+    throw Object.assign(new Error('no GPU backend (CUDA, Vulkan or Metal) could be loaded'), { code: 'no_gpu' });
   }
   const nSeq = Math.max(1, Math.min(8, Math.floor(Number(opts.sequences) || 1)));
   const exactLayers = Number.isInteger(opts.gpuLayers) && opts.gpuLayers >= 0 ? opts.gpuLayers : null;
-  const model = await llama.loadModel({
-    modelPath: opts.modelPath,
-    // 'max' puts every layer on the GPU (a small model on a 6 GB card); the default fits them next to the context.
-    // A number is the count the auto-tuner measured as fastest on this machine.
-    gpuLayers: gpuWanted ? (opts.gpuLayers === 'max' ? 'max' : exactLayers ?? { fitContext: { contextSize: ctxSize, ...(nSeq > 1 ? { sequences: nSeq } : {}) } }) : 0,
-    // On the GPU the weights are read once and uploaded, so nothing stays in RAM (measured: 0.45 GB resident
-    // for the 3B, against 2.4 GB with a memory map that keeps the file pages). On the CPU they are memory
-    // mapped, not copied.
-    useMmap: !gpuWanted,
-    onLoadProgress: opts.onLoadProgress
-  });
+  let model;
+  try {
+    model = await llama.loadModel({
+      modelPath: opts.modelPath,
+      // 'max' puts every layer on the GPU (a small model on a 6 GB card); the default fits them next to the context.
+      // A number is the count the auto-tuner measured as fastest on this machine.
+      gpuLayers: gpuWanted ? (opts.gpuLayers === 'max' ? 'max' : exactLayers ?? { fitContext: { contextSize: ctxSize, ...(nSeq > 1 ? { sequences: nSeq } : {}) } }) : 0,
+      // On the GPU the weights are read once and uploaded, so nothing stays in RAM (measured: 0.45 GB resident
+      // for the 3B, against 2.4 GB with a memory map that keeps the file pages). On the CPU they are memory
+      // mapped, not copied. Apple unified memory maps the file too.
+      useMmap: typeof opts.mmap === 'boolean' ? opts.mmap : !gpuWanted || !!opts.unified,
+      onLoadProgress: opts.onLoadProgress
+    });
+  } catch (err) {
+    await llama.dispose?.();
+    throw Object.assign(err instanceof Error ? err : new Error(String(err)), { code: loadErrorCode(err, gpuWanted) });
+  }
   const totalLayers = (model.fileInfo?.architectureMetadata?.block_count ?? 0) + 1;
   if (gpuWanted && exactLayers == null && totalLayers > 1 && model.gpuLayers < totalLayers * (opts.minGpuShare ?? 0.5)) {
     const got = model.gpuLayers;
     await model.dispose();
     await llama.dispose?.();
-    throw new Error(`only ${got} of ${totalLayers} layers fit on the GPU`);
+    throw Object.assign(new Error(`only ${got} of ${totalLayers} layers fit on the GPU`), { code: 'vram' });
   }
-  const { context, flash, kvCacheType } = await createContextWithFallback(model, { contextSize: ctxSize, sequences: nSeq, flashAttention: opts.flashAttention !== false, kvCacheType: opts.kvCacheType });
+  // A measured count (the speed test) wins; on the CPU the safe default above, on a GPU the runtime's choice.
+  const onCpu = !gpuWanted || model.gpuLayers === 0;
+  const threads = Number.isInteger(opts.threads) && opts.threads > 0 ? opts.threads : onCpu ? cpuThreads({ cores: opts.cpuCores }) : undefined;
+  const { context, flash, kvCacheType } = await createContextWithFallback(model, { contextSize: ctxSize, sequences: nSeq, flashAttention: opts.flashAttention !== false, kvCacheType: opts.kvCacheType, threads });
   const draft = await loadDraft(llama, opts, { contextSize: ctxSize, sequences: nSeq, gpu: gpuWanted });
   const slots = [];
   for (let i = 0; i < nSeq; i++) {
     let tokenPredictor;
     if (draft && opts.mod.DraftSequenceTokenPredictor) {
       try { tokenPredictor = new opts.mod.DraftSequenceTokenPredictor(draft.context.getSequence(), { minTokens: 0, maxTokens: 16, minConfidence: 0.6 }); } catch { tokenPredictor = undefined; }
+    }
+    // prompt lookup (n-gram) speculation when there is no draft model: an edit repeats much of the file in
+    // the prompt, so the next tokens are often found there (src/fastcode/flags.js turns it on for code)
+    if (!tokenPredictor && opts.promptLookup && opts.mod.InputLookupTokenPredictor) {
+      try { tokenPredictor = new opts.mod.InputLookupTokenPredictor({ patternLength: { min: 2 }, predictionLength: { max: 12 } }); } catch { tokenPredictor = undefined; }
     }
     slots.push({ seq: context.getSequence(tokenPredictor ? { tokenPredictor } : undefined), key: i === 0 ? '' : null, used: 0 });
   }
@@ -150,7 +206,8 @@ export async function createLocalBrain(opts) {
     kind: 'local',
     info: () => ({
       backend: 'local', model: name, gpu: backend, gpuLayers: model.gpuLayers, totalLayers, contextSize: context.contextSize,
-      fileBytes, sequences: nSeq, flashAttention: flash, kvCacheType, draft: draft ? draft.name : null,
+      fileBytes, sequences: nSeq, flashAttention: flash, kvCacheType, draft: draft ? draft.name : null, promptLookup: !draft && !!opts.promptLookup && !!opts.mod.InputLookupTokenPredictor,
+      threads: brain.threads(), mmap: model.useMmap ?? (typeof opts.mmap === 'boolean' ? opts.mmap : !gpuWanted || !!opts.unified), tuned: !!opts.tuned,
       ...(Number.isFinite(context.memoryUsage?.vram) ? { contextVram: context.memoryUsage.vram } : {})
     }),
     async chat(messages, options = {}) {
@@ -274,6 +331,18 @@ export async function createLocalBrain(opts) {
 }
 
 /**
+ * What a failed model load means for the person: the file is damaged (download it again), the memory ran
+ * out (a smaller model), or the GPU refused it (the same model on the CPU).
+ */
+export function loadErrorCode(err, gpu) {
+  const m = String(err?.message || err);
+  if (err?.code === 'no_memory' || /out of memory|failed to allocate|cudaMalloc|ErrorOutOfDeviceMemory|ENOMEM|too large for the available/i.test(m)) return gpu ? 'vram' : 'no_memory';
+  if (/unknown (model )?architecture/i.test(m)) return 'unsupported';
+  if (/magic|invalid (gguf|file)|not a gguf|tensor .* (data|size)|corrupt|unexpected end|truncat|failed to read/i.test(m)) return 'bad_file';
+  return gpu ? 'no_gpu' : 'load_failed';
+}
+
+/**
  * The thinking budget of a turn for the runtime: reasoning off gives thinking models no thought tokens,
  * reasoning on caps them at the plan's budget; left out, the model does what its template says.
  * @param {{ reasoning?: boolean, budget?: number }} options
@@ -312,8 +381,8 @@ export const KV_TYPES = { f16: 'F16', q8_0: 'Q8_0', q4_0: 'Q4_0' };
  * when the auto-tuner verified it on this machine (the runtime marks it experimental), and a refusal falls back
  * to the default f16 cache.
  */
-export async function createContextWithFallback(model, { contextSize, sequences = 1, flashAttention = true, kvCacheType = 'f16' }) {
-  const base = { contextSize, ...(sequences > 1 ? { sequences } : {}) };
+export async function createContextWithFallback(model, { contextSize, sequences = 1, flashAttention = true, kvCacheType = 'f16', threads }) {
+  const base = { contextSize, ...(sequences > 1 ? { sequences } : {}), ...(threads ? { threads } : {}) };
   const kv = KV_TYPES[kvCacheType] && kvCacheType !== 'f16' ? { experimentalKvCacheKeyType: KV_TYPES[kvCacheType], experimentalKvCacheValueType: KV_TYPES[kvCacheType] } : null;
   const tries = [];
   // A quantized V cache needs flash attention, so the quantized try always has it on.

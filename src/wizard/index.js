@@ -8,6 +8,7 @@ import { createWizard, defaults, toStartOptions } from './core.js';
 import { detectLang } from './i18n.js';
 import { loadConfig, saveConfig } from './config.js';
 import { runTty } from './tty.js';
+import { colorLevel } from '../libs/term.js';
 import { KeyStore } from '../brain/keys.js';
 import { PROVIDERS, testConnection } from '../brain/cloud.js';
 
@@ -32,7 +33,10 @@ export async function wizardSetup(opts) {
   }
   const facts = await gatherFacts(opts);
   const wizard = createWizard(facts, { saved });
-  const answers = await runTty(wizard, opts.io);
+  // Colors only where the terminal shows them (not with NO_COLOR, TERM=dumb or a pipe).
+  const io = opts.io || {};
+  const color = io.color ?? (await colorLevel(io.output || process.stdout)) > 0;
+  const answers = await runTty(wizard, { ...io, color });
   // A confirmed saved setup did not ask the permission question again: keep what Settings has.
   const askedMode = !wizard.asked || wizard.asked.includes('mode');
   const b = answers.brain || {};

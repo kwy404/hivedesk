@@ -2,14 +2,17 @@
 // editors in ui/docs. Import free so the browser loads the same file (served at /api/docs/lib/model.js).
 //
 // Run:   { text, b?, i?, u?, s? (strike), color?: '#rrggbb', hl?: '#rrggbb', size?: pt, font?, link?, sup?, sub? }
-// Doc:   { kind: 'doc', title, theme, page: { size: 'A4'|'Letter', landscape?, margins: { t, r, b, l } (cm) },
+// Doc:   { kind: 'doc', title, theme, page: { size: 'A4'|'Letter', landscape?, margins: { t, r, b, l } (cm), numbers?: 'top-right'|'bottom-center' },
 //          header?: Run[], footer?: Run[], blocks: Block[] }
-//   Block: { t: 'p', style?: 'normal'|'title'|'subtitle'|'h1'..'h6'|'quote'|'code', align?, list?: { type: 'bullet'|'number', level }, runs }
+//   Block: { t: 'p', style?: 'normal'|'title'|'subtitle'|'h1'..'h6'|'quote'|'code', align?, list?: { type: 'bullet'|'number', level }, runs,
+//            line?: line spacing multiple (1.5 for ABNT), indent?: first line indent in cm }
 //          { t: 'table', rows: Array<Array<{ runs, fill?, align?, colspan?, rowspan? }>>, header?: boolean, widths?: number[] }
 //          { t: 'image', src: 'data:...', w?, h? (pt), alt?, align? }
 //          { t: 'pagebreak' } | { t: 'hr' } | { t: 'toc' }
 // Book:  { kind: 'sheet', title, theme, sheets: [{ name, cells: { A1: { v, f?, s? } }, cols: { 0: widthChars },
-//          rows: { 0: heightPt }, merges: ['A1:B2'], freeze?: { rows, cols }, charts: Chart[] }] }
+//          rows: { 0: heightPt }, merges: ['A1:B2'], freeze?: { rows, cols }, charts: Chart[],
+//          cond?: [{ range: 'B2:B20', rule, a?, b?, fill?, color?, bold?, from?, to? }] }] }
+//          (rule: gt, lt, between, eq, ne, contains, dup, empty, notEmpty, scale (from, to colors) or bar (fill))
 //   Cell style s: { b, i, u, color, fill, align: 'left'|'center'|'right', fmt: numFmt, size, font, wrap, border: true }
 //   Chart: { id, type: 'bar'|'col'|'line'|'pie'|'area'|'scatter', title, range: 'A1:C6', at: { c, r, w, h } (px) }
 // Deck:  { kind: 'deck', title, theme, size: { w: 960, h: 540 }, slides: Slide[] }
@@ -183,6 +186,9 @@ function normBlock(b) {
   }
 }
 
+/** Where page numbers go: the top right corner (ABNT) or the bottom center. */
+export const PAGE_NUMBERS = ['top-right', 'bottom-center'];
+
 /** A document with every field present and valid. */
 export function normDoc(d = {}) {
   const m = d.page?.margins || {};
@@ -190,11 +196,23 @@ export function normDoc(d = {}) {
     kind: 'doc',
     title: String(d.title || ''),
     theme: d.theme || 'classic',
-    page: { size: d.page?.size === 'Letter' ? 'Letter' : 'A4', landscape: !!d.page?.landscape, margins: { t: num(m.t, 2.5), r: num(m.r, 2.5), b: num(m.b, 2.5), l: num(m.l, 2.5) } },
+    page: { size: d.page?.size === 'Letter' ? 'Letter' : 'A4', landscape: !!d.page?.landscape, margins: { t: num(m.t, 2.5), r: num(m.r, 2.5), b: num(m.b, 2.5), l: num(m.l, 2.5) }, ...(PAGE_NUMBERS.includes(d.page?.numbers) ? { numbers: d.page.numbers } : {}) },
     ...(d.header ? { header: normRuns(d.header) } : {}),
     ...(d.footer ? { footer: normRuns(d.footer) } : {}),
     blocks: (d.blocks || []).map(normBlock).filter(Boolean)
   };
+}
+
+const COND = new Set(['gt', 'lt', 'between', 'eq', 'ne', 'contains', 'dup', 'empty', 'notEmpty', 'scale', 'bar']);
+const COLOR = /^#[0-9A-Fa-f]{6}$/;
+/** One conditional formatting rule, or null. */
+function normCond(c) {
+  if (!c || !COND.has(c.rule) || !/^[A-Z]{1,3}\d{1,7}(:[A-Z]{1,3}\d{1,7})?$/.test(String(c.range || ''))) return null;
+  const out = { range: c.range, rule: c.rule };
+  for (const k of ['a', 'b']) if (c[k] != null && c[k] !== '') out[k] = typeof c[k] === 'number' ? c[k] : String(c[k]).slice(0, 200);
+  for (const k of ['fill', 'color', 'from', 'to']) if (COLOR.test(String(c[k] || ''))) out[k] = c[k];
+  if (c.bold) out.bold = true;
+  return out;
 }
 
 /** A workbook with every field present and valid. */
@@ -218,6 +236,7 @@ export function normBook(b = {}) {
       cols: { ...(s.cols || {}) }, rows: { ...(s.rows || {}) },
       merges: Array.isArray(s.merges) ? s.merges.filter((m) => /^[A-Z]+\d+:[A-Z]+\d+$/.test(m)) : [],
       ...(s.freeze && (s.freeze.rows || s.freeze.cols) ? { freeze: { rows: num(s.freeze.rows, 0), cols: num(s.freeze.cols, 0) } } : {}),
+      ...(Array.isArray(s.cond) && s.cond.length ? { cond: s.cond.map(normCond).filter(Boolean).slice(0, 100) } : {}),
       charts: Array.isArray(s.charts) ? s.charts.map((c) => ({ id: c.id || uid('c'), type: c.type || 'col', title: c.title || '', range: c.range, at: { c: num(c.at?.c, 0), r: num(c.at?.r, 0), w: num(c.at?.w, 480), h: num(c.at?.h, 288) } })).filter((c) => c.range) : []
     };
   });

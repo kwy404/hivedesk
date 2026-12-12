@@ -1,6 +1,7 @@
 // Playbooks: the plan of a job that went well, saved so the planner can reuse it for similar requests.
 import fs from 'node:fs';
 import path from 'node:path';
+import { cutTitle } from '../libs/text.js';
 
 const STOP = new Set(('a an the and or of to for with in on at by from into is are be it this that my our your me us i we you ' +
   'make build create write add small tiny simple new please some one page using use').split(' '));
@@ -65,7 +66,7 @@ export class PlaybookStore {
     const id = `pb_${Date.now().toString(36)}${++n}`;
     const playbook = {
       id,
-      title: (spec.title || spec.request).slice(0, 80),
+      title: cutTitle(spec.title || spec.request, 80),
       request: spec.request,
       ...(spec.prompt ? { prompt: String(spec.prompt).slice(0, 4000) } : {}),
       keywords: keywords(spec.request),

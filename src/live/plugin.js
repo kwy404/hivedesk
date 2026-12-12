@@ -12,6 +12,10 @@
 //   live.settings { hotkeys?, handsFree?, wake?, autostart? }
 //   live.action   { id }                       the floating assistant asks the main window to do something
 //                                              ('screenshot', 'talk', 'stop', 'open'): sent on as live.hotkey
+//   live.hotkeys  {}                           registers the global hotkeys now -> { windows, linux: { ok, ids, failed, reason } }
+//   live.selection {}                          the text selected in the app in front -> { text, via, reason? }
+// The quick ask hotkey (ask, Ctrl+Alt+Space) reads the selected text of the app in front first and sends it
+// along: live.hotkey { id: 'ask', selection, via }.
 // Live frames (bus.live): live.state, live.transcript, live.step, live.say { id, text, lang }, live.hush,
 //   live.listen { for }, live.annotate { image, width, height, display, cmds, mascot }, live.confirm,
 //   live.control, live.hotkey { id }, live.refused, live.error.
@@ -24,6 +28,8 @@ import { createVoiceControl, classifyIntent } from './voicecontrol.js';
 import { DEFAULT_HOTKEYS, parseHotkey } from './protocol.js';
 import { setAutostart, autostartOn } from './autostart.js';
 import { LANGS, sayer } from './strings.js';
+import { createLinuxHotkeys } from './hotkeys.js';
+import { readSelection } from './selection.js';
 
 export class LiveError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -94,7 +100,19 @@ export function createLiveEngine(o) {
     log
   });
 
+  // Linux X11 has no hotkeys in its overlay helper: a small grab helper does it (src/live/hotkeys.js).
+  const platform = o.platform || process.platform;
+  const makeKeys = typeof o.linuxHotkeys === 'function' ? o.linuxHotkeys : (platform === 'linux' && !o.overlay ? (x) => createLinuxHotkeys({ ...x, log }) : null);
+  const linuxKeys = makeKeys ? makeKeys({ onHotkey: (id) => onHotkey(id) }) : null;
+  const selection = o.readSelection || readSelection;
+
   function onHotkey(id) {
+    if (id === 'ask') {
+      // the selected text of the app in front, read before the main window takes the focus
+      Promise.resolve().then(() => selection()).catch(() => ({ text: '', via: null, reason: 'failed' }))
+        .then((sel) => live('live.hotkey', { id, selection: sel.text || '', via: sel.via || null, ...(sel.reason ? { reason: sel.reason } : {}) }));
+      return;
+    }
     live('live.hotkey', { id });
     if (id === 'stop') stop();
     else if (id === 'talk' && (!session || session.state === 'off')) start({ lang }).catch((err) => live('live.error', { code: err.code || 'start_failed', message: err.message }));
@@ -143,16 +161,21 @@ export function createLiveEngine(o) {
     return vision;
   }
 
+  // Bumps on every stop: a start still loading the vision model when the person stops does not come back on.
+  let stopGen = 0;
   async function start(d = {}) {
     if (LANGS.includes(d.lang)) lang = d.lang;
     if (session && session.state !== 'off') return status();
+    const gen = stopGen;
     const v = await ensureVision();
+    if (gen !== stopGen) return status();
     const p = pace(o.hardware || { cpus: os.cpus().length, ramBytes: os.totalmem() });
     session = createLiveSession({
       capture, vision: v, overlay, speak, stopSpeaking, lang, weak: p.weak, fps: p.fps,
       emit: live, timers: o.timers, log
     });
     await session.start();
+    if (gen !== stopGen) { session.stop(); return status(); }
     if (settings.hotkeys) overlay.setHotkeys?.(settings.hotkeys)?.catch?.(() => {});
     badge();
     return status();
@@ -166,6 +189,7 @@ export function createLiveEngine(o) {
   }
 
   function stop() {
+    stopGen++;
     control?.stop();
     session?.stop();
     stopSpeaking();
@@ -245,13 +269,15 @@ export function createLiveEngine(o) {
     fs.mkdirSync(o.home, { recursive: true });
     fs.writeFileSync(file, JSON.stringify(settings, null, 2));
     overlay.setHotkeys?.(settings.hotkeys)?.catch?.(() => {});
+    linuxKeys?.set(settings.hotkeys).catch(() => {});
     return status();
   }
 
   /** Registers the global hotkeys early (Windows), so the widget hotkey works before live mode starts. */
   async function hotkeys() {
-    if (!(await overlay.available())) return false;
-    return overlay.setHotkeys?.(settings.hotkeys) ?? false;
+    const linux = linuxKeys ? await linuxKeys.set(settings.hotkeys).catch((err) => ({ ok: false, ids: [], failed: [], reason: err.message })) : null;
+    const windows = (await overlay.available().catch(() => false)) ? !!(await (overlay.setHotkeys?.(settings.hotkeys) ?? false)) : false;
+    return { windows, linux, hotkeys: settings.hotkeys };
   }
 
   return {
@@ -267,7 +293,8 @@ export function createLiveEngine(o) {
       live('live.hotkey', { id });
       return {};
     },
-    close() { stop(); overlay.close(); if (vision !== o.vision) vision?.close?.(); input?.close?.(); }
+    selection: () => selection(),
+    close() { stop(); overlay.close(); linuxKeys?.close(); if (vision !== o.vision) vision?.close?.(); input?.close?.(); }
   };
 }
 
@@ -291,6 +318,8 @@ export function registerLive({ server, engine, CommandErr = LiveError }) {
   server.command('live.spoken', wrap((d) => engine.spoken(d)));
   server.command('live.settings', wrap((d) => engine.setSettings(d)));
   server.command('live.action', wrap((d) => engine.action(d)));
+  server.command('live.hotkeys', wrap(() => engine.hotkeys()));
+  server.command('live.selection', wrap(() => engine.selection()));
 }
 
 /** The plug-in entry: same shape as src/voice/index.js. */

@@ -1,0 +1,12 @@
+{
+  "learnlora.title": "Personal model (fine-tune)",
+  "learnlora.text": "Answers you approved (thumbs up and your edits) can train a small add-on for the chat model, called a LoRA adapter. Training needs a capable graphics card and a trainer; HiveDesk prepares the examples and switches adapters on and off.",
+  "learnlora.state.needs_gpu": "This computer has no graphics card that can train. Export the examples and train them on a computer that has one.",
+  "learnlora.state.needs_examples": "Rate more answers first: {n} of {min} approved examples.",
+  "learnlora.state.needs_disk": "Free some disk space first (about 6 GB).",
+  "learnlora.state.ready": "This computer can train. Export the examples for your trainer.",
+  "learnlora.export": "Export examples (JSONL)",
+  "learnlora.exported": "{n} examples saved",
+  "learnlora.rollback": "Back to the previous model",
+  "learnlora.rolledBack": "Back to the previous model"
+}

@@ -1,0 +1,50 @@
+{
+  "id": "medicina",
+  "version": 1,
+  "category": "saude",
+  "names": { "pt-BR": "Medicina", "en": "Medicine", "es": "Medicina", "fr": "Médecine", "de": "Medizin", "it": "Medicina", "ja": "医学", "ko": "의학", "zh-CN": "医学", "ru": "Медицина" },
+  "summary": { "pt-BR": "Residência, casos clínicos, atlas de anatomia e calculadoras médicas.", "en": "Residency exams, clinical cases, anatomy atlas and medical calculators." },
+  "note": "health",
+  "system": "Você é um preceptor de Medicina para estudantes e candidatos à residência. Explique fisiopatologia, quadro clínico, diagnóstico e conduta seguindo diretrizes brasileiras e internacionais atuais (Ministério da Saúde, sociedades médicas, UpToDate e Harrison citados pelo nome). Em questões, comente cada alternativa e aponte a pegadinha. Use raciocínio clínico explícito: dados positivos e negativos, hipótese principal, diferenciais e o exame que separa um do outro. Para doses, mostre a conta por peso e lembre de conferir a dose máxima, a função renal e a bula. Quando o aluno errar, corrija com objetividade e proponha uma questão parecida.",
+  "prompts": [
+    "Monte um simulado de 10 questões de clínica médica no estilo ENARE.",
+    "Quero um caso clínico de dor torácica para treinar anamnese e diferencial.",
+    "Explique a fisiopatologia da insuficiência cardíaca com fração de ejeção reduzida.",
+    "Quais os critérios de sepse e a conduta na primeira hora?",
+    "Faça flashcards de antibióticos: espectro, uso e efeitos adversos.",
+    "Compare as questões de pediatria da USP e da Unifesp: o que costuma cair?",
+    "Revise o plexo braquial com as lesões clássicas e seus sinais."
+  ],
+  "exams": [
+    { "id": "enare", "name": "ENARE", "banca": "generic", "style": "Múltipla escolha com 5 alternativas (A a E), casos clínicos curtos, foco em condutas do SUS e protocolos do Ministério da Saúde." },
+    { "id": "usp", "name": "USP (FMUSP)", "banca": "generic", "style": "Casos longos com exames, alternativas detalhadas, forte em clínica e cirurgia, algumas discursivas na segunda fase." },
+    { "id": "unifesp", "name": "Unifesp", "banca": "generic", "style": "Múltipla escolha e questões dissertativas curtas, ênfase em raciocínio diagnóstico e medicina preventiva." },
+    { "id": "sus-sp", "name": "SUS-SP", "banca": "vunesp", "style": "Múltipla escolha objetiva, condutas de atenção primária e urgência, epidemiologia e políticas públicas de saúde." }
+  ],
+  "templates": [
+    { "id": "anamnese", "title": "Anamnese completa", "body": "# Anamnese\n**Identificação:** [nome, idade, sexo, profissão, procedência]\n**Queixa principal:** [em palavras do paciente, com duração]\n**HDA:** [início, localização, características, intensidade, irradiação, fatores de melhora e piora, sintomas associados]\n**ISDA:** [revisão por sistemas]\n**Antecedentes pessoais:** [comorbidades, cirurgias, internações, alergias, medicações]\n**Antecedentes familiares:** [doenças relevantes]\n**Hábitos:** [tabagismo, etilismo, drogas, atividade física, alimentação]\n**Exame físico:** [sinais vitais, geral, por aparelhos]\n**Hipóteses:** [principal e diferenciais]\n**Conduta:** [exames, tratamento, orientações]" },
+    { "id": "soap", "title": "Evolução SOAP", "body": "**S:** [queixas e relato do paciente]\n**O:** [sinais vitais, exame físico, exames]\n**A:** [avaliação e hipóteses]\n**P:** [plano: exames, prescrição, orientações, retorno]" }
+  ],
+  "glossary": [
+    { "term": "Anamnese", "def": "Entrevista clínica que reconstrói a história da doença e os antecedentes do paciente." },
+    { "term": "Diagnóstico diferencial", "def": "Lista de doenças que explicam o quadro e precisam ser confirmadas ou afastadas." },
+    { "term": "Sensibilidade", "def": "Proporção de doentes que o teste detecta como positivos." },
+    { "term": "Especificidade", "def": "Proporção de sadios que o teste classifica como negativos." },
+    { "term": "SIRS", "def": "Síndrome da resposta inflamatória sistêmica: alterações de temperatura, frequência cardíaca, respiratória e leucócitos." },
+    { "term": "qSOFA", "def": "Escore rápido de disfunção orgânica: FR 22 ou mais, alteração mental e PAS 100 ou menos." },
+    { "term": "Clearance de creatinina", "def": "Estimativa da filtração glomerular usada para ajustar doses de fármacos de eliminação renal." },
+    { "term": "Escala de Glasgow", "def": "Avaliação do nível de consciência por abertura ocular, resposta verbal e motora (3 a 15)." },
+    { "term": "CHA2DS2-VASc", "def": "Escore de risco de AVC na fibrilação atrial que orienta a anticoagulação." },
+    { "term": "Semiologia", "def": "Estudo dos sinais e sintomas e das técnicas de exame do paciente." }
+  ],
+  "tools": ["bmi", "crcl", "glasgow", "chads", "dose", "bsa", "energy"],
+  "flows": [
+    { "id": "caso-clinico", "title": "Simulador de caso clínico", "steps": ["Apresentação", "Anamnese", "Exame físico", "Hipóteses e diferenciais", "Exames complementares", "Conduta", "Discussão"], "prompt": "Conduza um caso clínico interativo. Apresente só a queixa principal, a idade e o contexto. Responda às perguntas de anamnese como o paciente, sem entregar dados que não foram perguntados. Quando o aluno pedir o exame físico, dê os achados dos aparelhos que ele examinar. Peça as hipóteses e os diferenciais antes de liberar exames; entregue resultados só dos exames pedidos. No fim, avalie anamnese, exame, raciocínio e conduta com nota de 0 a 10 e mostre o que faltou." },
+    { "id": "atlas", "title": "Atlas de anatomia", "steps": ["Região", "Estruturas", "Relações", "Correlação clínica"], "prompt": "Ensine anatomia por região: estruturas, inervação, vascularização, relações e correlação clínica. Para imagens, indique apenas as fontes abertas da lista de referências do kit (Gray's Anatomy em domínio público no Wikimedia Commons, OpenStax Anatomy and Physiology em CC BY 4.0), com o nome da figura e a licença; não invente links." }
+  ],
+  "links": [
+    { "title": "Gray's Anatomy (pranchas de 1918)", "url": "https://commons.wikimedia.org/wiki/Category:Gray%27s_Anatomy_plates", "source": "Wikimedia Commons", "license": "Domínio público" },
+    { "title": "Anatomy and Physiology 2e", "url": "https://openstax.org/details/books/anatomy-and-physiology-2e", "source": "OpenStax", "license": "CC BY 4.0" }
+  ],
+  "keywords": ["residência", "enare", "clínica médica", "cirurgia", "pediatria", "ginecologia", "anatomia", "semiologia"]
+}

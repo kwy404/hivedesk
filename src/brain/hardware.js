@@ -4,7 +4,7 @@
 import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 
 function exec(cmd, args, ms = 4000) {
   return new Promise((resolve) => {
@@ -29,6 +29,38 @@ export async function detectNvidia(execImpl = exec) {
   const cuda = /CUDA Version:\s*([\d.]+)/.exec(head || '');
   if (cuda) best.cuda = cuda[1];
   return best;
+}
+
+/**
+ * Memory a model can use now. os.freemem() is wrong for this on macOS (only the "free" pages, often a few
+ * hundred MB on a Mac with 16 GB, because macOS keeps the rest as cache it gives back at once) and on older
+ * Linux kernels (MemFree without the page cache). Linux: MemAvailable; macOS: free + inactive + speculative
+ * + purgeable pages from vm_stat; elsewhere (Windows reports available memory already) os.freemem().
+ * @param {{ platform?: string, readFile?: (f: string) => string, vmStat?: () => string | null, freemem?: () => number }} [o]
+ */
+export function availableMemory(o = {}) {
+  const platform = o.platform || process.platform;
+  const freemem = o.freemem || os.freemem;
+  try {
+    if (platform === 'linux') {
+      const text = (o.readFile || ((f) => fs.readFileSync(f, 'utf8')))('/proc/meminfo');
+      const m = /^MemAvailable:\s+(\d+)\s*kB/m.exec(text);
+      if (m) return Number(m[1]) * 1024;
+    } else if (platform === 'darwin') {
+      const text = (o.vmStat || vmStat)();
+      if (text) {
+        const page = Number(/page size of (\d+) bytes/.exec(text)?.[1]) || 4096;
+        const pages = (k) => Number(new RegExp(`^Pages ${k}:\\s+(\\d+)`, 'm').exec(text)?.[1]) || 0;
+        const n = pages('free') + pages('inactive') + pages('speculative') + pages('purgeable');
+        if (n > 0) return Math.max(freemem(), n * page);
+      }
+    }
+  } catch { /* the plain number below */ }
+  return freemem();
+}
+
+function vmStat() {
+  try { return execFileSync('vm_stat', [], { timeout: 2000, windowsHide: true, encoding: 'utf8' }); } catch { return null; }
 }
 
 export function diskFree(dir) {
@@ -155,7 +187,10 @@ export async function detectHardware(opts = {}) {
     });
   const [nv, probe] = await Promise.all([detectNvidia(execImpl), probeP]);
   let gpu = nv;
-  if (!gpu && process.platform === 'darwin' && process.arch === 'arm64') {
+  // A Mac in a virtual machine shows "Apple M1 (Virtual)": its paravirtual Metal fails allocations and gives
+  // wrong numbers (seen on the CI Macs: garbled answers, pictures that fail), so it counts as no GPU.
+  const virtualGpu = process.platform === 'darwin' && /virtual/i.test(String(probe?.chip || ''));
+  if (!gpu && process.platform === 'darwin' && process.arch === 'arm64' && !virtualGpu) {
     // Apple Silicon: the GPU uses unified memory; macOS lets the GPU wire about two thirds (three quarters above 32 GB).
     const total = os.totalmem();
     gpu = { name: probe?.chip ? `${probe.chip} GPU` : 'Apple Silicon GPU', vramBytes: Math.floor(total * (total > 32e9 ? 0.75 : 0.66)), backend: 'metal', unified: true, chip: probe?.chip || null };
@@ -179,8 +214,9 @@ export async function detectHardware(opts = {}) {
     cpuModel,
     cpu,
     ramBytes: os.totalmem(),
-    freeRamBytes: os.freemem(),
+    freeRamBytes: availableMemory(),
     gpu,
+    ...(virtualGpu ? { virtualGpu: true } : {}),
     diskFreeBytes: diskFree(opts.dir || os.homedir()),
     node: process.version
   };

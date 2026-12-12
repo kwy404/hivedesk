@@ -90,8 +90,8 @@ export function initOffice({ desk, barRight, addDockItem }) {
   new ResizeObserver(() => { if (mode === 'office') scene.resize(layer.clientWidth, layer.clientHeight); }).observe(layer);
 
   // the toggle in the top bar
-  const segOffice = h('button', { type: 'button', dataset: { v: 'office' }, on: { click: () => setMode('office') } }, officeGlyph(), h('span', { tx: 'office.seg.office' }));
-  const segDesk = h('button', { type: 'button', dataset: { v: 'desktop' }, on: { click: () => setMode('desktop') } }, icon('hive', 'ico-sm'), h('span', { tx: 'office.seg.desktop' }));
+  const segOffice = h('button', { type: 'button', ta: 'office.seg.office', dataset: { v: 'office' }, on: { click: () => setMode('office') } }, officeGlyph(), h('span', { tx: 'office.seg.office' }));
+  const segDesk = h('button', { type: 'button', ta: 'office.seg.desktop', dataset: { v: 'desktop' }, on: { click: () => setMode('desktop') } }, icon('hive', 'ico-sm'), h('span', { tx: 'office.seg.desktop' }));
   seg = h('div', { class: 'of-seg', role: 'group', ta: 'office.seg.aria' }, segOffice, segDesk);
   barRight?.prepend(seg);
 
@@ -165,7 +165,7 @@ const views = new Map();
  */
 export function addView(v) {
   views.set(v.id, v);
-  const b = h('button', { type: 'button', dataset: { v: v.id }, tip: v.titleKey, on: { click: () => setMode(v.id) } }, v.glyph(), h('span', { tx: v.labelKey }));
+  const b = h('button', { type: 'button', ta: v.labelKey, dataset: { v: v.id }, tip: v.titleKey, on: { click: () => setMode(v.id) } }, v.glyph(), h('span', { tx: v.labelKey }));
   if (v.first) seg.prepend(b); else seg.append(b);
   seg.dataset.tour = 'office';
   paintSeg();

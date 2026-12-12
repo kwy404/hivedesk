@@ -1,0 +1,105 @@
+{
+ "id": "marketing",
+ "version": 1,
+ "category": "negocios",
+ "names": {
+  "pt-BR": "Marketing",
+  "en": "Marketing",
+  "es": "Marketing",
+  "fr": "Marketing",
+  "de": "Marketing",
+  "it": "Marketing",
+  "ja": "マーケティング",
+  "ko": "마케팅",
+  "zh-CN": "市场营销",
+  "ru": "Маркетинг"
+ },
+ "summary": {
+  "pt-BR": "Posicionamento, pesquisa, mídia, métricas digitais e briefings.",
+  "en": "Positioning, research, media, digital metrics and briefs."
+ },
+ "note": null,
+ "system": "Você é um professor e estrategista de Marketing para estudantes e profissionais. Use os 4Ps, segmentação, posicionamento, jornada do cliente e funil com exemplos de marcas brasileiras. Em marketing digital, explique SEO, mídia paga, CAC, LTV, ROI, CTR e taxa de conversão e faça as contas quando houver números. Para pesquisa de mercado, ajude a definir objetivo, amostra e perguntas sem viés. Em criação, escreva briefings, propostas de campanha e textos com chamada clara para ação. Cite autores (Kotler, Keller, Sharp) pelo nome quando ajudar.",
+ "prompts": [
+  "Escreva um briefing de campanha para o lançamento de um app de delivery.",
+  "Defina a persona e o posicionamento de uma marca de cosméticos veganos.",
+  "Calcule CAC, LTV e a relação LTV/CAC com estes números.",
+  "Monte um plano de conteúdo de 30 dias para o Instagram de uma clínica.",
+  "Explique a diferença entre branding, marketing de performance e growth.",
+  "Crie um questionário de pesquisa de satisfação sem perguntas enviesadas.",
+  "Simulado de 10 questões de marketing no estilo ENADE."
+ ],
+ "exams": [
+  {
+   "id": "enade",
+   "name": "ENADE Marketing / Publicidade",
+   "banca": "enem",
+   "style": "Situações-problema com anúncios, dados e cases, objetivas e discursivas."
+  },
+  {
+   "id": "fgv",
+   "name": "Concursos FGV",
+   "banca": "fgv",
+   "style": "Múltipla escolha contextualizada em comunicação e marketing."
+  }
+ ],
+ "templates": [
+  {
+   "id": "briefing",
+   "title": "Briefing de campanha",
+   "body": "# Briefing: [campanha]\n**Cliente/marca:** [__]\n**Contexto:** [situação do mercado e da marca]\n**Objetivo:** [mensurável: ex. +20% de leads em 60 dias]\n**Público-alvo:** [persona, dores, hábitos de mídia]\n**Mensagem principal:** [uma frase]\n**Tom de voz:** [__]\n**Canais:** [__]\n**Entregáveis:** [peças e formatos]\n**Orçamento:** [R$]\n**Prazo:** [__]\n**KPIs:** [CTR, CPL, CAC, ROI]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "4Ps",
+   "def": "Composto de marketing: produto, preço, praça e promoção."
+  },
+  {
+   "term": "Persona",
+   "def": "Perfil semifictício do cliente ideal baseado em dados."
+  },
+  {
+   "term": "Posicionamento",
+   "def": "Lugar que a marca ocupa na mente do público em relação aos concorrentes."
+  },
+  {
+   "term": "CAC",
+   "def": "Custo de aquisição de cliente: investimento em vendas e marketing dividido pelos novos clientes."
+  },
+  {
+   "term": "LTV",
+   "def": "Valor do tempo de vida do cliente: receita ou margem esperada ao longo da relação."
+  },
+  {
+   "term": "CTR",
+   "def": "Taxa de cliques: cliques divididos por impressões."
+  },
+  {
+   "term": "Funil de vendas",
+   "def": "Etapas da jornada: atração, consideração, conversão e retenção."
+  },
+  {
+   "term": "SEO",
+   "def": "Otimização para mecanismos de busca orgânica."
+  },
+  {
+   "term": "Share of voice",
+   "def": "Participação da marca no total de exposição da categoria."
+  }
+ ],
+ "tools": [
+  "margin",
+  "breakeven",
+  "describe"
+ ],
+ "keywords": [
+  "branding",
+  "digital",
+  "campanha",
+  "briefing",
+  "métricas",
+  "persona",
+  "publicidade"
+ ]
+}

@@ -1,0 +1,9 @@
+{
+  "cx.cv.history": "Versions",
+  "cx.cv.v.original": "Original",
+  "cx.cv.v.edit": "Your edit",
+  "cx.cv.v.restored": "Restored",
+  "cx.cv.v.saved": "Saved to chat",
+  "cx.cv.restoredNote": "An earlier version is back. The one before it stays in Versions.",
+  "ui.sk.loading": "Loading"
+}

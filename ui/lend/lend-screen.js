@@ -32,7 +32,7 @@ export function mountLendScreen(root, { hive, options = {}, linkBase } = {}) {
     root.dataset.phase = phase;
     clearInterval(timer);
     clear(root).append(
-      h('header', { class: 'lend-head' }, h('img', { src: '/assets/mascot.svg', alt: '', class: 'lend-mascot', width: 56, height: 56 }), h('div', null, live.text('h1', null, () => T.lendTitle), live.text('p', { class: 'lend-lead' }, () => T.lendLead))),
+      h('header', { class: 'lend-head' }, h('img', { src: '/favicon.svg', alt: '', class: 'lend-mascot', width: 56, height: 56 }), h('div', null, live.text('h1', null, () => T.lendTitle), live.text('p', { class: 'lend-lead' }, () => T.lendLead))),
       ...nodes,
     );
   };

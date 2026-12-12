@@ -62,24 +62,31 @@ export async function autoTune(o) {
   const start = now();
   const tried = [];
   let best = null;
+  let slowest = 0;
   for (let i = 0; i < o.candidates.length; i++) {
     if (o.signal?.aborted) break;
-    // The first try always runs; the others only within the time budget.
-    if (i > 0 && o.budgetMs && now() - start > o.budgetMs) break;
+    // The first try always runs; the others only when one more try (as long as the slowest so far) still fits
+    // in the time budget, so the whole run stays near the budget instead of passing it by a whole load.
+    const spent = now() - start;
+    if (i > 0 && o.budgetMs && (spent > o.budgetMs || spent + slowest > o.budgetMs)) break;
     const config = o.candidates[i];
     o.onProgress?.({ i, n: o.candidates.length, config });
+    const t0 = now();
     try {
       const r = await o.bench(config, i);
+      slowest = Math.max(slowest, now() - t0);
       const row = { config, tps: Math.round((r.tps || 0) * 10) / 10, ttftMs: r.ttftMs ?? null };
       tried.push(row);
       if (row.tps > 0 && (!best || row.tps > best.tps * 1.03)) best = row;
       o.onProgress?.({ i, n: o.candidates.length, config, result: row });
     } catch (err) {
+      slowest = Math.max(slowest, now() - t0);
+      if (o.signal?.aborted) break;
       tried.push({ config, error: String(err?.message || err).slice(0, 200) });
       o.onProgress?.({ i, n: o.candidates.length, config, error: String(err?.message || err) });
     }
   }
-  return { best: best?.config || null, tps: best?.tps || 0, ttftMs: best?.ttftMs ?? null, tried };
+  return { best: best?.config || null, tps: best?.tps || 0, ttftMs: best?.ttftMs ?? null, tried, cancelled: !!o.signal?.aborted };
 }
 
 /** The saved results: <home>/tune/results.json. */
@@ -100,7 +107,11 @@ export function tuneStore(home) {
     set(key, hw, result) {
       if (!file) return null;
       const d = read();
-      d[key] = { hw: hardwareKey(hw), at: new Date().toISOString(), best: result.best, tps: result.tps, ttftMs: result.ttftMs, tried: (result.tried || []).slice(0, 12) };
+      d[key] = {
+        hw: hardwareKey(hw), at: new Date().toISOString(), best: result.best, tps: result.tps, ttftMs: result.ttftMs, tried: (result.tried || []).slice(0, 12),
+        ...(result.baseTps != null ? { baseTps: result.baseTps } : {}), ...(result.name ? { name: result.name } : {}), ...(result.disk ? { disk: result.disk } : {}),
+        ...(result.plannedTps != null ? { plannedTps: result.plannedTps } : {}), ...(result.bytes ? { bytes: result.bytes } : {})
+      };
       fs.mkdirSync(path.dirname(file), { recursive: true });
       const tmp = `${file}.tmp`;
       fs.writeFileSync(tmp, JSON.stringify(d, null, 1));
@@ -137,5 +148,63 @@ export function localOptions(c) {
   if (c.kv && c.kv !== 'f16') out.kvCacheType = c.kv;
   if (c.flash === false) out.flashAttention = false;
   if (c.draft) out.draftModelPath = c.draft;
+  if (Number.isInteger(c.threads) && c.threads > 0) out.threads = c.threads;
+  if (typeof c.mmap === 'boolean') out.mmap = c.mmap;
+  if (c.gpu === false) out.gpu = false;
   return out;
+}
+
+/**
+ * Configurations to try with the in-process runtime, after the first (default) load measured `base`:
+ * the GPU against the CPU (a weak or virtual GPU can be slower than the CPU), GPU layers around the fitted
+ * count, threads, a quantized KV cache, flash attention off, and weights read into RAM instead of mapped.
+ * Each entry is a change from the default; the most telling first, because the time budget cuts the tail.
+ * @param {{ gpu: boolean, unified?: boolean, gpuLayers?: number, totalLayers?: number, threads?: number|null, flash?: any, kvCacheType?: string, mmap?: boolean }} base  info() of the default load
+ * @param {{ cores?: number, logical?: number, fileBytes?: number, freeRam?: number, max?: number }} [o]
+ * @returns {any[]} configurations, the first one {} (the default)
+ */
+export function localCandidates(base, o = {}) {
+  const out = [{}];
+  const fits = (share) => !o.fileBytes || !o.freeRam || o.fileBytes < o.freeRam * share;
+  if (base.gpu) {
+    const total = base.totalLayers || 0;
+    const got = Number.isInteger(base.gpuLayers) ? base.gpuLayers : total;
+    if (total && got < total) for (const d of [-2, 2, -4]) { const n = Math.max(0, Math.min(total, got + d)); if (n !== got) out.push({ ngl: n }); }
+    // A small model on the CPU: often as fast on an integrated or virtual GPU, and it leaves the GPU free.
+    if (fits(0.6)) out.push({ gpu: false });
+  }
+  const t = base.threads || o.cores || 0;
+  if (t > 2) out.push({ threads: t - 1 });
+  if (o.logical && t && o.logical > t) out.push({ threads: o.logical });
+  if (o.cores && t && o.cores !== t && o.cores > 0) out.push({ threads: o.cores });
+  if ((base.kvCacheType || 'f16') === 'f16') out.push({ kv: 'q8_0' });
+  if (base.flash) out.push({ flash: false });
+  if (!base.gpu || base.unified) { if (base.mmap !== false && fits(0.5)) out.push({ mmap: false }); }
+  return uniq(out).slice(0, o.max || 8);
+}
+
+/** Tokens to words for the plain sentence ("about N words per second"): about 0.75 of a word per token. */
+export function wordsPerSecond(tps) {
+  return tps > 0 ? Math.max(1, Math.round(tps * 0.75)) : 0;
+}
+
+/**
+ * How far the planner's estimate is from what this computer measured: the newest speed test on this hardware
+ * (measured tokens per second over the planner's estimate for that model). Estimates of other models are scaled
+ * by it, so a speed shown before a download rests on a real measurement here. Null before any test.
+ * @param {ReturnType<typeof tuneStore>} store
+ * @param {any} hw
+ * @returns {{ factor: number, tps: number, plannedTps: number, model: string, at: string|null } | null}
+ */
+export function calibrationFrom(store, hw) {
+  if (!store || !hw) return null;
+  const k = hardwareKey(hw);
+  let best = null;
+  for (const [key, r] of Object.entries(store.all())) {
+    if (!r || r.hw !== k || !(r.tps > 0) || !(r.plannedTps > 0)) continue;
+    if (!best || String(r.at) > String(best.at)) best = { ...r, key };
+  }
+  if (!best) return null;
+  const factor = Math.max(0.15, Math.min(4, best.tps / best.plannedTps));
+  return { factor: Math.round(factor * 100) / 100, tps: best.tps, plannedTps: best.plannedTps, model: best.name || best.key.replace(/:\d+$/, ''), at: best.at || null };
 }

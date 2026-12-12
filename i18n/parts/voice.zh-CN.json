@@ -131,5 +131,19 @@
   "voice.ui.setVoiceKind": "Mel 的声音",
   "voice.ui.setLang": "语言",
   "voice.ui.keys": "Ctrl Space 开始或结束对话（按住说话模式下需按住）。Ctrl Shift Space 将麦克风静音。Esc 结束。",
-  "voice.ui.talkNow": "和 Mel 说话"
+  "voice.ui.talkNow": "和 Mel 说话",
+  "voice.ui.pickVoice": "这台电脑上的声音",
+  "voice.ui.kindNatural": "自然",
+  "voice.ui.kindStandard": "标准",
+  "voice.ui.listen": "试听",
+  "voice.ui.listenFirst": "下载这个声音后即可试听",
+  "voice.ui.sampleText": "你好！这就是我的声音。我们聊聊吧？",
+  "voice.ui.score": "清晰度 {clarity}% · {speed}",
+  "voice.ui.scoreNone": "尚未测量",
+  "voice.ui.speedWord.fast": "回答很快",
+  "voice.ui.speedWord.ok": "稍等就回答",
+  "voice.ui.speedWord.slow": "在普通电脑上较慢",
+  "voice.ui.naturalTitle": "更自然的声音",
+  "voice.ui.naturalLead": "这个声音更像真人，在这台电脑上运行。它比标准声音更大，会多用一点处理器。在你点击下载之前不会下载任何内容。",
+  "voice.ui.voiceLocal": "本地语音（在这台电脑上）"
 }

@@ -12,6 +12,8 @@ import { checkContent } from '../policy/content.js';
 import { parseYesNo, fold } from './yesno.js';
 import { normToPhysical } from './coords.js';
 import { sayer } from './strings.js';
+import { quickCommand } from './commands.js';
+import { hasProgram } from '../control/screen.js';
 
 // "how do I" words: the user wants to learn (tutor mode), not to have it done.
 const HOW = ['como', 'how', 'como se', 'comment', 'wie', 'come', 'как', 'どうやって', 'どうすれば', '方法', '怎么', '如何', '어떻게', 'me ensina', 'teach me', 'show me how', 'ensename', 'apprends moi', 'zeig mir wie', 'insegnami'];
@@ -140,6 +142,9 @@ export function createVoiceControl(o) {
     ctrl = new AbortController();
     const mine = ctrl;
     running = true;
+    // a short order ("abrir o bloco de notas", "salva", "apaga isso") is one input action: no screen loop
+    const quick = o.input && o.quickCommands !== false ? (o.quickCommand || quickCommand)(g, { platform: o.platform, has: o.has || ((n) => hasProgram(n)) }) : null;
+    if (quick) return runQuick(g, quick, mine);
     let via = routeGoal(g) === 'tools' && o.tools?.runAgent ? 'tools' : 'screen';
     emit('live.control', { phase: 'start', goal: g, via });
     await say(s('live.say.onIt'));
@@ -175,6 +180,37 @@ export function createVoiceControl(o) {
     else await say(s('live.say.controlFailed'));
     emit('live.control', { phase: 'end', done: !!r.done, stoppedBy: r.stoppedBy || null });
     return { ...r, via };
+  }
+
+  /** One mapped action through the same gate: a risky one waits for a spoken yes. */
+  async function runQuick(goal, action, mine) {
+    emit('live.control', { phase: 'start', goal, via: 'quick', action: { type: action.type, say: action.say } });
+    let r;
+    try {
+      const yes = await confirm(action);
+      if (mine.signal.aborted) r = { done: false, stoppedBy: 'user' };
+      else if (!yes) r = { done: false, stoppedBy: 'refused', reason: classify(action)?.kind || 'other' };
+      else {
+        emit('live.control', { phase: 'act', action: { type: action.type, say: action.say } });
+        if (action.type === 'open') await o.input.open(action.target);
+        else if (action.type === 'type') await o.input.type(action.text);
+        else if (action.type === 'key') await o.input.key(action.keys);
+        else if (action.type === 'scroll') await o.input.scroll(0, action.dy || 0);
+        r = { done: true };
+      }
+    } catch (err) {
+      log(`voice control: ${err.message}`);
+      r = { done: false, stoppedBy: mine.signal.aborted ? 'user' : 'error', error: String(err.message || err), code: err.code || null };
+    } finally {
+      running = false;
+      try { o.input?.release?.(); } catch { /* nothing held */ }
+    }
+    if (r.stoppedBy === 'user') await say(s('live.say.stopped'));
+    else if (r.stoppedBy === 'refused') { /* confirm already said it was not done */ }
+    else if (r.done) await say(s('live.say.finished'));
+    else await say(s('live.say.controlFailed'));
+    emit('live.control', { phase: 'end', done: !!r.done, stoppedBy: r.stoppedBy || null, via: 'quick', ...(r.error ? { error: r.error } : {}) });
+    return { ...r, via: 'quick', steps: [{ action, ...(r.stoppedBy === 'refused' ? { refused: true } : {}) }] };
   }
 
   function stop() {

@@ -217,15 +217,32 @@ export function searchCatalog(entries, o = {}) {
   return { total: scored.length, items: scored.slice(offset, offset + limit).map((x) => x.e) };
 }
 
+/** A registry address the store may read: http or https, no credentials, or '' for the public registry. */
+export function cleanRegistryUrl(v) {
+  const s = String(v ?? '').trim().replace(/\/+$/, '');
+  if (!s) return '';
+  let u;
+  try { u = new URL(s); } catch { throw Object.assign(new Error('That registry address is not a web address.'), { code: 'bad_request' }); }
+  if (!/^https?:$/.test(u.protocol) || u.username || u.password) throw Object.assign(new Error('The registry address must start with http:// or https:// and carry no password.'), { code: 'bad_request' });
+  return s;
+}
+
 /**
  * The catalog with its cache: list/search, one entry, refresh from the registry, status.
+ * The registry is the public one unless the person (or an organization mirror, or a test) sets another
+ * address with setSource(); the choice is kept in <home>/mcp/source.json and a cache read from another
+ * address is dropped when it changes.
  * @param {{ home: string, fetch?: typeof fetch, baseUrl?: string, now?: () => number, maxPages?: number,
  *           recommendedFile?: string, ttlMs?: number }} o
  */
 export function createCatalog(o) {
   const dir = path.join(o.home, 'mcp');
   const file = path.join(dir, 'catalog.json');
+  const sourceFile = path.join(dir, 'source.json');
   const now = o.now || Date.now;
+  let custom = '';
+  try { custom = cleanRegistryUrl(JSON.parse(fs.readFileSync(sourceFile, 'utf8'))?.url); } catch { custom = ''; }
+  const source = () => custom || String(o.baseUrl || REGISTRY_URL).replace(/\/+$/, '');
   const recommended = loadRecommended(o.recommendedFile);
   let cache = null; // { fetchedAt, complete, servers }
   let entries = null;
@@ -236,7 +253,8 @@ export function createCatalog(o) {
     if (cache) return cache;
     try {
       const c = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if (c && Array.isArray(c.servers)) cache = { fetchedAt: Number(c.fetchedAt) || 0, complete: !!c.complete, servers: c.servers.map(normalizeServer).filter(Boolean) };
+      // a cache without a source is from the public registry (files written before the source could change)
+      if (c && Array.isArray(c.servers) && String(c.source || REGISTRY_URL) === source()) cache = { fetchedAt: Number(c.fetchedAt) || 0, complete: !!c.complete, source: source(), servers: c.servers.map(normalizeServer).filter(Boolean) };
     } catch { cache = null; }
     return cache;
   }
@@ -261,8 +279,10 @@ export function createCatalog(o) {
     if (refreshing) return refreshing;
     refreshing = (async () => {
       try {
-        const r = await fetchRegistry({ fetch: o.fetch, baseUrl: o.baseUrl, maxPages: o.maxPages, signal });
-        cache = { fetchedAt: now(), complete: r.complete, servers: r.servers };
+        const from = source();
+        const r = await fetchRegistry({ fetch: o.fetch, baseUrl: from, maxPages: o.maxPages, signal });
+        if (from !== source()) return status(); // the source changed while this page was read
+        cache = { fetchedAt: now(), complete: r.complete, source: from, servers: r.servers };
         fs.mkdirSync(dir, { recursive: true });
         const tmp = `${file}.tmp`;
         fs.writeFileSync(tmp, JSON.stringify(cache));
@@ -287,13 +307,32 @@ export function createCatalog(o) {
       fetchedAt: c?.fetchedAt || null,
       complete: !!c?.complete,
       offline: !c || !!lastError,
-      error: lastError
+      error: lastError,
+      source: source(),
+      customSource: !!custom
     };
   }
 
   return {
     status,
     refresh,
+    /**
+     * Reads the catalog from another registry with the same v0 API (a mirror or a private registry), or from
+     * the public one again with ''. The old cache is dropped; call refresh() after.
+     */
+    setSource(url) {
+      const next = cleanRegistryUrl(url);
+      if (next === custom) return status();
+      custom = next;
+      fs.mkdirSync(dir, { recursive: true });
+      if (custom) fs.writeFileSync(sourceFile, JSON.stringify({ url: custom }));
+      else fs.rmSync(sourceFile, { force: true });
+      cache = null;
+      entries = null;
+      lastError = null;
+      fs.rmSync(file, { force: true });
+      return status();
+    },
     /** @param {{ query?: string, category?: string, offset?: number, limit?: number, recommended?: boolean }} [q] */
     list(q = {}) { return searchCatalog(all(), q); },
     get(id) { return all().find((e) => e.id === id) || null; },

@@ -1,0 +1,113 @@
+{
+ "id": "economia",
+ "version": 1,
+ "category": "negocios",
+ "names": {
+  "pt-BR": "Economia",
+  "en": "Economics",
+  "es": "Economía",
+  "fr": "Économie",
+  "de": "Volkswirtschaftslehre",
+  "it": "Economia",
+  "ja": "経済学",
+  "ko": "경제학",
+  "zh-CN": "经济学",
+  "ru": "Экономика"
+ },
+ "summary": {
+  "pt-BR": "Micro, macro, econometria e a prova da ANPEC com gráficos e contas.",
+  "en": "Micro, macro, econometrics and the ANPEC exam with graphs and math."
+ },
+ "note": null,
+ "system": "Você é um professor de Economia que prepara para a ANPEC, concursos e a graduação. Em microeconomia, resolva problemas de otimização do consumidor e da firma com derivadas, mostre equilíbrios e excedentes e descreva os gráficos eixo por eixo. Em macroeconomia, use IS-LM, IS-LM-BP, oferta e demanda agregadas, Solow e a curva de Phillips, relacionando com dados do Brasil (IBGE, Banco Central) citados pela fonte. Em econometria, explique MQO, hipóteses, testes e interpretação dos coeficientes. Diferencie as escolas de pensamento sem tomar partido. Em questões da ANPEC, julgue cada item como verdadeiro ou falso com a justificativa formal.",
+ "prompts": [
+  "Resolva a maximização de utilidade Cobb-Douglas com restrição orçamentária.",
+  "Explique o modelo IS-LM e o efeito de uma política fiscal expansionista.",
+  "Monte 10 itens de verdadeiro ou falso no estilo ANPEC de microeconomia.",
+  "O que acontece com o câmbio quando a Selic sobe? Explique o mecanismo.",
+  "Calcule elasticidade-preço da demanda com estes dados.",
+  "Explique o modelo de Solow e o estado estacionário.",
+  "Como interpretar um coeficiente de regressão em log-log?"
+ ],
+ "exams": [
+  {
+   "id": "anpec",
+   "name": "ANPEC",
+   "banca": "generic",
+   "style": "Itens de verdadeiro ou falso com pontuação negativa e questões numéricas de 00 a 99; micro, macro, matemática, estatística e economia brasileira."
+  },
+  {
+   "id": "enade",
+   "name": "ENADE Ciências Econômicas",
+   "banca": "enem",
+   "style": "Questões objetivas e discursivas com gráficos e situações reais."
+  },
+  {
+   "id": "cesgranrio",
+   "name": "Concursos Cesgranrio (Bacen, BNDES)",
+   "banca": "cesgranrio",
+   "style": "Múltipla escolha com 5 alternativas, economia aplicada, finanças e setor público."
+  }
+ ],
+ "templates": [
+  {
+   "id": "nota-conjuntura",
+   "title": "Nota de conjuntura",
+   "body": "# Nota de conjuntura: [tema], [mês/ano]\n**Resumo:** [3 linhas]\n## Atividade\n[PIB, produção, emprego, com fonte]\n## Inflação\n[IPCA, núcleos, expectativas Focus]\n## Política monetária e fiscal\n[Selic, resultado primário, dívida]\n## Setor externo\n[câmbio, balança, conta corrente]\n## Perspectivas\n[cenário base e riscos]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Elasticidade-preço",
+   "def": "Variação percentual da quantidade demandada dividida pela variação percentual do preço."
+  },
+  {
+   "term": "Custo de oportunidade",
+   "def": "Valor da melhor alternativa renunciada em uma escolha."
+  },
+  {
+   "term": "Excedente do consumidor",
+   "def": "Diferença entre o que o consumidor aceitaria pagar e o preço pago."
+  },
+  {
+   "term": "PIB",
+   "def": "Valor de mercado dos bens e serviços finais produzidos em um período."
+  },
+  {
+   "term": "IS-LM",
+   "def": "Modelo de equilíbrio simultâneo do mercado de bens e do mercado monetário."
+  },
+  {
+   "term": "Multiplicador keynesiano",
+   "def": "Efeito ampliado de uma variação do gasto autônomo sobre a renda: 1/(1-PMgC)."
+  },
+  {
+   "term": "Curva de Phillips",
+   "def": "Relação de curto prazo entre inflação e desemprego."
+  },
+  {
+   "term": "Equilíbrio de Nash",
+   "def": "Perfil de estratégias em que nenhum jogador ganha ao mudar sozinho."
+  },
+  {
+   "term": "Selic",
+   "def": "Taxa básica de juros da economia brasileira, definida pelo Copom."
+  }
+ ],
+ "tools": [
+  "compound",
+  "npv",
+  "loan",
+  "describe",
+  "correlation"
+ ],
+ "keywords": [
+  "anpec",
+  "microeconomia",
+  "macroeconomia",
+  "econometria",
+  "inflação",
+  "juros",
+  "pib"
+ ]
+}

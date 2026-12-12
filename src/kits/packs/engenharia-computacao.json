@@ -1,0 +1,113 @@
+{
+  "id": "engenharia-computacao",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Engenharia de Computação",
+    "en": "Computer Engineering",
+    "es": "Ingeniería de Computación",
+    "fr": "Génie informatique",
+    "de": "Technische Informatik",
+    "it": "Ingegneria informatica",
+    "ja": "計算機工学",
+    "ko": "컴퓨터공학",
+    "zh-CN": "计算机工程",
+    "ru": "Вычислительная техника"
+  },
+  "summary": {
+    "pt-BR": "Sistemas digitais, arquitetura, sistemas embarcados e redes.",
+    "en": "Digital systems, computer architecture, embedded systems and networks."
+  },
+  "note": null,
+  "system": "Você é um professor de Engenharia de Computação. Explique sistemas digitais, arquitetura de computadores, sistemas operacionais, redes, sistemas embarcados e programação de baixo nível com exemplos concretos. Em lógica digital, mostre tabelas verdade, mapas de Karnaugh e circuitos descritos em texto. Em arquitetura, use o modelo de pipeline e hierarquia de memória com cálculos de desempenho (CPI, tempo de execução, taxa de acerto de cache). Em embarcados, mostre código em C comentado e explique registradores e interrupções. Cite livros como Patterson e Hennessy e Tanenbaum pelo nome quando útil. Para eletrônica, mostre os cálculos com unidades.",
+  "prompts": [
+    "Simplifique esta expressão booleana com mapa de Karnaugh.",
+    "Calcule o tempo de execução com CPI e frequência de clock.",
+    "Explique como funciona a cache associativa por conjunto.",
+    "Monte 10 questões de arquitetura no estilo POSCOMP.",
+    "Escreva um código em C para ler um botão com interrupção.",
+    "Explique o modelo TCP/IP camada por camada."
+  ],
+  "exams": [
+    {
+      "id": "poscomp",
+      "name": "POSCOMP",
+      "banca": "generic",
+      "style": "70 questões de múltipla escolha com 5 alternativas de matemática, fundamentos e tecnologia da computação."
+    },
+    {
+      "id": "enade",
+      "name": "ENADE Engenharia de Computação",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas de hardware, software e sistemas."
+    },
+    {
+      "id": "cesgranrio",
+      "name": "Concursos de TI (Cesgranrio)",
+      "banca": "cesgranrio",
+      "style": "Múltipla escolha com 5 alternativas sobre redes, arquitetura e sistemas operacionais."
+    }
+  ],
+  "templates": [
+    {
+      "id": "relatorio",
+      "title": "Relatório de projeto embarcado",
+      "body": "# Projeto: [nome]\n**Equipe:** [nomes]\n## Objetivo\n[o que o sistema faz]\n## Requisitos\n[funcionais, tempo real, consumo]\n## Hardware\n[microcontrolador, sensores, esquema]\n## Firmware\n[arquitetura, máquina de estados, interrupções]\n## Testes\n[casos, medições]\n## Resultados\n[desempenho, limitações]\n## Próximos passos\n[melhorias]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Pipeline",
+      "def": "Execução sobreposta de estágios de instruções para aumentar a vazão."
+    },
+    {
+      "term": "CPI",
+      "def": "Ciclos por instrução, média de ciclos de clock gastos por instrução."
+    },
+    {
+      "term": "Cache",
+      "def": "Memória rápida e pequena que guarda dados usados com frequência."
+    },
+    {
+      "term": "Mapa de Karnaugh",
+      "def": "Método gráfico de simplificação de funções booleanas."
+    },
+    {
+      "term": "Flip-flop",
+      "def": "Elemento de memória de um bit sincronizado por clock."
+    },
+    {
+      "term": "Interrupção",
+      "def": "Sinal que suspende o fluxo normal para tratar um evento."
+    },
+    {
+      "term": "Barramento",
+      "def": "Conjunto de linhas que transporta dados, endereços e controle."
+    },
+    {
+      "term": "FPGA",
+      "def": "Circuito integrado com lógica reconfigurável."
+    },
+    {
+      "term": "Memória virtual",
+      "def": "Abstração que dá a cada processo um espaço de endereços próprio."
+    },
+    {
+      "term": "Latência",
+      "def": "Tempo entre a requisição e a resposta."
+    }
+  ],
+  "tools": [
+    "ohm",
+    "units"
+  ],
+  "keywords": [
+    "sistemas digitais",
+    "arquitetura",
+    "embarcados",
+    "redes",
+    "poscomp",
+    "hardware",
+    "c"
+  ]
+}

@@ -174,22 +174,27 @@ export function suggestBump(entry, current) {
   const all = Object.values(entry || {}).flat().join(' ');
   const removed = (entry?.Removed || []).length;
   let bump = 'patch';
+  let why = 'fixes';
   let reason = 'Only fixes and small changes, nothing new for users.';
   if (removed || BREAKING.test(all)) {
     bump = 'major';
+    why = removed ? 'removed' : 'breaking';
     reason = removed ? 'Something was removed, which can break people who use it.' : 'The entry mentions a breaking change (removed, renamed or incompatible).';
   } else if ((entry?.Added || []).length) {
     bump = 'minor';
+    why = 'added';
     reason = 'New features were added and nothing was removed.';
   } else if ((entry?.Changed || []).length && !(entry?.Fixed || []).length) {
     bump = 'patch';
+    why = 'changed';
     reason = 'Existing parts changed without new features or removals.';
   }
   const base = current || '0.0.0';
   // Before 1.0.0 a breaking change bumps the minor version (semver section 4 practice).
   const effective = bump === 'major' && /^0\./.test(base) ? 'minor' : bump;
   const note = effective !== bump ? ' Before 1.0.0, a breaking change moves the minor number.' : '';
-  return { bump, version: bumpVersion(base, effective), current: current || null, reason: reason + note };
+  // why and preOne let the window say the reason in the person's language; reason is the English sentence.
+  return { bump, version: bumpVersion(base, effective), current: current || null, reason: reason + note, why, preOne: effective !== bump };
 }
 
 const tidy = (s) => String(s || '').replace(/\s+/g, ' ').trim().replace(/[.\s]+$/, '');

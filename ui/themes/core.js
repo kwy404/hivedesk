@@ -221,7 +221,7 @@ export const BASE = {
   author: 'hivedesk', scheme: 'dark',
   colors: {
     bg: '#0B0C0E', bg2: '#0F1013', panel: '#141518', panel2: '#191A1E', panel3: '#202126', panel4: '#292A30', line: '#E8E9ED',
-    text: '#ECEDEF', text2: '#B9BCC3', muted: '#8F939B', faint: '#6C7078',
+    text: '#ECEDEF', text2: '#B9BCC3', muted: '#8F939B', faint: '#80848B',
     accent: '#7C8CFF', accent2: '#A9B2FF', accentInk: '#0A0C1A',
     ok: '#5DB38A', warn: '#D4A64A', bad: '#E8716A', info: '#74A7E6'
   },
@@ -374,7 +374,7 @@ export function themeVars(theme) {
     '--t-fast': `${Math.round(150 * m)}ms`, '--t': `${Math.round(200 * m)}ms`, '--t-slow': `${Math.round(250 * m)}ms`,
     '--shadow-win': sh.win, '--shadow-pop': sh.pop,
     '--font-sans': sans, '--font-mono': mono,
-    '--ring': rgba(c.accent, 0.6),
+    '--ring': c.accent,
     '--background': c.bg, '--foreground': c.text, '--surface': c.panel, '--surface-2': c.panel2, '--surface-3': c.panel3,
     '--muted': c.panel2, '--muted-foreground': c.muted, '--border': rgba(c.line, 0.11 * L * (light ? 1.7 : 1)),
     '--primary': c.accent, '--primary-foreground': c.accentInk, '--success': c.ok, '--warning': c.warn, '--danger': c.bad,
@@ -391,8 +391,10 @@ export function themeVars(theme) {
     '--hd-selection': rgba(c.accent, 0.3),
     '--hd-pattern': pat.url,
     '--hd-pattern-size': pat.size,
-    'color-scheme': light ? 'light' : 'dark'
+    'color-scheme': light ? 'only light' : 'only dark'
   };
+  // High contrast themes (WCAG AAA): code line numbers in the muted text color instead of a faded mix.
+  if (theme.contrast === 'high') v['--code-ln'] = c.muted;
   return v;
 }
 

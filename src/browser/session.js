@@ -9,6 +9,9 @@
 //   browser.target { box: {x,y,w,h} | null, label?, kind? }
 //   browser.type   { box, text, speed, seed }
 //   browser.download { name, bytes, state: 'started'|'done'|'failed', path? }
+//   browser.blocked { total, page, host, kind }   an ad or tracker request was blocked (at most 5 a second)
+// Privacy (privacy.js, on unless o.privacy is false): fixed fingerprint answers and the element hiding rules in
+// every page, http:// tried as https:// first, third-party cookies blocked in the profile.
 import fs from 'node:fs';
 import path from 'node:path';
 import { connectCdp } from './cdp.js';
@@ -16,6 +19,8 @@ import { findBrowser, launchBrowser, browserHome, BrowserError } from './launch.
 import { chromiumOffer } from './chromium.js';
 import { cursorPath, typingDelays, normalizeSpeed } from './motion.js';
 import { hdSnapshot, hdBox, hdFocus, hdSelect, hdText, hdTables, pageCall } from './page.js';
+import { typeOfCdp, hostOf } from './adblock.js';
+import { protectionScript, cleanUserAgent, upgradeUrl, downgradeUrl, writeProfilePrefs, addStyleScript, PRIVACY_FLAGS } from './privacy.js';
 
 const KEYS = {
   enter: { key: 'Enter', code: 'Enter', vk: 13, text: '\r' },
@@ -68,7 +73,8 @@ const sleepFor = (ms, signal) => new Promise((resolve) => {
  * @param {{ home: string, live?: (type: string, data: object) => void, find?: () => ({ exe: string, source: string } | null),
  *   launch?: (o: object) => Promise<{ wsUrl: string, close: () => void }>, connect?: Function, speed?: string, fps?: number,
  *   headless?: boolean, searchUrl?: string, sleep?: (ms: number) => Promise<void>, settleMs?: number, loadTimeoutMs?: number,
- *   width?: number, height?: number, downloadsDir?: string }} o
+ *   width?: number, height?: number, downloadsDir?: string,
+ *   adblock?: { enabled: boolean, check: (req: { url: string, type: string, pageUrl: string }) => { blocked: boolean } } }} o
  */
 export function createBrowserSession(o) {
   const live = (type, data) => { try { o.live?.(type, data); } catch { /* a viewer must not break the browser */ } };
@@ -95,10 +101,22 @@ export function createBrowserSession(o) {
   const downloads = new Map();
   /** @type {Array<{ text: string, url: string }>} */
   const problems = [];
+  // Blocked ad and tracker requests: in this browser session and on the page shown now.
+  const blocked = { total: 0, page: 0 };
+  let blockedTimer = null;
+  let blockedLast = null;
+  // Privacy: hosts that had no HTTPS this session, upgraded addresses waiting to load, and the counts.
+  const privacyOn = o.privacy !== false;
+  const httpOnly = new Set();
+  const upgraded = new Map();
+  const upgrades = { tried: 0, fellBack: 0 };
+  let userAgent = null;
 
   const tab = () => tabs[active] || null;
   const state = () => ({
     mode, busy, speed, source, fps,
+    adblock: !!o.adblock?.enabled, blocked: { ...blocked },
+    privacy: privacyOn ? { fingerprint: true, httpsUpgrade: true, thirdPartyCookies: 'blocked', cosmetic: o.adblock?.cosmetic?.count || 0, upgrades: { ...upgrades }, httpOnly: [...httpOnly] } : null,
     url: tab()?.url || '', title: tab()?.title || '',
     tabs: tabs.map((t, i) => ({ id: t.id, url: t.url, title: t.title, active: i === active }))
   });
@@ -123,6 +141,43 @@ export function createBrowserSession(o) {
     pendingFrame = null;
   }
 
+  function emitBlocked() {
+    clearTimeout(blockedTimer);
+    blockedTimer = null;
+    if (blockedLast) live('browser.blocked', { total: blocked.total, page: blocked.page, ...blockedLast });
+    blockedLast = null;
+  }
+
+  /** Every request of a tab passes here while the blocker is there (Fetch.enable); a match fails it. */
+  async function onRequest(p, sessionId) {
+    const t = tabs.find((x) => x.sessionId === sessionId);
+    let verdict = { blocked: false };
+    const sub = !!(p.resourceType === 'Document' && t && p.frameId && p.frameId !== t.id);
+    // HTTPS upgrade of a plain http:// request: answered with a redirect to https:// (a site without HTTPS
+    // falls back in Page.frameNavigated or in open()).
+    const up = privacyOn && p.resourceType === 'Document' && p.request?.method === 'GET' ? upgradeUrl(p.request?.url, httpOnly) : null;
+    if (up) {
+      upgrades.tried++;
+      upgraded.set(up, p.request.url);
+      await cdp?.send('Fetch.fulfillRequest', { requestId: p.requestId, responseCode: 307, responseHeaders: [{ name: 'Location', value: up }, { name: 'Non-Authoritative-Reason', value: 'HTTPS upgrade' }] }, sessionId).catch(() => {});
+      return;
+    }
+    try {
+      if (o.adblock?.enabled) {
+        verdict = o.adblock.check({ url: p.request?.url || '', type: typeOfCdp(p.resourceType, sub), pageUrl: (p.resourceType === 'Document' && !sub ? p.request?.url : t?.url) || p.request?.url || '' });
+      }
+    } catch { verdict = { blocked: false }; }
+    if (!verdict.blocked) {
+      await cdp?.send('Fetch.continueRequest', { requestId: p.requestId }, sessionId).catch(() => {});
+      return;
+    }
+    await cdp?.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'BlockedByClient' }, sessionId).catch(() => {});
+    blocked.total++;
+    if (t && t === tab()) blocked.page++;
+    blockedLast = { host: hostOf(p.request?.url), kind: typeOfCdp(p.resourceType, sub) };
+    if (!blockedTimer) { blockedTimer = setTimeout(emitBlocked, 200); blockedTimer.unref?.(); }
+  }
+
   async function attach(targetId, info = {}) {
     if (attaching.has(targetId)) return attaching.get(targetId);
     const job = (async () => {
@@ -130,10 +185,39 @@ export function createBrowserSession(o) {
       const t = { id: targetId, sessionId, url: info.url || '', title: info.title || '' };
       tabs.push(t);
       await Promise.all([cdp.send('Page.enable', {}, sessionId), cdp.send('Runtime.enable', {}, sessionId), cdp.send('Log.enable', {}, sessionId)]).catch(() => {});
+      if (privacyOn) await protect(sessionId);
+      if (o.adblock || privacyOn) await cdp.send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] }, sessionId).catch(() => {});
       return t;
     })();
     attaching.set(targetId, job);
     return job;
+  }
+
+  /** The fixed fingerprint answers, the generic hiding rules and the plain user agent, before any page script. */
+  async function protect(sessionId) {
+    let css = '';
+    try { if (o.adblock?.enabled !== false) css = o.adblock?.cosmetic?.genericCss?.() || ''; } catch { css = ''; }
+    await cdp.send('Page.addScriptToEvaluateOnNewDocument', { source: protectionScript({ css }) }, sessionId).catch(() => {});
+    if (!userAgent) userAgent = await cdp.send('Browser.getVersion').then((v) => cleanUserAgent(v.userAgent), () => null);
+    if (userAgent) await cdp.send('Emulation.setUserAgentOverride', { userAgent }, sessionId).catch(() => {});
+  }
+
+  /** The hiding rules of the site shown now (its own rules and exceptions), after its document is there. */
+  async function siteRules(sessionId) {
+    const t = tabs.find((x) => x.sessionId === sessionId);
+    const css = (() => { try { return o.adblock?.enabled !== false ? o.adblock?.cosmetic?.siteCss?.(hostOf(t?.url || '')) || '' : ''; } catch { return ''; } })();
+    if (css) await cdp.send('Runtime.evaluate', { expression: addStyleScript(css) }, sessionId).catch(() => {});
+  }
+
+  /** An upgraded address that failed: the site has no HTTPS, so the plain address loads (and stays plain). */
+  function fallBack(httpsUrl, sessionId, frameId) {
+    const plain = upgraded.get(httpsUrl) || downgradeUrl(httpsUrl);
+    upgraded.delete(httpsUrl);
+    if (!plain) return null;
+    try { httpOnly.add(new URL(plain).host.toLowerCase()); } catch { /* not an address */ }
+    upgrades.fellBack++;
+    if (sessionId) cdp?.send('Page.navigate', { url: plain, ...(frameId ? { frameId } : {}) }, sessionId).catch(() => {});
+    return plain;
   }
 
   async function startCast() {
@@ -149,13 +233,25 @@ export function createBrowserSession(o) {
       const found = (o.find || (() => findBrowser({ home: o.home })))();
       if (!found) throw new BrowserError('no_browser', 'No Chrome, Edge or Chromium was found on this computer.', { offer: chromiumOffer() });
       source = found.source;
-      const launched = await (o.launch || launchBrowser)({ exe: found.exe, profileDir: path.join(dir, 'profile'), headless: o.headless !== false, width: viewport.w, height: viewport.h });
+      const profileDir = path.join(dir, 'profile');
+      if (privacyOn) { try { writeProfilePrefs(profileDir); } catch { /* the flags still apply */ } }
+      const launched = await (o.launch || launchBrowser)({ exe: found.exe, profileDir, headless: o.headless !== false, width: viewport.w, height: viewport.h, extraArgs: privacyOn ? PRIVACY_FLAGS : [] });
       proc = launched;
       cdp = await connectCdp(launched.wsUrl, { connect: o.connect });
       tabs = [];
       active = -1;
       attaching.clear();
       cdp.on('Page.screencastFrame', onFrame);
+      cdp.on('Fetch.requestPaused', (p, sid) => { onRequest(p, sid); });
+      cdp.on('Page.frameNavigated', (p, sid) => {
+        // A new page in a tab: its address is the page its requests belong to; the tab shown now starts a new count.
+        if (p.frame?.unreachableUrl && upgraded.has(p.frame.unreachableUrl)) { fallBack(p.frame.unreachableUrl, sid, p.frame.parentId ? p.frame.id : undefined); return; }
+        if (p.frame?.parentId) return;
+        const t = tabs.find((x) => x.sessionId === sid);
+        if (t && p.frame?.url) t.url = p.frame.url;
+        if (sid === tab()?.sessionId) { blocked.page = 0; emitState(); }
+      });
+      cdp.on('Page.domContentEventFired', (p, sid) => { siteRules(sid); });
       cdp.on('Target.targetCreated', ({ targetInfo: ti }) => {
         // Pages the site opens (target=_blank, window.open) become tabs too.
         if (ti?.type === 'page' && ti.openerId && !attaching.has(ti.targetId)) attach(ti.targetId, ti).then(() => emitState()).catch(() => {});
@@ -323,8 +419,13 @@ export function createBrowserSession(o) {
       const url = toUrl(input, o.searchUrl);
       if (!/^(https?|file|about|data):/i.test(url)) throw new BrowserError('bad_url', 'That address cannot be opened.');
       live('browser.target', { box: null });
-      await cdp.send('Page.navigate', { url }, tab().sessionId);
-      tab().url = url;
+      // HTTPS first: a site without it gets its plain address once, and keeps it for the session.
+      const up = privacyOn ? upgradeUrl(url, httpOnly) : null;
+      let go = url;
+      if (up) { upgrades.tried++; go = up; }
+      const nav = await cdp.send('Page.navigate', { url: go }, tab().sessionId);
+      if (up && nav?.errorText) { go = fallBack(up, null) || url; await cdp.send('Page.navigate', { url: go }, tab().sessionId); }
+      tab().url = go;
       await settle();
       return { url: tab().url, title: tab().title };
     },
@@ -401,10 +502,11 @@ export function createBrowserSession(o) {
     async newTab(input) {
       await ensure();
       const url = input ? toUrl(input, o.searchUrl) : 'about:blank';
-      const { targetId } = await cdp.send('Target.createTarget', { url });
-      const t = await attach(targetId, { url });
+      // The tab opens blank, gets its protections, then loads the page (so the first page has them too).
+      const { targetId } = await cdp.send('Target.createTarget', { url: 'about:blank' });
+      const t = await attach(targetId, { url: 'about:blank' });
       await api.switchTab(tabs.indexOf(t));
-      if (input) await settle();
+      if (input) await api.open(url);
       return { index: active };
     },
     async switchTab(i) {
@@ -459,8 +561,11 @@ export function createBrowserSession(o) {
       if (e.kind === 'text') return cdp.send('Input.insertText', { text: String(e.text || '').slice(0, 2000) }, tab().sessionId);
       throw new BrowserError('bad_request', 'unknown input');
     },
+    /** Blocked requests so far: { total, page }. */
+    blockedCount: () => ({ ...blocked }),
     async close() {
       clearTimeout(frameTimer);
+      clearTimeout(blockedTimer);
       try { cdp?.close(); } catch { /* closing anyway */ }
       try { proc?.close(); } catch { /* closing anyway */ }
       cdp = null;

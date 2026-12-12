@@ -22,7 +22,7 @@
   --text: #ECEDEF;
   --text-2: #B9BCC3;
   --muted-t: #8F939B;
-  --faint: #6C7078;
+  --faint: #80848B;
   --honey: #7C8CFF;
   --honey-2: #A9B2FF;
   --honey-ink: #0A0C1A;
@@ -37,9 +37,14 @@
   --info: #74A7E6;
   --info-a: rgb(116 167 230 / .13);
   --outline: #060708;
+  /* Brand amber of the Chirp world (Chirp and the Favo bank): their one accent, never used elsewhere. */
+  --amber: #F2B441;
+  --amber-2: #F6C76B;
+  --amber-ink: #1B1405;
   --shadow-rgb: 0 0 0;
   --shadow-a: .5;
-  color-scheme: dark;
+  /* "only": browser auto dark modes (Chrome, Edge, Opera, Android WebView) never recolor the theme. */
+  color-scheme: only dark;
 }
 
 :root[data-theme=light] {
@@ -56,7 +61,7 @@
   --text: #16181D;
   --text-2: #3D414A;
   --muted-t: #5C616B;
-  --faint: #7E838D;
+  --faint: #676B74;
   --honey: #4A56D4;
   --honey-2: #3A45B8;
   --honey-ink: #FFFFFF;
@@ -71,9 +76,12 @@
   --info: #2B5EA5;
   --info-a: rgb(43 94 165 / .10);
   --outline: #FFFFFF;
+  --amber: #8A5800;
+  --amber-2: #6E4600;
+  --amber-ink: #FFFFFF;
   --shadow-rgb: 22 24 29;
   --shadow-a: .14;
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 :root {
@@ -92,6 +100,9 @@
   --warn-line: color-mix(in srgb, var(--warn) 34%, transparent);
   --bad-line: color-mix(in srgb, var(--bad) 34%, transparent);
   --info-line: color-mix(in srgb, var(--info) 30%, transparent);
+  --amber-a: color-mix(in srgb, var(--amber) 13%, transparent);
+  --amber-b: color-mix(in srgb, var(--amber) 24%, transparent);
+  --amber-line: color-mix(in srgb, var(--amber) 44%, transparent);
   --violet: var(--honey-2);
   --hover: color-mix(in srgb, var(--text) 6%, transparent);
   --hover-2: color-mix(in srgb, var(--text) 10%, transparent);
@@ -103,9 +114,22 @@
   --glass-line: color-mix(in srgb, var(--text) 9%, transparent);
   --glass-hi: color-mix(in srgb, var(--text) 3%, transparent);
   --scrim: color-mix(in srgb, var(--bg) 66%, transparent);
-  --ring: color-mix(in srgb, var(--honey) 60%, transparent);
+  --ring: var(--honey);
   --code-fg: color-mix(in srgb, var(--text) 86%, var(--panel));
-  --code-ln: color-mix(in srgb, var(--text) 26%, var(--panel));
+  --code-ln: color-mix(in srgb, var(--text) 52%, var(--panel));
+  --scrim-dim: rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .7));
+
+  /* ---------- fixed colors that do not follow the theme ---------- */
+  /* Over pictures and video (a black stage, a caption on a thumbnail) and on paper (a page or web preview,
+     a QR code): the same in light and dark, so a picture never sits on a gray or tinted stage. */
+  --media-bg: #000000;
+  --media-ink: #FFFFFF;
+  --media-scrim: rgb(0 0 0 / .62);
+  --media-line: rgb(255 255 255 / .24);
+  --paper: #FFFFFF;
+  --paper-ink: #16181D;
+  /* Text over a saturated per item color (an agent's cursor label, a person's avatar). */
+  --on-color: #FFFFFF;
 
   /* ---------- type: the system stack, one family ---------- */
   --font-sans: system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -150,6 +174,8 @@
   --r-ctl: 6px;
   --r-win: 8px;
   --r-lg: 12px;
+  /* The one larger radius: the chat composer and the user's message bubble (soft, never bubbly). */
+  --r-xl: 16px;
   --r-pill: 999px;
   --hair: 1px;
   --shadow-1: 0 1px 2px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .5));
@@ -158,6 +184,9 @@
   --elev-0: none;
   --elev-1: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .5)), 0 10px 24px -14px rgb(var(--shadow-rgb) / var(--shadow-a));
   --elev-2: var(--shadow-pop);
+  /* A drawer or a modal over the page: a deeper, softer shadow. */
+  --shadow-modal: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .6)), 0 24px 60px -20px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * 1.2));
+  --shadow-drawer: 0 0 48px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .8));
   --blur: blur(14px) saturate(1.1);
 
   /* ---------- layers ---------- */
@@ -226,4 +255,17 @@
 .glass {
   background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--r-win);
   box-shadow: var(--elev-1); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+}
+
+/* Forced colors (Windows high contrast, contrast themes): backgrounds and shadows are dropped by the system, so
+   icons draw in the system text colors, every surface and control keeps a visible border and focus stays marked. */
+@media (forced-colors: active) {
+  svg.ico, svg.cx-ic, svg.ad-ic, svg.ic { color: CanvasText; fill: none; stroke: currentColor; forced-color-adjust: auto; }
+  :is(button, [role=button], [role^=menuitem], [role=tab]) svg:is(.ico, .cx-ic, .ad-ic, .ic) { color: ButtonText; }
+  a svg:is(.ico, .cx-ic, .ad-ic, .ic) { color: LinkText; }
+  :is(button, [role=button]):disabled svg { color: GrayText; }
+  :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  :is(.win, .glass, .cmenu, .kpal, dialog, .ntoast, .dk-tip, .hd-tip, .tour-bubble, .ask, .dock-shelf, .topbar) { border: 1px solid CanvasText; }
+  :is(.btn, .ibtn, .dk, .win-ctl button, .sw, .chip, .hchip) { border: 1px solid ButtonText; }
+  :is(.sw[aria-checked=true], .btn-primary, [aria-pressed=true], [aria-selected=true]) { outline: 2px solid Highlight; }
 }

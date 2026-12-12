@@ -1,0 +1,15 @@
+{
+  "cx.model.chip": "Modelo",
+  "cx.model.loading": "Procurando os modelos deste computador...",
+  "cx.model.manage": "Gerenciar modelos",
+  "cx.model.none": "Ainda não há outro modelo neste computador.",
+  "cx.model.switching": "Trocando para {name}...",
+  "cx.model.failed": "Não foi possível trocar o modelo.",
+  "cx.tips.title": "Algumas dicas",
+  "cx.tips.palette": "Aperte {keys} para achar qualquer conversa, ferramenta ou ajuste.",
+  "cx.tips.attach": "Anexe arquivos, fotos ou um áudio pelos botões abaixo da caixa.",
+  "cx.tips.effort": "Escolha o quanto ele pensa e qual modelo responde nos pequenos botões.",
+  "cx.tips.side": "Abra o menu no canto superior esquerdo para ver conversas, projetos e assistentes.",
+  "cx.tips.ok": "Entendi",
+  "cx.tips.close": "Ocultar por agora"
+}

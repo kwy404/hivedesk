@@ -48,7 +48,9 @@ export function speakable(s) {
 
 /**
  * Speaks sentences in order as they arrive: push(piece) while the answer streams, end() when done.
- * @param {{ speak: (text: string) => Promise<void>, stop: () => Promise<void> }} tts
+ * A voice with prepare(text) (the phone's own voice) starts making the next sentence while one plays,
+ * so there is no gap between sentences.
+ * @param {{ speak: (text: string) => Promise<void>, stop: () => Promise<void>, prepare?: (text: string) => void }} tts
  */
 export function createSpeaker(tts, opts = {}) {
   let buf = '';
@@ -62,6 +64,7 @@ export function createSpeaker(tts, opts = {}) {
     if (playing || stopped) return;
     const next = queue.shift();
     if (next === undefined) { if (ended) finish(); return; }
+    if (queue.length) tts.prepare?.(queue[0], opts);
     playing = tts.speak(next, opts).catch(() => {});
     await playing;
     playing = null;
@@ -74,6 +77,7 @@ export function createSpeaker(tts, opts = {}) {
       const { sentences, rest } = takeSentences(buf);
       buf = rest;
       queue.push(...sentences);
+      if (playing && queue.length) tts.prepare?.(queue[0], opts);
       pump();
     },
     end() {

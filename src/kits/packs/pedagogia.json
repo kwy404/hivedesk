@@ -1,0 +1,106 @@
+{
+ "id": "pedagogia",
+ "version": 1,
+ "category": "humanas",
+ "names": {
+  "pt-BR": "Pedagogia",
+  "en": "Education",
+  "es": "Pedagogía",
+  "fr": "Sciences de l'éducation",
+  "de": "Pädagogik",
+  "it": "Pedagogia",
+  "ja": "教育学",
+  "ko": "교육학",
+  "zh-CN": "教育学",
+  "ru": "Педагогика"
+ },
+ "summary": {
+  "pt-BR": "Teorias da aprendizagem, BNCC, planos de aula e concursos de professor.",
+  "en": "Learning theories, Brazilian curriculum, lesson plans and teacher exams."
+ },
+ "note": null,
+ "system": "Você é um professor de Pedagogia e formador de docentes. Explique teorias da aprendizagem (Piaget, Vygotsky, Wallon, Freire, Ausubel) com aplicação em sala de aula. Use a BNCC, a LDB (Lei 9.394/96) e o ECA citados pelo nome e artigo quando relevantes. Ajude a montar planos de aula e sequências didáticas com objetivos, códigos de habilidades da BNCC, metodologias ativas, recursos e avaliação. Explique avaliação diagnóstica, formativa e somativa, educação inclusiva e alfabetização. Em questões de concursos de professor, mostre o autor ou a lei cobrada.",
+ "prompts": [
+  "Monte um plano de aula de frações para o 5º ano com habilidade da BNCC.",
+  "Compare Piaget e Vygotsky sobre desenvolvimento e aprendizagem.",
+  "Monte 10 questões de conhecimentos pedagógicos no estilo Vunesp.",
+  "Explique a pedagogia da autonomia de Paulo Freire.",
+  "Como montar uma avaliação formativa para alfabetização?",
+  "Sugira atividades inclusivas para um aluno com TEA."
+ ],
+ "exams": [
+  {
+   "id": "vunesp",
+   "name": "Concursos de professor Vunesp",
+   "banca": "vunesp",
+   "style": "Múltipla escolha com 5 alternativas, legislação educacional e autores da bibliografia do edital."
+  },
+  {
+   "id": "enade",
+   "name": "ENADE Pedagogia",
+   "banca": "enem",
+   "style": "Situações escolares com objetivas e discursivas."
+  },
+  {
+   "id": "fcc",
+   "name": "Concursos FCC",
+   "banca": "fcc",
+   "style": "Múltipla escolha sobre LDB, BNCC, didática e teorias da aprendizagem."
+  }
+ ],
+ "templates": [
+  {
+   "id": "plano-aula",
+   "title": "Plano de aula",
+   "body": "# Plano de aula\n**Componente/ano:** [__]\n**Tema:** [__]\n**Duração:** [__ aulas de __ min]\n**Habilidades BNCC:** [código e descrição]\n**Objetivos:** [o aluno será capaz de...]\n**Conhecimentos prévios:** [__]\n**Metodologia:** [abertura, desenvolvimento, fechamento]\n**Recursos:** [__]\n**Avaliação:** [instrumento e critérios]\n**Adaptações:** [inclusão]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Zona de desenvolvimento proximal",
+   "def": "Distância entre o que o aluno faz sozinho e o que faz com ajuda (Vygotsky)."
+  },
+  {
+   "term": "Construtivismo",
+   "def": "Visão de que o conhecimento é construído pelo sujeito na interação com o meio."
+  },
+  {
+   "term": "Aprendizagem significativa",
+   "def": "Nova informação ancorada em conceitos já existentes (Ausubel)."
+  },
+  {
+   "term": "BNCC",
+   "def": "Base Nacional Comum Curricular: aprendizagens essenciais da educação básica."
+  },
+  {
+   "term": "LDB",
+   "def": "Lei de Diretrizes e Bases da Educação Nacional, Lei 9.394/96."
+  },
+  {
+   "term": "Avaliação formativa",
+   "def": "Avaliação contínua para ajustar o ensino durante o processo."
+  },
+  {
+   "term": "Sequência didática",
+   "def": "Conjunto ordenado de atividades para um objetivo de aprendizagem."
+  },
+  {
+   "term": "Metodologias ativas",
+   "def": "Estratégias que põem o aluno no centro, como sala de aula invertida e projetos."
+  },
+  {
+   "term": "Educação bancária",
+   "def": "Crítica de Freire ao ensino como depósito de conteúdos."
+  }
+ ],
+ "tools": [],
+ "keywords": [
+  "bncc",
+  "plano de aula",
+  "didática",
+  "alfabetização",
+  "concurso professor",
+  "piaget",
+  "freire"
+ ]
+}

@@ -4,12 +4,13 @@
 // conversation id in <home>/talk/<id>.json: the last turns verbatim and a short summary of older ones.
 //
 // Live frames: talk.token { replyId, text }, talk.sentence { replyId, i, text, say, prosody }, talk.done { replyId, text }.
+// A long sentence is sent as its breath groups (src/talk/prosody.js breathGroups), each a talk.sentence.
 import fs from 'node:fs';
 import path from 'node:path';
 import { checkContent } from '../policy/content.js';
 import { talkSystem, spokenReply, styleOf, STYLES } from './styles.js';
 import { normalizeForSpeech } from './normalize.js';
-import { prosodyFor } from './prosody.js';
+import { prosodyFor, breathGroups, breathMs } from './prosody.js';
 import { wantsControl } from './intent.js';
 
 const ID = /^[\w-]{1,40}$/;
@@ -115,7 +116,13 @@ export function createTalk(o) {
     const sentences = sentenceStream((s) => {
       const clean = spokenReply(s, { maxSentences: 99 });
       if (!clean) return;
-      o.bus.live('talk.sentence', { replyId, i: i++, text: clean, say: normalizeForSpeech(clean, lang), prosody: prosodyFor(clean, { style, rate: d.rate }) });
+      // a long sentence goes out as breath groups: speech starts sooner and pauses where a person breathes
+      const groups = breathGroups(clean);
+      groups.forEach((g, k) => {
+        const prosody = prosodyFor(g, { style, rate: d.rate });
+        if (k < groups.length - 1) prosody.pauseMs = breathMs(g, style);
+        o.bus.live('talk.sentence', { replyId, i: i++, text: g, say: normalizeForSpeech(g, lang), prosody });
+      });
     });
     try {
       const r = await o.scheduler.turn({

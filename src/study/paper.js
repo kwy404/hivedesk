@@ -9,7 +9,8 @@
 //   faculty?, course?, discipline?, program?, area?, degree?, advisor?, coadvisor?, instructor?, city?, year?,
 //   date? (YYYY-MM-DD), nature?, dedication?, acknowledgments?, epigraph?, abstract?: { text, keywords: [] },
 //   abstractEn?: { text, keywords: [] }, sections: [{ title, level?: 1..5, markdown, numbered?: boolean }],
-//   references?: object[] (src/study/refs.js records), appendices?: [{ title, markdown }], annexes?: [{ title, markdown }]
+//   references?: object[] (src/study/refs.js records), referenceLines?: string[] (the list already formatted in
+//   another citation style, src/cite/study.js), appendices?: [{ title, markdown }], annexes?: [{ title, markdown }]
 // }
 // Section text is Markdown. Citations in the text: [@key], [@key, p. 12], [@a; @b] become in text citations
 // in the paper's style from the references.
@@ -84,6 +85,29 @@ export function paperTheme(style, o = {}) {
     tocTitleAlign: 'center',
     tocBoldTop: true
   });
+}
+
+/**
+ * A theme with a template's page layout over it (src/study/university.js): page size, margins in cm, font,
+ * body size, line spacing, paragraph alignment and first line indent. Headings keep their style and follow the
+ * line spacing.
+ * @param {object} t a paperTheme
+ * @param {{ page?: string, margins?: object, font?: string, size?: number, lineSpacing?: number, align?: string, indentFirst?: number }} [layout]
+ */
+export function withLayout(t, layout) {
+  if (!layout || typeof layout !== 'object') return t;
+  const out = { ...t, paragraph: { ...t.paragraph }, headings: t.headings.map((h) => (h ? { ...h } : h)) };
+  if (layout.page === 'A4' || layout.page === 'Letter') out.page = layout.page;
+  if (layout.margins) out.margins = { ...t.margins, ...Object.fromEntries(Object.entries(layout.margins).filter(([, v]) => Number.isFinite(v))) };
+  if (layout.font) out.font = /arial|helvetica|sans/i.test(layout.font) ? 'Helvetica' : 'Times';
+  if (Number.isFinite(layout.size)) out.size = layout.size;
+  if (Number.isFinite(layout.lineSpacing)) {
+    out.lineSpacing = layout.lineSpacing;
+    for (const h of out.headings) if (h && h.lineSpacing) h.lineSpacing = layout.lineSpacing;
+  }
+  if (layout.align === 'left' || layout.align === 'justify') out.paragraph.align = layout.align;
+  if (Number.isFinite(layout.indentFirst)) out.paragraph.indentFirst = layout.indentFirst;
+  return out;
 }
 
 /* ---------- citations in the text ---------- */
@@ -243,7 +267,7 @@ function abntDoc(p, refs, ctx) {
   blocks.push(...sectionBlocks(p.sections, 'abnt', refs, ctx));
   if (refs.length) {
     blocks.push(titleHead(L.refs, { toc: true, pageBreak: !article }));
-    for (const line of formatList(refs, 'abnt')) blocks.push(P(line, { indentFirst: 0, align: 'left', lineSpacing: 1, after: 12 }));
+    for (const line of p.referenceLines || formatList(refs, 'abnt')) blocks.push(P(line, { indentFirst: 0, align: 'left', lineSpacing: 1, after: 12 }));
   }
   (p.appendices || []).forEach((a, i) => blocks.push(titleHead(`${L.appendix} ${LETTERS[i % 26]} - ${upper(clean(a.title))}`, { toc: true }), ...parseMarkdown(a.markdown || '').blocks));
   (p.annexes || []).forEach((a, i) => blocks.push(titleHead(`${L.annex} ${LETTERS[i % 26]} - ${upper(clean(a.title))}`, { toc: true }), ...parseMarkdown(a.markdown || '').blocks));
@@ -269,7 +293,7 @@ function apaDoc(p, refs, ctx) {
   blocks.push(...sectionBlocks(p.sections, 'apa', refs, ctx));
   if (refs.length) {
     blocks.push(titleHead(L.apaRefs));
-    for (const line of formatList(refs, 'apa')) blocks.push(P(line, { hanging: 1.27 }));
+    for (const line of p.referenceLines || formatList(refs, 'apa')) blocks.push(P(line, { hanging: 1.27 }));
   }
   return blocks;
 }
@@ -284,7 +308,7 @@ function mlaDoc(p, refs, ctx) {
   blocks.push(...sectionBlocks(p.sections, 'mla', refs, ctx));
   if (refs.length) {
     blocks.push({ type: 'heading', level: 1, text: L.mlaRefs, align: 'center', toc: false, pageBreak: true });
-    for (const line of formatList(refs, 'mla')) blocks.push(P(line, { hanging: 1.27 }));
+    for (const line of p.referenceLines || formatList(refs, 'mla')) blocks.push(P(line, { hanging: 1.27 }));
   }
   return blocks;
 }
@@ -302,7 +326,7 @@ export function paperDocument(p = {}) {
   const ctx = { missing: new Set(), used: new Set() };
   const surname = clean((p.authors || [])[0] || '').split(' ').pop();
   const blocks = style === 'apa' ? apaDoc(paper, refs, ctx) : style === 'mla' ? mlaDoc(paper, refs, ctx) : abntDoc(paper, refs, ctx);
-  return { title: clean(p.title), blocks, style, kind, theme: paperTheme(style, { font: p.font, kind, surname }), missing: [...ctx.missing], used: [...ctx.used] };
+  return { title: clean(p.title), blocks, style, kind, lang: paper.lang, theme: withLayout(paperTheme(style, { font: p.layout?.font || p.font, kind, surname }), p.layout), missing: [...ctx.missing], used: [...ctx.used] };
 }
 
 /* ---------- PDF ---------- */

@@ -14,6 +14,10 @@ import {
 import { PACKS, previewPack } from './sounds.js';
 import { setCap as capMotion } from '../js/perf.js';
 import { tr, tx, onLang } from '../extensions/strings.js';
+import { has as hasKey } from '../js/i18n.js';
+
+/** A built-in theme's description in the person's language (its JSON file is in English); others as written. */
+const descOf = (theme) => (theme.source === 'builtin' && hasKey(`themes.desc.${theme.id}`) ? tr(`themes.desc.${theme.id}`) : theme.description || '');
 
 const root = document.documentElement;
 const KEY = 'hivedesk.theme';
@@ -49,7 +53,9 @@ function paint(theme) {
   root.style.setProperty('--hd-ok', theme.colors.ok);
   root.style.setProperty('--hd-bad', theme.colors.bad);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.colors.bg);
-  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme.scheme);
+  // Both schemes stay declared; the CSS color-scheme "only light" or "only dark" (themeVars, tokens.css) picks the
+  // one in use and keeps browser auto dark modes from inverting the theme.
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light dark');
   // A theme without motion caps the automatic animation tier at minimal; a tier picked by hand still wins.
   capMotion(theme.motion === 0 ? 'minimal' : null);
   globalThis.hivedeskSoundPack = PACKS[theme.sound] || null;
@@ -165,11 +171,11 @@ export function previewCard(theme, { big = false } = {}) {
     h('div', { class: 'thp-desk' },
       h('div', { class: 'thp-bar' }, h('span', { class: 'thp-logo' }), h('span', { class: 'thp-ask' }), h('span', { class: 'thp-pill' })),
       h('div', { class: 'thp-win' },
-        h('div', { class: 'thp-wbar' }, h('span', { class: 'thp-glyph' }), h('b', { text: theme.name }), h('i', { text: 'Timeline' })),
+        h('div', { class: 'thp-wbar' }, h('span', { class: 'thp-glyph' }), h('b', { text: theme.name }), h('i', { text: tr('themes.preview.window') })),
         h('div', { class: 'thp-wbody' },
-          h('p', { class: 'thp-t', text: 'Dev wrote index.html' }),
-          h('p', { class: 'thp-m', text: 'QA is checking the links' }),
-          h('div', { class: 'thp-row' }, h('span', { class: 'thp-btn', text: 'Approve' }), h('span', { class: 'thp-chip ok', text: 'done' }), h('span', { class: 'thp-chip bad', text: '1 issue' })))),
+          h('p', { class: 'thp-t', text: tr('themes.preview.line1') }),
+          h('p', { class: 'thp-m', text: tr('themes.preview.line2') }),
+          h('div', { class: 'thp-row' }, h('span', { class: 'thp-btn', text: tr('themes.preview.approve') }), h('span', { class: 'thp-chip ok', text: tr('themes.preview.done') }), h('span', { class: 'thp-chip bad', text: tr('themes.preview.issue') })))),
       h('div', { class: 'thp-dock' }, h('span'), h('span'), h('span'), h('span'))));
   paintScoped(el, theme);
   return el;
@@ -233,7 +239,7 @@ function galleryCreate(ctx) {
           h('div', { class: 'row' }, h('b', { class: 'grow ellipsis', text: theme.name }),
             isActive ? tx(h('span', { class: 'hchip hchip-honey' }), 'themes.active') : null,
             tx(h('span', { class: 'hchip' }), theme.scheme === 'light' ? 'themes.light' : 'themes.dark')),
-          h('p', { class: 'tiny faint thc-desc', text: theme.description || '' }),
+          h('p', { class: 'tiny faint thc-desc', text: descOf(theme) }),
           h('div', { class: 'row thc-actions' },
             h('button', { class: 'btn btn-xs btn-primary', type: 'button', disabled: isActive, on: { click: () => { applyTheme(theme); notify({ title: tr('themes.applied', { name: theme.name }), tone: 'ok', timeout: 2200 }); } } }, tx(h('span'), 'themes.apply')),
             h('button', { class: 'btn btn-xs btn-quiet', type: 'button', on: { click: () => openEditor(theme.source === 'user' ? theme : { ...theme, id: `${theme.id}-copy`, name: `${theme.name} 2`, source: 'draft' }) } }, tx(h('span'), theme.source === 'user' ? 'themes.edit' : 'themes.duplicate')),
@@ -475,7 +481,7 @@ wm.register('theme-editor', { title: () => tr('themes.editor.title'), glyph: () 
 (globalThis.hivedeskPalette = globalThis.hivedeskPalette || []).push((q) => {
   const g = tr('themes.palette.group');
   const out = [{ group: g, label: tr('themes.palette.open'), run: () => wm.open('themes'), icon: 'design' }];
-  for (const theme of store.themes) out.push({ group: g, label: tr('themes.palette.use', { name: theme.name }), run: () => applyTheme(theme), icon: 'design', hint: theme.description, chat: true });
+  for (const theme of store.themes) out.push({ group: g, label: tr('themes.palette.use', { name: theme.name }), run: () => applyTheme(theme), icon: 'design', hint: descOf(theme), chat: true });
   if (q && q.length > 3) out.push({ group: g, label: tr('themes.palette.create', { prompt: q }), run: () => net.command('themes.generate', { prompt: q }).catch((err) => notify({ title: tr('themes.create.failed'), body: err.message, tone: 'bad' })), icon: 'sparkle' });
   return out;
 });

@@ -41,6 +41,7 @@ control('remote.screen', 4 * KB, [10, 1000]);
 control('remote.quality', 2 * KB, [10, 1000]);
 control('remote.chat', 16 * KB, [10, 1000]);
 control('remote.stop', 2 * KB);
+control('remote.rec', 1 * KB, [10, 10_000]);
 registerMessage('clip.files', { stream: STREAM.CONTROL, max: 1 * MB, rate: [10, 10_000], normalize: long(4 * KB) });
 control('clip.files.get', 2 * KB, [10, 10_000]);
 control('file.offer', 16 * KB, [20, 10_000]);

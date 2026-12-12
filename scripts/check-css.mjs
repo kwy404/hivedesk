@@ -169,6 +169,30 @@ function splitDecls(chunk, startLine) {
   return out;
 }
 
+// Properties that older WebViews (Android System WebView before 120, Safari and WKWebView before 18) only
+// know with the -webkit- prefix. A rule that sets one must also set the prefixed twin, or the effect is
+// silently lost there (a mask that never applies paints the whole box, often a black or empty icon).
+export const NEEDS_PREFIX = ['mask', 'mask-image', 'mask-size', 'mask-position', 'mask-repeat', 'mask-origin', 'mask-clip', 'backdrop-filter'];
+
+/**
+ * Scans one stylesheet for unprefixed properties of NEEDS_PREFIX without their -webkit- twin in the same rule.
+ * @returns {Array<{ file: string, line: number, selector: string, prop: string }>}
+ */
+export function scanPrefixes(css, { file = '<css>' } = {}) {
+  const text = String(css).replace(/\/\*[\s\S]*?\*\//g, (c) => c.replace(/[^\n]/g, ' '));
+  const out = [];
+  for (const m of text.matchAll(/([^{}]*)\{([^{}]*)\}/g)) {
+    const props = new Set([...m[2].matchAll(/(?:^|;)\s*(-?[a-z-]+)\s*:/gi)].map((d) => d[1].toLowerCase()));
+    for (const prop of NEEDS_PREFIX) {
+      if (props.has(prop) && !props.has(`-webkit-${prop}`)) {
+        const line = text.slice(0, m.index + m[1].length).split('\n').length;
+        out.push({ file, line, selector: m[1].trim().split('\n').pop().trim(), prop });
+      }
+    }
+  }
+  return out;
+}
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SKIP = new Set(['node_modules', '.git', 'vendor', 'vs', '.hivedesk', 'coverage', 'build', 'dist']);
 
@@ -200,10 +224,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const li = process.argv.indexOf('--limit');
   const limit = li > 0 ? Number(process.argv[li + 1]) || VIEWPORT_MIN : VIEWPORT_MIN;
   const problems = checkAll({ limit });
+  // Vendored builds are fixed upstream (monsooncss), not edited here.
+  const VENDORED = new Set(['docs/assets/monsoon.css']);
+  const prefixes = cssFiles().filter((f) => !VENDORED.has(path.relative(ROOT, f).split(path.sep).join('/'))).flatMap((f) => scanPrefixes(fs.readFileSync(f, 'utf8'), { file: path.relative(ROOT, f).split(path.sep).join('/') }));
+  for (const p of prefixes) console.error(`${p.file}:${p.line}: ${p.selector} sets ${p.prop} without -webkit-${p.prop} (older WebViews only know the prefixed one)`);
+  if (prefixes.length) { console.error(`\n${prefixes.length} CSS prefix problems`); process.exitCode = 1; }
   if (problems.length) {
     for (const p of problems) console.error(`${p.file}:${p.line}: ${p.selector} { ${p.prop}: ${p.value} } is ${p.px}px, wider than a ${limit}px screen (cap it with max-width or min(), or add a "check-css: ok (why)" comment)`);
     console.error(`\n${problems.length} CSS width problems`);
     process.exit(1);
   }
-  console.log(`check-css: ${cssFiles().length} stylesheets fit ${limit}px screens`);
+  if (!prefixes.length) console.log(`check-css: ${cssFiles().length} stylesheets fit ${limit}px screens, prefixes ok`);
 }

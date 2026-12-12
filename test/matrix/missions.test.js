@@ -239,3 +239,59 @@ describe('matrix missions', () => {
     expect(m.folder(s.id)).toContain(path.join('matrix', 'files', s.id));
   });
 });
+
+describe('a mission always ends', () => {
+  const never = () => new Promise(() => {}); // a model that never answers and ignores the abort
+
+  it('a planner that never answers falls back to the simple plan, a stuck step fails with the reason', async () => {
+    const turn = async (req) => {
+      if (req.workerId === 'matrix-planner') return never();
+      if (req.workerId === 'matrix-researcher') return never();
+      return { json: { action: 'finish', result: 'ok' }, text: '' };
+    };
+    const { m, frames } = make({ turn, limits: { planMs: 40, turnMs: 60, stepMs: 5000, missionMs: 5000 }, tickMs: 10 });
+    const s = m.start({ goal: 'escreva tres dicas para dormir melhor' });
+    const end = await waitEnd(frames, s.id, 3000);
+    expect(end.state).toBe('failed');
+    const full = m.get(s.id);
+    expect(full.fallbackPlan).toBe(true);
+    expect(full.steps[0].state).toBe('failed');
+    expect(full.steps[0].error).toMatch(/did not answer within 1 min/);
+    expect(full.error).toMatch(/did not answer/);
+    expect(full.steps.slice(1).map((x) => x.state)).toEqual(['skipped', 'skipped']);
+  });
+
+  it('a step that keeps the model busy past its limit fails, and the mission ends at its deadline', async () => {
+    let n = 0;
+    const turn = async (req) => {
+      if (req.workerId === 'matrix-planner') return { text: JSON.stringify(PLAN) };
+      n++;
+      await new Promise((r) => setTimeout(r, 15));
+      return { json: { action: 'tool', tool: 'nothing' }, text: '' }; // never finishes on its own
+    };
+    const { m, frames } = make({ turn, maxTurns: 1000, limits: { planMs: 1000, turnMs: 1000, stepMs: 150, missionMs: 400 }, tickMs: 10, concurrency: 2 });
+    const s = m.start({ goal: 'pesquisa e escreve o relatorio de mercado' });
+    const end = await waitEnd(frames, s.id, 3000);
+    expect(end.state).toBe('failed');
+    const full = m.get(s.id);
+    expect(full.steps[0].error).toMatch(/step took longer than its time limit/);
+    expect(full.steps.map((x) => x.state)).toEqual(['failed', 'failed', 'skipped', 'skipped']);
+    expect(n).toBeGreaterThan(2);
+  });
+
+  it('the deadline stops a mission whose steps keep going, with what is done kept', async () => {
+    const plan = { title: 't', steps: [{ id: 's1', title: 'a', role: 'writer', task: 'a', file: 'a.md' }, { id: 's2', title: 'b', role: 'writer', task: 'b', needs: ['s1'] }] };
+    const turn = async (req) => {
+      if (req.workerId === 'matrix-planner') return { text: JSON.stringify(plan) };
+      if (req.messages[1].content.split('\n')[2] === 'Your step: a') return { json: { action: 'finish', result: 'first' }, text: '' };
+      return never();
+    };
+    const { m, frames } = make({ turn, limits: { planMs: 1000, turnMs: 5000, stepMs: 5000, missionMs: 200 }, tickMs: 10 });
+    const s = m.start({ goal: 'duas partes' });
+    const end = await waitEnd(frames, s.id, 3000);
+    const full = m.get(s.id);
+    expect(end.state).toBe('done');
+    expect(full.partial).toBe(true);
+    expect(full.steps[1].error).toMatch(/mission reached its time limit/);
+  });
+});

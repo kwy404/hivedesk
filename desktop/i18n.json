@@ -24,6 +24,7 @@
     "cli.desktop.alreadyOpenDir": "hivedesk is already open for {dir}. Quit it from the tray icon to open another folder.",
     "cli.desktop.reopen": "Reopening hivedesk in {dir}.",
     "cli.desktop.tray.open": "Open",
+    "cli.desktop.tray.look": "Look at my screen",
     "cli.desktop.tray.widgetShow": "Show the floating assistant",
     "cli.desktop.tray.widgetHide": "Hide the floating assistant",
     "cli.desktop.tray.liveStop": "Stop live mode",
@@ -93,7 +94,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Save",
     "cli.desktop.profile.skip": "Skip for now",
-    "cli.desktop.profile.tooLong": "Up to 32 characters."
+    "cli.desktop.profile.tooLong": "Up to 32 characters.",
+    "cli.desktop.tray.ask": "Quick ask",
+    "cli.desktop.tray.newChat": "New chat",
+    "cli.desktop.tray.routines": "Routines",
+    "cli.desktop.tray.pauseAll": "Pause everything",
+    "cli.desktop.tray.resumeAll": "Resume everything",
+    "cli.desktop.notify.snooze": "Snooze 10 min"
   },
   "pt-BR": {
     "cli.desktop.os.windows": "Windows",
@@ -120,6 +127,7 @@
     "cli.desktop.alreadyOpenDir": "O hivedesk já está aberto em {dir}. Saia pelo ícone da bandeja para abrir outra pasta.",
     "cli.desktop.reopen": "Reabrindo o hivedesk em {dir}.",
     "cli.desktop.tray.open": "Abrir",
+    "cli.desktop.tray.look": "Olha essa tela",
     "cli.desktop.tray.widgetShow": "Mostrar o assistente flutuante",
     "cli.desktop.tray.widgetHide": "Esconder o assistente flutuante",
     "cli.desktop.tray.liveStop": "Parar o modo ao vivo",
@@ -189,7 +197,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Salvar",
     "cli.desktop.profile.skip": "Pular por agora",
-    "cli.desktop.profile.tooLong": "Até 32 caracteres."
+    "cli.desktop.profile.tooLong": "Até 32 caracteres.",
+    "cli.desktop.tray.ask": "Pergunta rápida",
+    "cli.desktop.tray.newChat": "Nova conversa",
+    "cli.desktop.tray.routines": "Rotinas",
+    "cli.desktop.tray.pauseAll": "Pausar tudo",
+    "cli.desktop.tray.resumeAll": "Retomar tudo",
+    "cli.desktop.notify.snooze": "Adiar 10 min"
   },
   "es": {
     "cli.desktop.os.windows": "Windows",
@@ -216,6 +230,7 @@
     "cli.desktop.alreadyOpenDir": "hivedesk ya está abierto en {dir}. Ciérralo desde el icono de la bandeja para abrir otra carpeta.",
     "cli.desktop.reopen": "Reabriendo hivedesk en {dir}.",
     "cli.desktop.tray.open": "Abrir",
+    "cli.desktop.tray.look": "Mira mi pantalla",
     "cli.desktop.tray.widgetShow": "Mostrar el asistente flotante",
     "cli.desktop.tray.widgetHide": "Ocultar el asistente flotante",
     "cli.desktop.tray.liveStop": "Detener el modo en vivo",
@@ -285,7 +300,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Guardar",
     "cli.desktop.profile.skip": "Omitir por ahora",
-    "cli.desktop.profile.tooLong": "Hasta 32 caracteres."
+    "cli.desktop.profile.tooLong": "Hasta 32 caracteres.",
+    "cli.desktop.tray.ask": "Pregunta rápida",
+    "cli.desktop.tray.newChat": "Nueva conversación",
+    "cli.desktop.tray.routines": "Rutinas",
+    "cli.desktop.tray.pauseAll": "Pausar todo",
+    "cli.desktop.tray.resumeAll": "Reanudar todo",
+    "cli.desktop.notify.snooze": "Posponer 10 min"
   },
   "fr": {
     "cli.desktop.os.windows": "Windows",
@@ -312,6 +333,7 @@
     "cli.desktop.alreadyOpenDir": "hivedesk est déjà ouvert pour {dir}. Quittez-le depuis l'icône de la barre d'état pour ouvrir un autre dossier.",
     "cli.desktop.reopen": "Réouverture de hivedesk dans {dir}.",
     "cli.desktop.tray.open": "Ouvrir",
+    "cli.desktop.tray.look": "Regarde mon écran",
     "cli.desktop.tray.widgetShow": "Afficher l'assistant flottant",
     "cli.desktop.tray.widgetHide": "Masquer l'assistant flottant",
     "cli.desktop.tray.liveStop": "Arrêter le mode direct",
@@ -381,7 +403,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Enregistrer",
     "cli.desktop.profile.skip": "Passer pour le moment",
-    "cli.desktop.profile.tooLong": "32 caractères au plus."
+    "cli.desktop.profile.tooLong": "32 caractères au plus.",
+    "cli.desktop.tray.ask": "Question rapide",
+    "cli.desktop.tray.newChat": "Nouvelle conversation",
+    "cli.desktop.tray.routines": "Routines",
+    "cli.desktop.tray.pauseAll": "Tout mettre en pause",
+    "cli.desktop.tray.resumeAll": "Tout reprendre",
+    "cli.desktop.notify.snooze": "Reporter de 10 min"
   },
   "de": {
     "cli.desktop.os.windows": "Windows",
@@ -408,6 +436,7 @@
     "cli.desktop.alreadyOpenDir": "hivedesk ist schon für {dir} geöffnet. Beende es über das Symbol im Infobereich, um einen anderen Ordner zu öffnen.",
     "cli.desktop.reopen": "Öffne hivedesk neu in {dir}.",
     "cli.desktop.tray.open": "Öffnen",
+    "cli.desktop.tray.look": "Schau auf meinen Bildschirm",
     "cli.desktop.tray.widgetShow": "Schwebenden Assistenten zeigen",
     "cli.desktop.tray.widgetHide": "Schwebenden Assistenten ausblenden",
     "cli.desktop.tray.liveStop": "Live-Modus beenden",
@@ -477,7 +506,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Speichern",
     "cli.desktop.profile.skip": "Vorerst überspringen",
-    "cli.desktop.profile.tooLong": "Höchstens 32 Zeichen."
+    "cli.desktop.profile.tooLong": "Höchstens 32 Zeichen.",
+    "cli.desktop.tray.ask": "Schnelle Frage",
+    "cli.desktop.tray.newChat": "Neuer Chat",
+    "cli.desktop.tray.routines": "Routinen",
+    "cli.desktop.tray.pauseAll": "Alles pausieren",
+    "cli.desktop.tray.resumeAll": "Alles fortsetzen",
+    "cli.desktop.notify.snooze": "10 Min. später"
   },
   "it": {
     "cli.desktop.os.windows": "Windows",
@@ -504,6 +539,7 @@
     "cli.desktop.alreadyOpenDir": "hivedesk è già aperto per {dir}. Chiudilo dall'icona nell'area di notifica per aprire un'altra cartella.",
     "cli.desktop.reopen": "Riapro hivedesk in {dir}.",
     "cli.desktop.tray.open": "Apri",
+    "cli.desktop.tray.look": "Guarda il mio schermo",
     "cli.desktop.tray.widgetShow": "Mostra l'assistente mobile",
     "cli.desktop.tray.widgetHide": "Nascondi l'assistente mobile",
     "cli.desktop.tray.liveStop": "Ferma la modalità dal vivo",
@@ -573,7 +609,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Salva",
     "cli.desktop.profile.skip": "Salta per ora",
-    "cli.desktop.profile.tooLong": "Al massimo 32 caratteri."
+    "cli.desktop.profile.tooLong": "Al massimo 32 caratteri.",
+    "cli.desktop.tray.ask": "Domanda rapida",
+    "cli.desktop.tray.newChat": "Nuova chat",
+    "cli.desktop.tray.routines": "Routine",
+    "cli.desktop.tray.pauseAll": "Metti tutto in pausa",
+    "cli.desktop.tray.resumeAll": "Riprendi tutto",
+    "cli.desktop.notify.snooze": "Rimanda di 10 min"
   },
   "ja": {
     "cli.desktop.os.windows": "Windows",
@@ -600,6 +642,7 @@
     "cli.desktop.alreadyOpenDir": "hivedesk はすでに {dir} で開いています。別のフォルダーを開くには、トレイのアイコンから終了してください。",
     "cli.desktop.reopen": "{dir} で hivedesk を開き直しています。",
     "cli.desktop.tray.open": "開く",
+    "cli.desktop.tray.look": "画面を見て",
     "cli.desktop.tray.widgetShow": "フローティングアシスタントを表示",
     "cli.desktop.tray.widgetHide": "フローティングアシスタントを隠す",
     "cli.desktop.tray.liveStop": "ライブモードを停止",
@@ -669,7 +712,13 @@
     "cli.desktop.profile.avatar": "アバター",
     "cli.desktop.profile.save": "保存",
     "cli.desktop.profile.skip": "今はスキップ",
-    "cli.desktop.profile.tooLong": "32 文字までです。"
+    "cli.desktop.profile.tooLong": "32 文字までです。",
+    "cli.desktop.tray.ask": "クイック質問",
+    "cli.desktop.tray.newChat": "新しいチャット",
+    "cli.desktop.tray.routines": "ルーティン",
+    "cli.desktop.tray.pauseAll": "すべて一時停止",
+    "cli.desktop.tray.resumeAll": "すべて再開",
+    "cli.desktop.notify.snooze": "10分後に再通知"
   },
   "ko": {
     "cli.desktop.os.windows": "Windows",
@@ -696,6 +745,7 @@
     "cli.desktop.alreadyOpenDir": "hivedesk가 이미 {dir}에서 열려 있습니다. 다른 폴더를 열려면 트레이 아이콘에서 종료하세요.",
     "cli.desktop.reopen": "{dir}에서 hivedesk를 다시 엽니다.",
     "cli.desktop.tray.open": "열기",
+    "cli.desktop.tray.look": "내 화면 봐줘",
     "cli.desktop.tray.widgetShow": "떠 있는 도우미 표시",
     "cli.desktop.tray.widgetHide": "떠 있는 도우미 숨기기",
     "cli.desktop.tray.liveStop": "라이브 모드 중지",
@@ -765,7 +815,13 @@
     "cli.desktop.profile.avatar": "아바타",
     "cli.desktop.profile.save": "저장",
     "cli.desktop.profile.skip": "지금은 건너뛰기",
-    "cli.desktop.profile.tooLong": "최대 32자입니다."
+    "cli.desktop.profile.tooLong": "최대 32자입니다.",
+    "cli.desktop.tray.ask": "빠른 질문",
+    "cli.desktop.tray.newChat": "새 채팅",
+    "cli.desktop.tray.routines": "루틴",
+    "cli.desktop.tray.pauseAll": "모두 일시 중지",
+    "cli.desktop.tray.resumeAll": "모두 재개",
+    "cli.desktop.notify.snooze": "10분 후 다시 알림"
   },
   "zh-CN": {
     "cli.desktop.os.windows": "Windows",
@@ -792,6 +848,7 @@
     "cli.desktop.alreadyOpenDir": "hivedesk 已在 {dir} 中打开。要打开其他文件夹，请先从托盘图标退出。",
     "cli.desktop.reopen": "正在 {dir} 中重新打开 hivedesk。",
     "cli.desktop.tray.open": "打开",
+    "cli.desktop.tray.look": "看看我的屏幕",
     "cli.desktop.tray.widgetShow": "显示悬浮助手",
     "cli.desktop.tray.widgetHide": "隐藏悬浮助手",
     "cli.desktop.tray.liveStop": "停止实时模式",
@@ -861,7 +918,13 @@
     "cli.desktop.profile.avatar": "头像",
     "cli.desktop.profile.save": "保存",
     "cli.desktop.profile.skip": "暂时跳过",
-    "cli.desktop.profile.tooLong": "最多 32 个字符。"
+    "cli.desktop.profile.tooLong": "最多 32 个字符。",
+    "cli.desktop.tray.ask": "快速提问",
+    "cli.desktop.tray.newChat": "新对话",
+    "cli.desktop.tray.routines": "例行任务",
+    "cli.desktop.tray.pauseAll": "全部暂停",
+    "cli.desktop.tray.resumeAll": "全部恢复",
+    "cli.desktop.notify.snooze": "10 分钟后提醒"
   },
   "ru": {
     "cli.desktop.os.windows": "Windows",
@@ -888,6 +951,7 @@
     "cli.desktop.alreadyOpenDir": "hivedesk уже открыт для {dir}. Чтобы открыть другую папку, выйдите через значок в трее.",
     "cli.desktop.reopen": "Открываю hivedesk заново в {dir}.",
     "cli.desktop.tray.open": "Открыть",
+    "cli.desktop.tray.look": "Посмотри на мой экран",
     "cli.desktop.tray.widgetShow": "Показать плавающего помощника",
     "cli.desktop.tray.widgetHide": "Скрыть плавающего помощника",
     "cli.desktop.tray.liveStop": "Остановить режим «вживую»",
@@ -957,6 +1021,12 @@
     "cli.desktop.profile.avatar": "Аватар",
     "cli.desktop.profile.save": "Сохранить",
     "cli.desktop.profile.skip": "Пропустить пока",
-    "cli.desktop.profile.tooLong": "Не более 32 символов."
+    "cli.desktop.profile.tooLong": "Не более 32 символов.",
+    "cli.desktop.tray.ask": "Быстрый вопрос",
+    "cli.desktop.tray.newChat": "Новый чат",
+    "cli.desktop.tray.routines": "Рутины",
+    "cli.desktop.tray.pauseAll": "Приостановить всё",
+    "cli.desktop.tray.resumeAll": "Возобновить всё",
+    "cli.desktop.notify.snooze": "Отложить на 10 мин"
   }
 }

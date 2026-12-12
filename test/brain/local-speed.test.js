@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { createLocalBrain, createContextWithFallback, streamClock, thinkingBudget } from '../../src/brain/local.js';
+import { createLocalBrain, createContextWithFallback, streamClock, thinkingBudget, cpuThreads } from '../../src/brain/local.js';
 
 function tmpFile() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hd-local-'));
@@ -127,6 +127,20 @@ describe('local brain speed features', () => {
     expect(b2.info().draft).toBe(null);
   });
 
+  it('runs on the CPU with the Metal build and 0 GPU layers when no CPU-only build exists (macOS)', async () => {
+    const { mod, seen } = fakeMod();
+    const asked = [];
+    mod.getLlama = ((g) => async (o) => {
+      asked.push(o.gpu);
+      if (o.gpu === false) throw Object.assign(new Error('NoBinaryFoundError: no prebuilt binary'), { name: 'NoBinaryFoundError' });
+      return { ...(await g()), gpu: 'metal' };
+    })(mod.getLlama);
+    const b = await createLocalBrain({ mod, modelPath: tmpFile(), gpu: false, freeMem: () => 64e9 });
+    expect(asked).toEqual([false, 'auto']);
+    expect(seen.loads[0].gpuLayers).toBe(0);
+    expect((await b.chat([{ role: 'user', content: 'hi' }], {})).text).toBe('Hello');
+  });
+
   it('takes an exact tuned GPU layer count without the fitted share check', async () => {
     const { mod, seen } = fakeMod({ layers: 6 });
     mod.getLlama = ((g) => async () => ({ ...(await g()), gpu: 'vulkan' }))(mod.getLlama);
@@ -157,5 +171,26 @@ describe('local brain speed features', () => {
     const r = await createContextWithFallback(model, { contextSize: 2048, kvCacheType: 'q8_0' });
     expect(r).toMatchObject({ flash: false, kvCacheType: 'f16' });
     expect(n).toBe(3);
+  });
+});
+
+describe('CPU threads by default', () => {
+  it('leaves one logical CPU free and uses no more threads than physical cores (the speed test may still pick more)', () => {
+    expect(cpuThreads({ logical: 4, cores: 2 })).toBe(3); // the CI machines: 3 measured 12 to 44 tokens/s, 4 measured 0.1 to 1.7
+    expect(cpuThreads({ logical: 16, cores: 8 })).toBe(8);
+    expect(cpuThreads({ logical: 8, cores: 4 })).toBe(4);
+    expect(cpuThreads({ logical: 3, cores: 3 })).toBe(2);
+    expect(cpuThreads({ logical: 4 })).toBe(3);
+    expect(cpuThreads({ logical: 2, cores: 1 })).toBe(2);
+    expect(cpuThreads({ logical: 1 })).toBe(1);
+  });
+
+  it('a model on the CPU gets them, a measured count wins, a GPU model keeps the runtime choice', async () => {
+    const cpu = fakeMod({ layers: 0 });
+    await createLocalBrain({ mod: cpu.mod, modelPath: tmpFile(), gpu: false, freeMem: () => 64e9, cpuCores: 2 });
+    expect(cpu.seen.contexts.at(-1).threads).toBe(cpuThreads({ cores: 2 }));
+    const tuned = fakeMod({ layers: 0 });
+    await createLocalBrain({ mod: tuned.mod, modelPath: tmpFile(), gpu: false, freeMem: () => 64e9, threads: 4 });
+    expect(tuned.seen.contexts.at(-1).threads).toBe(4);
   });
 });

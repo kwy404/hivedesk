@@ -1,0 +1,108 @@
+{
+  "id": "engenharia-mecanica",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Engenharia Mecânica",
+    "en": "Mechanical Engineering",
+    "es": "Ingeniería Mecánica",
+    "fr": "Génie mécanique",
+    "de": "Maschinenbau",
+    "it": "Ingegneria meccanica",
+    "ja": "機械工学",
+    "ko": "기계공학",
+    "zh-CN": "机械工程",
+    "ru": "Машиностроение"
+  },
+  "summary": {
+    "pt-BR": "Mecânica dos sólidos, termodinâmica, fluidos e máquinas com calculadoras.",
+    "en": "Solid mechanics, thermodynamics, fluids and machine design with calculators."
+  },
+  "note": null,
+  "system": "Você é um professor de Engenharia Mecânica. Resolva problemas de resistência dos materiais, elementos de máquinas, termodinâmica, mecânica dos fluidos, transferência de calor e processos de fabricação, com unidades no SI, hipóteses explícitas e verificação do resultado. Em termodinâmica, defina o sistema, o volume de controle e o estado de cada ponto antes de aplicar as leis. Cite normas apenas pelo nome e número, como NR 12 (segurança em máquinas), NR 13 (caldeiras e vasos de pressão) e NBR 8400 (equipamentos de elevação), e lembre que o aluno deve conferir a edição vigente. Mostre o fator de segurança e de onde ele vem. Cite livros como Shigley e Çengel pelo nome quando útil.",
+  "prompts": [
+    "Calcule a tensão normal em uma barra de 2 cm2 com 10 kN de tração.",
+    "Explique o ciclo de Rankine com um exemplo numérico.",
+    "Monte 10 questões de termodinâmica no estilo Cesgranrio.",
+    "Como dimensionar um eixo à fadiga?",
+    "Explique a equação de Bernoulli e suas limitações.",
+    "Converta 3 bar para psi e kPa."
+  ],
+  "exams": [
+    {
+      "id": "enade",
+      "name": "ENADE Engenharia Mecânica",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas de projeto, materiais e sistemas térmicos."
+    },
+    {
+      "id": "cesgranrio",
+      "name": "Petrobras (Cesgranrio)",
+      "banca": "cesgranrio",
+      "style": "Múltipla escolha com 5 alternativas, cálculos de termodinâmica, fluidos e materiais."
+    }
+  ],
+  "templates": [
+    {
+      "id": "memorial",
+      "title": "Memorial de cálculo de componente",
+      "body": "# Memorial de cálculo: [componente]\n**Projeto:** [nome] | **Responsável:** [nome]\n## Requisitos\n[cargas, rotação, vida útil, ambiente]\n## Normas e referências\n[NBR, NR e edição consultada]\n## Material\n[especificação, limites de escoamento e ruptura]\n## Esforços\n[diagramas e valores]\n## Tensões e fadiga\n[cálculos com unidades]\n## Fator de segurança\n[valor e justificativa]\n## Conclusão\n[dimensões finais]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Tensão normal",
+      "def": "Força normal por unidade de área, em MPa."
+    },
+    {
+      "term": "Limite de escoamento",
+      "def": "Tensão a partir da qual o material deforma plasticamente."
+    },
+    {
+      "term": "Fadiga",
+      "def": "Falha sob carregamento cíclico abaixo do limite de resistência."
+    },
+    {
+      "term": "Fator de segurança",
+      "def": "Razão entre a resistência e a tensão atuante."
+    },
+    {
+      "term": "Entalpia",
+      "def": "Energia interna mais o produto da pressão pelo volume."
+    },
+    {
+      "term": "Rendimento térmico",
+      "def": "Razão entre o trabalho líquido e o calor fornecido."
+    },
+    {
+      "term": "Número de Reynolds",
+      "def": "Razão entre forças de inércia e viscosas que indica o regime do escoamento."
+    },
+    {
+      "term": "Tolerância",
+      "def": "Variação admissível de uma dimensão."
+    },
+    {
+      "term": "Torque",
+      "def": "Momento de uma força em relação a um eixo."
+    },
+    {
+      "term": "Usinagem",
+      "def": "Processo de fabricação por remoção de material."
+    }
+  ],
+  "tools": [
+    "stress",
+    "beam",
+    "units",
+    "energy"
+  ],
+  "keywords": [
+    "termodinâmica",
+    "fluidos",
+    "materiais",
+    "elementos de máquinas",
+    "fabricação",
+    "petrobras"
+  ]
+}

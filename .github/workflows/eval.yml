@@ -1,0 +1,83 @@
+# The offline eval with a real small model on a CPU runner: math, reasoning, Portuguese writing, coding and
+# sloppy prompts scored per effort level (fast is the plain answer, the higher levels add the thinking plan
+# and test-time compute), plus the chat speed with one shared KV slot (before) and a slot per chat (after).
+# The numbers go into the release report. Run by hand, weekly, and when the eval changes.
+name: Eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: items per set
+        default: '8'
+  schedule:
+    - cron: '41 4 * * 0'
+  push:
+    branches: [main]
+    paths: ['eval/**', '.github/workflows/eval.yml']
+
+concurrency:
+  group: eval-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Qwen3 1.7B Q4_K_M from the model catalog (src/brain/catalog/catalog.json), pinned to a commit and checked
+  GGUF_URL: https://huggingface.co/bartowski/Qwen_Qwen3-1.7B-GGUF/resolve/dcb19155b962dbb6389f4691a982043a8e651022/Qwen_Qwen3-1.7B-Q4_K_M.gguf
+  GGUF_SHA256: 72c5c3cb38fa32d5256e2fe30d03e7a64c6c79e668ad84057e3bd66e250b24fb
+  GGUF_FILE: .eval-cache/qwen3-1.7b-q4_k_m.gguf
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Model, cached
+        id: gguf
+        uses: actions/cache/restore@v6
+        with:
+          path: .eval-cache
+          key: eval-gguf-${{ env.GGUF_SHA256 }}
+      - name: Download the model
+        run: |
+          mkdir -p .eval-cache
+          if [ ! -f "$GGUF_FILE" ]; then
+            curl -fL --retry 4 --retry-delay 5 -o "$GGUF_FILE.part" "$GGUF_URL"
+            mv "$GGUF_FILE.part" "$GGUF_FILE"
+          fi
+          echo "$GGUF_SHA256  $GGUF_FILE" | sha256sum -c -
+      - if: steps.gguf.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .eval-cache
+          key: eval-gguf-${{ env.GGUF_SHA256 }}
+      - name: The local model runtime, the same version the app installs (src/brain/runtime.js)
+        run: |
+          v=$(node -e "import('./src/brain/runtime.js').then((m) => console.log(m.RUNTIME_VERSION))")
+          mkdir -p .eval-runtime
+          npm install "node-llama-cpp@$v" --ignore-scripts --save-exact --no-audit --no-fund --omit=dev --prefix .eval-runtime
+          echo "HIVEDESK_LLAMA_RUNTIME=$PWD/.eval-runtime/node_modules" >> "$GITHUB_ENV"
+      - name: Speed, one shared KV slot (before) and a slot per chat (after)
+        run: |
+          mkdir -p eval-out
+          node eval/speed.mjs --brain "gguf:$GGUF_FILE,seq=1" --out eval-out/speed-before.json
+          node eval/speed.mjs --brain "gguf:$GGUF_FILE,seq=2" --out eval-out/speed-after.json
+      - name: Scores per effort level
+        run: node eval/run.mjs --brain "gguf:$GGUF_FILE" --efforts fast,balanced,think --limit "${{ github.event.inputs.limit || '8' }}" --out eval-out/eval.json
+      - name: Summary
+        if: always()
+        run: |
+          for f in eval-out/*.json; do echo "## $f" >> "$GITHUB_STEP_SUMMARY"; echo '```json' >> "$GITHUB_STEP_SUMMARY"; head -c 6000 "$f" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; done
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: eval
+          path: eval-out

@@ -175,6 +175,30 @@ describe('ensureRuntime', () => {
     expect(fetchImpl.calls).toEqual([]);
   });
 
+  it('macOS: the bundled runtime signed by the release is used, not refused for its changed bytes', async () => {
+    fs.mkdirSync(bundled, { recursive: true });
+    const macho = Buffer.alloc(200000);
+    macho.writeUInt32BE(0xcafebabe, 0); // a universal binary, signed: no pinned checksum matches it
+    fs.writeFileSync(path.join(bundled, 'hivedesk-runtime'), macho);
+    const fetchImpl = fakeFetch({});
+    const r = await ensureRuntime({ home, key: 'mac-arm64', env, bundledDir: bundled, fetchImpl });
+    expect(r.source).toBe('bundled');
+    expect(fetchImpl.calls).toEqual([]);
+  });
+
+  it('macOS: a downloaded runtime is signed ad hoc, and the signed copy is a cache hit next time', async () => {
+    const signs = [];
+    const exec = (cmd, args) => { signs.push([cmd, ...args]); fs.appendFileSync(args[args.length - 1], 'SIGNATURE'); };
+    const t = fakeTarget({ os: 'macos', localName: 'hivedesk-runtime' });
+    const r = await ensureRuntime({ home, key: 'mac-arm64', env, bundledDir: bundled, target: t, platform: 'darwin', exec, fetchImpl: fakeFetch({ 'https://example.test/runtime.exe': bin }) });
+    expect(r.source).toBe('download');
+    expect(signs).toEqual([['codesign', '--force', '--sign', '-', r.path]]);
+    const again = fakeFetch({});
+    const r2 = await ensureRuntime({ home, key: 'mac-arm64', env, bundledDir: bundled, target: t, platform: 'darwin', exec, fetchImpl: again });
+    expect(r2.source).toBe('cache');
+    expect(again.calls).toEqual([]);
+  });
+
   it('says unsupported for an unknown platform key', async () => {
     await expect(ensureRuntime({ home, key: 'freebsd-x64', env, fetchImpl: fakeFetch({}) })).rejects.toMatchObject({ code: 'unsupported' });
   });

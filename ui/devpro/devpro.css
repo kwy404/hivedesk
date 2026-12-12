@@ -1,0 +1,36 @@
+/* The code project window of Dev mode (ui/devpro/index.js): file tree, editor, run output and the diff review. */
+.dp { display: flex; flex-direction: column; gap: var(--s-2, 8px); min-height: 0; }
+.dp-recent { width: auto; max-width: 100%; flex: 0 1 200px; }
+.dp-empty { margin: var(--s-4, 16px) 0; }
+.dp-main { display: flex; flex-wrap: wrap; gap: var(--s-3, 12px); align-items: stretch; min-height: 0; flex: 1 1 auto; }
+.dp-main[hidden] { display: none; }
+.dp-tree { flex: 1 1 180px; max-width: 100%; min-width: 0; max-height: 520px; overflow: auto; padding: var(--s-2, 8px); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); font-size: var(--fs-13, 13px); }
+.dp-tree ul { list-style: none; margin: 0; padding: 0 0 0 12px; }
+.dp-tree > ul { padding-left: 0; }
+.dp-tree-h { display: flex; align-items: center; gap: var(--s-2, 8px); margin-bottom: 4px; }
+.dp-node { display: flex; align-items: center; gap: 6px; width: 100%; min-width: 0; padding: 3px 6px; font: inherit; color: var(--text-2); text-align: left; background: transparent; border: 0; border-radius: var(--r-sm, 4px); cursor: pointer; }
+.dp-node span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.dp-node .ico { flex: none; width: 14px; height: 14px; }
+.dp-node:hover { color: var(--text); background: var(--panel-3); }
+.dp-node.on { color: var(--text); background: var(--accent-a); }
+.dp-dir { color: var(--text); }
+.dp-right { flex: 3 1 260px; max-width: 100%; min-width: 0; display: flex; flex-direction: column; gap: var(--s-2, 8px); }
+.dp-pane { display: flex; flex-direction: column; gap: var(--s-2, 8px); min-width: 0; }
+.dp-path { font-family: var(--font-mono); font-size: var(--fs-12, 12px); color: var(--text); overflow-wrap: anywhere; min-width: 0; }
+.dp-mono { font-family: var(--font-mono); }
+.dp-editor { font-family: var(--font-mono); font-size: var(--fs-13, 13px); line-height: 1.5; min-height: 360px; resize: vertical; white-space: pre; overflow: auto; tab-size: 2; }
+.dp-out { max-height: 360px; min-height: 120px; padding: var(--s-2, 8px); background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); }
+.dp-file { display: flex; flex-direction: column; gap: var(--s-2, 8px); padding: var(--s-2, 8px); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); min-width: 0; }
+.dp-num { font-family: var(--font-mono); font-size: var(--fs-12, 12px); color: var(--text-2); }
+.dp-hunk { border-left: 3px solid var(--line-2); padding-left: var(--s-2, 8px); min-width: 0; }
+.dp-hunk.dp-accept { border-left-color: var(--ok); }
+.dp-hunk.dp-reject { border-left-color: var(--bad); opacity: .75; }
+.dp-diff { margin: 4px 0 0; max-height: 280px; overflow: auto; font-family: var(--font-mono); font-size: var(--fs-12, 12px); line-height: 1.45; white-space: pre; background: var(--bg-2); border-radius: var(--r-sm, 4px); padding: 4px 0; }
+.dp-diff span { display: block; padding: 0 8px; }
+.dp-add { color: var(--text); background: var(--ok-a); }
+.dp-del { color: var(--text); background: var(--bad-a); }
+.dp-ctx { color: var(--text-2); }
+.dp-step { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1 1 120px; }
+.dp-status { min-height: 1.2em; overflow-wrap: anywhere; }
+.dp-long[hidden] { display: none; }
+.dp-longopt { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-12, 12px); color: var(--text-2); min-width: 0; }

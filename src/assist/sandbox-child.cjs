@@ -28,7 +28,17 @@ const __fmt = (v) => {
   if (typeof v === 'function') return '[function]';
   try { return JSON.stringify(v); } catch (e) { return String(v); }
 };
-const print = (...a) => { if (__out.length < 2000) __out.push(a.map(__fmt).join(' ')); };
+// Output is capped here (20000 characters, 2000 lines) so a huge print ends as the first part plus a mark,
+// never as a reply too big for the parent.
+let __len = 0;
+const print = (...a) => {
+  if (__len > 20000 || __out.length >= 2000) return;
+  let line = a.map(__fmt).join(' ');
+  if (__len + line.length > 20000) line = line.slice(0, Math.max(0, 20000 - __len)) + '\\n[output cut]';
+  __len += line.length + 1;
+  __out.push(line);
+};
+const __cap = (s) => (typeof s === 'string' && s.length > 20000 ? s.slice(0, 20000) + '\\n[output cut]' : s);
 const console = { log: print, info: print, warn: print, error: print, table: print };
 const stats = {
   sum: (a) => a.reduce((s, v) => s + v, 0),
@@ -56,7 +66,7 @@ function run() {
     const value = vm.runInContext(wrapped, ctx, { timeout, filename: 'code.js' });
     ctx.__value = value;
     // Formatting happens inside the sandbox too, so only plain strings come out.
-    const out = vm.runInContext('JSON.stringify({ result: __value === undefined ? null : __fmt(__value), output: __out.join("\\n") })', ctx, { timeout });
+    const out = vm.runInContext('JSON.stringify({ result: __value === undefined ? null : __cap(__fmt(__value)), output: __out.join("\\n") })', ctx, { timeout });
     const parsed = JSON.parse(String(out));
     finish({ ok: true, result: parsed.result, output: parsed.output });
   } catch (err) {

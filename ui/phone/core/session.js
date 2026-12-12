@@ -100,7 +100,7 @@ export class FrameSession extends Emitter {
     if (f.n <= this.recvMax) return this._refuse('replay', `counter ${f.n} was seen`);
     let plain;
     try {
-      plain = await open(this.recvKey, nonceOf(f.s, f.n), fromB64u(f.ct), aadOf(this.id, f.s, f.n));
+      plain = await open(this.recvKey, nonceOf(f.s, f.n), fromB64u(f.ct, undefined, MAX_FRAME_CHARS), aadOf(this.id, f.s, f.n));
     } catch {
       return this._refuse('bad_frame', 'could not open the frame');
     }

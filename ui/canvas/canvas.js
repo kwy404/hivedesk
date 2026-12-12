@@ -8,6 +8,7 @@
 import { h, icon, clear } from '../js/dom.js';
 import { register } from '../js/wm.js';
 import * as wm from '../js/wm.js';
+import { roleName } from '../js/store.js';
 import * as net from '../js/net.js';
 import { notify } from '../js/notify.js';
 import { createCursor, typingDelays } from '../js/cursor.js';
@@ -111,7 +112,10 @@ register('canvas', {
     const marks = h('div', { class: 'cv-marks', 'aria-hidden': 'true' });
     const liveBtn = h('button', { type: 'button', class: 'btn btn-sm cv-live', on: { click: () => goLive() } });
     const caption = h('div', { class: 'cv-cap small' });
-    const time = h('div', { class: 'cv-time' }, playBtn, h('div', { class: 'cv-scrub' }, marks, range), liveBtn, caption);
+    // Restore this step: the project's files go back to how they were at the step on screen (a backup is kept
+    // and the notice offers Undo).
+    const restoreBtn = h('button', { type: 'button', class: 'btn btn-sm cv-restore', hidden: true, on: { click: () => restoreHere() } });
+    const time = h('div', { class: 'cv-time' }, playBtn, h('div', { class: 'cv-scrub' }, marks, range), liveBtn, restoreBtn, caption);
     const root = h('div', { class: 'cv' }, top, main, time);
     ctx.body.append(root);
     ctx.body.classList.add('cv-body');
@@ -304,7 +308,7 @@ register('canvas', {
         if (id === 'user') continue;
         const info = infoOf(id);
         const st = states.get(id);
-        legend.append(h('span', { class: `cv-chip${st.active ? ' on' : ''}`, role: 'listitem', title: info.role || info.name, style: { '--c': info.color } },
+        legend.append(h('span', { class: `cv-chip${st.active ? ' on' : ''}`, role: 'listitem', title: (info.role && roleName(info.role)) || info.name, style: { '--c': info.color } },
           h('span', { class: 'cv-dot', text: initials(info.name) }), h('span', { class: 'cv-chip-n', text: info.name })));
       }
     }
@@ -418,6 +422,9 @@ register('canvas', {
       liveBtn.classList.toggle('on', live);
       liveBtn.textContent = live ? tr('canvas.live') : tr('canvas.backLive');
       liveBtn.disabled = live;
+      restoreBtn.hidden = live || !data.steps[idx] || idx >= data.steps.length - 1 || data.job?.status === 'running';
+      restoreBtn.textContent = tr('canvas.restore');
+      restoreBtn.title = tr('canvas.restoreTip');
       playBtn.replaceChildren(h('span', { html: playTimer ? '<svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>' : '<svg class="ico" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></svg>' }));
       const pl = playTimer ? tr('canvas.pause') : tr('canvas.play');
       playBtn.setAttribute('aria-label', pl);
@@ -450,6 +457,29 @@ register('canvas', {
       drawFrames();
       drawLayers();
       placeAgents(fromStep);
+    }
+
+    async function restoreHere() {
+      const s = data.steps[idx];
+      if (!s) return;
+      const pos = ticks(data.steps).findIndex((k) => k >= idx) + 1;
+      restoreBtn.disabled = true;
+      try {
+        const r = await net.command('canvas.restore', { jobId: data.job?.id, seq: s.seq }, { timeout: 30000 });
+        const n = r.written.length + r.removed.length;
+        notify({
+          tone: n ? 'ok' : 'info',
+          title: n ? tr('canvas.restored', { n, step: pos }) : tr('canvas.restoreNone'),
+          ...(r.unknown.length ? { body: tr('canvas.restoreUnknown', { n: r.unknown.length }) } : {}),
+          ...(n ? { actions: [{ label: tr('canvas.restoreUndo'), run: async () => {
+            try { await net.command('canvas.restore.undo', { backup: r.backup }, { timeout: 30000 }); notify({ tone: 'ok', title: tr('canvas.restoreUndone') }); } catch (err) { notify({ tone: 'bad', title: tr('canvas.restoreFail'), body: err?.message }); }
+          } }] } : {})
+        });
+      } catch (err) {
+        notify({ tone: 'bad', title: tr('canvas.restoreFail'), body: err?.message });
+      } finally {
+        restoreBtn.disabled = false;
+      }
     }
 
     function scrub(pos) {

@@ -1,0 +1,12 @@
+{
+  "learnlora.title": "개인 모델 (미세 조정)",
+  "learnlora.text": "승인한 답변(좋아요와 직접 고친 내용)으로 채팅 모델의 작은 추가 기능인 LoRA 어댑터를 학습할 수 있습니다. 학습에는 성능 좋은 그래픽 카드와 학습 프로그램이 필요합니다. HiveDesk는 예시를 준비하고 어댑터를 켜고 끕니다.",
+  "learnlora.state.needs_gpu": "이 컴퓨터에는 학습할 수 있는 그래픽 카드가 없습니다. 예시를 내보내 그래픽 카드가 있는 컴퓨터에서 학습하세요.",
+  "learnlora.state.needs_examples": "먼저 답변을 더 평가하세요: 승인된 예시 {n}/{min}개.",
+  "learnlora.state.needs_disk": "먼저 디스크 공간을 확보하세요 (약 6 GB).",
+  "learnlora.state.ready": "이 컴퓨터는 학습할 수 있습니다. 학습 프로그램용 예시를 내보내세요.",
+  "learnlora.export": "예시 내보내기 (JSONL)",
+  "learnlora.exported": "예시 {n}개 저장됨",
+  "learnlora.rollback": "이전 모델로 돌아가기",
+  "learnlora.rolledBack": "이전 모델로 돌아갔습니다"
+}

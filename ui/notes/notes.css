@@ -1,0 +1,35 @@
+/* Classes and meetings to notes: the panel. Theme tokens only. */
+
+.wp-notes .nt-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.wp-notes .nt-grid .wp-sel { min-width: 0; max-width: 100%; }
+.wp-notes .nt-check { display: flex; align-items: center; gap: 8px; margin: 10px 0 4px; }
+.wp-notes .nt-note { margin: 8px 0; padding: 8px 10px; border-radius: var(--r-ctl, 8px); background: var(--panel-2); color: var(--text-2); font-size: var(--fs-13); }
+.wp-notes .nt-warn { color: var(--text); border-left: 3px solid var(--warn); }
+.wp-notes .nt-stop { color: var(--bad); border-color: var(--bad); }
+.wp-notes .nt-rec { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; color: var(--text); font-weight: 600; }
+.wp-notes .nt-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--bad); }
+.wp-notes .nt-h { margin: 18px 0 8px; font-size: var(--fs-14); }
+.wp-notes .nt-item { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 0; border-top: 1px solid var(--line-2); }
+.wp-notes .nt-open { flex: 1 1 220px; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; padding: 6px 8px; border: 0; border-radius: var(--r-sm, 4px);
+  background: none; color: var(--text); font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+.wp-notes .nt-open:hover { background: var(--hover-2, var(--panel-2)); }
+.wp-notes .nt-state { width: 100%; color: var(--text-2); font-size: var(--fs-12); }
+.wp-notes .nt-head { align-items: center; }
+.wp-notes .nt-title { flex: 1 1 200px; min-width: 0; font-weight: 600; }
+.wp-notes .nt-tools { flex-wrap: wrap; margin: 10px 0; }
+.wp-notes .nt-busy { margin: 16px 0; color: var(--text); }
+.wp-notes .nt-err { color: var(--bad); }
+.wp-notes .nt-sec { margin: 14px 0; overflow-wrap: anywhere; }
+.wp-notes .nt-sec h4 { margin: 0 0 6px; font-size: var(--fs-14); }
+.wp-notes .nt-sec ul, .wp-notes .nt-sec ol { margin: 0; padding-inline-start: 20px; }
+.wp-notes .nt-sec li { margin: 4px 0; }
+.wp-notes .nt-terms dt { font-weight: 650; margin-top: 6px; }
+.wp-notes .nt-terms dd { margin: 0 0 0 14px; color: var(--text-2); }
+.wp-notes .nt-cards summary { cursor: pointer; color: var(--text-2); font-size: var(--fs-13); }
+.wp-notes .nt-tr p { margin: 4px 0; }
+.wp-notes .nt-t { display: inline-block; min-width: 44px; color: var(--text-2); font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+.wp-notes .nt-spk { color: var(--text); }
+
+@media (max-width: 400px) {
+  .wp-notes .nt-grid { grid-template-columns: minmax(0, 1fr); }
+}

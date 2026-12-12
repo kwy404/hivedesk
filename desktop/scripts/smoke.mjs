@@ -22,18 +22,27 @@ console.log(`runtime: ${rt.source} ${rt.path} (${sec()})`);
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'hivedesk-smoke-home-'));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hivedesk-smoke-dir-'));
-const app = await startHive({ dir, home, demo: true, demoApproveMs: 300 });
+const app = await startHive({ dir, home, demo: true, demoApproveMs: 300, log: (l) => console.log(`  engine: ${l}`) });
 const result = { ok: false };
+// macOS runners have a real desktop session: the window is shown there (the path every Mac user takes), and
+// HIVEDESK_SMOKE_HIDDEN=1 tests the hidden start (start minimized) instead.
+const hidden = process.platform !== 'darwin' || process.env.HIVEDESK_SMOKE_HIDDEN === '1';
+result.hidden = hidden;
 let desk = null;
 try {
   desk = await openDesktop({
-    app, url: app.url, args: { open: true }, dir, home, hidden: true, fallback: false,
+    app, url: app.url, args: { open: true }, dir, home, hidden, fallback: false,
     env: { ...process.env, HIVEDESK_RUNTIME: rt.path, HIVEDESK_READY_MS: '45000' },
     log: (l) => console.log(`  ${l}`), version: '0.0.0'
   });
   result.mode = desk.mode;
   result.decision = desk.decision;
   if (desk.mode !== 'native') throw new Error(`expected the native window, got ${desk.mode}: ${JSON.stringify(desk.decision)}`);
+  // When the window goes away by itself, say how: the runtime process ended (code, signal) or only its socket.
+  desk.native.once?.('exit', () => {
+    const c = desk.native.child;
+    console.log(`native window gone at ${sec()}: process ${c?.exitCode != null || c?.signalCode ? `ended (code ${c.exitCode}, signal ${c.signalCode})` : 'still running, the socket closed'}`);
+  });
   result.frame = desk.readyInfo.frame;
   console.log(`shell and UI frame loaded (${sec()}): ${JSON.stringify(result.frame)}`);
   const until = Date.now() + 20000;
@@ -46,18 +55,28 @@ try {
   // Let the demo job run a moment inside the hidden window, then check the UI asked for its assets.
   await new Promise((r) => setTimeout(r, 3000));
   result.events = app.bus.seq;
-  result.ok = result.uiClients > 0 && result.visible === false && !!result.frame && /hivedesk/i.test(result.frame.title || '');
+  result.ok = result.uiClients > 0 && result.visible === !hidden && !!result.frame && /hivedesk/i.test(result.frame.title || '');
 } catch (err) {
   result.error = err.message;
 } finally {
   const child = desk?.native?.child;
-  if (desk) await desk.close();
-  await app.close();
+  // Each step is timed and capped, so a step that hangs is named in the log instead of stalling the run.
+  const step = async (name, fn) => {
+    const s0 = Date.now();
+    let timer;
+    const r = await Promise.race([Promise.resolve().then(fn).then(() => 'done', (e) => `error ${e.message}`), new Promise((r2) => { timer = setTimeout(() => r2('TIMED OUT'), 20000); })]);
+    clearTimeout(timer);
+    console.log(`close ${name}: ${r} (${Date.now() - s0} ms)`);
+    if (r !== 'done') result.closeProblems = [...(result.closeProblems || []), `${name}: ${r}`];
+  };
+  if (desk) await step('window', () => desk.close());
+  await step('engine', () => app.close());
   await new Promise((r) => setTimeout(r, 500));
   result.runtimeExited = !child || child.exitCode !== null || child.signalCode !== null;
   fs.rmSync(home, { recursive: true, force: true });
   fs.rmSync(dir, { recursive: true, force: true });
 }
 console.log(JSON.stringify(result, null, 2));
-console.log(result.ok && result.runtimeExited ? `smoke: ok (${sec()})` : 'smoke: FAILED');
-process.exit(result.ok && result.runtimeExited ? 0 : 1);
+console.log(result.ok && result.runtimeExited && !result.closeProblems ? `smoke: ok (${sec()})` : 'smoke: FAILED');
+const good = result.ok && result.runtimeExited && !result.closeProblems;
+process.exit(good ? 0 : 1);

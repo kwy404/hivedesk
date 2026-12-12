@@ -126,7 +126,7 @@ function briefView(id, e) {
 function reportView(id, r) {
   const files = h('ul', { class: 'rep-list' }, ...(r.files.length ? r.files.map((f) => h('li', {}, h('span', { class: 'mono', text: f.path }), ' ', h('span', { class: 'tiny faint', text: f.added || f.removed ? t('brief.report.fileStat', { op: f.op, added: f.added, removed: f.removed }) : f.op }))) : [h('li', { class: 'muted', text: t('brief.report.noFiles') })]));
   const checks = h('ul', { class: 'rep-list' }, ...(r.checks.length ? r.checks.map((c) => h('li', {}, h('span', { class: `hchip ${c.ok ? 'hchip-ok' : 'hchip-bad'}`, text: c.ok ? t('brief.report.checkOk') : t('brief.report.checkFailed') }), ' ', h('span', { class: 'mono small', text: c.name }), ' ', h('span', { class: 'tiny faint', text: c.detail || '' }))) : [h('li', { class: 'muted', text: t('brief.report.noChecks') })]));
-  const missing = r.missing.length ? h('ul', { class: 'rep-list' }, ...r.missing.map((m) => h('li', { text: mdLine(m) }))) : h('p', { class: 'small muted', text: t('brief.report.noMissing') });
+  const missing = r.missing.length ? h('ul', { class: 'rep-list' }, ...r.missing.map((m) => h('li', { 'data-user-content': '', text: mdLine(m) }))) : h('p', { class: 'small muted', text: t('brief.report.noMissing') });
   const save = setTip(btn(t('brief.report.save'), async () => { const x = await send('playbook.save', { jobId: id }, t('brief.error.playbook')); if (x) notify({ title: t('brief.report.saved'), tone: 'ok', timeout: 1800 }); }, 'btn btn-xs btn-quiet', 'playbook'), { key: 'tip.brief.save' });
   if (ui.replay) save.disabled = true;
   return h('article', { class: 'appr report' },

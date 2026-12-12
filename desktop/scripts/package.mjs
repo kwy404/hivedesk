@@ -11,6 +11,7 @@ import { RUNTIME, BINARIES } from '../platform.js';
 import { sha256 } from '../runtime.js';
 import { extractEntry } from '../zip.js';
 import { packagedHelperAllowed } from '../native.js';
+import { copyProdDeps } from './prod-deps.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -92,6 +93,10 @@ if (opts.target === 'macos-universal') {
   fs.copyFileSync(path.join(DESKTOP, 'icons', 'icon-512.png'), path.join(base, 'hivedesk.png'));
 }
 copyApp(appDir);
+// The app's own node_modules are skipped above; the production dependencies (from package-lock.json, never the
+// dev ones) are copied here so `import('deadlynx')` and the others resolve from app/src in the package.
+const deps = copyProdDeps(ROOT, appDir);
+console.log(`package: ${deps.packages.length} runtime dependencies (${Math.round(deps.bytes / 1024)} KB): ${deps.packages.map((k) => k.replace(/^node_modules\//, '')).join(', ')}`);
 fs.mkdirSync(path.join(appDir, 'desktop', 'bin'), { recursive: true });
 fs.writeFileSync(path.join(appDir, 'desktop', 'bin', t.runtimeName), bin, { mode: 0o755 });
 // Licenses of the bundled runtimes.

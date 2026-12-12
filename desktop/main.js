@@ -43,6 +43,8 @@ async function main() {
     }
   });
   if (setup) app.hive.setSettings({ approvalMode: setup.approvalMode, crew: setup.crew });
+  // a folder or file passed by the OS ("Open with HiveDesk", dropped on the app icon): Dev mode opens it
+  for (const p of args.paths || []) { try { app.extra?.devchat?.openFolder(p, 'os'); } catch (err) { console.error(`hivedesk: ${err.message}`); } }
   let stopping = false;
   const stop = async () => {
     if (stopping) process.exit(130);

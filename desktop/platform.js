@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { VERSION } from '../src/version.js';
 
 // Which desktop runtime binary fits this OS and CPU, and where it comes from.
 // The runtime is Neutralinojs (MIT), a small native shell around the OS web view. See desktop/README.md.
@@ -49,7 +50,7 @@ export function platformKey(platform = process.platform, arch = process.arch) {
 }
 
 /** Everything about one platform key: the binary, its checksum, its size and its download sources. */
-export function target(key, { appVersion = '0.0.0' } = {}) {
+export function target(key, { appVersion = VERSION } = {}) {
   const t = TARGETS[key];
   if (!t) return null;
   const bin = BIN[t.bin];

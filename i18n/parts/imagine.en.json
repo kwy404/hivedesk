@@ -202,5 +202,6 @@
   "im.brief.style": "Style",
   "im.brief.mood": "Mood",
   "im.brief.details": "Details",
-  "im.brief.text": "Words in the picture"
+  "im.brief.text": "Words in the picture",
+  "im.err.virtualGpu": "This Mac runs as a virtual machine and its graphics chip cannot make pictures. Pictures work on a Mac with its own graphics chip, or through a paired PC."
 }

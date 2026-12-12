@@ -922,3 +922,13 @@ kbd { border-bottom-width: 1px; }
 .city-stage { border-radius: 12px; background: var(--ac-pane-2); border: 1px solid var(--ac-line-2); }
 .ax-bee, .ax-bee-s, .ax-bee-h, .ax-wing, .ax-wing-l, .ax-pollen { display: none; }
 .ax-free { display: none; }
+
+/* Forced colors (Windows contrast themes): icons draw in the system text colors, cards and buttons keep a border
+   and focus stays marked, since the system drops backgrounds and shadows. */
+@media (forced-colors: active) {
+  .i { color: CanvasText; fill: none; stroke: currentColor; }
+  :is(button, .btn, .icon-btn) .i { color: ButtonText; }
+  a .i { color: LinkText; }
+  :focus-visible { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  :is(.btn, .icon-btn, .hd-card, .city-stage, .rem-card, .pb-demo) { border: 1px solid CanvasText; }
+}

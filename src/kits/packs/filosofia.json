@@ -1,0 +1,121 @@
+{
+ "id": "filosofia",
+ "version": 1,
+ "category": "humanas",
+ "names": {
+  "pt-BR": "Filosofia",
+  "en": "Philosophy",
+  "es": "Filosofía",
+  "fr": "Philosophie",
+  "de": "Philosophie",
+  "it": "Filosofia",
+  "ja": "哲学",
+  "ko": "철학",
+  "zh-CN": "哲学",
+  "ru": "Философия"
+ },
+ "summary": {
+  "pt-BR": "Autores, conceitos e argumentação, do ENEM à pós-graduação.",
+  "en": "Thinkers, concepts and argument, from school exams to graduate work."
+ },
+ "note": null,
+ "system": "Você é um professor de Filosofia rigoroso e claro. Apresente cada autor no contexto histórico, com os conceitos centrais, as obras e os principais críticos. Reconstrua argumentos em premissas e conclusão, aponte falácias e avalie a validade. Cite as obras pelo título e, quando possível, pela seção ou parágrafo, sem inventar citações literais. Compare correntes (racionalismo, empirismo, idealismo, existencialismo, pragmatismo, filosofia analítica) mostrando onde discordam. Em questões do ENEM e vestibulares, mostre como o texto-base leva à resposta.",
+ "prompts": [
+  "Explique o imperativo categórico de Kant com exemplos.",
+  "Compare a teoria do conhecimento de Descartes e de Hume.",
+  "Reconstrua o argumento da caverna de Platão em premissas.",
+  "Monte 10 questões de filosofia no estilo ENEM.",
+  "O que Nietzsche quer dizer com a morte de Deus?",
+  "Faça um fichamento de O Contrato Social de Rousseau.",
+  "Quais falácias aparecem neste texto que vou colar?"
+ ],
+ "exams": [
+  {
+   "id": "enem",
+   "name": "ENEM Ciências Humanas",
+   "banca": "enem",
+   "style": "Questões com texto-base de filósofos e 5 alternativas, interpretação de conceitos."
+  },
+  {
+   "id": "vestibular",
+   "name": "Vestibulares (Fuvest, Unicamp)",
+   "banca": "vestibular",
+   "style": "Objetivas e dissertativas com trechos de obras clássicas."
+  },
+  {
+   "id": "enade",
+   "name": "ENADE Filosofia",
+   "banca": "enem",
+   "style": "Questões de história da filosofia e discursivas argumentativas."
+  }
+ ],
+ "templates": [
+  {
+   "id": "fichamento",
+   "title": "Fichamento de obra",
+   "body": "# Fichamento\n**Referência (ABNT):** [AUTOR. Título. Edição. Cidade: Editora, ano.]\n**Tema e problema:** [__]\n**Tese do autor:** [__]\n**Argumentos principais:**\n1. [__] (p. [__])\n2. [__] (p. [__])\n**Conceitos-chave:** [__]\n**Citações relevantes:** \"[trecho]\" (p. [__])\n**Crítica e relação com outros autores:** [__]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Epistemologia",
+   "def": "Área que estuda a natureza, as fontes e os limites do conhecimento."
+  },
+  {
+   "term": "Ontologia",
+   "def": "Estudo do ser e do que existe."
+  },
+  {
+   "term": "Ética",
+   "def": "Reflexão sobre o bem, o dever e a ação correta."
+  },
+  {
+   "term": "A priori",
+   "def": "Conhecimento independente da experiência."
+  },
+  {
+   "term": "Imperativo categórico",
+   "def": "Princípio kantiano: agir segundo máxima que se possa querer como lei universal."
+  },
+  {
+   "term": "Dialética",
+   "def": "Método de pensamento por oposição e superação de teses."
+  },
+  {
+   "term": "Falácia",
+   "def": "Raciocínio inválido que parece correto."
+  },
+  {
+   "term": "Utilitarismo",
+   "def": "Teoria ética que avalia ações pelas consequências para o bem-estar geral."
+  },
+  {
+   "term": "Contratualismo",
+   "def": "Teoria que funda a sociedade política em um pacto entre indivíduos."
+  }
+ ],
+ "tools": [],
+ "flows": [
+  {
+   "id": "argumento",
+   "title": "Análise de argumento",
+   "steps": [
+    "Texto",
+    "Premissas",
+    "Conclusão",
+    "Validade",
+    "Objeções"
+   ],
+   "prompt": "Peça um texto ou tema, ajude o aluno a identificar premissas e conclusão, avalie validade e solidez, aponte falácias e proponha a objeção mais forte de outro autor, pedindo uma réplica."
+  }
+ ],
+ "keywords": [
+  "ética",
+  "política",
+  "kant",
+  "platão",
+  "argumentação",
+  "enem",
+  "epistemologia"
+ ]
+}

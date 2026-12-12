@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { EventEmitter } from 'node:events';
 import { connectWs } from './wsclient.js';
 import { MIN } from './state.js';
+import { VERSION } from '../src/version.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ICONS = path.join(HERE, 'app', 'resources', 'icons');
@@ -52,6 +53,12 @@ export const NATIVE_HELPERS = Object.freeze([
     id: 'linux-overlay', platform: 'linux-gtk', file: 'helpers/linux-overlay.py', runner: 'python3',
     sha256: 'bf58a15daf619afde0e8fec73620c989bcc744248d4b390021051266ba260a58',
     does: ['overlay'], license: 'MIT (ours)'
+  }),
+  // Global hotkeys on Linux X11 (src/live/hotkeys.js): quick ask, talk, stop and the widget. python3 + Xlib.
+  Object.freeze({
+    id: 'linux-hotkeys', platform: 'linux-x11', file: 'helpers/linux-hotkeys.py', runner: 'python3',
+    sha256: 'cb7747537c76f3d9bfa60723a080a37e3d4e7195fbd22296cc427057b3b7858a',
+    does: ['hotkey'], license: 'MIT (ours)'
   })
 ]);
 
@@ -84,7 +91,7 @@ export function packagedHelperAllowed(relFromDesktop) {
 }
 
 /** The runtime config for one run (written to ~/.hivedesk/desktop/app/neutralino.config.json). */
-export function runtimeConfig({ url, title = 'hivedesk', state, frame = 'custom', hidden = false, version = '0.0.0' }) {
+export function runtimeConfig({ url, title = 'hivedesk', state, frame = 'custom', hidden = false, version = VERSION }) {
   const win = {
     title, icon: '/resources/icons/appIcon.png',
     width: state.width, height: state.height, minWidth: MIN.width, minHeight: MIN.height,

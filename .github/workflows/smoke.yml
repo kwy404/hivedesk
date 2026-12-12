@@ -1,0 +1,227 @@
+name: Smoke
+
+# The real end to end smoke test of the PACKAGED app on Ubuntu, Windows and macOS (test/smoke/real.mjs):
+# each job stages the package the same way desktop.yml does, starts its engine with the bundled Node.js and a
+# tiny real model (Qwen2.5 0.5B Instruct, Q4_K_M), and drives Google Chrome headless through the chat (Portuguese
+# and English), every effort level, PDF and DOCX files, a real local picture, a video with ffmpeg, live mode and
+# the screen, every view, and the native window. Downloads (the model, the picture model and runtimes, ffmpeg,
+# the local model runtime) are cached. The report, logs, screenshots and made files are uploaded as an artifact,
+# also when a stage fails. One job per OS (fail-fast off), so one failure does not hide the others.
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/**', '**/*.md']
+  schedule:
+    # every day: a publisher that replaces a model or voice file breaks its download for everyone
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+    inputs:
+      stages:
+        description: 'Stages: all, or a comma separated list (chat,effort,files,image,video,live,views,native and the files in test/smoke/stages)'
+        required: false
+        default: 'all'
+      os:
+        description: 'Which OS: all, ubuntu, windows or macos'
+        required: false
+        default: 'all'
+  workflow_call:
+    inputs:
+      stages:
+        type: string
+        required: false
+        default: 'all'
+      os:
+        type: string
+        required: false
+        default: 'all'
+      artifact:
+        description: 'Prefix of the uploaded artifact names (<prefix>-<os>)'
+        type: string
+        required: false
+        default: 'smoke'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: smoke-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Same bundled Node.js as desktop.yml.
+  BUNDLED_NODE: v24.21.0
+  # The tiny chat model. SHA-256 from the Hugging Face API (tree/main, lfs.oid), 491400032 bytes.
+  GGUF_URL: https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/main/qwen2.5-0.5b-instruct-q4_k_m.gguf
+  GGUF_SHA256: 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db
+  GGUF_FILE: .smoke-cache/gguf/qwen2.5-0.5b-instruct-q4_k_m.gguf
+
+jobs:
+  # Every pinned download (chat models, voices, speech and picture models) against what is published today.
+  downloads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Pinned downloads match what is published
+        run: node scripts/check-downloads.mjs
+  # The OS list (a job level if cannot read the matrix, so the matrix itself is filtered here).
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+    steps:
+      - id: m
+        env:
+          WANT: ${{ inputs.os || 'all' }}
+        run: |
+          all='[{"name":"ubuntu","runs-on":"ubuntu-latest"},{"name":"windows","runs-on":"windows-latest"},{"name":"macos","runs-on":"macos-latest"}]'
+          m="$(node -e "const a=JSON.parse(process.argv[1]);const w=process.argv[2];const l=w==='all'?a:a.filter(x=>x.name===w);if(!l.length){console.error('unknown os: '+w);process.exit(1)}console.log(JSON.stringify({include:l}))" "$all" "$WANT")"
+          echo "matrix=$m" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    name: Smoke (${{ matrix.name }})
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    runs-on: ${{ matrix.runs-on }}
+    timeout-minutes: 150
+    env:
+      HD_HOME: .smoke-cache/home
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # playwright-core for the driver (it runs with this Node.js; the engine runs with the bundled one).
+      - run: npm ci
+
+      # ---------- the package, as desktop.yml builds it ----------
+      - name: Bundled Node.js (Windows)
+        if: runner.os == 'Windows'
+        id: nodewin
+        shell: pwsh
+        run: |
+          $bin = node desktop/scripts/fetch-node.mjs --version $env:BUNDLED_NODE --platform win-x64 --out build/node | Select-Object -Last 1
+          "bin=$bin" >> $env:GITHUB_OUTPUT
+      - name: Launcher (Windows, hivedesk.exe)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build | Out-Null
+          & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" -nologo -target:winexe -optimize+ `
+            -out:build\hivedesk.exe -win32icon:desktop\icons\hivedesk.ico -r:System.Windows.Forms.dll `
+            desktop\launcher\windows\Launcher.cs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Stage (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: node desktop/scripts/package.mjs --target windows-x64 --node "${{ steps.nodewin.outputs.bin }}" --launcher build\hivedesk.exe --out stage
+
+      - name: Bundled Node.js and stage (macOS, universal)
+        if: runner.os == 'macOS'
+        run: |
+          arm="$(node desktop/scripts/fetch-node.mjs --version "$BUNDLED_NODE" --platform darwin-arm64 --out build/node-arm64 | tail -n 1)"
+          x64="$(node desktop/scripts/fetch-node.mjs --version "$BUNDLED_NODE" --platform darwin-x64 --out build/node-x64 | tail -n 1)"
+          lipo -create "$arm" "$x64" -output build/node-universal
+          cp "$(dirname "$(dirname "$arm")")/LICENSE" build/LICENSE
+          node desktop/scripts/package.mjs --target macos-universal --node build/node-universal --npm "$(ls -d build/node-arm64/node-*/lib/node_modules/npm)" --out stage
+          codesign --force --sign - stage/hivedesk.app/Contents/Resources/app/desktop/bin/hivedesk-runtime
+          codesign --force --sign - stage/hivedesk.app/Contents/Resources/node/bin/node
+          codesign --force --deep --sign - stage/hivedesk.app
+
+      - name: Bundled Node.js and stage (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          bin="$(node desktop/scripts/fetch-node.mjs --version "$BUNDLED_NODE" --platform linux-x64 --out build/node | tail -n 1)"
+          node desktop/scripts/package.mjs --target linux-x64 --node "$bin" --out stage
+      - name: Screen, screenshot tool and native window libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb scrot imagemagick xdotool xinput xclip xsel xcompmgr tesseract-ocr python3-gi gir1.2-gtk-3.0 libwebkit2gtk-4.1-0 libayatana-appindicator3-1 >/dev/null
+
+      - name: Paths of the package
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) app=stage/hivedesk/app; nb=stage/hivedesk/node/node.exe ;;
+            macOS)   app=stage/hivedesk.app/Contents/Resources/app; nb=stage/hivedesk.app/Contents/Resources/node/bin/node ;;
+            *)       app=stage/hivedesk/app; nb=stage/hivedesk/node/bin/node ;;
+          esac
+          test -f "$app/src/cli.js" || { echo "::error::no src/cli.js in $app"; exit 1; }
+          "$nb" "$app/src/cli.js" --version
+          echo "SMOKE_APP=$app" >> "$GITHUB_ENV"
+          echo "SMOKE_NODE=$nb" >> "$GITHUB_ENV"
+
+      # ---------- downloads, cached ----------
+      - name: Restore the tiny chat model
+        id: gguf
+        uses: actions/cache/restore@v6
+        with:
+          path: .smoke-cache/gguf
+          key: smoke-gguf-${{ env.GGUF_SHA256 }}
+          enableCrossOsArchive: true
+      - name: Download the tiny chat model and check its SHA-256
+        shell: bash
+        run: |
+          mkdir -p "$(dirname "$GGUF_FILE")"
+          if [ ! -f "$GGUF_FILE" ]; then
+            curl -fL --retry 4 --retry-delay 5 -o "$GGUF_FILE.part" "$GGUF_URL"
+            mv "$GGUF_FILE.part" "$GGUF_FILE"
+          fi
+          if command -v sha256sum >/dev/null 2>&1; then echo "$GGUF_SHA256  $GGUF_FILE" | sha256sum -c -; else echo "$GGUF_SHA256  $GGUF_FILE" | shasum -a 256 -c -; fi
+      - name: Save the tiny chat model
+        if: steps.gguf.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .smoke-cache/gguf
+          key: smoke-gguf-${{ env.GGUF_SHA256 }}
+          enableCrossOsArchive: true
+      # What the engine downloads on demand: the local model runtime, the picture runtime and model, ffmpeg.
+      # Keyed by the engine's catalogs, so a new pinned version downloads again.
+      - name: Restore the engine downloads
+        id: home
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            .smoke-cache/home/runtime
+            .smoke-cache/home/models
+          key: smoke-home-${{ runner.os }}-${{ hashFiles('src/image/models.json', 'src/image/sd-release.json', 'src/video/ffmpeg-release.json', 'src/brain/runtime.js') }}
+
+      # ---------- the smoke test ----------
+      - name: Smoke test
+        shell: bash
+        env:
+          STAGES: ${{ inputs.stages || 'all' }}
+        run: |
+          mkdir -p "$HD_HOME"
+          cmd=(node test/smoke/real.mjs --app "$SMOKE_APP" --node "$SMOKE_NODE" --gguf "$GGUF_FILE" --out smoke-out --home "$HD_HOME" --stages "$STAGES")
+          # Linux: a compositor in the virtual screen, so the live overlay (a see-through window) can draw there too
+          if [ "$RUNNER_OS" = "Linux" ]; then xvfb-run -a -s "-screen 0 1440x900x24" bash -c '(xcompmgr -n >/dev/null 2>&1 &) ; exec "$@"' smoke "${cmd[@]}"; else "${cmd[@]}"; fi
+
+      - name: Save the engine downloads
+        if: always() && steps.home.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            .smoke-cache/home/runtime
+            .smoke-cache/home/models
+          key: smoke-home-${{ runner.os }}-${{ hashFiles('src/image/models.json', 'src/image/sd-release.json', 'src/video/ffmpeg-release.json', 'src/brain/runtime.js') }}
+      - name: Report
+        if: always()
+        shell: bash
+        run: |
+          if [ -f smoke-out/report.json ]; then
+            node -e "const r=require('./smoke-out/report.json');let s='### Smoke ${{ matrix.name }}\n\n| stage | result | seconds |\n|---|---|---|\n';for(const [n,x] of Object.entries(r.stages))s+='| '+n+' | '+(x.skipped?'skipped':x.ok?'ok':'**failed**')+' | '+(x.ms/1000).toFixed(0)+' |\n';require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,s)"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: ${{ inputs.artifact || 'smoke' }}-${{ matrix.name }}
+          path: smoke-out
+          if-no-files-found: warn

@@ -66,12 +66,12 @@ describe('pt-BR text normalization', () => {
     expect(normalizePtBR('vc viu? tb acho')).toBe('você viu? também acho');
     expect(normalizePtBR('manda no WhatsApp ou por e-mail')).toBe('manda no uótsap ou por iméiu');
     expect(normalizePtBR('o PDF no USB')).toBe('o pê dê éfe no u ésse bê');
-    expect(normalizePtBR('a ONU e o ENEM')).toBe('a ONU e o ENEM');
+    expect(normalizePtBR('a ONU e o ENEM')).toBe('a Onu e o Enem');
     expect(normalizePtBR('OK!')).toBe('oquêi!');
   });
 
   it('never reads Markdown, links or emoji aloud', () => {
-    expect(stripForSpeech('**Oi** \u{1F600} veja https://exemplo.com\n- um item')).toBe('Oi veja um item');
+    expect(stripForSpeech('**Oi** \u{1F600} veja https://exemplo.com\n- um item', 'pt-BR')).toBe('Oi veja exemplo ponto com. um item.');
     expect(normalizeForSpeech('Hello Dr. Smith, e.g. this', 'en')).toBe('Hello Doctor Smith, for example this');
     expect(normalizeForSpeech('# Titre *gras*', 'fr')).toBe('Titre gras');
   });
@@ -286,16 +286,16 @@ describe('the voice catalog', async () => {
       for (const f of v.files) {
         expect(f.sha256).toMatch(/^[0-9a-f]{64}$/);
         expect(f.file).toMatch(/^[\w.-]+$/);
-        expect(f.url).toMatch(/^https:\/\/huggingface\.co\/rhasspy\/piper-voices\/resolve\/main\//);
+        expect(f.url).toMatch(/^https:\/\/huggingface\.co\/rhasspy\/piper-voices\/resolve\/[0-9a-f]{40}\//);
       }
     }
     expect(new Set(TTS_VOICES.map((v) => v.id)).size).toBe(TTS_VOICES.length);
   });
 
   it('recommends the medium voice on a decent computer and the lighter one on a weak computer', () => {
-    expect(recommendTts('pt-BR', { cpus: 8, freeRamBytes: 8e9 })).toEqual({ voice: 'piper-pt_BR-faber-medium', engine: 'piper', weak: false });
-    expect(recommendTts('pt-BR', { cpus: 2 })).toEqual({ voice: 'piper-pt_BR-edresson-low', engine: 'piper', weak: true });
+    expect(recommendTts('pt-BR', { cpus: 8, freeRamBytes: 8e9 })).toMatchObject({ voice: 'piper-pt_BR-faber-medium', engine: 'piper', weak: false });
+    expect(recommendTts('pt-BR', { cpus: 2 })).toMatchObject({ voice: 'piper-pt_BR-edresson-low', engine: 'piper', weak: true });
     expect(recommendTts('de', { cpus: 2 }).voice).toBe('piper-de_DE-thorsten-medium');
-    expect(recommendTts('ja', {})).toEqual({ voice: null, engine: 'system', weak: false });
+    expect(recommendTts('ja', {})).toMatchObject({ voice: null, engine: 'system', weak: false });
   });
 });

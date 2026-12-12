@@ -42,7 +42,7 @@ function setup(answers, extra = {}) {
     vision, overlay,
     speak: async (t) => { said.push(t); },
     emit: (type, data) => frames.push({ type, data }),
-    autoTick: false, stepPauseMs: 0, stepTimeoutMs: 60000,
+    autoTick: false, stepPauseMs: 0, stepTimeoutMs: 60000, settleMs: 0,
     strings: (k, p) => (p && Object.keys(p).length ? `${k}:${JSON.stringify(p)}` : k),
     ...extra
   });

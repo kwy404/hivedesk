@@ -1,22 +1,18 @@
-// Appearance and use: starts the animation monitor (perf.js), restores the optional Matrix look (look.js)
-// and its digital rain (rain.js), and adds the Settings section where a person picks:
+// Appearance and use: starts the animation monitor (perf.js) and adds the Settings section where a person picks:
 //   - what they use hivedesk for (the first run choice: everyday chat, studies, programming, everything),
 //     which sets the home screen and the mode hivedesk opens in,
-//   - the animation quality (Automatic, Full, Light, Minimal) with what Automatic measured,
-//   - the Matrix look (off by default).
+//   - the animation quality (Automatic, Full, Light, Minimal) with what Automatic measured.
 // The same choices are in the Ctrl K palette. Imported once by main.js.
 import { h, clear } from './dom.js';
 import { t, onLocale, fmtNumber } from './i18n.js';
 import { initPerf, setOverride, info, onTier, OVERRIDES } from './perf.js';
-import { applyFx, savedFx, currentFx } from './look.js';
-import { autoRain } from './rain.js';
 
 const PROFILES = ['everyday', 'study', 'dev', 'all'];
 const PROFILE_KEY = 'hivedesk.profile';
 
-applyFx(savedFx(), { save: false });
+// The visual effect setting of 1.5.0 betas is gone: forget its saved value.
+try { globalThis.localStorage?.removeItem('hivedesk.fx'); } catch { /* private mode */ }
 initPerf().catch(() => { /* a monitor that cannot measure keeps the first guess */ });
-autoRain();
 
 const chatApi = () => globalThis.hivedeskChat || null;
 
@@ -52,15 +48,11 @@ function section(ctx) {
     const ae = document.activeElement;
     const keep = sec.contains(ae) ? ae.id : '';
     now.textContent = tierLine();
-    const fxId = 'set-look-fx';
     clear(sec).append(
       h('h3', { id: 'set-look-h', text: t('look.title') }),
       selectRow('set-look-use', t('look.use'), t('look.useDesc'), PROFILES.map((p) => [p, t(`ob.${p}.title`)]), currentProfile(), (p) => { changeProfile(p); render(); },
         { action: h('button', { type: 'button', class: 'btn btn-xs btn-quiet set-look-again', text: t('look.useAgain'), on: { click: () => chatApi()?.chooseProfile?.() } }) }),
-      selectRow('set-look-motion', t('look.anim'), t('look.animDesc'), OVERRIDES.map((o) => [o, t(`look.tier.${o}`)]), info().override, (v) => { setOverride(v); now.textContent = tierLine(); }, { note: now }),
-      h('div', { class: 'set-row' },
-        h('label', { class: 'grow', for: fxId }, h('b', { text: t('look.matrix') }), h('span', { text: t('look.matrixDesc') })),
-        h('input', { type: 'checkbox', class: 'toggle toggle-primary', id: fxId, checked: currentFx() === 'matrix', on: { change: (e) => applyFx(e.target.checked ? 'matrix' : 'none') } })));
+      selectRow('set-look-motion', t('look.anim'), t('look.animDesc'), OVERRIDES.map((o) => [o, t(`look.tier.${o}`)]), info().override, (v) => { setOverride(v); now.textContent = tierLine(); }, { note: now }));
     if (keep) document.getElementById(keep)?.focus();
   };
   render();
@@ -77,7 +69,6 @@ function section(ctx) {
 (globalThis.hivedeskPalette ||= []).push((q = '') => {
   const group = t('look.title');
   const all = [
-    { group, label: currentFx() === 'matrix' ? t('look.pal.matrixOff') : t('look.pal.matrixOn'), icon: 'design', chat: true, run: () => applyFx(currentFx() === 'matrix' ? 'none' : 'matrix') },
     ...OVERRIDES.map((o) => ({ group, label: t('look.pal.motion', { tier: t(`look.tier.${o}`) }), icon: 'sparkle', chat: true, run: () => setOverride(o) })),
     { group, label: t('look.useAgain'), icon: 'compass', chat: true, run: () => chatApi()?.chooseProfile?.() },
   ];
@@ -94,6 +85,7 @@ export async function openAppearance() {
   const offs = [];
   const sec = section({ onDispose: (fn) => offs.push(fn) });
   const all = h('div', { class: 'row set-look-foot' },
+    globalThis.hivedeskA11y ? h('button', { type: 'button', class: 'btn btn-sm btn-quiet', text: t('a11y.title'), on: { click: () => { dlg.close(); globalThis.hivedeskA11y.open(); } } }) : null,
     h('button', { type: 'button', class: 'btn btn-sm btn-quiet', text: t('look.allSettings'), on: { click: async () => {
       dlg.close();
       chatApi()?.setMode?.('dev');

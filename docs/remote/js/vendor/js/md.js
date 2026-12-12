@@ -63,7 +63,7 @@ export function mdToHtml(md, o = {}) {
   };
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    const fence = /^\s*(```+|~~~+)\s*([\w+#.-]*)\s*$/.exec(line);
+    const fence = /^\s*(```+|~~~+)\s*([\w+#.-]*)(?:\s+[^`\n]*)?$/.exec(line); // "```js title" too
     if (fence) {
       flushPara(); flushList();
       const body = [];

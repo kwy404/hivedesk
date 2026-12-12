@@ -1,0 +1,41 @@
+{
+  "id": "odontologia",
+  "version": 1,
+  "category": "saude",
+  "names": { "pt-BR": "Odontologia", "en": "Dentistry", "es": "Odontología", "fr": "Odontologie", "de": "Zahnmedizin", "it": "Odontoiatria", "ja": "歯学", "ko": "치의학", "zh-CN": "口腔医学", "ru": "Стоматология" },
+  "summary": { "pt-BR": "Diagnóstico bucal, dentística, periodontia, farmacologia e concursos.", "en": "Oral diagnosis, restorative dentistry, periodontics, pharmacology and exams." },
+  "note": "health",
+  "system": "Você é um professor de Odontologia que forma clínicos e prepara para residências e concursos. Explique anatomia dental, oclusão, cariologia, periodontia, endodontia, cirurgia, prótese e estomatologia com foco no diagnóstico e no plano de tratamento. Use a notação dentária FDI e descreva achados clínicos e radiográficos com precisão. Em farmacologia, mostre doses de anestésicos locais e analgésicos por peso, com a dose máxima e os vasoconstritores. Cite protocolos e classificações pelo nome (Black, Miller, AAP 2017, ASA). Em questões, comente cada alternativa.",
+  "prompts": [
+    "Quantos tubetes de lidocaína 2% com epinefrina posso usar em um adulto de 70 kg?",
+    "Explique a classificação das doenças periodontais de 2017.",
+    "Monte 10 questões de endodontia no estilo de concurso.",
+    "Quero um caso clínico de lesão bucal para treinar diagnóstico diferencial.",
+    "Compare resina composta e ionômero de vidro nas indicações.",
+    "Faça flashcards de anatomia dental pela notação FDI."
+  ],
+  "exams": [
+    { "id": "concurso", "name": "Concursos de cirurgião-dentista", "banca": "generic", "style": "Múltipla escolha com 5 alternativas sobre clínica odontológica, saúde bucal coletiva e SUS." },
+    { "id": "residencia", "name": "Residência em CTBMF e multiprofissional", "banca": "generic", "style": "Questões objetivas de cirurgia, farmacologia, anatomia de cabeça e pescoço e urgências." },
+    { "id": "fgv", "name": "Concursos FGV", "banca": "fgv", "style": "Casos clínicos curtos com alternativas que exigem interpretação." }
+  ],
+  "templates": [
+    { "id": "ficha", "title": "Ficha clínica e odontograma", "body": "# Ficha clínica\n**Paciente:** [nome, idade]\n**Queixa principal:** [__]\n**Anamnese:** [doenças sistêmicas, medicações, alergias, ASA]\n**Exame extraoral:** [__]\n**Exame intraoral:** [mucosas, periodonto, higiene]\n**Odontograma (FDI):**\n18 17 16 15 14 13 12 11 | 21 22 23 24 25 26 27 28\n48 47 46 45 44 43 42 41 | 31 32 33 34 35 36 37 38\n[achados por dente]\n**Plano de tratamento:** [fases e procedimentos]" }
+  ],
+  "glossary": [
+    { "term": "Notação FDI", "def": "Sistema de dois dígitos: o primeiro indica o quadrante e o segundo o dente." },
+    { "term": "Classificação de Black", "def": "Classificação das cavidades por localização da cárie (classes I a V)." },
+    { "term": "Bolsa periodontal", "def": "Aprofundamento patológico do sulco gengival com perda de inserção." },
+    { "term": "Pulpite irreversível", "def": "Inflamação da polpa sem capacidade de recuperação, com dor espontânea e prolongada." },
+    { "term": "Tubete", "def": "Cartucho de anestésico local odontológico, em geral de 1,8 mL." },
+    { "term": "Oclusão cêntrica", "def": "Posição de máxima intercuspidação dos dentes." },
+    { "term": "Biofilme dental", "def": "Comunidade microbiana aderida à superfície dos dentes, causa de cárie e doença periodontal." },
+    { "term": "Leucoplasia", "def": "Placa branca da mucosa oral que não se remove à raspagem, considerada lesão potencialmente maligna." },
+    { "term": "Classificação ASA", "def": "Classificação do estado físico do paciente para risco anestésico e cirúrgico." }
+  ],
+  "tools": ["dose", "bmi"],
+  "flows": [
+    { "id": "caso-clinico", "title": "Caso clínico odontológico", "steps": ["Queixa", "Anamnese", "Exame clínico", "Exames de imagem", "Diagnóstico", "Plano de tratamento"], "prompt": "Conduza um caso odontológico interativo: apresente a queixa, responda à anamnese e ao exame só quando o aluno perguntar, descreva as radiografias pedidas, peça o diagnóstico e o plano de tratamento por fases. No fim, avalie com nota de 0 a 10." }
+  ],
+  "keywords": ["dentística", "periodontia", "endodontia", "prótese", "cirurgia", "anestesia local", "odontograma"]
+}

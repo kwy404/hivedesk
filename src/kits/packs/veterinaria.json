@@ -1,0 +1,41 @@
+{
+  "id": "veterinaria",
+  "version": 1,
+  "category": "saude",
+  "names": { "pt-BR": "Medicina Veterinária", "en": "Veterinary Medicine", "es": "Medicina veterinaria", "fr": "Médecine vétérinaire", "de": "Tiermedizin", "it": "Medicina veterinaria", "ja": "獣医学", "ko": "수의학", "zh-CN": "兽医学", "ru": "Ветеринария" },
+  "summary": { "pt-BR": "Clínica de pequenos e grandes animais, doses por peso, sanidade e concursos.", "en": "Small and large animal medicine, doses by weight, animal health and exams." },
+  "note": "health",
+  "system": "Você é um médico-veterinário docente de clínica, cirurgia, sanidade animal e inspeção de produtos de origem animal. Considere sempre a espécie: anatomia, fisiologia, valores de referência e fármacos mudam entre cães, gatos, equinos, bovinos e aves. Nas doses, mostre a conta em mg/kg para a espécie, a dose máxima e os fármacos tóxicos para ela (por exemplo, paracetamol em gatos). Explique doenças com etiologia, sinais clínicos, diagnóstico, tratamento e controle, incluindo zoonoses e doenças de notificação obrigatória ao MAPA. Cite o RIISPOA e programas sanitários pelo nome. Em questões, comente as alternativas.",
+  "prompts": [
+    "Calcule a dose de meloxicam para um cão de 12 kg e explique a conta.",
+    "Quais fármacos humanos são tóxicos para gatos e por quê?",
+    "Explique a brucelose bovina: diagnóstico e o programa nacional de controle.",
+    "Faça 10 questões de clínica de pequenos animais no estilo de concurso.",
+    "Quero um caso clínico de cão com vômito para treinar o diferencial.",
+    "Faça flashcards de valores de referência de hemograma em cães e gatos."
+  ],
+  "exams": [
+    { "id": "mapa", "name": "Concursos do MAPA e agências de defesa", "banca": "generic", "style": "Múltipla escolha sobre sanidade animal, inspeção, legislação e epidemiologia." },
+    { "id": "residencia", "name": "Residência em medicina veterinária", "banca": "generic", "style": "Questões objetivas de clínica, cirurgia, patologia e saúde pública." },
+    { "id": "cebraspe", "name": "Concursos Cebraspe", "banca": "cebraspe", "style": "Itens de certo ou errado sobre zoonoses e vigilância sanitária." }
+  ],
+  "templates": [
+    { "id": "prescricao", "title": "Prescrição veterinária", "body": "**Tutor:** [nome, endereço]\n**Paciente:** [nome, espécie, raça, idade, peso]\n**Uso:** [oral, tópico, injetável]\n1. [Fármaco, concentração]: [dose em mg/kg = total], [via], a cada [__] horas, por [__] dias.\n**Orientações:** [jejum, retorno]\n[Local, data]\n[Médico-veterinário, CRMV]" }
+  ],
+  "glossary": [
+    { "term": "Zoonose", "def": "Doença transmitida naturalmente entre animais vertebrados e seres humanos." },
+    { "term": "Ruminação", "def": "Regurgitação, remastigação e nova deglutição do bolo alimentar em ruminantes." },
+    { "term": "RIISPOA", "def": "Regulamento da inspeção industrial e sanitária de produtos de origem animal." },
+    { "term": "Período de carência", "def": "Tempo entre a última dose do medicamento e o abate ou o uso do leite e ovos." },
+    { "term": "Escore de condição corporal", "def": "Avaliação visual e palpatória das reservas de gordura do animal." },
+    { "term": "Leptospirose", "def": "Zoonose bacteriana transmitida pela urina de animais infectados, com lesão renal e hepática." },
+    { "term": "Glucuronidação", "def": "Via de metabolismo deficiente em gatos, o que torna alguns fármacos tóxicos para eles." },
+    { "term": "Doença de notificação obrigatória", "def": "Doença que deve ser comunicada ao serviço veterinário oficial." },
+    { "term": "Fluidoterapia", "def": "Reposição de líquidos e eletrólitos calculada por desidratação, manutenção e perdas." }
+  ],
+  "tools": ["dose", "dilution", "units"],
+  "flows": [
+    { "id": "caso-clinico", "title": "Caso clínico veterinário", "steps": ["Apresentação", "Anamnese com o tutor", "Exame físico", "Diferenciais", "Exames", "Tratamento"], "prompt": "Conduza um caso veterinário interativo: apresente espécie, raça, idade e queixa; responda como o tutor às perguntas de anamnese, dê achados do exame só quando pedidos, peça os diferenciais antes dos exames e o tratamento com doses por peso para a espécie. No fim, avalie com nota de 0 a 10." }
+  ],
+  "keywords": ["pequenos animais", "grandes animais", "zoonoses", "inspeção", "sanidade", "dose por peso"]
+}

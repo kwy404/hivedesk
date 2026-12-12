@@ -41,6 +41,8 @@ export function detectMemory(message) {
   if (f) return { op: 'forget', text: clean(f[1]) };
   for (const re of REMEMBER) {
     const m = re.exec(s);
+    // "Lembre que X. Agora faca Y": only the first sentence is the thing to remember.
+    if (m) m[1] = m[1].split(/(?<=[.!?])\s+(?=\p{Lu})/u)[0].replace(/[.!?]+$/, '');
     if (m) return { op: 'add', text: clean(m[1]), kind: PREFER.test(m[1]) || /\b(prefir|prefer|gost|sempre|nunca|always|never)/i.test(m[1]) ? 'preference' : 'fact' };
   }
   if (PREFER.test(s) && s.split(/\s+/).length <= 30) return { op: 'add', text: clean(s), kind: 'preference' };

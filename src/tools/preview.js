@@ -44,6 +44,8 @@ function readText(p) {
 }
 
 /** An index.html that the browser cannot run as it is: it loads JSX or TypeScript sources (a Vite project). */
+const BUNDLER_CONFIGS = ['vite.config.js', 'vite.config.mjs', 'vite.config.ts', 'vite.config.mts', 'webpack.config.js', 'rsbuild.config.ts', 'rsbuild.config.js'];
+
 export function needsBuild(html) {
   return /<script[^>]+type=["']module["'][^>]*src=["'][^"']+\.(jsx|tsx|ts)["']/i.test(html)
     || /<script[^>]+src=["'][^"']+\.(jsx|tsx|ts)["'][^>]*type=["']module["']/i.test(html);
@@ -67,8 +69,11 @@ export function previewRoot(root) {
     const base = path.join(root, project);
     const index = path.join(base, 'index.html');
     const built = ['dist', 'build', 'out'].map((d) => path.join(project, d)).find((d) => isFile(path.join(root, d, 'index.html')));
+    // A bundler project (vite.config.*): its index.html is a source file even with plain .js modules (they import
+    // CSS, which only the bundler turns into a stylesheet), so the built folder is what the preview shows.
+    const bundled = BUNDLER_CONFIGS.some((f) => isFile(path.join(base, f)));
     if (isFile(index)) {
-      if (!needsBuild(readText(index))) return { rel: project, needsBuild: false, project };
+      if (!bundled && !needsBuild(readText(index))) return { rel: project, needsBuild: false, project };
       if (built) return { rel: built, needsBuild: false, project };
       return { rel: project, needsBuild: true, project };
     }

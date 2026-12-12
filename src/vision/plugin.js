@@ -10,13 +10,23 @@
 //   vision.cancel  { askId }                            stop that answer now
 //   vision.stop    {}                                   stop llama-server now (frees its memory)
 //   screen.capture { display?, region?: {x,y,w,h}, keep? } -> { dataUrl, frameId, width, height, scale }
-// Route:
+//   screen.record  { seconds?, fps?, max?, video? }     a short recording with the engine's capture (record.js):
+//                  -> { frames: [{ id, at, why }], captured, seconds, fps, width, height, video: { id, bytes, encoder } | { skipped } }
+//                  progress as screen.recording { elapsed, captured, changes } frames; screen.record.stop {} ends it early
+//   screen.describe { frameId?, question?, lang? }      a screenshot (or a kept frame) in words: OCR text, window, description
+//                  -> { text, ocr, window, answer, via: 'vision'|'ocr', frameId }
+// Routes:
 //   POST /api/vision/frames   body: one JPEG (or PNG, WebP) frame, at most 4 MB -> { id, bytes, type }
+//   GET  /api/screen/recording?id=<video id>   the MP4 of a recording
 // Live frames: vision.token { askId, text }, vision.done { askId, error? }, vision.download { id, phase, received, total, bps, done?, error? }
 import { checkContent, refusalKey } from '../policy/content.js';
 import { createVision, VisionError } from './index.js';
 import { FrameStore, MAX_FRAME_BYTES, MAX_IMAGE_BYTES, MAX_IMAGES } from './images.js';
 import { MODES, buildPrompt } from './prompts.js';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { recordScreen, encodeVideo, describeScreen } from './record.js';
 
 const STATUS = { bad_request: 400, bad_type: 415, not_found: 404, too_large: 413, forbidden: 403, conflict: 409 };
 const MAX_CAPTURE_BYTES = MAX_IMAGE_BYTES;
@@ -148,6 +158,84 @@ export function registerVision(o) {
     return out;
   }));
 
+  // ---------- recording and describing ----------
+  let recording = null;
+  const recDir = o.home ? path.join(o.home, 'vision', 'recordings') : null;
+  server.command('screen.record', wrap(async (d) => {
+    if (recording) throw new VisionError('conflict', 'a recording is already running');
+    const ctrl = new AbortController();
+    recording = ctrl;
+    const tmp = fs.mkdtempSync(path.join((await import('node:os')).tmpdir(), 'hd-rec-'));
+    try {
+      let rec;
+      try {
+        rec = await recordScreen({
+          capture: () => capture({}), seconds: d.seconds, fps: d.fps, max: d.max, signal: ctrl.signal, dir: tmp,
+          onProgress: (p) => bus.live('screen.recording', p)
+        });
+      } catch (err) {
+        throw new VisionError(err.code === 'no_capture' ? 'no_capture' : 'internal', String(err.message || err));
+      }
+      const out = { captured: rec.captured, seconds: rec.seconds, fps: rec.fps, width: rec.width, height: rec.height, frames: [] };
+      for (const k of rec.keys) {
+        try { out.frames.push({ id: frames.put(fs.readFileSync(k.file), MAX_CAPTURE_BYTES).id, at: k.at, why: k.why }); } catch { /* too large to keep */ }
+      }
+      if (d.video === false) out.video = { skipped: 'not_asked' };
+      else {
+        const bin = o.ffmpeg ? await o.ffmpeg() : null;
+        if (!bin || !recDir || rec.captured < 2) out.video = { skipped: bin ? 'too_short' : 'no_ffmpeg' };
+        else {
+          fs.mkdirSync(recDir, { recursive: true });
+          const id = `rec_${Date.now().toString(36)}${crypto.randomBytes(3).toString('hex')}`;
+          let encoder = 'libx264';
+          try { encoder = (await (await import('../video/ffmpeg.js')).probeFfmpeg(bin)).encoder; } catch { /* the default */ }
+          try {
+            const v = await encodeVideo({ bin, dir: tmp, fps: rec.fps, out: path.join(recDir, `${id}.mp4`), encoder });
+            out.video = { id, bytes: v.bytes, encoder: v.encoder };
+          } catch (err) { out.video = { skipped: 'encode_failed', error: String(err.message).slice(0, 200) }; }
+        }
+      }
+      return out;
+    } finally {
+      recording = null;
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  }));
+  server.command('screen.record.stop', wrap(() => { const r = !!recording; recording?.abort(); return { stopped: r }; }));
+
+  server.command('screen.describe', wrap(async (d) => {
+    let png;
+    let frameId = null;
+    if (d.frameId) {
+      const f = frames.get(d.frameId);
+      if (!f) throw new VisionError('not_found', 'that frame is gone (frames are kept for 30 minutes)');
+      png = f.buf;
+      frameId = String(d.frameId);
+    } else {
+      let shot;
+      try { shot = await capture({}); } catch (err) { throw new VisionError(err.code === 'no_capture' ? 'no_capture' : 'internal', String(err.message || err)); }
+      png = Buffer.isBuffer(shot.png) ? shot.png : Buffer.from(shot.png);
+      try { frameId = frames.put(png, MAX_CAPTURE_BYTES).id; } catch { /* too large to keep */ }
+    }
+    const question = String(d.question || '').slice(0, 2000);
+    if (question) {
+      const c = checkContent(question, { kind: 'text' });
+      if (c.blocked) return { refused: true, rule: c.rule, key: refusalKey(c.rule), message: c.message };
+    }
+    const os = await import('../wow/osinfo.js').catch(() => ({}));
+    const kind = os.systemOcr ? os.systemOcr() : null;
+    const r = await describeScreen({ png, ocrKind: kind, ocr: (buf) => os.ocrPng(buf), window: os.activeWindow ? () => os.activeWindow() : null, vision: d.model === false ? null : vision, question, lang: d.lang });
+    return { ...r, frameId };
+  }));
+
+  server.route('GET', '/api/screen/recording', async (req, res) => {
+    const id = new URL(req.url, 'http://x').searchParams.get('id') || '';
+    const file = recDir && /^rec_[a-z0-9]+$/.test(id) ? path.join(recDir, `${id}.mp4`) : null;
+    if (!file || !fs.existsSync(file)) return sendJson(res, 404, { error: { code: 'not_found', message: 'no such recording' } });
+    res.writeHead(200, { 'content-type': 'video/mp4', 'content-length': fs.statSync(file).size, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
+    fs.createReadStream(file).pipe(res);
+  });
+
   server.route('POST', '/api/vision/frames', async (req, res) => {
     try {
       const buf = await readBody(req, frames.o.maxFrameBytes);
@@ -164,6 +252,8 @@ export function registerVision(o) {
 export default function visionPlugin({ bus, server, config = {}, log }) {
   if (!config.home) return null;
   const vision = createVision({ home: config.home, bus, log });
-  registerVision({ server, vision, bus });
+  // ffmpeg for the MP4 of a recording: the one the video plug-in downloaded (never downloaded from here)
+  const ffmpeg = async () => { try { return (await import('../video/ffmpeg.js')).ffmpegInstalled(config.home) || null; } catch { return null; } };
+  registerVision({ server, vision, bus, home: config.home, ffmpeg });
   return vision;
 }

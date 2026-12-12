@@ -1,0 +1,7 @@
+{
+  "sync.send.phone": "Ans Handy senden",
+  "sync.sent.phone": "{name} ist bereit fürs Handy. Es kommt an, sobald sich das Handy das nächste Mal verbindet.",
+  "sync.err.send": "Senden ans Handy hat nicht geklappt. Bitte versuche es erneut.",
+  "sync.got.file": "Das Handy hat {name} gesendet",
+  "sync.save": "Speichern"
+}

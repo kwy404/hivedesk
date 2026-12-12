@@ -5,6 +5,8 @@
 import { h, icon } from '../js/dom.js';
 import * as net from '../js/net.js';
 import { openDialog } from '../js/dialog.js';
+import { scamNote, recordedChip } from './extras.js';
+import { place as placeFloating } from '../js/position.js';
 import { notify } from '../js/notify.js';
 import { tr, why, fmtLeft, avatar, cmd, store, refresh, transferList, chatPanel, dropFiles } from './common.js';
 import { MediaLink } from './media.js';
@@ -71,6 +73,7 @@ function acceptDialog(r, s) {
         h('div', { class: 'rd-who-name', text: tr(isAgent ? 'remote.ask.agent' : 'remote.ask.lead', { name: r.name }) }),
         r.addressText ? h('div', { class: 'small muted rd-mono', text: tr('remote.ask.address', { address: r.addressText }) }) : null,
         hub.peers.peers[r.peerId]?.profile ? h('div', { class: 'small muted rd-self-chosen' }, avatarEl(hub.peers.peers[r.peerId].profile, 20), h('span', { text: ` ${tr('remote.ask.selfChosen')}` })) : null)),
+    scamNote(r),
     r.words?.length ? h('p', { class: 'small rd-words', text: tr('remote.ask.words', { name: r.name, words: r.words.join(' ') }) }) : null,
     r.reason ? h('p', { class: 'small muted', text: tr('remote.ask.reason', { reason: r.reason }) }) : null,
     h('p', { class: 'small', text: tr('remote.ask.perms', { name: r.name }) }),
@@ -201,9 +204,7 @@ function openPop(kind, sessionId, anchor) {
   const panel = kind === 'chat' ? chatPanel(sessionId) : transferList(sessionId);
   const el = h('div', { class: 'rd-pop', role: 'dialog' }, panel.el);
   document.body.append(el);
-  const r = anchor.getBoundingClientRect();
-  el.style.top = `${r.bottom + 6}px`;
-  el.style.right = `${Math.max(8, window.innerWidth - r.right)}px`;
+  placeFloating(el, anchor, { placement: 'bottom-end', fallbacks: ['top-end'], offset: 6, maxWidth: 340 });
   pop = { el, kind, sessionId, dispose: panel.dispose, load: panel.load };
   panel.focus?.();
 }
@@ -222,7 +223,8 @@ export function renderBar(s) {
       x.clipboard !== 'off' ? h('span', { class: 'rd-chip on', text: tr('remote.clip.syncedDir', { dir: tr(`remote.clipdir.${x.clipboard}`, { name: x.name }) }) }) : null,
       x.files ? h('span', { class: 'rd-chip', text: tr('remote.chip.files') }) : null,
       x.via === 'unattended' ? h('span', { class: 'rd-chip warn', text: tr('remote.bar.unattended') }) : null,
-      x.paused ? h('span', { class: 'rd-chip warn', text: tr('remote.bar.paused') }) : null
+      x.paused ? h('span', { class: 'rd-chip warn', text: tr('remote.bar.paused') }) : null,
+      recordedChip(x)
     ];
     const ask = x.screenAsk ? h('span', { class: 'rd-ask-screen' },
       h('span', { text: tr('remote.bar.screenAsk', { name: x.name, what: tr(`remote.bar.screenAsk.${x.screenAsk.op}`) }) }),

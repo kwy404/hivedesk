@@ -113,21 +113,24 @@ describe('consent before any download', () => {
     expect(store.has(p)).toBe(false);
   });
 
-  it('a step down after a GPU failure asks before downloading the smaller model', async () => {
+  it('a GPU failure loads the same model on the CPU and asks for no download', async () => {
     const bus = new EventBus();
     const home = tmpDir();
     const fetched = [];
+    const loads = [];
     const m = new BrainManager({
       bus, scheduler: new Scheduler(bus), home, hardware: HW, flags: { brain: 'local' },
       isCachedImpl: (h, model) => model.id === 'qwen2.5-coder-3b:Q4_K_M' || model.id === 'qwen2.5-coder-3b',
       fetchImpl: async (u) => { fetched.push(String(u)); throw new TypeError('no network'); },
       loadRuntimeImpl: async () => ({ mod: {}, version: 't', entry: 'x' }),
-      createLocalImpl: async (o) => { if (o.gpu) throw new Error('CUDA failed to initialize'); return { id: 'local', info: () => ({}), chat: async () => ({}) }; }
+      createLocalImpl: async (o) => { loads.push([o.name, o.gpu]); if (o.gpu) throw new Error('CUDA failed to initialize'); return { id: 'local', info: () => ({}), chat: async () => ({}) }; }
     });
     await m.start();
     expect(hf(fetched)).toEqual([]);
-    const ask = bus.events.find((e) => e.type === 'models.consent.required');
-    expect(ask.data).toMatchObject({ id: 'qwen2.5-coder-1.5b:Q4_K_M', trigger: 'fallback' });
+    expect(bus.events.some((e) => e.type === 'models.consent.required')).toBe(false);
+    expect(loads.length).toBe(2);
+    expect(loads[1]).toEqual([loads[0][0], false]);
+    expect(bus.state.brain.state).toBe('ready');
   });
 
   it('deletes a downloaded model that is not in use and forgets its yes', async () => {

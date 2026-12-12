@@ -43,12 +43,29 @@ def('pair.refuse', { down: true, norm: (b) => ({ reason: str(b.reason, 120) || '
 def('welcome', { down: true, max: 8 * KB });
 def('grants', { down: true, max: 4 * KB });
 // commands and their answers
-def('cmd', { up: true, max: 12 * KB, rate: [40, 10_000], norm: (b) => ({ op: str(b.op, 40) || '', a: bounded(plain(b.a)) }) });
+// cmd carries the chat history of the Android app (ai.chat) and parts of shared chats and files (sync.*, file.*).
+def('cmd', { up: true, max: 512 * KB, rate: [40, 10_000], norm: (b) => ({ op: str(b.op, 40) || '', a: bounded(plain(b.a)) }) });
 def('cmd.re', { down: true, max: 1024 * KB });
+// the answer of the computer's model to the Android app, streamed (src/phone/ai.js)
+def('ai.delta', { down: true, max: 64 * KB });
+def('ai.done', { down: true, max: 512 * KB });
+def('ai.error', { down: true, max: 4 * KB });
+def('ai.image', { down: true, max: 1100 * KB, norm: (b) => ({ streamId: str(b.streamId, 40), mime: str(b.mime, 40), data: str(b.data, 1100 * KB), parts: num(b.parts, 1, 100) }) });
+// a large picture in parts (src/phone/ai.js imageFrames), joined on the phone when 'ai.image' { parts: n } closes it
+def('ai.image.part', { down: true, max: 300 * KB, norm: (b) => ({ streamId: str(b.streamId, 40), i: num(b.i, 0, 99), n: num(b.n, 1, 100), data: str(b.data, 256 * KB) }) });
+// chats, settings or files shared with the phone changed on the computer (src/sync/index.js)
+def('sync.changed', { down: true, max: 4 * KB });
+// the phone as mouse and keyboard (src/phone/input.js): paused by the person at the computer, or resumed
+def('input.state', { down: true, max: 2 * KB, norm: (b) => ({ paused: b.paused === true, reason: str(b.reason, 40) || null }) });
+// the phone's notifications on the computer (src/phone/alerts.js): an answer typed there, or a dismiss
+def('alert.reply', { down: true, max: 8 * KB, norm: (b) => ({ key: str(b.key, 200) || '', text: str(b.text, 2000) || '' }) });
+def('alert.dismiss', { down: true, max: 1 * KB, norm: (b) => ({ key: str(b.key, 200) || '' }) });
 // what the desktop pushes
 def('state', { down: true, max: 1024 * KB });
 def('feed', { down: true, max: 64 * KB });
 def('notice', { down: true, max: 4 * KB });
+// live frames of Chirp, routines and markets for the Android app, only after it asked with the live.on command
+def('live', { down: true, max: 64 * KB, rate: [400, 10_000], norm: (b) => ({ type: str(b.type, 60) || '', data: bounded(plain(b.data)) }) });
 // remote desktop (docs/1.0/protocol/remote.md): the desktop's src/remote/ checks every one of them
 def('cap.request', { up: true, max: 2 * KB, rate: [5, 60_000], norm: (b) => ({ capability: { name: str(b?.capability?.name, 40) || '', limits: { clipboard: false, files: false } }, reason: str(b.reason, 200) || '' }) });
 def('remote.ready', { down: true, max: 8 * KB });

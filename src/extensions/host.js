@@ -8,6 +8,7 @@ import { Sandbox } from './sandbox.js';
 import { toolHook } from './engine-hook.js';
 import { readZip, MAX_BYTES, MAX_FILES } from './zip.js';
 import { validate } from '../brain/schema.js';
+import { cutTitle } from '../libs/text.js';
 
 const SKIP = new Set(['node_modules', '.git', '.hivedesk']);
 const CODE = /\.m?js$/;
@@ -455,7 +456,7 @@ export class ExtensionHost {
       case 'notify': {
         this._need(id, 'notify', cap);
         const name = this.exts.get(id)?.manifest?.name || id;
-        this.bus.live('extension.notify', { id, name, title: String(args.title || name).slice(0, 120), body: String(args.body || '').slice(0, 500) });
+        this.bus.live('extension.notify', { id, name, title: cutTitle(args.title || name, 120), body: cutTitle(args.body || '', 500) });
         return true;
       }
       case 'crew.chat': {

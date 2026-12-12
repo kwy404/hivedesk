@@ -1,15 +1,20 @@
 name: Android
 
 # Builds the HiveDesk Android app (android/, a Capacitor shell around the chat UI) as hivedesk-android.apk.
-#   push to wip-android, or run by hand: builds and uploads the APK as a workflow artifact only.
+#   push to main (files the phone app uses) or wip-android, or run by hand: builds and uploads the APK as a workflow artifact only.
 #   called by desktop.yml on a v* tag (release: true): the same build, and a missing signing key is an error.
 # The web assets are copied from this checkout at build time (android/scripts/assemble.mjs), the native
 # project is made by `npx cap add android` and finished from android/overlay (android/scripts/prepare-native.mjs),
 # and llama.cpp is built for arm64-v8a with the NDK from the pinned tag below (the on-device model).
+# Also in the APK: the sherpa-onnx voice runtime (pinned AAR), stable-diffusion.cpp's sd-cli as libhivesd.so
+# (pictures on the phone) and, when it builds, llama.cpp's Vulkan backend (android/scripts/ci-native.sh).
+# The e2e job builds an x86_64 debug APK and runs it on an emulator with the network off
+# (test/android/e2e): chat, speech to text, spoken reply, microphone, and one picture.
 
 on:
   push:
-    branches: [wip-android]
+    branches: [wip-android, main]
+    paths: ['android/**', 'ui/chat/**', 'ui/css/**', 'ui/js/**', 'ui/imagine/**', 'i18n/**', 'src/files/**', 'src/policy/**', 'src/image/args.js', 'src/image/progress.js', 'test/android/e2e/**', '.github/workflows/android.yml']
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -32,6 +37,15 @@ env:
   LLAMA_CPP_COMMIT: 1579b02545274244eb159d204218d8dfab37baf0
   NDK_VERSION: 29.0.13113456
   CMAKE_VERSION: 3.31.6
+  # v1.13.8 is the last sherpa-onnx with espeak-ng inside: 2.0 dropped it, so the Piper voices cannot turn
+  # text into sounds there ("Failed to convert ... to token IDs"). The same pin as src/voice/catalog.js.
+  SHERPA_VERSION: v1.13.8
+  SHERPA_AAR_SHA256: 633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96
+  SHERPA_CAPI_SHA256: 2a1b95084be8fd1deb3228fcad2fd3f7f0258b64582f7402281ec174c7b7f4ce
+  SD_CPP_TAG: master-1226-8dfbec8
+  SD_CPP_COMMIT: 8dfbec8200d34ec3e2641155bc1d20944ffda62f
+  VULKAN_HEADERS_TAG: v1.4.371
+  VULKAN_HEADERS_COMMIT: 7ee1faee074b5ed810bef81c6744e4f98211c2b2
 
 jobs:
   apk:
@@ -48,6 +62,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Gradle's downloads cached between runs: Maven Central answers 429 to busy runners
+          cache: gradle
+          cache-dependency-path: android/overlay/**/*.gradle
       - name: Android SDK packages (NDK and CMake for llama.cpp)
         run: |
           sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
@@ -71,6 +88,14 @@ jobs:
           npx cap add android
           node scripts/prepare-native.mjs
           npx cap sync android
+      - name: Voice runtime (sherpa-onnx, pinned AAR)
+        run: bash android/scripts/ci-native.sh deps arm64-v8a
+      - name: Pictures on the phone (stable-diffusion.cpp sd-cli)
+        run: bash android/scripts/ci-native.sh sd arm64-v8a
+      - name: GPU backend (llama.cpp Vulkan, optional)
+        id: vulkan
+        continue-on-error: true
+        run: bash android/scripts/ci-native.sh vulkan arm64-v8a
       - name: Signing key
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
@@ -91,7 +116,8 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleRelease
+          # up to 3 tries: a rate limited dependency download (HTTP 429) is not a build error
+          for i in 1 2 3; do ./gradlew --no-daemon --stacktrace assembleRelease && break; [ $i = 3 ] && exit 1; echo "::warning::gradle try $i failed, retrying in 90 s"; sleep 90; done
       - name: Check, verify the signature and name the APK
         run: |
           mkdir -p dist
@@ -109,6 +135,10 @@ jobs:
           v="$(node -p "require('./package.json').version")"
           "$BUILD_TOOLS/aapt2" dump badging "$apk" | grep -q "package: name='io.github.kwy404.hivedesk'.*versionName='$v'" || { echo "::error::wrong package name or version"; exit 1; }
           unzip -l "$apk" | grep -E "lib/arm64-v8a/.*\.so" || { echo "::error::no native libraries in the APK"; exit 1; }
+          for lib in libhivevoice.so libsherpa-onnx-c-api.so libonnxruntime.so libhivesd.so; do
+            unzip -l "$apk" | grep -q "lib/arm64-v8a/$lib" || { echo "::error::$lib is not in the APK"; exit 1; }
+          done
+          if unzip -l "$apk" | grep -q "lib/arm64-v8a/libggml-vulkan.so"; then echo "GPU backend: Vulkan"; else echo "::warning::no Vulkan backend in the APK (CPU only)"; fi
           unzip -l "$apk" | grep -q "assets/public/index.html" || { echo "::error::no web assets in the APK"; exit 1; }
           (cd dist && sha256sum *.apk)
       - uses: actions/upload-artifact@v7
@@ -116,3 +146,95 @@ jobs:
           name: android
           path: dist/*.apk
           if-no-files-found: error
+
+  e2e:
+    name: Android emulator test (offline chat, voice, picture)
+    if: ${{ !inputs.release }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: android/package-lock.json
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          # Gradle's downloads cached between runs: Maven Central answers 429 to busy runners
+          cache: gradle
+          cache-dependency-path: android/overlay/**/*.gradle
+      - name: Android SDK packages
+        run: |
+          sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | "$sdk/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "$sdk/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${NDK_VERSION}" "cmake;${CMAKE_VERSION}" "platforms;android-36" "build-tools;36.0.0" >/dev/null
+      - name: llama.cpp at the pinned tag
+        run: |
+          git clone --depth 1 --branch "$LLAMA_CPP_TAG" https://github.com/ggml-org/llama.cpp android/llama.cpp
+          test "$(git -C android/llama.cpp rev-parse HEAD)" = "$LLAMA_CPP_COMMIT" || { echo "::error::llama.cpp $LLAMA_CPP_TAG is not commit $LLAMA_CPP_COMMIT"; exit 1; }
+          echo "LLAMA_DIR=$GITHUB_WORKSPACE/android/llama.cpp" >> "$GITHUB_ENV"
+      - name: Capacitor and plugins
+        working-directory: android
+        run: npm ci --no-audit --no-fund
+      - name: Web assets and native project
+        run: |
+          node android/scripts/assemble.mjs
+          cd android
+          command -v magick >/dev/null || command -v convert >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick >/dev/null; }
+          npx cap add android
+          node scripts/prepare-native.mjs
+          npx cap sync android
+      - name: Voice runtime and picture program for x86_64
+        run: |
+          bash android/scripts/ci-native.sh deps x86_64
+          bash android/scripts/ci-native.sh sd x86_64
+      - name: Build the x86_64 debug APK (WebView debugging on)
+        working-directory: android/native
+        env:
+          HIVEDESK_ABIS: x86_64
+        run: |
+          chmod +x gradlew
+          # up to 3 tries: a rate limited dependency download (HTTP 429) is not a build error
+          for i in 1 2 3; do ./gradlew --no-daemon --stacktrace assembleDebug && break; [ $i = 3 ] && exit 1; echo "::warning::gradle try $i failed, retrying in 90 s"; sleep 90; done
+          ls -la app/build/outputs/apk/debug
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -E "lib/x86_64/"
+      - name: Test models (cached by their pinned hashes)
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/hivedesk-e2e
+          key: e2e-models-${{ hashFiles('android/web/models.js', 'android/web/ondevice.js') }}
+      - name: Download and check the test models
+        run: node test/android/e2e/fetch.mjs ~/.cache/hivedesk-e2e "$RUNNER_TEMP/stage"
+      - name: KVM and a virtual microphone
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          sudo apt-get update -qq && sudo apt-get install -y -qq pulseaudio pulseaudio-utils >/dev/null
+          pulseaudio -D --exit-idle-time=-1 || true
+          pactl load-module module-null-sink sink_name=hdmic || true
+          pactl set-default-source hdmic.monitor || true
+          pactl info | grep -E "Default (Sink|Source)" || true
+      - name: Run on the emulator (network off)
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        env:
+          E2E_SINK: hdmic
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          ram-size: 4096M
+          disk-size: 8G
+          cores: 4
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -no-boot-anim -camera-back none -allow-host-audio
+          disable-animations: true
+          script: node test/android/e2e/drive.mjs android/native/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/stage" "$RUNNER_TEMP/e2e-out"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: android-e2e
+          path: ${{ runner.temp }}/e2e-out
+          if-no-files-found: warn

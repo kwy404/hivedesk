@@ -1,0 +1,42 @@
+/* Phone and computer: what a paired phone may do here, its notifications, and the Android phone driven from here.
+   Theme tokens only; fits 320 px. */
+
+.wp-phonectl { padding-bottom: 8px; }
+.wp-phonectl .small { font-size: var(--fs-12, 12px); }
+.wp-phonectl .pc-pane { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.wp-phonectl .pc-head { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.wp-phonectl .pc-name { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: var(--fw-semi, 600); }
+.wp-phonectl .pc-dot { font-size: var(--fs-12, 12px); color: var(--muted-t); }
+.wp-phonectl .pc-dot.on { color: var(--ok); }
+.wp-phonectl .pc-phone, .wp-phonectl .pc-alert { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wp-phonectl .pc-check { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
+.wp-phonectl .pc-check input { margin-top: 3px; flex: none; }
+.wp-phonectl .pc-live { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 10px; border-radius: var(--r-ctl, 6px);
+  background: var(--warn-a); color: var(--text); border: 1px solid var(--line-2); }
+.wp-phonectl .pc-live .grow { flex: 1 1 160px; min-width: 0; }
+.wp-phonectl .pc-alerts { display: flex; flex-direction: column; gap: 8px; }
+.wp-phonectl .pc-title { font-weight: var(--fw-semi, 600); overflow-wrap: anywhere; }
+.wp-phonectl .pc-text { color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.wp-phonectl .pc-actions { flex-wrap: wrap; gap: 6px; }
+.wp-phonectl .pc-actions .grow { flex: 1 1 140px; min-width: 0; }
+.wp-phonectl .pc-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--text-2); }
+.wp-phonectl .pc-sub { margin: 4px 0 0; font-size: var(--fs-13, 13px); }
+.wp-phonectl .pc-wireless { flex-wrap: wrap; gap: 6px; }
+.wp-phonectl .pc-wireless .grow { flex: 1 1 160px; min-width: 0; }
+.wp-phonectl .pc-code { width: 9ch; }
+.wp-phonectl .pc-devices { display: flex; flex-direction: column; gap: 6px; }
+.wp-phonectl .pc-mirror { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; min-width: 0; }
+.wp-phonectl .pc-shot { flex: 0 1 260px; max-width: 100%; min-width: 0; }
+.wp-phonectl .pc-screen { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; border-radius: 12px; border: 1px solid var(--line-2);
+  background: var(--bg-2); cursor: pointer; touch-action: none; user-select: none; }
+.wp-phonectl .pc-side { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.wp-phonectl .pc-keys { flex-wrap: wrap; gap: 4px; }
+.wp-phonectl .pc-type { width: 100%; }
+
+/* the bar on top of the app while a phone controls this computer */
+.pc-bar { position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 9000; display: flex; flex-direction: column; gap: 4px;
+  max-width: calc(100vw - 16px); }
+.pc-bar-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-radius: var(--r-ctl, 6px);
+  background: var(--panel); color: var(--text); border: 2px solid var(--warn); box-shadow: 0 6px 20px rgb(var(--shadow-rgb) / var(--shadow-a)); }
+.pc-bar-row.paused { border-color: var(--line-3); }
+.pc-bar-t { min-width: 0; overflow-wrap: anywhere; font-size: var(--fs-13, 13px); }
