@@ -57,7 +57,7 @@ const catIcon = (c) => (/pix/.test(c) ? 'arrow' : /invest|dividend/.test(c) ? 'c
 
 /* ---------- home ---------- */
 export function homeView(host, go) {
-  return load(host, async () => {
+  return load(host, 'bank', async () => {
     const s = await cmd('favo.state', {});
     remember(s.people);
     const unread = s.notes.filter((n) => !n.read);
@@ -165,7 +165,7 @@ export function statementView(host) {
   const now = new Date();
   for (let i = 0; i < 12; i++) { const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)); months.push(`${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`); }
   const pick = select([{ value: '', key: 'favo.st.all' }, ...months.map((m) => ({ value: m, key: 'favo.plain', args: { text: monthName(m) } }))], '');
-  const refresh = () => load(list, async () => {
+  const refresh = () => load(list, 'statement', async () => {
     const r = await cmd('favo.statement', { month: pick.value || undefined });
     return r.items.length ? r.items.map(entryRow) : empty('favo.st.empty');
   });

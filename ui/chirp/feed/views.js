@@ -8,6 +8,7 @@ import { notify } from '../../js/notify.js';
 import { S, ME, nav, run, avatar, nameRow, person, ago, onLive, speak, num, loadState } from './kit.js';
 import { card, remember } from './card.js';
 import { composer, feedView } from './feed.js';
+import { withSkeleton } from '../skeleton.js';
 
 const METERS = ['affection', 'trust', 'attraction', 'respect', 'irritation'];
 
@@ -24,7 +25,7 @@ export function meters(m, { labelKey = 'chirp.meters.toYou' } = {}) {
 
 /* ---------- profile ---------- */
 export async function profileView(host, { id = ME } = {}) {
-  const r = await run('chirp.profile', { id });
+  const r = await withSkeleton(host, 'profile', run('chirp.profile', { id }));
   if (!r) return;
   const p = r.profile;
   S.people.set(id, { ...person(id), ...p });

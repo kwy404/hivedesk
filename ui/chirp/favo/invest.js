@@ -11,7 +11,7 @@ const short = (s) => String(s).replace(/^W:/, '').replace(/\.SA$/, '').replace(/
 const CLASSES = ['stock', 'fii', 'etf', 'us', 'crypto', 'fx', 'tesouro', 'world'];
 
 export function investView(host, go) {
-  return load(host, async () => {
+  return load(host, 'broker', async () => {
     const [a, pf] = await Promise.all([cmd('broker.assets', {}), cmd('broker.portfolio', {})]);
     const all = [...a.real, ...a.world].filter(Boolean);
     const tabs = h('div', { class: 'fv-chips', role: 'tablist' });
@@ -112,7 +112,7 @@ function orderTicket(symbol, after) {
 }
 
 export function portfolioView(host, go) {
-  return load(host, async () => {
+  return load(host, 'broker', async () => {
     const pf = await cmd('broker.portfolio', {});
     const open = pf.orders.filter((o) => o.status === 'open');
     return [

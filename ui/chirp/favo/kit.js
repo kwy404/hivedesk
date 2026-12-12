@@ -5,6 +5,7 @@ import { h, icon, clear } from '../../js/dom.js';
 import * as net from '../../js/net.js';
 import { t, fmtNumber, fmtDate } from '../../js/i18n.js';
 import { notify } from '../../js/notify.js';
+import { skeleton } from '../skeleton.js';
 
 let link = {
   command: (type, data) => net.command(type, data, { timeout: 60000 }),
@@ -117,8 +118,10 @@ export function row({ lead = null, title, sub = null, value = null, valueCls = '
 }
 
 /** Async view helper: shows a quiet loading line, then the content or the error. */
-export async function load(host, fn) {
-  clear(host).append(h('p', { class: 'fv-loading', tx: 'favo.loading' }));
+export async function load(host, fn, shape = 'list') {
+  if (typeof fn === 'string') [fn, shape] = [shape, fn]; // load(host, 'bank', fn) reads better at the call
+  // a placeholder shaped like the screen shows until the engine answers
+  clear(host).append(skeleton(shape));
   try { const nodes = await fn(); clear(host).append(...[].concat(nodes).filter(Boolean)); } catch (err) {
     if (!err?.code) console.error('[favo]', err);
     clear(host).append(h('p', { class: 'fv-empty', text: errText(err) }));

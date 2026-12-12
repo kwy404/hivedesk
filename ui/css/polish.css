@@ -130,6 +130,13 @@
 .sk-num { height: 26px; width: 40%; }
 .sk-w30 { width: 30%; } .sk-w50 { width: 50%; } .sk-w70 { width: 70%; } .sk-w90 { width: 90%; }
 .sk-sep { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.sk-circle.sk-xl { width: 72px; height: 72px; }
+.sk-amt { width: 64px; height: 12px; }
+.sk-card.sk-chart { height: 160px; }
+.sk-card.sk-bubble { height: 38px; border-radius: 12px; }
+.sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.sk-media.sk-sq { aspect-ratio: 1; }
+.sk-wrap .sk-media { max-width: 520px; }
 @keyframes sk-pulse { to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .sk, .skel-line, .skel-dot, .skel { animation: none; } }
 .typing-dots { display: inline-flex; gap: 3px; }

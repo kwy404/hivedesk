@@ -5,6 +5,7 @@ import { h, icon } from '../../js/dom.js';
 import { t } from '../../js/i18n.js';
 import { S, ME, nav, run, avatar, onLive, person } from './kit.js';
 import { card, remember } from './card.js';
+import { skeleton } from '../skeleton.js';
 
 /** The composer: text, a poll, and quote or reply context. Calls onSent(post). */
 export function composer({ replyTo = null, quoteOf = null, community = null, onSent, autofocus = false, compact = false } = {}) {
@@ -77,8 +78,11 @@ export function feedView(host, o = {}) {
     loading = true;
     list.setAttribute('aria-busy', 'true');
     if (reset) { list.replaceChildren(); shown.clear(); next = null; pending.length = 0; paintPill(); }
+    // posts shaped placeholders while the first page comes
+    const sk = list.children.length ? null : list.appendChild(skeleton('feed'));
     const r = await run('chirp.feed', { tab, mode: o.authorId || o.tag || o.community ? 'latest' : mode, before: reset ? undefined : next, limit: 25, community: o.community, tag: o.tag, authorId: o.authorId }, { quiet: true });
     loading = false;
+    sk?.remove();
     list.setAttribute('aria-busy', 'false');
     if (!r) return;
     next = r.next;

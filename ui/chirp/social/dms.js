@@ -4,6 +4,7 @@
 // too; new messages arrive live.
 import { h, clear, icon } from '../../js/dom.js';
 import { t } from '../../js/i18n.js';
+import { skeleton } from '../skeleton.js';
 import { focus, cmd, run, onLive, people, loadPeople, nameOf, avatar, when, picture, voiceNote, audioOf, upload, pickPicture, btn, ib, oops } from './common.js';
 
 const LOVE_STEPS = { null: ['date'], flirting: ['date'], crush: ['date'], dating: ['official', 'breakup'], official: ['propose', 'breakup'], engaged: ['marry', 'breakup'], married: ['breakup'], broken_up: ['reconcile'], divorced: ['reconcile'] };
@@ -21,6 +22,7 @@ export function renderDms(host, o = {}) {
   const split = h('div', { class: 'cs-split' }, h('aside', { class: 'cs-side' },
     h('div', { class: 'cs-side-h' }, h('h3', { tx: 'chirp.social.dms' }), btn('chirp.social.newMessage', 'plus', () => newMessage())), listEl), paneEl);
   clear(host).append(split);
+  listEl.append(skeleton('rows'));
 
   async function refreshList() {
     S.list = await cmd('chirp.dm.list', {}).catch((err) => { oops(err); return null; });
@@ -47,6 +49,7 @@ export function renderDms(host, o = {}) {
     S.open = id;
     focus.thread = id;
     split.dataset.open = '1';
+    if (!S.thread || S.thread.id !== id) clear(paneEl).append(skeleton('thread'));
     S.thread = await cmd('chirp.dm.open', { id }).catch((err) => { oops(err); return null; });
     S.adult = await cmd('chirp.love.adult.status', {}).catch(() => null);
     paintThread();

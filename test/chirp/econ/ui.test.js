@@ -41,6 +41,7 @@ describe('Favo in the page', () => {
     for (const v of ['home', 'statement', 'card', 'loans', 'score', 'invest', 'portfolio', 'leaderboard', 'market', 'companies', 'work', 'dash']) {
       await app.go(v);
       expect(host.querySelector('.fv-loading')).toBeNull();
+      expect(host.querySelector('[data-skeleton]')).toBeNull();
       expect(host.querySelector('.fv-main').textContent.length).toBeGreaterThan(10);
     }
     expect(host.querySelector('.fv-badge-sim')).toBeTruthy();

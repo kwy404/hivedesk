@@ -4,6 +4,7 @@
 // groups, unread badges, read receipts and "digitando...".
 import { h, clear, icon } from '../../js/dom.js';
 import { t, fmtDateTime } from '../../js/i18n.js';
+import { skeleton } from '../skeleton.js';
 import { focus, cmd, run, onLive, people, loadPeople, nameOf, handleOf, avatar, when, picture, voiceNote, audioOf, upload, pickPicture, recordVoice, sheet, btn, ib, oops } from './common.js';
 
 export const REACTIONS = ['like', 'love', 'laugh', 'wow', 'sad', 'angry'];
@@ -18,6 +19,7 @@ export function renderGroups(host) {
   const split = h('div', { class: 'cs-split' }, h('aside', { class: 'cs-side' },
     h('div', { class: 'cs-side-h' }, h('h3', { tx: 'chirp.social.groups' }), btn('chirp.social.newGroup', 'plus', () => newGroup())), listEl), paneEl);
   clear(host).append(split);
+  listEl.append(skeleton('rows'));
 
   const groupName = (g) => (g.nameKey || (g.name === g.kind && g.kind !== 'custom') ? t(`chirp.social.gkind.${g.kind}`) : g.name);
 
@@ -48,6 +50,7 @@ export function renderGroups(host) {
     S.open = id;
     focus.group = id;
     split.dataset.open = '1';
+    if (!S.g || S.g.id !== id) clear(paneEl).append(skeleton('thread'));
     S.g = await cmd('chirp.group.open', { id }).catch((err) => { oops(err); return null; });
     S.replyTo = null;
     paintGroup();

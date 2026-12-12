@@ -9,7 +9,7 @@ import { billName } from './bank.js';
 const PARTS = ['cash', 'savings', 'investments', 'property', 'vehicles', 'goods', 'companies', 'fgts', 'card', 'loans', 'bills'];
 
 export function dashView(host, go) {
-  return load(host, async () => {
+  return load(host, 'bank', async () => {
     const [d, s] = await Promise.all([cmd('favo.dashboard', {}), cmd('favo.state', {})]);
     const hist = d.history.map((x) => x.total);
     const first = hist[0] ?? 0;

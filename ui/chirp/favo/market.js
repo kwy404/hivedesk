@@ -11,7 +11,7 @@ const photo = (l) => (l.photo?.status === 'ready' && l.photo.imageId
   : h('span', { class: ['fv-photo', 'fv-photo-ph', l.photo?.status === 'queued' ? 'is-wait' : ''] }, icon(KIND_ICON[l.kind] || 'image'), l.photo?.status === 'queued' ? h('span', { tx: 'favo.mk.photoWait' }) : null));
 
 export function marketView(host, go) {
-  return load(host, async () => {
+  return load(host, 'market', async () => {
     const r = await cmd('chirp.market.list', {});
     remember(Object.values(r.sellers || {}));
     let kind = 'all';
