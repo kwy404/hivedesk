@@ -94,7 +94,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Save",
     "cli.desktop.profile.skip": "Skip for now",
-    "cli.desktop.profile.tooLong": "Up to 32 characters."
+    "cli.desktop.profile.tooLong": "Up to 32 characters.",
+    "cli.desktop.tray.ask": "Quick ask",
+    "cli.desktop.tray.newChat": "New chat",
+    "cli.desktop.tray.routines": "Routines",
+    "cli.desktop.tray.pauseAll": "Pause everything",
+    "cli.desktop.tray.resumeAll": "Resume everything",
+    "cli.desktop.notify.snooze": "Snooze 10 min"
   },
   "pt-BR": {
     "cli.desktop.os.windows": "Windows",
@@ -191,7 +197,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Salvar",
     "cli.desktop.profile.skip": "Pular por agora",
-    "cli.desktop.profile.tooLong": "Até 32 caracteres."
+    "cli.desktop.profile.tooLong": "Até 32 caracteres.",
+    "cli.desktop.tray.ask": "Pergunta rápida",
+    "cli.desktop.tray.newChat": "Nova conversa",
+    "cli.desktop.tray.routines": "Rotinas",
+    "cli.desktop.tray.pauseAll": "Pausar tudo",
+    "cli.desktop.tray.resumeAll": "Retomar tudo",
+    "cli.desktop.notify.snooze": "Adiar 10 min"
   },
   "es": {
     "cli.desktop.os.windows": "Windows",
@@ -288,7 +300,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Guardar",
     "cli.desktop.profile.skip": "Omitir por ahora",
-    "cli.desktop.profile.tooLong": "Hasta 32 caracteres."
+    "cli.desktop.profile.tooLong": "Hasta 32 caracteres.",
+    "cli.desktop.tray.ask": "Pregunta rápida",
+    "cli.desktop.tray.newChat": "Nueva conversación",
+    "cli.desktop.tray.routines": "Rutinas",
+    "cli.desktop.tray.pauseAll": "Pausar todo",
+    "cli.desktop.tray.resumeAll": "Reanudar todo",
+    "cli.desktop.notify.snooze": "Posponer 10 min"
   },
   "fr": {
     "cli.desktop.os.windows": "Windows",
@@ -385,7 +403,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Enregistrer",
     "cli.desktop.profile.skip": "Passer pour le moment",
-    "cli.desktop.profile.tooLong": "32 caractères au plus."
+    "cli.desktop.profile.tooLong": "32 caractères au plus.",
+    "cli.desktop.tray.ask": "Question rapide",
+    "cli.desktop.tray.newChat": "Nouvelle conversation",
+    "cli.desktop.tray.routines": "Routines",
+    "cli.desktop.tray.pauseAll": "Tout mettre en pause",
+    "cli.desktop.tray.resumeAll": "Tout reprendre",
+    "cli.desktop.notify.snooze": "Reporter de 10 min"
   },
   "de": {
     "cli.desktop.os.windows": "Windows",
@@ -482,7 +506,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Speichern",
     "cli.desktop.profile.skip": "Vorerst überspringen",
-    "cli.desktop.profile.tooLong": "Höchstens 32 Zeichen."
+    "cli.desktop.profile.tooLong": "Höchstens 32 Zeichen.",
+    "cli.desktop.tray.ask": "Schnelle Frage",
+    "cli.desktop.tray.newChat": "Neuer Chat",
+    "cli.desktop.tray.routines": "Routinen",
+    "cli.desktop.tray.pauseAll": "Alles pausieren",
+    "cli.desktop.tray.resumeAll": "Alles fortsetzen",
+    "cli.desktop.notify.snooze": "10 Min. später"
   },
   "it": {
     "cli.desktop.os.windows": "Windows",
@@ -579,7 +609,13 @@
     "cli.desktop.profile.avatar": "Avatar",
     "cli.desktop.profile.save": "Salva",
     "cli.desktop.profile.skip": "Salta per ora",
-    "cli.desktop.profile.tooLong": "Al massimo 32 caratteri."
+    "cli.desktop.profile.tooLong": "Al massimo 32 caratteri.",
+    "cli.desktop.tray.ask": "Domanda rapida",
+    "cli.desktop.tray.newChat": "Nuova chat",
+    "cli.desktop.tray.routines": "Routine",
+    "cli.desktop.tray.pauseAll": "Metti tutto in pausa",
+    "cli.desktop.tray.resumeAll": "Riprendi tutto",
+    "cli.desktop.notify.snooze": "Rimanda di 10 min"
   },
   "ja": {
     "cli.desktop.os.windows": "Windows",
@@ -676,7 +712,13 @@
     "cli.desktop.profile.avatar": "アバター",
     "cli.desktop.profile.save": "保存",
     "cli.desktop.profile.skip": "今はスキップ",
-    "cli.desktop.profile.tooLong": "32 文字までです。"
+    "cli.desktop.profile.tooLong": "32 文字までです。",
+    "cli.desktop.tray.ask": "クイック質問",
+    "cli.desktop.tray.newChat": "新しいチャット",
+    "cli.desktop.tray.routines": "ルーティン",
+    "cli.desktop.tray.pauseAll": "すべて一時停止",
+    "cli.desktop.tray.resumeAll": "すべて再開",
+    "cli.desktop.notify.snooze": "10分後に再通知"
   },
   "ko": {
     "cli.desktop.os.windows": "Windows",
@@ -773,7 +815,13 @@
     "cli.desktop.profile.avatar": "아바타",
     "cli.desktop.profile.save": "저장",
     "cli.desktop.profile.skip": "지금은 건너뛰기",
-    "cli.desktop.profile.tooLong": "최대 32자입니다."
+    "cli.desktop.profile.tooLong": "최대 32자입니다.",
+    "cli.desktop.tray.ask": "빠른 질문",
+    "cli.desktop.tray.newChat": "새 채팅",
+    "cli.desktop.tray.routines": "루틴",
+    "cli.desktop.tray.pauseAll": "모두 일시 중지",
+    "cli.desktop.tray.resumeAll": "모두 재개",
+    "cli.desktop.notify.snooze": "10분 후 다시 알림"
   },
   "zh-CN": {
     "cli.desktop.os.windows": "Windows",
@@ -870,7 +918,13 @@
     "cli.desktop.profile.avatar": "头像",
     "cli.desktop.profile.save": "保存",
     "cli.desktop.profile.skip": "暂时跳过",
-    "cli.desktop.profile.tooLong": "最多 32 个字符。"
+    "cli.desktop.profile.tooLong": "最多 32 个字符。",
+    "cli.desktop.tray.ask": "快速提问",
+    "cli.desktop.tray.newChat": "新对话",
+    "cli.desktop.tray.routines": "例行任务",
+    "cli.desktop.tray.pauseAll": "全部暂停",
+    "cli.desktop.tray.resumeAll": "全部恢复",
+    "cli.desktop.notify.snooze": "10 分钟后提醒"
   },
   "ru": {
     "cli.desktop.os.windows": "Windows",
@@ -967,6 +1021,12 @@
     "cli.desktop.profile.avatar": "Аватар",
     "cli.desktop.profile.save": "Сохранить",
     "cli.desktop.profile.skip": "Пропустить пока",
-    "cli.desktop.profile.tooLong": "Не более 32 символов."
+    "cli.desktop.profile.tooLong": "Не более 32 символов.",
+    "cli.desktop.tray.ask": "Быстрый вопрос",
+    "cli.desktop.tray.newChat": "Новый чат",
+    "cli.desktop.tray.routines": "Рутины",
+    "cli.desktop.tray.pauseAll": "Приостановить всё",
+    "cli.desktop.tray.resumeAll": "Возобновить всё",
+    "cli.desktop.notify.snooze": "Отложить на 10 мин"
   }
 }

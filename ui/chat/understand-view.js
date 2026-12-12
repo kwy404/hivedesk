@@ -154,6 +154,9 @@ const VIEWS = {
   }
 };
 
+/** Other parts add their own card kinds (ui/markets: market charts, ui/routines: routine cards). */
+export function registerCardView(kind, fn) { if (kind && typeof fn === 'function') VIEWS[kind] = fn; }
+
 /**
  * The cards of the live data of an answer.
  * @param {object[]} cards

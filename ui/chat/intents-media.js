@@ -43,3 +43,87 @@ export function detectModel3d(text) {
   if (M3D_CJK.test(raw)) return { prompt: raw };
   return null;
 }
+
+/** The raw (accented) end of the text whose folded form is `tail`. */
+function rawTail(raw, tail) {
+  const t = String(tail || '').trim();
+  if (!t) return '';
+  for (let i = raw.length - 1; i >= 0; i--) if (fold(raw.slice(i)) === t) return raw.slice(i).replace(/[?.!\s]+$/, '').trim();
+  return t.replace(/[?.!\s]+$/, '');
+}
+
+const GIF = '(?:gifs?|gifzinho|gifinho|гифк[ауи]|гиф|gif-?animation)';
+const ANIM = '(?:\\s+(?:animated|animado|animada|anime|animee|animiertes|animierte|animato|animata|анимированн\\w*))?';
+const TURN = '(?:transforma|transformar|transforme|converte|converter|converta|vira|turn|convert|convierte|convertir|transforma|transformer|convertis|verwandle|wandle|umwandeln|trasforma|converti|преврати|конвертируй|сделаи|сделай)';
+const THIS = '(?:disso|disto|desse|deste|dessa|desta|isso|isto|esse|este|essa|esta|this|that|it|esto|eso|esta|ese|este|ca|cela|ceci|daraus|davon|das|dies|questo|questa|quello|di questo|этого|это|из этого|from this|of this|from it|of it|de esto|de eso|de ca|dieses)';
+const GIF_THIS = [
+  new RegExp(`(?<![\\p{L}])${VERB}${FILL}${ANIM}\\s+${GIF}(?:\\s+(?:de|do|da|of|from|del|du|aus|von|di|из))?\\s+${THIS}(?:\\s+(?:video|clip|clipe|filme|gravacao|recording|видео))?\\s*[?.!]*$`, 'u'),
+  new RegExp(`(?<![\\p{L}])${TURN}\\s+(?:${THIS}\\s+)?(?:em|in|into|en|in ein|in eine|in un|in una|в)\\s+(?:um\\s+|uma\\s+|a\\s+|an\\s+|un\\s+|une\\s+|ein\\s+|eine\\s+)?${GIF}`, 'u'),
+  new RegExp(`^${GIF}\\s+(?:${THIS}|(?:de|do|da|of|from|del|du|aus|von|di|из)\\s+${THIS})\\s*[?.!]*$`, 'u'),
+];
+const GIF_OF = new RegExp(`(?<![\\p{L}])${VERB}${FILL}${ANIM}\\s+${GIF}(?:\\s+animad[oa]s?|\\s+animated|\\s+anime|\\s+animiert(?:es|en)?|\\s+animat[oa])?\\s+(?:de|do|da|dos|das|of|about|sobre|con|com|with|del|de la|du|des|von|vom|mit|di|della|del|с|про|из)\\s+(.+)$`, 'u');
+const GIF_CJK_THIS = /(?:これ|それ|この動画)を?\s*GIF|(?:이걸|이것을|이 영상을?)\s*GIF|(?:把)?(?:这个|这段视频|它)(?:做成|转成|变成)\s*GIF/i;
+const GIF_CJK = /GIF\s*(?:を作って|作成|만들어|생성)|(?:做|生成|制作)(?:一个|一张)?\s*GIF/i;
+
+/**
+ * A GIF request: { mode: 'this' } for "faz um gif disso" (the attached or the last video of the chat), or
+ * { mode: 'prompt', prompt } for "faz um gif de um gato dançando". null when the text is not about a GIF.
+ */
+export function detectGif(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return null;
+  const f = fold(raw);
+  if (GIF_THIS.some((re) => re.test(f)) || GIF_CJK_THIS.test(raw)) return { mode: 'this' };
+  const m = GIF_OF.exec(f);
+  if (m) {
+    const tail = rawTail(raw, m[1]);
+    if (new RegExp(`^${THIS}(?:\\s+(?:video|clip|clipe|видео))?$`, 'u').test(fold(tail))) return { mode: 'this' };
+    return { mode: 'prompt', prompt: tail || raw };
+  }
+  if (GIF_CJK.test(raw)) return { mode: 'prompt', prompt: raw };
+  return null;
+}
+
+const SVG_KIND = [
+  ['icons', '(?:icones|icons|iconos|icones|icon set|set de icones|conjunto de icones|pacote de icones|ikonen|иконки|набор иконок)'],
+  ['icon', '(?:icone|icon|icono|ikone|icona|иконк[ау]|значок)'],
+  ['pattern', '(?:padrao|padronagem|estampa|pattern|patron|motif|muster|motivo|trama|узор|паттерн)'],
+  ['chart', '(?:grafico|chart|graph|graphique|diagramm|grafik|grafico|график|диаграмм[ау])'],
+  ['diagram', '(?:diagrama|fluxograma|organograma|diagram|flowchart|flow chart|organigrama|diagramme|organigramme|ablaufdiagramm|flussdiagramm|схем[ау]|блок-схем[ау])'],
+  ['logo', '(?:logo|logotipo|logomarca|logotype|логотип)'],
+  ['art', '(?:ilustracao|ilustracao vetorial|desenho|illustration|drawing|ilustracion|dibujo|dessin|zeichnung|illustrazione|disegno|иллюстраци[юя]|рисунок)'],
+];
+const VECTOR = '(?:svg|vetor|vetorial|vector|vectorial|vectoriel|vektor|vektoriell|vettoriale|вектор\\w*)';
+const OF_WORD = '(?:de|do|da|dos|das|of|for|para|about|sobre|del|de la|du|des|pour|von|vom|fur|di|della|per|для|с|из)';
+
+/**
+ * An SVG request: { kind: 'icon'|'icons'|'pattern'|'chart'|'diagram'|'logo'|'art'|'trace', prompt } or null ('trace': a
+ * picture to turn into vector shapes, "vetoriza essa imagem").
+ * "cria um icone svg de casa", "make a set of icons for a weather app", "desenha um diagrama em svg do login".
+ * Without the word SVG (or vector) only icons, icon sets and patterns count (they are vector by nature).
+ */
+export function detectSvg(text) {
+  const raw = String(text || '').trim();
+  if (!raw) return null;
+  const f = fold(raw);
+  if (/(?<![\p{L}])(?:vetorize|vetoriza|vetorizar|vectorize|vectoriza|vectorizar|vectorise|vectoriser|vectorisez|vektorisiere|vektorisieren|vettorizza|vettorizzare|векторизуй|векторизовать)(?![\p{L}])/u.test(f) || /ベクター化|벡터화|矢量化/.test(raw)) return { kind: 'trace', prompt: raw };
+  const vector = new RegExp(`(?<![\\p{L}])${VECTOR}(?![\\p{L}])`, 'u').test(f) || /SVG/i.test(raw);
+  const verb = new RegExp(`(?<![\\p{L}])(?:${VERB.slice(3, -1)}|desenhe|desenha|desenhar|draw|dibuja|dessine|zeichne|disegna|нарисуй|vetorize|vetoriza|vectorize|vectoriza|vectorise|vektorisiere|vettorizza|векторизуй)(?![\\p{L}])`, 'u').test(f)
+    || /(?:作って|作成|描いて|만들어|그려|생성|做|画|生成|制作)/.test(raw);
+  if (!verb) return null;
+  let kind = null, at = -1, len = 0;
+  for (const [k, re] of SVG_KIND) {
+    const m = new RegExp(`(?<![\\p{L}])${re}(?![\\p{L}])`, 'u').exec(f);
+    if (m) { kind = k; at = m.index; len = m[0].length; break; }
+  }
+  if (!kind && /アイコン|아이콘|图标/.test(raw)) kind = /セット|세트|一套|套/.test(raw) ? 'icons' : 'icon';
+  if (!vector && !['icon', 'icons', 'pattern'].includes(kind)) return null;
+  if (!kind) kind = 'art';
+  // the subject: what follows "de/of/for" after the noun (or after "svg"), else the whole text
+  let prompt = raw;
+  const after = at >= 0 ? f.slice(at + len) : f;
+  const m = new RegExp(`^(?:\\s+(?:em|in|en|als|in formato|in format|format|формате)?\\s*${VECTOR})?(?:\\s+${OF_WORD})?\\s+(.+)$`, 'u').exec(after)
+    || new RegExp(`(?<![\\p{L}])${VECTOR}\\s+${OF_WORD}\\s+(.+)$`, 'u').exec(f);
+  if (m && m[1]) prompt = rawTail(raw, m[1].replace(new RegExp(`\\s+(?:em|in|en|als)\\s+${VECTOR}\\s*$`, 'u'), '')) || raw;
+  return { kind, prompt };
+}

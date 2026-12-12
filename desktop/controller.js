@@ -254,15 +254,53 @@ export async function openDesktop(o) {
     return [
       ...(remoteSharing() ? [{ id: 'remoteStop', text: S.t('cli.desktop.tray.remoteStop') }, { id: 'sep0', text: '-' }] : []),
       { id: 'open', text: S.t('cli.desktop.tray.open') },
+      { id: 'ask', text: S.t('cli.desktop.tray.ask') },
+      { id: 'newChat', text: S.t('cli.desktop.tray.newChat') },
       { id: 'look', text: S.t('cli.desktop.tray.look') },
+      ...(routinesApp() ? [{ id: 'routines', text: S.t('cli.desktop.tray.routines') }] : []),
       ...(widget ? [{ id: 'widget', text: S.t(widget.visible ? 'cli.desktop.tray.widgetHide' : 'cli.desktop.tray.widgetShow') }] : []),
       ...(liveOn ? [{ id: 'liveStop', text: S.t('cli.desktop.tray.liveStop') }] : []),
       { id: 'pause', text: S.t(crewPaused() ? 'cli.desktop.tray.resume' : 'cli.desktop.tray.pause') },
+      ...(routinesApp() ? [{ id: 'pauseAll', text: S.t(allPaused() ? 'cli.desktop.tray.resumeAll' : 'cli.desktop.tray.pauseAll') }] : []),
       { id: 'sep1', text: '-' },
       { id: 'folder', text: S.t('cli.desktop.tray.folder') },
       { id: 'sep2', text: '-' },
       { id: 'quit', text: S.t('cli.desktop.tray.quit') }
     ];
+  }
+  // Routines (src/routines/plugin.js): "pause everything" stops the crew and every routine; quit ends them all.
+  const routinesApp = () => o.app?.extra?.routines || null;
+  const allPaused = () => crewPaused() && !!routinesApp()?.engine?.settings?.().paused;
+  async function pauseEverything() {
+    const on = !allPaused();
+    try { await routinesApp()?.pauseAll?.(on); } catch (err) { log(`routines: ${err.message}`); }
+    await setCrewPaused(on);
+  }
+  /**
+   * A routine notice as a system notification. Linux notify-send (libnotify 0.7.9 and later) shows Open and
+   * Snooze buttons and says which was clicked; elsewhere the plain notification, and the window has the buttons.
+   */
+  let notifySendOk = process.platform === 'linux';
+  function routineNotice(d) {
+    if (hidden || !native || native.closed || (focused && !mainHidden)) return;
+    const title = String(d?.title || S.t('cli.desktop.tray.routines')).slice(0, 120);
+    const body = String(d?.text || '').slice(0, 240);
+    if (!notifySendOk) { notify(title, body); return; }
+    let out = '';
+    let child;
+    try {
+      child = spawn('notify-send', ['-a', 'HiveDesk', '-w', '-A', `open=${S.t('cli.desktop.tray.open')}`, ...((d?.actions || []).includes('snooze') ? ['-A', `snooze=${S.t('cli.desktop.notify.snooze')}`] : []), title, body], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });
+    } catch { notifySendOk = false; notify(title, body); return; }
+    const timer = setTimeout(() => { try { child.kill(); } catch { /* gone */ } }, 10 * 60e3);
+    child.stdout.on('data', (b) => { out += b; });
+    child.on('error', () => { clearTimeout(timer); notifySendOk = false; notify(title, body); });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code !== 0 && !out) return;
+      const pick = out.trim();
+      if (pick === 'open') { show().catch(() => {}); try { bus.live('live.hotkey', { id: 'routines', routineId: d?.routineId || null }); } catch { /* no viewers */ } }
+      else if (pick === 'snooze') server.runCommand('routines.snooze', { title, text: body, minutes: 10 }, null, { kind: 'user' }).catch((err) => log(`snooze: ${err.message}`));
+    });
   }
   function updateTray() {
     if (!trayOk || !native || native.closed) return;
@@ -514,6 +552,8 @@ export async function openDesktop(o) {
     if (type === 'live.hotkey' && data?.id === 'widget') widget?.toggle().catch((err) => log(`widget: ${err.message}`));
     // quick ask (the chat opens its bar on the same frame): bring the main window to the front first
     else if (type === 'live.hotkey' && data?.id === 'ask') show().catch((err) => log(`quick ask: ${err.message}`));
+    else if (type === 'routines.notify') routineNotice(data);
+    else if (type === 'routines.settings') updateTray();
     else if (type === 'live.state' || type === 'live.control' || type === 'control.state') {
       if (type === 'live.state') liveFlags.session = data?.state !== 'off';
       else if (type === 'control.state') liveFlags.control = !!data?.running;
@@ -582,6 +622,8 @@ export async function openDesktop(o) {
         const id = item?.id;
         if (id === 'remoteStop') { try { o.app.remote?.stopAll?.('tray'); } catch { /* nothing shared */ } updateTray(); }
         else if (id === 'open') show();
+        else if (id === 'ask' || id === 'newChat' || id === 'routines') { show().then(() => bus.live('live.hotkey', { id })).catch((err) => log(`tray ${id}: ${err.message}`)); }
+        else if (id === 'pauseAll') pauseEverything().then(() => updateTray());
         else if (id === 'look') { server.runCommand('look.screen', { target: 'screen', announce: true }, null).catch((err) => log(`look: ${err.message}`)).then(() => show()); }
         else if (id === 'widget') { widget?.toggle().then(() => updateTray()).catch((err) => log(`widget: ${err.message}`)); }
         else if (id === 'liveStop') { Promise.allSettled([server.runCommand('live.stop', {}, null), server.runCommand('control.stop', {}, null)]).then(() => updateTray()); }

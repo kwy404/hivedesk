@@ -8,9 +8,12 @@ import { renderMarkdown, plainText } from './markdown.js';
 import { ic } from './icons.js';
 import * as store from './store.js';
 import { detectImage, detectVideo, detectFile, detectScreen, detectControl, detectTask, fileName } from './intents.js';
-import { detectMusic, detectModel3d } from './intents-media.js';
+import { detectMusic, detectModel3d, detectGif, detectSvg } from './intents-media.js';
+import { createPlayer, isVideoFile } from '../js/widgets/player.js';
 import { contentFor, formatsFor } from './export.js';
 import { createEffortPicker, defaultEffort, isCycleKey, thinkView, statsLine, debugOn } from './effort-picker.js';
+import { createModelChip } from './model-chip.js';
+import { tipsCard } from './tips.js';
 import { createStreamRenderer } from './stream-render.js';
 import { normalizeEffort } from './effort.js';
 import { mountPower } from './power.js';
@@ -32,6 +35,7 @@ const TOOLS = [
     { id: 'canvas', icon: 'canvas', action: 'canvasOpen' },
     { id: 'reminders', icon: 'clock', action: 'reminders' },
     { id: 'agents', icon: 'people', action: 'agents' },
+    { id: 'chirp', icon: 'people', action: 'chirp' },
     { id: 'shareChat', icon: 'share', action: 'shareChat' },
     { id: 'quickAsk', icon: 'spark', action: 'quickAsk' },
   ] },
@@ -68,6 +72,8 @@ const TOOLS = [
     { id: 'music', icon: 'music', action: 'music' },
     { id: 'model3d', icon: 'cube', action: 'model3d' },
     { id: 'videostudio', icon: 'video', action: 'videoStudio' },
+    { id: 'gifstudio', icon: 'video', action: 'gifStudio' },
+    { id: 'svgstudio', icon: 'pen', action: 'svgStudio' },
     { id: 'wowSketch', icon: 'pen', action: 'wowSketch' },
     { id: 'abGame', icon: 'spark', action: 'abGame' },
   ] },
@@ -153,6 +159,8 @@ export function mountChat(o) {
     close: () => closeMenu(),
     onDebug: () => paintThread()
   });
+  // The model chip (desktop engine only): which model answers, the installed ones and Manage models.
+  const modelChip = createModelChip({ backend: o.backend, popup: (anchor, content, dir) => popup(anchor, content, dir), close: () => closeMenu(), manage: features.model, toast: (s) => toast(s) });
   const composer = h('form', { class: 'cx-composer', on: { submit: (e) => { e.preventDefault(); send(); } } },
     chips,
     input,
@@ -160,6 +168,7 @@ export function mountChat(o) {
       h('button', { type: 'button', class: 'cx-ib', ta: 'cx.attach', on: { click: () => fileIn.click() } }, ic('clip')),
       toolBtn,
       o.backend.kind === 'engine' || o.backend.effort ? effort.el : null,
+      modelChip.el,
       h('span', { class: 'cx-grow' }),
       micBtn,
       sendBtn),
@@ -302,7 +311,9 @@ export function mountChat(o) {
       h('div', { class: 'cx-mark', html: MARK }),
       h('h2', { class: 'cx-hello', tx: p === 'study' ? 'cx.hello.study' : 'cx.hello' }),
       h('div', { class: 'cx-cards' }, cards),
-      features.areas ? h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-areas', on: { click: () => features.areas() } }, ic('book'), h('span', { tx: 'kits.home' })) : null);
+      features.areas ? h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-areas', on: { click: () => features.areas() } }, ic('book'), h('span', { tx: 'kits.home' })) : null,
+      features.routineExamples ? features.routineExamples() : null,
+      tipsCard({ mode: o.mode }));
   }
 
   function starter(k) {
@@ -394,6 +405,7 @@ export function mountChat(o) {
   }
 
   function fileChip(f) {
+    if (isVideoFile(f) && (f.url || f.blob)) return withSend(createPlayer({ src: f.url || URL.createObjectURL(f.blob), title: f.name, download: f.url || null, compact: true }).el, { kind: 'file', name: f.name, mime: f.mime, blob: f.blob, url: f.url });
     if (features.fileCard) { try { return withSend(features.fileCard(f), { kind: 'file', name: f.name, mime: f.mime, blob: f.blob, url: f.url }); } catch { /* the plain chip below */ } }
     const a = h('a', { class: 'cx-file', href: f.url || (f.blob ? URL.createObjectURL(f.blob) : '#'), download: f.name }, ic('file'), h('span', { class: 'cx-file-n', text: f.name }), f.bytes ? h('span', { class: 'cx-file-s', text: fmtBytes(f.bytes) }) : null, ic('download'));
     return withSend(a, { kind: 'file', name: f.name, mime: f.mime, blob: f.blob, url: f.url });
@@ -474,7 +486,7 @@ export function mountChat(o) {
   async function addFiles(files) {
     for (const f of files) {
       if (f.size > MAX_ATTACH) { toast(t('cx.tooBig', { name: f.name })); continue; }
-      const a = { name: f.name, size: f.size, kind: IMG_EXT.test(f.name) || f.type.startsWith('image/') ? 'image' : 'doc', loading: true, text: '' };
+      const a = { name: f.name, size: f.size, kind: IMG_EXT.test(f.name) || f.type.startsWith('image/') ? 'image' : 'doc', loading: true, text: '', file: f };
       S.attach.push(a);
       paintChips();
       try {
@@ -550,6 +562,17 @@ export function mountChat(o) {
     input.value = '';
     input.placeholder = t('cx.placeholder');
     autosize();
+    // The GIF and SVG studios: "faz um gif disso" (an attached video or the chat's last video), "cria um icone svg de casa".
+    const gifAsk = text && features.gif ? detectGif(text) : null;
+    const svgAsk = text && !gifAsk && features.svg ? detectSvg(text) : null;
+    if (gifAsk || svgAsk) {
+      const files = S.attach.filter((a) => a.file).map((a) => a.file);
+      const pics = ready.filter((a) => a.kind === 'image').map((a) => ({ name: a.name, dataUrl: a.dataUrl }));
+      remember(text);
+      if (S.attach.length) { S.attach = []; paintChips(); }
+      if (gifAsk) features.gif({ ...gifAsk, files, chat: api }); else features.svg({ ...svgAsk, images: pics, chat: api });
+      return;
+    }
     // A feature may take the message first: a change to the last picture ("now make the background blue"), or a
     // new picture of the person or product in the attached photos.
     if (features.route && text) {
@@ -831,6 +854,8 @@ export function mountChat(o) {
     const s = o.status ? o.status() : null;
     statusEl.replaceChildren();
     if (!s) return;
+    // The model chip names the new model once a switch or a first load is done.
+    if (statusEl.dataset.ready !== (s.ready ? '1' : '0') && s.ready) modelChip.paint();
     statusEl.dataset.ready = s.ready ? '1' : '0';
     statusEl.append(h('span', { class: 'cx-dot' }), h('span', { class: 'cx-status-t', text: s.label }));
     if (s.progress != null) statusEl.append(h('span', { class: 'cx-bar' }, h('i', { style: `width:${Math.round(s.progress * 100)}%` })));
@@ -848,14 +873,14 @@ export function mountChat(o) {
     else if (e.key === '/' && document.activeElement === document.body) { e.preventDefault(); input.focus(); }
   };
   document.addEventListener('keydown', onKey);
-  const offLocale = onLocale(() => { paintThread(); paintList(); paintChips(); paintStatus(); effort.paint(); });
+  const offLocale = onLocale(() => { paintThread(); paintList(); paintChips(); paintStatus(); effort.paint(); modelChip.paint(); });
 
   /* ---------- the public handle for features ---------- */
   const api = {
     /** Adds an assistant message made by a feature (an image, a video, a screen answer). */
     async addAssistant(m) {
       const conv = ensureConv(m.title || m.content || t('cx.newTitle'));
-      const msg = { id: store.newId('m'), role: 'assistant', content: m.content || '', ts: Date.now(), files: m.files, images: m.images };
+      const msg = { id: store.newId('m'), role: 'assistant', content: m.content || '', ts: Date.now(), files: m.files, images: m.images, ...(Array.isArray(m.world) ? { world: m.world } : {}) };
       conv.messages.push(msg);
       await save();
       paintThread();

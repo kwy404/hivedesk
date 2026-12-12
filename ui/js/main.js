@@ -394,8 +394,12 @@ feature('video editor', '/video-studio/index.js', (m) => { m.install(); dockFor(
 feature('wow features', '/wow/index.js', (m) => { m.install(); dockFor('wow', t('wow.group'), 'sparkle', () => m.openHub()); });
 feature('big helpers', '/absurd/index.js', (m) => { m.install(); dockFor('absurd', t('ab.group'), 'star', () => m.openHub()); });
 feature('look at my screen', '/look/index.js', (m) => { m.install(); dockFor('look', t('screenlook.title'), 'eye', () => m.open()); });
+feature('self-improvement', '/evolve/index.js', (m) => { m.install(); dockFor('evolve', t('evolve.title'), 'sparkle', () => m.open()); });
+feature('fast code', '/fastcode/index.js', (m) => { m.install(); dockFor('fastcode', t('fastcode.title'), 'code', () => m.open()); });
 feature('terms and privacy', '/legal/index.js', (m) => m.install());
 feature('live info and location', '/world/index.js', (m) => m.install());
+feature('markets', '/markets/index.js', (m) => { m.install(); dockFor('markets', t('mk.title'), 'chart', () => m.open()); });
+feature('routines', '/routines/index.js', (m) => { m.install(); dockFor('routines', t('rt.title'), 'clock', () => m.open()); });
 feature('phone control', '/phonectl/index.js', (m) => { m.install(); dockFor('phone-control', t('phonectl.title'), 'phone', () => m.open()); });
 feature('areas', '/kits/index.js', (m) => { m.install(); dock.addDockItem({ id: 'kits', label: t('kits.title'), content: h('span', { class: 'dk-hex' }, icon('compass')), onClick: () => m.open() }); });
 initOffice({ desk, barRight: bar.querySelector('.bar-right'), addDockItem: dock.addDockItem });

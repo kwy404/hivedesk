@@ -19,6 +19,7 @@
 }
 .chp-host { padding: 0 !important; overflow: hidden !important; }
 .chp {
+  /* check-css: ok (the media queries below collapse the side columns on narrow screens) */
   display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; height: 100%; min-height: 0;
   background: var(--chp-bg); color: var(--chp-ink); font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh);
   position: relative;
@@ -55,7 +56,7 @@
 
 /* main column */
 .chp-main { min-width: 0; min-height: 0; overflow-y: auto; border-right: 1px solid var(--chp-line); scrollbar-width: thin; }
-.chp-head { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--chp-bg) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--chp-line); }
+.chp-head { position: sticky; top: 0; z-index: 2; background: color-mix(in srgb, var(--chp-bg) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--chp-line); }
 .chp-head-r { display: flex; align-items: center; gap: var(--s-2); padding: 8px var(--s-3); min-height: 52px; }
 .chp-title { margin: 0; font-size: var(--fs-16); font-weight: var(--fw-semi); }
 .chp-head-clock { display: none; }
