@@ -33,7 +33,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   allowPushTo: [],
   protectedBranches: ['main', 'master', 'develop', 'production', 'release'],
   mode: 'plan',
-  checks: null, // { test, lint, typecheck } commands; null means detect
+  checks: null, // { test, lint, typecheck, a11y? } commands; null means detect (a11y is only on when chosen)
   maxFixRounds: 3,
   hooks: [],
   trustedHooksHash: null
@@ -68,11 +68,22 @@ function clean(k, v) {
   if (k === 'allowPushTo' || k === 'protectedBranches') return Array.isArray(v) ? v.map(String).filter(Boolean).slice(0, 50) : [];
   if (k === 'mode') return v === 'act' ? 'act' : 'plan';
   if (k === 'maxFixRounds') return Math.min(10, Math.max(0, Number(v) || 0));
-  if (k === 'checks') return v && typeof v === 'object' ? { test: str(v.test), lint: str(v.lint), typecheck: str(v.typecheck) } : null;
+  if (k === 'checks') return v && typeof v === 'object' ? { test: str(v.test), lint: str(v.lint), typecheck: str(v.typecheck), a11y: str(v.a11y) } : null;
   if (k === 'hooks') return normalizeHooks(v);
   return v ?? null;
 }
 const str = (x) => (typeof x === 'string' && x.trim() ? x.trim().slice(0, 500) : null);
+
+/**
+ * The optional accessibility check of a site (the owner's a11ymedic over its HTML pages, serious problems fail),
+ * offered when the project has pages; null otherwise. It runs only once the person turns it on (checks.a11y).
+ * @returns {string | null}
+ */
+export function a11yCheckFor(root) {
+  const dir = ['dist', 'build', 'out', 'public', '.'].find((d) => fs.existsSync(path.join(root, d, 'index.html')));
+  if (!dir) return null;
+  return `npx --yes a11ymedic@0.2.0 "${dir === '.' ? '*.html' : `${dir}/**/*.html`}" --fail-on serious`;
+}
 
 /**
  * The test, lint and type check commands of a project, from its files.

@@ -10,8 +10,9 @@ import { runDevCommand, planDevCommand } from '../tools/run.js';
 import { openRepo, resolveInside } from './repo.js';
 import { createChangeSet } from './review.js';
 import { createCheckpoints } from './checkpoints.js';
-import { projectSettings, readInstructions, detectChecks, activeHooks, runHooks } from './project.js';
+import { projectSettings, readInstructions, detectChecks, activeHooks, runHooks, a11yCheckFor } from './project.js';
 import { createGitFlow } from './gitflow.js';
+import { failurePlaces } from '../libs/errors.js';
 
 const MAX_RESULT = 6000;
 const DEFAULT_BUDGET = 28_000; // characters of history kept for the model
@@ -136,14 +137,19 @@ export async function createSession(o) {
   async function check({ signal } = {}) {
     const c = checksOf();
     const results = [];
-    for (const kind of ['typecheck', 'lint', 'test']) {
+    for (const kind of ['typecheck', 'lint', 'test', 'a11y']) {
       if (!c[kind]) continue;
       const r = await runChecked(c[kind], { signal });
-      results.push({ kind, command: c[kind], ok: r.exitCode === 0, exitCode: r.exitCode, output: clip(`${r.stdout}\n${r.stderr}`.trim(), 3000) });
+      const all = `${r.stdout}\n${r.stderr}`.trim();
+      // Where a failure points (stack frames, compiler and linter lines), so a fix starts at the right line.
+      const places = r.exitCode === 0 ? [] : await failurePlaces(all, { root }).catch(() => []);
+      results.push({ kind, command: c[kind], ok: r.exitCode === 0, exitCode: r.exitCode, output: clip(all, 3000), places });
     }
     const ok = results.every((r) => r.ok);
-    emit({ type: 'checks', ok, results: results.map(({ output, ...r }) => r) });
-    return { ok, ran: results.length, results };
+    // A site whose accessibility check is off gets it offered (a11ymedic), never run without a yes.
+    const offer = c.a11y ? null : a11yCheckFor(root);
+    emit({ type: 'checks', ok, results: results.map(({ output, ...r }) => r), ...(offer ? { offer: { a11y: offer } } : {}) });
+    return { ok, ran: results.length, results, ...(offer ? { offer: { a11y: offer } } : {}) };
   }
 
   function systemPrompt(role, extra = '') {
@@ -272,8 +278,9 @@ export async function createSession(o) {
       case 'check': {
         if (!ctx.live) return { error: true, text: 'The changes are waiting for review, so checks are not run yet.' };
         const c = await check({ signal: ctx.signal });
-        if (!c.ran) return { text: 'This project has no tests, linter or type check configured.' };
-        return { error: !c.ok, text: c.results.map((x) => `${x.kind} (${x.command}): ${x.ok ? 'passed' : `FAILED\n${x.output}`}`).join('\n\n') };
+        const offered = c.offer?.a11y ? `\n\nAn accessibility check of the pages is available but off: ${c.offer.a11y} (a11ymedic). Suggest it to the person; it runs once they turn it on.` : '';
+        if (!c.ran) return { text: `This project has no tests, linter or type check configured.${offered}` };
+        return { error: !c.ok, text: c.results.map((x) => `${x.kind} (${x.command}): ${x.ok ? 'passed' : `FAILED${placesLine(x.places)}\n${x.output}`}`).join('\n\n') + offered };
       }
       case 'delegate': {
         const rep = await subagent({ role: a.role, task: a.task, files: a.files }, ctx);
@@ -316,7 +323,7 @@ export async function createSession(o) {
         if (fixRounds >= s.maxFixRounds) return finish(`${action.args.summary || 'Done.'} The checks still fail after ${fixRounds} fix rounds.`, 'checks');
         fixRounds++;
         emit({ type: 'fix', round: fixRounds });
-        messages.push({ role: 'user', content: `The checks failed (fix round ${fixRounds} of ${s.maxFixRounds}). Read the errors, fix the cause, then use done again.\n${lastChecks.results.filter((x) => !x.ok).map((x) => `${x.kind} (${x.command}):\n${x.output}`).join('\n\n')}` });
+        messages.push({ role: 'user', content: `The checks failed (fix round ${fixRounds} of ${s.maxFixRounds}). Read the errors, fix the cause, then use done again.\n${lastChecks.results.filter((x) => !x.ok).map((x) => `${x.kind} (${x.command}):${placesLine(x.places)}\n${x.output}`).join('\n\n')}` });
         continue;
       }
       const res = await callTool(action, ctx);
@@ -468,6 +475,8 @@ export async function createSession(o) {
       if (c.test) lines.push(`- Tests: \`${c.test}\``);
       if (c.lint) lines.push(`- Lint: \`${c.lint}\``);
       if (c.typecheck) lines.push(`- Type check: \`${c.typecheck}\``);
+      if (c.a11y) lines.push(`- Accessibility: \`${c.a11y}\``);
+      else if (a11yCheckFor(root)) lines.push(`- Accessibility (optional, turn it on in the project settings): \`${a11yCheckFor(root)}\``);
       if (!c.test && !c.lint && !c.typecheck) lines.push('- (no test command found yet)');
       lines.push('', '## Layout', '', '```', r.treeText({ depth: 2, max: 60 }), '```', '', '## Rules', '', '- Keep changes small and in the style of the nearby code.', '- Run the tests before finishing.', '');
       fs.writeFileSync(path.join(root, 'HIVEDESK.md'), lines.join('\n'));
@@ -481,6 +490,11 @@ function summarizeArgs(a) {
   const out = {};
   for (const [k, v] of Object.entries(a || {})) out[k] = typeof v === 'string' && v.length > 160 ? `${v.slice(0, 160)}...` : v;
   return out;
+}
+
+/** The line "Where it fails: a.js:12, b.ts:4" for the model, or nothing. */
+function placesLine(places) {
+  return places?.length ? `\nWhere it fails: ${places.map((p) => `${p.file}:${p.line}`).join(', ')}` : '';
 }
 
 /** A plan in a fixed shape (bad model output becomes a one-step plan). */

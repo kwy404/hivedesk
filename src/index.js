@@ -279,6 +279,8 @@ export async function startHive(opts) {
   // versions (src/stacks) and the coding agent on any folder (src/code). Each is optional: the engine runs without it.
   const extra = {};
   const load = async (name, fn) => { try { extra[name] = await fn(); } catch (err) { log(`${name} plug-in failed to load: ${err.message}`); } };
+  // The owner's libraries (src/libs): libs.status, and the structured error log behind libs.errors.
+  await load('libs', async () => (await import('./libs/plugin.js')).default({ server: plug, config: { home }, log }));
   await load('image', async () => (await import('./image/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('video', async () => (extra.image ? (await import('./video/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice }) : null));
   // The video editor (src/video/studio): timeline projects, social presets, proxies, captions, silences, reframe.
