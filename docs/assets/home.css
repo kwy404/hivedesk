@@ -44,6 +44,10 @@ p { margin: 0; }
 /* the hairline guides: two vertical rules run down the page at the edges of the content */
 @media (min-width: 900px) {
   main .wrap, .foot .wrap { border-left: 1px solid var(--line); border-right: 1px solid var(--line); padding-left: 40px; padding-right: 40px; }
+  /* the vertical space lives inside .wrap so the guides run without a break from section to section */
+  main .hero, main .sec { padding-top: 0; padding-bottom: 0; }
+  main .hero > .wrap { padding-top: 96px; padding-bottom: 88px; }
+  main .sec > .wrap { padding-top: 112px; padding-bottom: 112px; }
 }
 
 /* header */
@@ -72,7 +76,7 @@ p { margin: 0; }
 .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; font: 500 12.5px var(--mono); color: var(--text-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 12px; margin-bottom: 24px; }
 .eyebrow::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-.hero h1 { font-size: clamp(38px, 6vw, 72px); letter-spacing: -.045em; line-height: 1.02; margin-bottom: 24px; }
+.hero h1 { font-size: clamp(36px, 4.6vw, 60px); letter-spacing: -.045em; line-height: 1.02; margin-bottom: 24px; }
 .hero h1 .soft { color: var(--muted); }
 .lead { font-size: clamp(17px, 1.6vw, 19px); color: var(--text-2); max-width: 580px; margin-bottom: 32px; }
 .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
@@ -430,7 +434,8 @@ p { margin: 0; }
 .m-drift { animation: hd-drift 6s ease-in-out infinite; }
 
 /* demos only move while they are on screen */
-.js .off *, .js .off *::before, .js .off *::after { animation-play-state: paused !important; }
+/* (a line that draws itself keeps running, so a page captured whole never shows it empty) */
+.js .off *:not(.m-draw), .js .off *::before, .js .off *::after { animation-play-state: paused !important; }
 
 /* motion: short loops, transform and opacity only */
 @keyframes hd-breathe { 50% { transform: scale(1.07); } }
