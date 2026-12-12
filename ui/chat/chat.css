@@ -202,7 +202,8 @@
 .cx-grow { flex: 1; }
 .cx-tool-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border: 1px solid var(--cx-line); border-radius: 999px; background: none; color: var(--cx-text-2); font-size: 13.5px; cursor: pointer; }
 .cx-tool-btn:hover { background: var(--cx-hover-2); color: var(--cx-text); }
-.cx-send { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--cx-text); color: var(--cx-bg); cursor: pointer; transition: opacity .15s, transform .1s; }
+/* .cx-send under .cx: ".cx button { color: inherit }" would otherwise paint the arrow in the circle's own color */
+.cx .cx-send { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--cx-text); color: var(--cx-bg); cursor: pointer; transition: opacity .15s, transform .1s; }
 .cx-send:disabled { opacity: .3; cursor: default; }
 .cx-send:not(:disabled):active { transform: scale(.94); }
 .cx-send .cx-ic { stroke-width: 1.75; }
@@ -316,9 +317,9 @@
    system color; icons follow the text color (tokens.css). */
 @media (forced-colors: active) {
   .cx-bubble, .cx-code, .cx-table, .cx-think, .cx-composer, .cx-card, .cx-file, .cx-errbox, .cx-chip, .cx-pop, .cx-modal, .cx-toast, .cx-search-wrap { border: 1px solid CanvasText; }
-  .cx-send, .cx-btn, .cx-ib, .cx-act, .cx-copy, .cx-chip-x, .cx-tool, .cx-menu button { border: 1px solid ButtonText; }
+  .cx .cx-send, .cx-btn, .cx-ib, .cx-act, .cx-copy, .cx-chip-x, .cx-tool, .cx-menu button { border: 1px solid ButtonText; }
   .cx-item.on, .cx-tool.on, .cx-eff-i.on { outline: 2px solid Highlight; }
   .cx-dot, .cx-think-dot, .cx-typing i, .cx-bar i, .cx-check.on { background: CanvasText; forced-color-adjust: none; }
   .cx-status[data-ready="1"] .cx-dot, .cx-think.live .cx-think-dot { background: Highlight; }
-  .cx-send:disabled { color: GrayText; border-color: GrayText; }
+  .cx .cx-send:disabled { color: GrayText; border-color: GrayText; }
 }
