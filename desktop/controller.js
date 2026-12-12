@@ -708,6 +708,11 @@ export async function openDesktop(o) {
     mode, decision, readyInfo, ready,
     get native() { return native; },
     get widget() { return widget; },
+    // what the tray stage of the end to end test reads (test/smoke/stages/tray.mjs)
+    get trayOk() { return trayOk; },
+    get mainHidden() { return mainHidden; },
+    get quitting() { return quitting; },
+    trayItems: () => trayMenu().map((i) => i.id),
     show, quit,
     updates,
     async close() {
