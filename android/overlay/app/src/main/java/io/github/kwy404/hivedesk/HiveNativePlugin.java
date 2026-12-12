@@ -1,6 +1,16 @@
 package io.github.kwy404.hivedesk;
 
+import android.Manifest;
 import android.app.ActivityManager;
+import android.content.pm.PackageManager;
+import android.util.Base64;
+import androidx.core.app.ActivityCompat;
+import java.io.BufferedInputStream;
+import java.util.ArrayList;
+import java.util.List;
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
+import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
+import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -41,11 +51,30 @@ import org.json.JSONObject;
  * that fits), a resumable, SHA-256 checked model download, the on-device model (llama.cpp through
  * LlamaBridge) with streamed tokens, and opening a link in the browser (the APK update).
  * Also the battery and the thermal status (power), so the web app writes with fewer threads on a hot phone.
- * Events: "download" { file, received, total }, "token" { id, text }.
+ * v1.5.0: the on-device voice (VoiceEngine: Whisper, Silero, Piper through sherpa-onnx, a foreground service
+ * for the lock screen), pictures made on the phone (ImageEngine: stable-diffusion.cpp), voice and picture
+ * files downloaded with the same resume and SHA-256 check (fetchAsset, .tar.bz2 unpacked), and the speed
+ * options of the model (GPU layers when the APK has a GPU backend, a quantized KV cache, a draft model for
+ * speculative decoding) with the timings of every answer.
+ * Events: "download" { file, received, total }, "token" { id, text }, "voice" { type, ... }, "image" { line }.
  */
 @CapacitorPlugin(name = "HiveNative")
 public class HiveNativePlugin extends Plugin {
     private static final Pattern MODEL_FILE = Pattern.compile("^[A-Za-z0-9._-]{1,120}\\.gguf$");
+    private static final Pattern ASSET_FILE = Pattern.compile("^[A-Za-z0-9][A-Za-z0-9._-]{0,159}$");
+    private static final Pattern ASSET_DIR = Pattern.compile("^(voice|image)$");
+    private final ExecutorService voiceExec = Executors.newCachedThreadPool();
+    private final ExecutorService imageExec = Executors.newSingleThreadExecutor();
+    private VoiceEngine voice = null;
+    private ImageEngine image = null;
+    // Speed options for the next load (setLoadOptions): GPU layers, KV cache type, draft model.
+    private volatile int optGpuLayers = 0;
+    private volatile int optKv = LlamaBridge.KV_F16;
+    private volatile String optDraft = "";
+    private volatile int optDraftMax = 0;
+    private volatile int loadedGpu = 0;
+    private volatile int loadedKv = LlamaBridge.KV_F16;
+    private volatile String loadedDraft = "";
     private final ExecutorService llm = Executors.newSingleThreadExecutor();
     private final ExecutorService net = Executors.newSingleThreadExecutor();
     private volatile boolean stopFlag = false;
@@ -113,7 +142,8 @@ public class HiveNativePlugin extends Plugin {
         String file = call.getString("file", "");
         if (!MODEL_FILE.matcher(file).matches()) { call.reject("bad file name", "bad_request"); return; }
         llm.execute(() -> {
-            if (file.equals(loaded)) { LlamaBridge.nativeUnload(); loaded = null; loadedThreads = 0; loadedCtx = 0; }
+            if (file.equals(loaded)) { LlamaBridge.nativeUnload(); loaded = null; loadedThreads = 0; loadedCtx = 0; loadedDraft = ""; }
+            if (file.equals(loadedDraft)) { LlamaBridge.nativeUnloadDraft(); loadedDraft = ""; }
             new File(modelsDir(), file).delete();
             new File(modelsDir(), file + ".part").delete();
             call.resolve();
@@ -138,30 +168,178 @@ public class HiveNativePlugin extends Plugin {
             return;
         }
         cancelDownload = false;
+        net.execute(() -> fetchInto(call, url, modelsDir(), file, size, sha, null, null));
+    }
+
+    private File assetDir(String dir) {
+        File d = new File(getContext().getFilesDir(), dir);
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    /**
+     * A voice or picture file: { url (https), dir: 'voice'|'image', file, size, sha256, extract?: 'tar.bz2' }
+     * -> { path }. Same resume, space and SHA-256 checks as the models; an archive is unpacked into
+     * dir/<name without .tar.bz2>/ and then removed (a ".ok" file marks a finished unpack).
+     */
+    @PluginMethod
+    public void fetchAsset(PluginCall call) {
+        final String url = call.getString("url", "");
+        final String dir = call.getString("dir", "");
+        final String file = call.getString("file", "");
+        final long size = call.getLong("size", 0L);
+        final String sha = call.getString("sha256", "").toLowerCase(Locale.ROOT);
+        final String extract = call.getString("extract", "");
+        final String skipRe = call.getString("skip", "");
+        final Pattern skip;
+        try {
+            skip = skipRe.isEmpty() || skipRe.length() > 300 ? null : Pattern.compile(skipRe);
+        } catch (Exception e) {
+            call.reject("bad skip pattern", "bad_request");
+            return;
+        }
+        if (!url.startsWith("https://") || !ASSET_DIR.matcher(dir).matches() || !ASSET_FILE.matcher(file).matches() || size <= 0
+            || !sha.matches("^[0-9a-f]{64}$") || !(extract.isEmpty() || ("tar.bz2".equals(extract) && file.endsWith(".tar.bz2")))) {
+            call.reject("bad download request", "bad_request");
+            return;
+        }
+        cancelDownload = false;
         net.execute(() -> {
-            File done = new File(modelsDir(), file);
-            File part = new File(modelsDir(), file + ".part");
-            try {
-                if (done.exists() && done.length() == size) {
+            File base = assetDir(dir);
+            if (!extract.isEmpty()) {
+                File out = new File(base, file.substring(0, file.length() - ".tar.bz2".length()));
+                if (new File(out, ".ok").exists()) {
                     JSObject r = new JSObject();
-                    r.put("path", done.getAbsolutePath());
+                    r.put("path", out.getAbsolutePath());
                     call.resolve(r);
                     return;
                 }
-                if (modelsDir().getUsableSpace() + (part.exists() ? part.length() : 0) < size + 64L * 1024 * 1024) {
-                    call.reject("not enough free space on the phone", "no_space");
-                    return;
+            }
+            fetchInto(call, url, base, file, size, sha, extract.isEmpty() ? null : extract, skip);
+        });
+    }
+
+    /** What voice and picture files are on the phone: { voice: [{ name, size, dir }], image: [...] }. */
+    @PluginMethod
+    public void assets(PluginCall call) {
+        JSObject r = new JSObject();
+        for (String d : new String[] { "voice", "image" }) {
+            JSArray list = new JSArray();
+            File[] files = assetDir(d).listFiles();
+            if (files != null) {
+                for (File f : files) {
+                    JSObject o = new JSObject();
+                    o.put("name", f.getName());
+                    o.put("dir", f.isDirectory());
+                    o.put("ok", !f.isDirectory() || new File(f, ".ok").exists());
+                    o.put("size", f.isDirectory() ? treeSize(f) : f.length());
+                    o.put("path", f.getAbsolutePath());
+                    list.put(o);
                 }
-                MessageDigest md = MessageDigest.getInstance("SHA-256");
-                long have = part.exists() ? part.length() : 0;
-                if (have > size) { part.delete(); have = 0; }
-                byte[] buf = new byte[1 << 16];
-                if (have > 0) {
-                    try (InputStream in = new FileInputStream(part)) {
-                        int n;
-                        while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
-                    }
+            }
+            r.put(d, list);
+        }
+        call.resolve(r);
+    }
+
+    private static long treeSize(File f) {
+        if (!f.isDirectory()) return f.length();
+        long n = 0;
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) n += treeSize(k);
+        return n;
+    }
+
+    private static void deleteTree(File f) {
+        if (f.isDirectory()) {
+            File[] kids = f.listFiles();
+            if (kids != null) for (File k : kids) deleteTree(k);
+        }
+        f.delete();
+    }
+
+    /** { dir: 'voice'|'image', name } removes a downloaded file or unpacked folder (and its partial download). */
+    @PluginMethod
+    public void deleteAsset(PluginCall call) {
+        final String dir = call.getString("dir", "");
+        final String name = call.getString("name", "");
+        if (!ASSET_DIR.matcher(dir).matches() || !ASSET_FILE.matcher(name).matches()) { call.reject("bad file name", "bad_request"); return; }
+        net.execute(() -> {
+            deleteTree(new File(assetDir(dir), name));
+            new File(assetDir(dir), name + ".part").delete();
+            call.resolve();
+        });
+    }
+
+    /** The app's folders, so the web app can name files for the voice and the picture engines. */
+    @PluginMethod
+    public void paths(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("files", getContext().getFilesDir().getAbsolutePath());
+        r.put("cache", getContext().getCacheDir().getAbsolutePath());
+        r.put("models", modelsDir().getAbsolutePath());
+        r.put("voice", assetDir("voice").getAbsolutePath());
+        r.put("image", assetDir("image").getAbsolutePath());
+        r.put("lib", getContext().getApplicationInfo().nativeLibraryDir);
+        call.resolve(r);
+    }
+
+    /** Unpacks a .tar.bz2 into `out` (plain files and folders only, nothing outside it, entries matching skip left out). */
+    private static void untarBz2(File archive, File out, Pattern skip) throws Exception {
+        String root = out.getCanonicalPath() + File.separator;
+        deleteTree(out);
+        out.mkdirs();
+        byte[] buf = new byte[1 << 16];
+        try (InputStream raw = new BufferedInputStream(new FileInputStream(archive), 1 << 16);
+             TarArchiveInputStream tar = new TarArchiveInputStream(new BZip2CompressorInputStream(raw))) {
+            TarArchiveEntry e;
+            while ((e = tar.getNextEntry()) != null) {
+                String name = e.getName();
+                // the archives hold one top folder: drop it
+                int slash = name.indexOf('/');
+                String rel = slash >= 0 ? name.substring(slash + 1) : name;
+                if (rel.isEmpty() || (skip != null && skip.matcher(rel).find())) continue;
+                File f = new File(out, rel);
+                if (!f.getCanonicalPath().startsWith(root)) throw new Exception("bad path in the archive");
+                if (e.isDirectory()) { f.mkdirs(); continue; }
+                if (!e.isFile()) continue;
+                f.getParentFile().mkdirs();
+                try (OutputStream o = new FileOutputStream(f)) {
+                    int n;
+                    while ((n = tar.read(buf)) > 0) o.write(buf, 0, n);
                 }
+            }
+        }
+        new FileOutputStream(new File(out, ".ok")).close();
+    }
+
+    /** The shared download: resume from .part, space check, progress events, size and SHA-256, then rename or unpack. */
+    private void fetchInto(PluginCall call, String url, File dir, String file, long size, String sha, String extract, Pattern skip) {
+        File done = new File(dir, file);
+        File part = new File(dir, file + ".part");
+        try {
+            if (extract == null && done.exists() && done.length() == size) {
+                JSObject r = new JSObject();
+                r.put("path", done.getAbsolutePath());
+                call.resolve(r);
+                return;
+            }
+            long unpacked = extract != null ? size * 2 : 0;
+            if (dir.getUsableSpace() + (part.exists() ? part.length() : 0) < size + unpacked + 64L * 1024 * 1024) {
+                call.reject("not enough free space on the phone", "no_space");
+                return;
+            }
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            long have = part.exists() ? part.length() : 0;
+            if (have > size) { part.delete(); have = 0; }
+            byte[] buf = new byte[1 << 16];
+            if (have > 0) {
+                try (InputStream in = new FileInputStream(part)) {
+                    int n;
+                    while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+                }
+            }
+            if (have < size) {
                 HttpURLConnection c = open(url, have);
                 int code = c.getResponseCode();
                 if (have > 0 && code == 200) {
@@ -195,21 +373,36 @@ public class HiveNativePlugin extends Plugin {
                 } finally {
                     c.disconnect();
                 }
-                if (part.length() != size) { call.reject("the download is incomplete, try again", "incomplete"); return; }
-                String hex = toHex(md.digest());
-                if (!hex.equals(sha)) {
-                    part.delete();
-                    call.reject("the downloaded file does not match its SHA-256 checksum", "bad_checksum");
+            }
+            if (part.length() != size) { call.reject("the download is incomplete, try again", "incomplete"); return; }
+            String hex = toHex(md.digest());
+            if (!hex.equals(sha)) {
+                part.delete();
+                call.reject("the downloaded file does not match its SHA-256 checksum", "bad_checksum");
+                return;
+            }
+            if (extract != null) {
+                File out = new File(dir, file.substring(0, file.length() - ".tar.bz2".length()));
+                try {
+                    untarBz2(part, out, skip);
+                } catch (Exception e) {
+                    deleteTree(out);
+                    call.reject("the download could not be unpacked: " + e.getMessage(), "io");
                     return;
                 }
-                if (!part.renameTo(done)) { call.reject("could not save the model", "io"); return; }
+                part.delete();
                 JSObject r = new JSObject();
-                r.put("path", done.getAbsolutePath());
+                r.put("path", out.getAbsolutePath());
                 call.resolve(r);
-            } catch (Exception e) {
-                call.reject("the download failed: " + e.getMessage(), "network");
+                return;
             }
-        });
+            if (!part.renameTo(done)) { call.reject("could not save the file", "io"); return; }
+            JSObject r = new JSObject();
+            r.put("path", done.getAbsolutePath());
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("the download failed: " + e.getMessage(), "network");
+        }
     }
 
     private static HttpURLConnection open(String url, long from) throws Exception {
@@ -243,8 +436,10 @@ public class HiveNativePlugin extends Plugin {
     }
 
     /**
-     * { file, nCtx?, threads? } loads a downloaded model. The same file with the same threads and context
-     * again is a no op; other threads (the auto-tuner, a hot phone) or another context reload it.
+     * { file, nCtx?, threads?, gpuLayers?, kv?, draft?, draftMax? } loads a downloaded model. Options left out
+     * come from setLoadOptions (so the chat's own load call gets the tuner's choice). The same file with the
+     * same threads, context, GPU layers and KV cache again is a no op; anything else reloads it (mmap, a few
+     * seconds). A draft file (same family, in the models folder) is loaded next to it for speculative decoding.
      */
     @PluginMethod
     public void load(PluginCall call) {
@@ -252,36 +447,100 @@ public class HiveNativePlugin extends Plugin {
         final int nCtx = call.getInt("nCtx", 4096);
         int cores = Runtime.getRuntime().availableProcessors();
         final int threads = Math.max(1, Math.min(cores, call.getInt("threads", Math.max(2, Math.min(4, cores - 2)))));
-        if (!MODEL_FILE.matcher(file).matches()) { call.reject("bad file name", "bad_request"); return; }
+        final int gpu = Math.max(0, Math.min(999, call.getInt("gpuLayers", optGpuLayers)));
+        final int kvIn = call.getInt("kv", optKv);
+        final int kv = kvIn == LlamaBridge.KV_Q8_0 || kvIn == LlamaBridge.KV_Q4_0 ? kvIn : LlamaBridge.KV_F16;
+        final String draft = call.getString("draft", optDraft);
+        if (!MODEL_FILE.matcher(file).matches() || !(draft.isEmpty() || MODEL_FILE.matcher(draft).matches())) { call.reject("bad file name", "bad_request"); return; }
         llm.execute(() -> {
             try {
-                if (!inited) {
-                    LlamaBridge.nativeInit(getContext().getApplicationInfo().nativeLibraryDir);
-                    inited = true;
+                ensureInit();
+                boolean same = file.equals(loaded) && threads == loadedThreads && nCtx == loadedCtx && gpu == loadedGpu && kv == loadedKv;
+                if (!same) {
+                    File f = new File(modelsDir(), file);
+                    if (!f.exists()) { call.reject("the model is not downloaded yet", "missing"); return; }
+                    if (loaded != null) LlamaBridge.nativeUnload();
+                    loaded = null;
+                    loadedDraft = "";
+                    String err = LlamaBridge.nativeLoad(f.getAbsolutePath(), nCtx, threads, gpu, kv);
+                    if (err != null && !err.isEmpty()) { call.reject(err, "load_failed"); return; }
+                    loaded = file;
+                    loadedThreads = threads;
+                    loadedCtx = nCtx;
+                    loadedGpu = gpu;
+                    loadedKv = kv;
                 }
-                if (file.equals(loaded) && threads == loadedThreads && nCtx == loadedCtx) { resolveLoaded(call); return; }
-                File f = new File(modelsDir(), file);
-                if (!f.exists()) { call.reject("the model is not downloaded yet", "missing"); return; }
-                if (loaded != null) LlamaBridge.nativeUnload();
-                loaded = null;
-                String err = LlamaBridge.nativeLoad(f.getAbsolutePath(), nCtx, threads);
-                if (err != null && !err.isEmpty()) { call.reject(err, "load_failed"); return; }
-                loaded = file;
-                loadedThreads = threads;
-                loadedCtx = nCtx;
-                resolveLoaded(call);
+                String draftNote = null;
+                if (!draft.equals(loadedDraft)) {
+                    LlamaBridge.nativeUnloadDraft();
+                    loadedDraft = "";
+                    File d = new File(modelsDir(), draft);
+                    if (!draft.isEmpty() && d.exists()) {
+                        String err = LlamaBridge.nativeLoadDraft(d.getAbsolutePath(), Math.max(1, Math.min(2, threads)));
+                        if (err == null || err.isEmpty()) loadedDraft = draft;
+                        else draftNote = err;
+                    }
+                }
+                JSObject r = loadedInfo();
+                if (draftNote != null) r.put("draftError", draftNote);
+                call.resolve(r);
             } catch (Throwable t) {
                 call.reject("the model could not start: " + t.getMessage(), "load_failed");
             }
         });
     }
 
-    private void resolveLoaded(PluginCall call) {
+    private void ensureInit() {
+        if (!inited) {
+            LlamaBridge.nativeInit(getContext().getApplicationInfo().nativeLibraryDir);
+            inited = true;
+        }
+    }
+
+    private JSObject loadedInfo() {
         JSObject r = new JSObject();
         r.put("file", loaded);
         r.put("threads", loadedThreads);
         r.put("nCtx", loadedCtx);
+        r.put("gpuLayers", loadedGpu);
+        r.put("kv", loadedKv);
+        r.put("draft", loadedDraft);
+        return r;
+    }
+
+    /**
+     * The speed options the next loads use when the call does not name them: { gpuLayers?, kv?, draft?,
+     * draftMax? } (kv: 1 f16, 8 q8_0, 2 q4_0; draft: a model file or "" for none). The auto-tuner sets them.
+     */
+    @PluginMethod
+    public void setLoadOptions(PluginCall call) {
+        optGpuLayers = Math.max(0, Math.min(999, call.getInt("gpuLayers", optGpuLayers)));
+        int kv = call.getInt("kv", optKv);
+        optKv = kv == LlamaBridge.KV_Q8_0 || kv == LlamaBridge.KV_Q4_0 ? kv : LlamaBridge.KV_F16;
+        String d = call.getString("draft", optDraft);
+        optDraft = d.isEmpty() || MODEL_FILE.matcher(d).matches() ? d : "";
+        optDraftMax = Math.max(0, Math.min(8, call.getInt("draftMax", optDraftMax)));
+        JSObject r = new JSObject();
+        r.put("gpuLayers", optGpuLayers);
+        r.put("kv", optKv);
+        r.put("draft", optDraft);
+        r.put("draftMax", optDraftMax);
         call.resolve(r);
+    }
+
+    /** The compute devices the model can use: { devices: [{ name, description, type: 'cpu'|'gpu'|..., free, total }] }. */
+    @PluginMethod
+    public void devices(PluginCall call) {
+        llm.execute(() -> {
+            try {
+                ensureInit();
+                JSObject r = new JSObject();
+                r.put("devices", new JSArray(LlamaBridge.nativeDevices()));
+                call.resolve(r);
+            } catch (Throwable t) {
+                call.reject("could not list the devices: " + t.getMessage(), "io");
+            }
+        });
     }
 
     /**
@@ -326,6 +585,7 @@ public class HiveNativePlugin extends Plugin {
             loaded = null;
             loadedThreads = 0;
             loadedCtx = 0;
+            loadedDraft = "";
             call.resolve();
         });
     }
@@ -336,7 +596,11 @@ public class HiveNativePlugin extends Plugin {
         call.resolve();
     }
 
-    /** { id, messages: [{ role, content }], maxTokens?, temperature?, topP? } -> { text, finish } with "token" events. */
+    /**
+     * { id, messages: [{ role, content }], maxTokens?, temperature?, topP?, draftMax? } -> { text, finish, stats }
+     * with "token" events. stats: { promptTokens, cachedTokens, promptMs, tokens, genMs, drafted, accepted, kv,
+     * gpuLayers, draft, specOk } of this answer.
+     */
     @PluginMethod
     public void complete(PluginCall call) {
         final String id = call.getString("id", "");
@@ -344,6 +608,7 @@ public class HiveNativePlugin extends Plugin {
         final int maxTokens = call.getInt("maxTokens", 1024);
         final float temperature = call.getFloat("temperature", 0.7f);
         final float topP = call.getFloat("topP", 0.95f);
+        final int draftMax = Math.max(0, Math.min(8, call.getInt("draftMax", optDraftMax)));
         if (msgs == null || msgs.length() == 0) { call.reject("no messages", "bad_request"); return; }
         stopFlag = false;
         llm.execute(() -> {
@@ -356,7 +621,7 @@ public class HiveNativePlugin extends Plugin {
                 contents[i] = m == null ? "" : m.optString("content", "");
             }
             final StringBuilder all = new StringBuilder();
-            String finish = LlamaBridge.nativeComplete(roles, contents, maxTokens, temperature, topP, (bytes) -> {
+            String finish = LlamaBridge.nativeComplete(roles, contents, maxTokens, temperature, topP, loadedDraft.isEmpty() ? 0 : draftMax, (bytes) -> {
                 String piece = new String(bytes, StandardCharsets.UTF_8);
                 all.append(piece);
                 JSObject ev = new JSObject();
@@ -373,8 +638,289 @@ public class HiveNativePlugin extends Plugin {
             JSObject r = new JSObject();
             r.put("text", all.toString());
             r.put("finish", finish);
+            try { r.put("stats", new JSObject(LlamaBridge.nativeStats())); } catch (Exception ignored) { /* no timings */ }
             call.resolve(r);
         });
+    }
+
+    // ------------------------------------------------------------ voice (VoiceEngine)
+
+    private synchronized VoiceEngine voice() {
+        if (voice == null) {
+            voice = new VoiceEngine(getContext(), (data) -> notifyListeners("voice", data));
+            VoiceService.setEndListener(() -> {
+                JSObject o = new JSObject();
+                o.put("type", "end");
+                notifyListeners("voice", o);
+            });
+        }
+        return voice;
+    }
+
+    private String voicePath(String p) {
+        if (p == null || p.isEmpty()) return "";
+        try {
+            String c = new File(p).getCanonicalPath();
+            String root = new File(getContext().getFilesDir(), "voice").getCanonicalPath() + File.separator;
+            return c.startsWith(root) ? c : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** What the on-device voice can do now: { runtime, vad, asr, tts, listening, playing }. */
+    @PluginMethod
+    public void voiceStatus(PluginCall call) {
+        call.resolve(voice().status());
+    }
+
+    /**
+     * { vad?, asr?: { encoder, decoder, tokens, lang? }, tts?: { model, tokens, data }, threads? } loads the
+     * voice engines from files in the voice folder (a few hundred ms to two seconds). Missing parts stay as they are.
+     */
+    @PluginMethod
+    public void voiceLoad(PluginCall call) {
+        JSObject d = call.getData();
+        JSObject asr = call.getObject("asr", new JSObject());
+        JSObject tts = call.getObject("tts", new JSObject());
+        String vad = voicePath(d.optString("vad", ""));
+        String enc = voicePath(asr.optString("encoder", "")), dec = voicePath(asr.optString("decoder", "")), tok = voicePath(asr.optString("tokens", ""));
+        String vm = voicePath(tts.optString("model", "")), vt = voicePath(tts.optString("tokens", "")), vd = voicePath(tts.optString("data", ""));
+        if (vad == null || enc == null || dec == null || tok == null || vm == null || vt == null || vd == null) { call.reject("voice files must be in the voice folder", "bad_request"); return; }
+        final String lang = asr.optString("lang", "").replaceAll("[^a-z]", "");
+        final int threads = Math.max(1, Math.min(4, call.getInt("threads", 2)));
+        voiceExec.execute(() -> {
+            String err = voice().load(vad, enc, dec, tok, lang, vm, vt, vd, threads);
+            if (err != null) { call.reject("the voice could not start: " + err, err); return; }
+            call.resolve(voice().status());
+        });
+    }
+
+    /** { hold?, bargeIn? } opens the microphone: "heard" events (hands free) or the text at listenStop (hold). */
+    @PluginMethod
+    public void listenStart(PluginCall call) {
+        if (ContextCompat.checkSelfPermission(getContext(), Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            call.reject("the microphone is not allowed", "no_permission");
+            return;
+        }
+        String err = voice().startListening(call.getBoolean("hold", false), call.getBoolean("bargeIn", true));
+        if (err != null) { call.reject("the voice is not ready: " + err, err); return; }
+        call.resolve();
+    }
+
+    /** Closes the microphone: { text } (what was said while holding; "" in hands-free mode). */
+    @PluginMethod
+    public void listenStop(PluginCall call) {
+        voiceExec.execute(() -> {
+            JSObject r = new JSObject();
+            r.put("text", voice().stopListening());
+            call.resolve(r);
+        });
+    }
+
+    /** { text, speed? } speaks one sentence with the on-device voice; resolves { done } when it ended or was stopped. */
+    @PluginMethod
+    public void speak(PluginCall call) {
+        final String text = call.getString("text", "");
+        final float speed = Math.max(0.5f, Math.min(2f, call.getFloat("speed", 1f)));
+        if (text.isEmpty() || text.length() > 2000) { call.reject("nothing to say", "bad_request"); return; }
+        voiceExec.execute(() -> {
+            try {
+                JSObject r = new JSObject();
+                r.put("done", voice().speak(text, speed));
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("the voice could not speak: " + e.getMessage(), "tts_failed");
+            }
+        });
+    }
+
+    /** { text, speed? } makes the sound of the next sentence ahead, while the current one plays. */
+    @PluginMethod
+    public void speakPrepare(PluginCall call) {
+        String text = call.getString("text", "");
+        if (!text.isEmpty() && text.length() <= 2000) voice().prepare(text, Math.max(0.5f, Math.min(2f, call.getFloat("speed", 1f))));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void speakStop(PluginCall call) {
+        voice().stopSpeaking();
+        call.resolve();
+    }
+
+    /** { path } (a WAV file inside the app) -> { text, ms }: the same recognition as the microphone. */
+    @PluginMethod
+    public void transcribeFile(PluginCall call) {
+        final String path = call.getString("path", "");
+        if (!insideApp(path)) { call.reject("the file must be inside the app", "bad_request"); return; }
+        voiceExec.execute(() -> {
+            try {
+                long t0 = System.currentTimeMillis();
+                String text = voice().transcribeFile(path);
+                JSObject r = new JSObject();
+                r.put("text", text);
+                r.put("ms", System.currentTimeMillis() - t0);
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("the recording could not be read: " + e.getMessage(), "io");
+            }
+        });
+    }
+
+    /** { text, path } writes the on-device voice to a WAV file -> { path, samples, rate, ms }. */
+    @PluginMethod
+    public void synthToFile(PluginCall call) {
+        final String text = call.getString("text", "");
+        final String path = call.getString("path", "");
+        if (text.isEmpty() || !insideApp(path)) { call.reject("bad request", "bad_request"); return; }
+        voiceExec.execute(() -> {
+            try {
+                long t0 = System.currentTimeMillis();
+                int n = voice().synthToFile(text, 1f, path);
+                if (n <= 0) { call.reject("the voice made no sound", "tts_failed"); return; }
+                JSObject r = new JSObject();
+                r.put("path", path);
+                r.put("samples", n);
+                r.put("rate", voice().ttsRate());
+                r.put("ms", System.currentTimeMillis() - t0);
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("the voice could not be saved: " + e.getMessage(), "io");
+            }
+        });
+    }
+
+    /**
+     * { title, text, end } a spoken conversation starts: headset or loudspeaker route, audio focus, the
+     * headset button, and the foreground service that keeps it going with the screen locked.
+     */
+    @PluginMethod
+    public void conversationStart(PluginCall call) {
+        voice().startRoute();
+        if (Build.VERSION.SDK_INT >= 33 && getActivity() != null
+            && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(getActivity(), new String[] { Manifest.permission.POST_NOTIFICATIONS }, 4712);
+        }
+        try {
+            VoiceService.start(getContext(), call.getString("title", "HiveDesk"), call.getString("text", ""), call.getString("end", "End"));
+        } catch (Exception e) {
+            // no lock screen conversation on this phone; the rest works
+        }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void conversationEnd(PluginCall call) {
+        voice().endRoute();
+        try { VoiceService.stop(getContext()); } catch (Exception ignored) { /* not running */ }
+        call.resolve();
+    }
+
+    private boolean insideApp(String path) {
+        if (path == null || path.isEmpty()) return false;
+        try {
+            String c = new File(path).getCanonicalPath();
+            return c.startsWith(getContext().getFilesDir().getCanonicalPath() + File.separator)
+                || c.startsWith(getContext().getCacheDir().getCanonicalPath() + File.separator);
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // ------------------------------------------------------------ pictures (ImageEngine)
+
+    private synchronized ImageEngine image() {
+        if (image == null) image = new ImageEngine(getContext(), (data) -> notifyListeners("image", data));
+        return image;
+    }
+
+    /** { available, busy }: whether this APK can make pictures on the phone. */
+    @PluginMethod
+    public void imageStatus(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("available", image().available());
+        r.put("busy", image().busy());
+        call.resolve(r);
+    }
+
+    /**
+     * { args: string[], output } runs stable-diffusion.cpp with arguments from src/image/args.js (checked) ->
+     * { path, base64 (PNG), ms }. Console lines arrive as "image" { line } events.
+     */
+    @PluginMethod
+    public void imageRun(PluginCall call) {
+        final String output = call.getString("output", "");
+        JSArray a = call.getArray("args", new JSArray());
+        final List<String> args = new ArrayList<>();
+        try {
+            for (int i = 0; i < a.length(); i++) args.add(a.getString(i));
+        } catch (Exception e) {
+            call.reject("bad arguments", "bad_request");
+            return;
+        }
+        if (!insideApp(output) || !output.endsWith(".png")) { call.reject("the picture must be saved inside the app", "bad_request"); return; }
+        if (image().busy()) { call.reject("a picture is already being made", "busy"); return; }
+        imageExec.execute(() -> {
+            long t0 = System.currentTimeMillis();
+            String err = image().run(args, output);
+            if (err != null) {
+                call.reject(err, err.startsWith("cancelled") ? "cancelled" : err.startsWith("bad_request") ? "bad_request" : err.startsWith("no_image_runtime") ? "no_image_runtime" : "image_failed");
+                return;
+            }
+            try {
+                File f = new File(output);
+                byte[] png = new byte[(int) f.length()];
+                try (InputStream in = new FileInputStream(f)) {
+                    int at = 0, n;
+                    while (at < png.length && (n = in.read(png, at, png.length - at)) > 0) at += n;
+                }
+                JSObject r = new JSObject();
+                r.put("path", output);
+                r.put("base64", Base64.encodeToString(png, Base64.NO_WRAP));
+                r.put("ms", System.currentTimeMillis() - t0);
+                call.resolve(r);
+            } catch (Exception e) {
+                call.reject("the picture could not be read: " + e.getMessage(), "io");
+            }
+        });
+    }
+
+    @PluginMethod
+    public void imageCancel(PluginCall call) {
+        image().cancel();
+        call.resolve();
+    }
+
+    /** { name, base64 } saves a picture for the next edit (img2img) in the cache -> { path }. */
+    @PluginMethod
+    public void writeTemp(PluginCall call) {
+        String name = call.getString("name", "");
+        String b64 = call.getString("base64", "");
+        if (!ASSET_FILE.matcher(name).matches() || b64.isEmpty() || b64.length() > 40_000_000) { call.reject("bad request", "bad_request"); return; }
+        try {
+            File dir = new File(getContext().getCacheDir(), "pictures");
+            dir.mkdirs();
+            File f = new File(dir, name);
+            try (OutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
+            JSObject r = new JSObject();
+            r.put("path", f.getAbsolutePath());
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("could not save the picture: " + e.getMessage(), "io");
+        }
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        try {
+            if (voice != null) { voice.endRoute(); voice.unload(); }
+            if (image != null) image.cancel();
+            VoiceService.stop(getContext());
+        } catch (Exception ignored) {
+            // the app is closing
+        }
+        super.handleOnDestroy();
     }
 
     /**

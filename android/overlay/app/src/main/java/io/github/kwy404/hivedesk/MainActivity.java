@@ -1,7 +1,9 @@
 package io.github.kwy404.hivedesk;
 
+import android.content.pm.ApplicationInfo;
 import android.os.Bundle;
 import android.webkit.WebSettings;
+import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -9,6 +11,9 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(HiveNativePlugin.class);
         super.onCreate(savedInstanceState);
+        // Debug builds only (the emulator test drives the page through the DevTools protocol); release builds
+        // are not debuggable, so this never turns on for people.
+        if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) WebView.setWebContentsDebuggingEnabled(true);
         followFontSize();
     }
 

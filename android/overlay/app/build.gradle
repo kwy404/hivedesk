@@ -11,6 +11,10 @@ if (!m.find()) throw new GradleException("package.json version ${appVersion} is 
 // 1.2.3 -> 1020399 (a final release sorts after its betas: 1.2.3-beta.4 -> 1020304)
 def appVersionCode = (m.group(1) as int) * 1000000 + (m.group(2) as int) * 10000 + (m.group(3) as int) * 100 + (m.group(4) != null ? Math.min(m.group(4) as int, 98) : 99)
 def llamaDir = System.getenv('LLAMA_DIR') ?: rootProject.file('../llama.cpp').absolutePath
+// The on-device voice runtime (sherpa-onnx C API unpacked from the pinned AAR by CI); empty = no on-device voice.
+def sherpaDir = System.getenv('SHERPA_DIR') ?: ''
+// arm64-v8a for phones; the emulator test builds x86_64 (HIVEDESK_ABIS=x86_64).
+def abis = (System.getenv('HIVEDESK_ABIS') ?: 'arm64-v8a').split(',').collect { it.trim() }.findAll { it }
 def keystore = System.getenv('ANDROID_KEYSTORE_FILE')
 
 android {
@@ -24,11 +28,11 @@ android {
         versionCode appVersionCode
         versionName appVersion
         ndk {
-            abiFilters 'arm64-v8a'
+            abiFilters(*abis)
         }
         externalNativeBuild {
             cmake {
-                arguments "-DLLAMA_DIR=${llamaDir}", "-DCMAKE_BUILD_TYPE=Release", "-DANDROID_STL=c++_shared"
+                arguments "-DLLAMA_DIR=${llamaDir}", "-DSHERPA_DIR=${sherpaDir}", "-DCMAKE_BUILD_TYPE=Release", "-DANDROID_STL=c++_shared"
             }
         }
         aaptOptions {
@@ -64,8 +68,11 @@ android {
     }
     packaging {
         jniLibs {
-            // The ggml CPU variants are loaded from nativeLibraryDir at run time, so they must be on disk.
+            // The ggml CPU variants are loaded from nativeLibraryDir at run time, so they must be on disk;
+            // so is libhivesd.so (stable-diffusion.cpp's program, run as a process).
             useLegacyPackaging = true
+            pickFirsts.add('**/libonnxruntime.so')
+            pickFirsts.add('**/libsherpa-onnx-c-api.so')
         }
     }
 }
@@ -81,6 +88,8 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    // Unpacks the voice downloads (.tar.bz2), Apache 2.0.
+    implementation "org.apache.commons:commons-compress:1.27.1"
     implementation project(':capacitor-android')
     implementation project(':capacitor-cordova-android-plugins')
 }
