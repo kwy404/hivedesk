@@ -69,7 +69,13 @@ export default async function stage(ctx) {
     const off = side.client.on((type, d) => { if (type === 'evolve.step') steps.push(d.phase + (d.type ? `:${d.type}` : '')); });
     const t0 = Date.now();
     try { await cmd('evolve.run'); } catch (err) { if (err.code !== 'conflict') throw err; }
-    const end = await waitUntil(async () => { const s = await cmd('evolve.status').catch(() => null); return s && !s.running && s.cycles.length ? s : null; }, 30 * 60_000, 3000);
+    let never = false;
+    const end = await waitUntil(async () => {
+      const s = await cmd('evolve.status').catch(() => null);
+      if (s && !s.running && !s.cycles.length && Date.now() - t0 > 60_000) { never = true; return s; }
+      return s && !s.running && s.cycles.length ? s : null;
+    }, 30 * 60_000, 3000);
+    if (never) fail('the cycle never started (evolve.run was refused by the engine)', { ...detail, gate: end.gate, events: end.events.slice(-5) });
     off();
     if (!end) fail('the cycle did not end within 30 minutes', { ...detail, steps });
     const cycle = end.cycles.at(-1);

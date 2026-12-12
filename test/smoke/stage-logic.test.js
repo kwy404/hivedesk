@@ -89,3 +89,26 @@ describe('control target finder', () => {
     expect(Math.hypot(p.x - (1920 + b.cx), p.y - b.cy)).toBeLessThanOrEqual(1);
   });
 });
+
+// The hand checks of "markets" and "look", and the seeded state of "evolve".
+import { wilderRsi } from './stages/markets.mjs';
+import { expectedBoxes } from './stages/look.mjs';
+import { seedState } from './stages/evolve.mjs';
+import { rampCloses, zigzagCloses } from './lib/fakemarket.mjs';
+
+describe('markets, look and evolve stage helpers', () => {
+  it('computes Wilder RSI by hand: 100 on a ramp, 2:1 gains give 66.67 on the first window', () => {
+    expect(wilderRsi(rampCloses(30))).toBe(100);
+    expect(wilderRsi(zigzagCloses(15))).toBeCloseTo(66.6667, 3);
+  });
+  it('places a point of 0..1000 on the screen from the picture origin and size', () => {
+    const [b] = expectedBoxes([{ x: 500, y: 250, w: 100, h: 40 }], { origin: { x: 1920, y: 0 }, width: 2000, height: 1000 });
+    expect(b).toMatchObject({ x: 2820, y: 230, w: 200, h: 40, cx: 2920, cy: 250 });
+  });
+  it('seeds an earlier version whose math instruction carries the marker', () => {
+    const s = seedState(1e12);
+    expect(s.active).toBe('v1');
+    expect(s.versions[1].setup.tasks.math.instruction).toContain('SMOKE-EVOLVE-7');
+    expect(s.settings.caps.turnsPerCycle).toBe(18);
+  });
+});
