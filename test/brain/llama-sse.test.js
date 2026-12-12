@@ -22,7 +22,7 @@ describe('llama.cpp SSE stream', () => {
     const r = await brain.chat(ask, { onToken: (t) => got.push(t) });
     expect(got).toEqual(pieces);
     expect(r.text).toBe(pieces.join(''));
-    expect(r.text).not.toContain('�');
+    expect(r.text).not.toContain('\uFFFD');
   });
 
   it('sends the reasoning of a thinking model to onThought instead of dropping it', async () => {
