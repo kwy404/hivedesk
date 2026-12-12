@@ -50,10 +50,11 @@ export async function renderSociety(host, api = {}) {
     const st = await run('society.state', {});
     if (!alive || !st) return;
     const r = st.restriction;
-    head.replaceChildren(
+    // filtered, so a missing banner or record line is skipped instead of becoming "null" text
+    head.replaceChildren(...[
       h('p', { class: 'soc-note' }, icon('book'), h('span', { tx: 'society.note' })),
       r ? h('div', { class: 'soc-banner' }, icon('lock'), h('span', { tx: `society.restrict.${r.kind}`, txArgs: { date: fmtDate(r.until, { dateStyle: 'medium', timeStyle: 'short' }) } })) : null,
-      st.record?.length ? h('p', { class: 'soc-warn', tx: 'society.record', txArgs: { n: st.record.length } }) : null);
+      st.record?.length ? h('p', { class: 'soc-warn', tx: 'society.record', txArgs: { n: st.record.length } }) : null].filter(Boolean));
   }
 
   async function paint() {
