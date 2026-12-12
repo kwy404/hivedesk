@@ -123,7 +123,12 @@ export default async function stage(ctx) {
     try {
       const p = await fresh.newPage();
       p.setDefaultTimeout(60_000);
-      await p.goto(page.url(), { waitUntil: 'domcontentloaded' });
+      // The app moves its token from the address bar to the session (ui/js/net.js), so page.url() has none and a
+      // fresh profile without it only reached the "not answering" boot screen: open it the way the app is opened.
+      const token = await page.evaluate(() => { try { return sessionStorage.getItem('hivedesk.token') || ''; } catch { return ''; } });
+      const u = new URL(page.url());
+      if (token) u.searchParams.set('t', token);
+      await p.goto(u.href, { waitUntil: 'domcontentloaded' });
       await p.waitForSelector('.ob-scrim .ob-legal', { state: 'visible', timeout: 90_000 });
       const notice = await p.locator('.ob-legal').innerText();
       await p.locator('.ob-legal .ob-link').click();
