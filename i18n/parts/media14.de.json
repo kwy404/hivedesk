@@ -4,5 +4,11 @@
  "media14.im.after": "Nachher",
  "media14.im.steps": "Bisherige Bearbeitungen (zum Vergleichen eine wählen)",
  "media14.im.original": "Original",
- "media14.im.attachToEdit": "Hänge das Bild an, das du ändern willst (oder erstelle zuerst eines), und sende die Bitte erneut."
+ "media14.im.attachToEdit": "Hänge das Bild an, das du ändern willst (oder erstelle zuerst eines), und sende die Bitte erneut.",
+ "media14.nb.title": "Heftfoto zu Notizen",
+ "media14.nb.text": "Fotografiere eine handgeschriebene Seite: Sie wird zu geordneten Notizen mit Überschriften, Formeln in LaTeX, Zeichnungen als Bilder, einer Zusammenfassung und Lernkarten für diesen Stapel. Auf diesem Computer gelesen.",
+ "media14.nb.open": "Seitenfoto lesen",
+ "media14.nb.working": "Deine Seite wird auf diesem Computer gelesen. Das kann ein bis zwei Minuten dauern; die Notizen öffnen sich danach im Fenster Heft.",
+ "media14.nb.done": "{cards} Lernkarten sind im Fenster Heft; ein Klick schickt sie zum Lernen.",
+ "media14.nb.failed": "Die Seite konnte nicht gelesen werden."
 }

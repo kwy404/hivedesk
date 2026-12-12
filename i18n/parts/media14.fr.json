@@ -4,5 +4,11 @@
  "media14.im.after": "Après",
  "media14.im.steps": "Modifications jusqu’ici (choisissez-en une pour comparer)",
  "media14.im.original": "Original",
- "media14.im.attachToEdit": "Joignez l’image à modifier (ou créez-en une d’abord), puis renvoyez la demande."
+ "media14.im.attachToEdit": "Joignez l’image à modifier (ou créez-en une d’abord), puis renvoyez la demande.",
+ "media14.nb.title": "Photo de cahier en notes",
+ "media14.nb.text": "Prenez en photo une page manuscrite : elle devient des notes organisées avec titres, maths en LaTeX, dessins gardés en images, un résumé et des cartes pour ce paquet. Lu sur cet ordinateur.",
+ "media14.nb.open": "Lire une photo de page",
+ "media14.nb.working": "Lecture de votre page sur cet ordinateur. Cela peut prendre une ou deux minutes ; les notes s’ouvrent dans la fenêtre Cahier une fois prêtes.",
+ "media14.nb.done": "{cards} cartes sont dans la fenêtre Cahier ; un clic les envoie vers Études.",
+ "media14.nb.failed": "La page n’a pas pu être lue."
 }

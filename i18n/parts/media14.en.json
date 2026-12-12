@@ -4,5 +4,11 @@
  "media14.im.after": "After",
  "media14.im.steps": "Edits so far (pick one to compare)",
  "media14.im.original": "Original",
- "media14.im.attachToEdit": "Attach the picture you want to change (or make one first), then send the request again."
+ "media14.im.attachToEdit": "Attach the picture you want to change (or make one first), then send the request again.",
+ "media14.nb.title": "Notebook photo to notes",
+ "media14.nb.text": "Take a photo of a handwritten page: it becomes organized notes with headings, math as LaTeX, drawings kept as pictures, a summary and flashcards for this deck. Read on this computer.",
+ "media14.nb.open": "Read a page photo",
+ "media14.nb.working": "Reading your page on this computer. This can take a minute or two; the notes open in the Notebook window when ready.",
+ "media14.nb.done": "{cards} flashcards are in the Notebook window; one click sends them to Study.",
+ "media14.nb.failed": "The page could not be read."
 }

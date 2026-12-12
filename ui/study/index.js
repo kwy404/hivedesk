@@ -106,7 +106,10 @@ function build(host, ctx, opts = {}) {
       h('div', { class: 'wp-card' }, h('h3', { tx: 'wiring.study.make' }), h('p', { class: 'wp-muted', tx: 'wiring.study.makeText' }), topic, subject,
         h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'wiring.study.makeBtn', on: { click: () => make(topic.value, subject.value) } }))),
       h('div', { class: 'wp-card' }, h('h3', { tx: 'wiring.study.paste' }), h('p', { class: 'wp-muted', tx: 'wiring.study.pasteText' }), text,
-        h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'wiring.add', on: { click: () => addText(text.value, subject.value) } }))));
+        h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'wiring.add', on: { click: () => addText(text.value, subject.value) } }))),
+      // a photo of handwritten notes: organized notes, LaTeX math, drawings kept, a summary and these flashcards
+      h('div', { class: 'wp-card' }, h('h3', { tx: 'media14.nb.title' }), h('p', { class: 'wp-muted', tx: 'media14.nb.text' }),
+        h('div', { class: 'wp-row' }, h('button', { type: 'button', class: 'btn btn-sm btn-quiet', on: { click: () => globalThis.hivedeskAbsurd?.open('notebook') } }, icon('camera'), h('span', { tx: 'media14.nb.open' })))));
   }
 
   async function make(topic, subject) {

@@ -8,8 +8,8 @@ import { tryCall, errorView, refusedView, honest, onLive, back, when, fileUrl, l
 
 const ID = 'ab-notebook';
 
-function build(host, ctx) {
-  const S = { view: null, lang: lang(), phase: null };
+function build(host, ctx, opts = {}) {
+  const S = { view: opts.id || null, lang: lang(), phase: null };
   const root = h('div', { class: 'wp ab' });
   host.append(root);
   const paint = () => (S.view ? notes(S.view) : home());
@@ -27,12 +27,7 @@ function build(host, ctx) {
       status.textContent = t('ab.nb.phase.read');
       let image;
       try { image = await pictureData(f); } catch (e) { err.replaceChildren(errorView(e)); return; }
-      const r = await tryCall('notebook.make', { image, name: f.name, lang: S.lang }, 600000);
-      if (!r.ok) { err.replaceChildren(errorView(r.err, { onDone: paint })); return; }
-      const no = refusedView(r.data);
-      if (no) { err.replaceChildren(no); return; }
-      S.view = r.data.id;
-      paint();
+      makeFrom(image, f.name, err);
     } } });
     append(root, [
       h('p', { class: 'ab-lead', tx: 'ab.nb.intro' }),
@@ -48,6 +43,18 @@ function build(host, ctx) {
           h('button', { type: 'button', class: 'btn btn-sm', tx: 'ab.open', on: { click: () => { S.view = n.id; paint(); } } }),
           h('button', { type: 'button', class: 'btn btn-sm btn-quiet', ta: 'ab.remove', on: { click: () => call('notebook.remove', { id: n.id }).then(paint) } }, icon('trash')))))
         : h('p', { class: 'wp-empty', tx: 'ab.nb.none' })]);
+  }
+
+  /** Reads a page photo (a data URL) into notes and shows them. */
+  async function makeFrom(image, name, err) {
+    err.replaceChildren(status);
+    status.textContent = t('ab.nb.phase.read');
+    const r = await tryCall('notebook.make', { image, name, lang: S.lang }, 600000);
+    if (!r.ok) { err.replaceChildren(errorView(r.err, { onDone: paint })); return; }
+    const no = refusedView(r.data);
+    if (no) { err.replaceChildren(no); return; }
+    S.view = r.data.id;
+    paint();
   }
 
   async function notes(id) {
@@ -71,8 +78,13 @@ function build(host, ctx) {
       n.cards?.length ? h('h3', { tx: 'ab.nb.cards' }) : null,
       n.cards?.length ? h('div', { class: 'ab-cards' }, n.cards.map((c) => h('div', { class: 'ab-card' }, h('b', { text: c.front }), h('span', { text: c.back })))) : null]);
   }
+  // a photo handed over by the chat (an attached page): read it right away
+  if (opts.image && !S.view) {
+    home().then(() => { const err = h('div'); root.append(err); makeFrom(opts.image, opts.name || 'page.png', err); });
+    return;
+  }
   paint();
 }
 
 definePanel({ id: ID, titleKey: 'ab.nb.title', icon: 'notes', size: [660, 700], css: '/absurd/absurd.css', build });
-export const open = () => openPanel(ID);
+export const open = (opts = {}) => openPanel(ID, opts);

@@ -3,6 +3,8 @@
 import { h, icon } from '../js/dom.js';
 import { t } from '../js/i18n.js';
 import { ensureCss, definePanel, openPanel } from '../js/panel.js';
+import * as net from '../js/net.js';
+import { isNotebookRequest, notesAnswer } from './notebook-intent.js';
 
 const load = {
   overnight: () => import('./overnight.js'),
@@ -35,7 +37,30 @@ export function install() {
     return s ? all.filter((c) => c.label.toLowerCase().includes(s) || t('ab.group').toLowerCase().includes(s)) : all;
   });
   globalThis.hivedeskChat?.addFeatures?.(Object.fromEntries(FEATURES.map((id) => [CHAT[id], () => openAbsurd(id)])));
+  globalThis.hivedeskChat?.addFeatures?.({ route: notebookRoute });
   globalThis.hivedeskAbsurd = { open: openAbsurd, features: FEATURES };
+}
+
+/**
+ * A photo of a notebook page sent with "passa a limpo" (or the like): the page is read on this computer into
+ * notes (headings, LaTeX math, drawings kept), answered in the chat with the summary first, and opened in the
+ * Notebook window with the flashcards (one click sends them to Study).
+ */
+async function notebookRoute({ text, images = [], chat }) {
+  if (!images.length || !isNotebookRequest(text)) return false;
+  await chat.addUser(text, { attachments: images.map((a) => ({ name: a.name })) });
+  await chat.addAssistant({ content: t('media14.nb.working') });
+  try {
+    const lang = document.documentElement.lang || 'en';
+    const r = await net.command('notebook.make', { image: images[0].dataUrl, name: images[0].name, lang }, { timeout: 600000 });
+    if (r?.refused) { await chat.addAssistant({ content: r.key && t(r.key) !== r.key ? t(r.key) : r.message || t('media14.nb.failed') }); return true; }
+    await chat.addAssistant({ content: `${notesAnswer(r.notebook, r.markdown)}\n\n${t('media14.nb.done', { cards: r.notebook?.cards?.length || 0 })}` });
+    const m = await load.notebook();
+    m.open({ id: r.id });
+  } catch (err) {
+    await chat.addAssistant({ content: `${t('media14.nb.failed')} ${err?.message || ''}`.trim() });
+  }
+  return true;
 }
 
 /* ---------- the hub: the nine in one window (the dock button) ---------- */

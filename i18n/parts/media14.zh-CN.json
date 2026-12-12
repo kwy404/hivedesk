@@ -4,5 +4,11 @@
  "media14.im.after": "之后",
  "media14.im.steps": "到目前为止的编辑（选一个来对比）",
  "media14.im.original": "原图",
- "media14.im.attachToEdit": "请附上要修改的图片（或先生成一张），然后再发送一次。"
+ "media14.im.attachToEdit": "请附上要修改的图片（或先生成一张），然后再发送一次。",
+ "media14.nb.title": "笔记本照片转笔记",
+ "media14.nb.text": "拍下一页手写笔记：它会变成带标题的整理笔记、LaTeX 公式、保留为图片的示意图、摘要和本卡组的抽认卡。在这台电脑上识别。",
+ "media14.nb.open": "识别页面照片",
+ "media14.nb.working": "正在这台电脑上识别你的页面，可能需要一两分钟；完成后会在笔记窗口中打开。",
+ "media14.nb.done": "{cards} 张抽认卡在笔记窗口中，点一下即可发送到学习。",
+ "media14.nb.failed": "无法识别该页面。"
 }

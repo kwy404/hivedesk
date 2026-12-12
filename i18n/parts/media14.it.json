@@ -4,5 +4,11 @@
  "media14.im.after": "Dopo",
  "media14.im.steps": "Modifiche finora (scegline una per confrontare)",
  "media14.im.original": "Originale",
- "media14.im.attachToEdit": "Allega l’immagine da cambiare (o creane una prima), poi invia di nuovo la richiesta."
+ "media14.im.attachToEdit": "Allega l’immagine da cambiare (o creane una prima), poi invia di nuovo la richiesta.",
+ "media14.nb.title": "Foto del quaderno in appunti",
+ "media14.nb.text": "Fotografa una pagina scritta a mano: diventa appunti ordinati con titoli, formule in LaTeX, disegni conservati come immagini, un riassunto e flashcard per questo mazzo. Letto su questo computer.",
+ "media14.nb.open": "Leggi foto della pagina",
+ "media14.nb.working": "Lettura della pagina su questo computer. Può richiedere un paio di minuti; gli appunti si aprono nella finestra Quaderno quando sono pronti.",
+ "media14.nb.done": "{cards} flashcard sono nella finestra Quaderno; un clic le invia a Studio.",
+ "media14.nb.failed": "Non è stato possibile leggere la pagina."
 }

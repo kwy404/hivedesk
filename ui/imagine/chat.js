@@ -521,6 +521,8 @@ export function chatFeatures() {
       chatApi = chat;
       if (!text) return false;
       const { detectImage, detectVideo } = await import('/chat/intents.js');
+      // "passa a limpo" with a page photo is for the notebook reader (ui/absurd/index.js notebookRoute)
+      if (images.length && (await import('../absurd/notebook-intent.js').catch(() => null))?.isNotebookRequest(text)) return false;
       const explicit = isEditRequest(text);
       if (images.length && explicit) {
         await chat.addUser(text, { attachments: images.map((a) => ({ name: a.name })) });
