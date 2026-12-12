@@ -2,7 +2,8 @@
 // small always on top window while the main window is minimized or in the tray, or with the global hotkey.
 //   - the orb: drag it anywhere (it snaps to the nearest screen edge and remembers the place), click it to
 //     open the card; a red dot while live mode or computer control is on,
-//   - the card: a text box, the mic (hold to talk, or hands free in live mode), and quick actions: ask
+//   - the card: a text box (a question is answered right here by the chat model; with live mode on it goes to
+//     the tutor), the mic (hold to talk, or hands free in live mode), and quick actions: ask
 //     about the screen, a screenshot with marks in the main window, start or stop live mode, open hivedesk.
 // It talks to the same engine as the main window (its own WebSocket, same token). While it is shown it is
 // the one that speaks the live tutor's answers, so the main window stays quiet (see ui/live/index.js).
@@ -129,9 +130,34 @@ async function send(text, mode) {
   const q = String(text || '').trim();
   if (!q) return;
   say(q, 'user');
+  // live mode on, or "do it": the tutor and computer control; otherwise a plain question, answered right here
+  if (!mode && !isActive(S)) { await answer(q); return; }
   try {
     await net.command('live.say', { text: q, lang: locale(), ...(mode ? { mode } : {}) }, { timeout: 60000 });
   } catch (err) { failed(err); }
+}
+
+const history = [];
+/** A question to the everyday chat model; the answer streams into the card (the last turns are kept for follow ups). */
+async function answer(q) {
+  busy = true;
+  paint();
+  const line = say('...');
+  let text = '';
+  try {
+    const { createEngineBackend } = await import('../chat/backend.js');
+    const messages = [...history.slice(-6), { role: 'user', content: q }];
+    const r = await createEngineBackend().chat({ messages, effort: 'fast', lang: locale(), onToken: (tk) => { text += tk; line.textContent = text; el.said.scrollTop = el.said.scrollHeight; } });
+    const final = String(r?.text || text || '').trim();
+    line.textContent = final || t('live.widget.noAnswer');
+    if (final) history.push({ role: 'user', content: q }, { role: 'assistant', content: final });
+  } catch (err) {
+    line.remove();
+    failed(err);
+  } finally {
+    busy = false;
+    paint();
+  }
 }
 
 function failed(err) {
