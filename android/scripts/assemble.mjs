@@ -9,6 +9,9 @@
 //   www/src/chat/prompts.js             the system prompts of the chat (the on-device model uses them)
 //   www/src/player/sprite.js            the video player's pure helpers (subtitles, transcript search)
 //   www/update/                         the update signing public key and version compare (desktop/update)
+//   www/chirp, www/routines, www/markets  Chirp (with its social and Favo parts), routines and markets: the same
+//                                       modules as the desktop, run against the paired computer (android/web/everyday.js)
+//   www/matrix/sheet.*                  the panel over the chat those modules open in
 //   www/android/vendor/capacitor-core.js  @capacitor/core (ESM) for registerPlugin
 // Folders that do not exist yet are skipped with a note. Run from anywhere: node android/scripts/assemble.mjs
 import fs from 'node:fs';
@@ -28,6 +31,11 @@ export const MAP = [
   ['ui/imagine', 'imagine', false],
   ['ui/screen', 'screen', false],
   ['ui/legal', 'legal', false],
+  ['ui/chirp', 'chirp', false],
+  ['ui/routines', 'routines', false],
+  ['ui/markets', 'markets', false],
+  ['ui/matrix/sheet.js', 'matrix/sheet.js', false],
+  ['ui/matrix/sheet.css', 'matrix/sheet.css', false],
   ['ui/js', 'js', true],
   ['ui/css', 'css', true],
   ['ui/phone/core', 'phone/core', true],
@@ -59,18 +67,31 @@ function copy(from, to) {
   }
 }
 
-/** Locale files with the android.* part merged in (keys the merged file does not have yet). */
+/** The android parts: android.<code>.json and any android-<name>.<code>.json (the app's own strings). */
+export function androidStreams(partsDir) {
+  const names = new Set();
+  for (const f of fs.existsSync(partsDir) ? fs.readdirSync(partsDir) : []) {
+    const m = /^(android(?:-[\w]+)?)\.en\.json$/.exec(f);
+    if (m) names.add(m[1]);
+  }
+  return [...names].sort();
+}
+
+/** Locale files with the android parts merged in (keys the merged file does not have yet). */
 export function mergeStrings(i18nDir, outDir) {
   const CODES = fs.readdirSync(i18nDir).filter((f) => /^[a-zA-Z]{2}(-[a-zA-Z]{2})?\.json$/.test(f)).map((f) => f.slice(0, -5));
   fs.mkdirSync(outDir, { recursive: true });
   fs.copyFileSync(path.join(i18nDir, 'index.js'), path.join(outDir, 'index.js'));
-  const enPart = readJson(path.join(i18nDir, 'parts', 'android.en.json')) || {};
+  const streams = androidStreams(path.join(i18nDir, 'parts'));
   let added = 0;
   for (const code of CODES) {
     const table = readJson(path.join(i18nDir, `${code}.json`)) || {};
-    const part = readJson(path.join(i18nDir, 'parts', `android.${code}.json`)) || {};
-    for (const k of Object.keys(enPart)) {
-      if (!(k in table)) { table[k] = part[k] || enPart[k]; added += 1; }
+    for (const stream of streams) {
+      const enPart = readJson(path.join(i18nDir, 'parts', `${stream}.en.json`)) || {};
+      const part = readJson(path.join(i18nDir, 'parts', `${stream}.${code}.json`)) || {};
+      for (const k of Object.keys(enPart)) {
+        if (!(k in table)) { table[k] = part[k] || enPart[k]; added += 1; }
+      }
     }
     fs.writeFileSync(path.join(outDir, `${code}.json`), JSON.stringify(table));
   }

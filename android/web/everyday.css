@@ -1,0 +1,77 @@
+/* Chirp, routines, markets and "look at this screen" in the Android app (everyday.js): the hub sheet, light
+   Chirp, and the small fixes the desktop panels need on a phone (they open full screen over the chat, with the
+   buttons and notices the desktop stylesheets would otherwise give them). Colors, radii and motion from tokens. */
+
+/* ---------- the hub ---------- */
+.ev-hub .ev-area small { overflow-wrap: anywhere; }
+.ev-hub .ev-allow small, .ev-hub .ev-off small { color: var(--muted-t); }
+.ev-events h3 { margin: 0 0 4px; }
+.ev-log { margin: 0; padding: 0 0 0 18px; color: var(--text-2); font-size: var(--fs-13, 13px); }
+.ev-log li { overflow-wrap: anywhere; }
+
+/* ---------- the desktop panels on a phone: the whole screen, safe areas, finger sized controls ---------- */
+.mxs { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; border-radius: 0; border: 0; padding-top: var(--safe-t, 0px); padding-bottom: var(--safe-b, 0px); box-sizing: border-box; }
+.mxs-h { min-height: 48px; padding: var(--s-2, 8px) var(--s-3, 12px); }
+.mxs-h .ibtn { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-ctl, 8px); background: transparent; color: var(--text-2); }
+.mxs-b { max-width: 100vw; overflow-x: hidden; }
+.mxs-b * { max-width: 100%; box-sizing: border-box; }
+.mxs .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 6px 14px;
+  border: 1px solid var(--line-2); border-radius: var(--r-ctl, 8px); background: var(--panel-2); color: var(--text);
+  font: inherit; font-size: var(--fs-14, 14px); font-weight: 500; line-height: 1.3; cursor: pointer; overflow-wrap: anywhere;
+}
+.mxs .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mxs .btn-quiet { background: transparent; }
+.mxs .btn-bad { color: var(--bad, var(--warn)); border-color: var(--line-2); }
+.mxs .btn-sm, .mxs .btn-xs { min-height: 36px; padding: 4px 10px; font-size: var(--fs-13, 13px); }
+.mxs .btn svg, .mxs .ibtn svg, .mxs .ico { width: 18px; height: 18px; flex: none; }
+.mxs input, .mxs select, .mxs textarea { font-size: var(--fs-16, 16px); max-width: 100%; }
+.mxs table { display: block; overflow-x: auto; }
+.mxs .wp-row { flex-wrap: wrap; }
+.mxs .wp-tabs { overflow-x: auto; scrollbar-width: none; }
+.mxs .mk-svg, .mxs svg.mk-svg { width: 100%; height: auto; }
+
+/* the values kept on the phone while the computer is off */
+.ev-stale { display: flex; align-items: center; gap: 8px; padding: 8px var(--s-3, 12px); border-bottom: 1px solid var(--warn-line, var(--line)); background: var(--warn-a, var(--panel-2)); color: var(--text); font-size: var(--fs-13, 13px); }
+.ev-stale svg { width: 18px; height: 18px; flex: none; color: var(--warn, var(--muted-t)); }
+
+/* short notices of the desktop modules (ui/js/notify.js) at the top of the phone, clear of the composer */
+.ntoasts { position: fixed; left: 12px; right: 12px; top: calc(var(--safe-t, 0px) + 10px); z-index: 9700; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.ntoast { pointer-events: auto; display: flex; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-lg, 12px); background: var(--panel); color: var(--text); box-shadow: var(--shadow-pop); }
+.ntoast-t { font-size: var(--fs-13, 13px); font-weight: 600; }
+.ntoast-b { font-size: var(--fs-12, 12px); color: var(--muted-t); line-height: 1.45; overflow-wrap: anywhere; }
+.ntoast-a { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ntoast .bee-av { display: none; }
+.ntoast-i { display: grid; place-items: center; width: 24px; height: 24px; flex: none; border-radius: var(--r-ctl, 8px); background: var(--panel-2); color: var(--text-2); }
+.ntoast-i svg { width: 16px; height: 16px; }
+.ntoast button { min-height: 36px; padding: 4px 10px; border: 1px solid var(--line-2); border-radius: var(--r-ctl, 8px); background: var(--panel-2); color: var(--text); font: inherit; font-size: var(--fs-13, 13px); }
+
+/* small dialogs of the desktop modules (ui/js/dialog.js), as a sheet */
+.hd-dlg { max-width: calc(100vw - 24px); }
+
+/* ---------- light Chirp ---------- */
+.ev-banner { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--line-2); border-radius: var(--r-lg, 12px); background: var(--panel-2); color: var(--text-2); font-size: var(--fs-13, 13px); line-height: 1.45; }
+.ev-banner svg { width: 18px; height: 18px; flex: none; color: var(--muted-t); margin-top: 1px; }
+.ev-compose { display: flex; flex-direction: column; gap: 8px; margin: 12px 0; }
+.ev-area-in { width: 100%; min-height: 64px; resize: vertical; }
+.ev-h3 { margin: 12px 0 6px; font-size: var(--fs-13, 13px); font-weight: 600; color: var(--muted-t); }
+.ev-people { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.ev-person { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 64px; min-height: 44px; padding: 6px 4px; border: 0; border-radius: var(--r-ctl, 8px); background: transparent; color: var(--text); font: inherit; }
+.ev-pname { font-size: var(--fs-12, 12px); max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ev-av { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-2); font-size: var(--fs-12, 12px); font-weight: 600; }
+.ev-feed { display: flex; flex-direction: column; margin-top: 8px; border-top: 1px solid var(--line); }
+.ev-post { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); min-width: 0; }
+.ev-post-h { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ev-post-h b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.ev-muted { color: var(--muted-t); font-size: var(--fs-12, 12px); white-space: nowrap; }
+.ev-text { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.ev-reply { margin: 0 0 0 12px; padding-left: 10px; border-left: 2px solid var(--line-2); color: var(--text-2); font-size: var(--fs-14, 14px); overflow-wrap: anywhere; }
+.ev-acts { display: flex; gap: 8px; }
+.ev-like { min-height: 44px; display: inline-flex; align-items: center; gap: 6px; }
+.ev-like.on { border-color: var(--accent-line); color: var(--accent) !important; }
+.ev-like svg { width: 16px; height: 16px; }
+.ev-dm-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ev-dm { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow-y: auto; margin: 12px 0; }
+.ev-msg { align-self: flex-start; max-width: 85%; margin: 0; padding: 8px 12px; border-radius: var(--r-lg, 12px); background: var(--panel-2); color: var(--text); overflow-wrap: anywhere; }
+.ev-msg.me { align-self: flex-end; background: var(--accent-soft); }
+.ev-dm + .ad-row .ad-input { flex: 1; min-width: 0; }

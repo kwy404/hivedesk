@@ -43,6 +43,7 @@ import * as chatStore from '../chat/store.js';
 import { createContinuity, sendFile, receiveFile } from '../chat/continuity.js';
 import { defaultEffort, rememberEffort } from '../chat/effort-picker.js';
 import { textView as legalText, LEGAL_VERSION } from '../legal/index.js';
+import { installEveryday } from './everyday.js';
 
 const S = {
   version: '', // from android/build.json (package.json at build time), then the installed versionName
@@ -78,6 +79,7 @@ let heat;
 let continuity;
 let localVoice;
 let localImage;
+let everyday; // Chirp, routines, markets and "look at this screen" (everyday.js)
 
 // ---------------------------------------------------------------- start
 
@@ -140,6 +142,9 @@ async function boot() {
     onStatus: (fn) => { statusListeners.add(fn); return () => statusListeners.delete(fn); },
     speak: (text) => N.voice.speak(text, { lang: locale() })
   });
+  try {
+    everyday = installEveryday({ link, N, sheet, toast, ic, attach, chatEl: () => chatUi.el, pairSheet });
+  } catch (err) { console.error(err); }
   decorate(chatUi.el);
   onLocale(() => decorate(chatUi.el));
 
@@ -421,7 +426,8 @@ function decorate(root) {
   const head = root.querySelector('.cx-head');
   if (head) {
     head.append(
-      h('button', { type: 'button', class: 'ad-x cx-ib', ta: 'android.settings.title', on: { click: () => settingsSheet() } }, ic('settings')));
+      h('button', { type: 'button', class: 'ad-x cx-ib', ta: 'android.settings.title', on: { click: () => settingsSheet() } }, ic('settings')),
+      ...(everyday ? [everyday.button()] : []));
   }
   const row = root.querySelector('.cx-row');
   const grow = row?.querySelector('.cx-grow');
@@ -1092,6 +1098,10 @@ function handleBack() {
   const editor = document.querySelector('.ed');
   if (editor?.hiveBack) return editor.hiveBack();
   if (backs.length) { backs[backs.length - 1](); return true; }
+  // a panel over the chat (Chirp, routines, markets): its own sheet first, then the panel (ui/matrix/sheet.js closes on Escape)
+  const inner = document.querySelector('.mxs .chp-sheet, .mxs .cs-sheet');
+  if (inner) { inner.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); if (!inner.isConnected) return true; }
+  if (document.querySelector('.mxs')) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true; }
   const cx = chatUi?.el;
   if (cx?.dataset.side === 'open') { cx.querySelector('.cx-scrim')?.click(); return true; }
   if (cx?.classList.contains('cx-busy')) { cx.querySelector('.cx-send')?.click(); return true; }

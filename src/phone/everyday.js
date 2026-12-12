@@ -14,7 +14,7 @@ export const LIVE_PER_SECOND = 25;
 export const LIVE_MAX_CHARS = 60_000;
 export const RESULT_MAX_CHARS = 900_000;
 /** The phone events a routine may listen to (src/routines/engine.js trigger { type: 'phone', event }). */
-export const PHONE_EVENTS = Object.freeze(['charging', 'unplugged', 'wifi', 'wifi_off', 'notification', 'enter', 'leave', 'battery_low']);
+export const PHONE_EVENTS = Object.freeze(['charging', 'unplugged', 'wifi', 'wifi_off', 'notification', 'battery_low']);
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
 
@@ -30,9 +30,18 @@ export function liveGrant(type) {
 /** Frames dropped first when a session is over its live budget. */
 const CHATTY = new Set(['chirp.typing', 'chirp.presence', 'chirp.count']);
 
-/** A phone event for routines: a known name, small plain data. */
+/**
+ * A phone event for routines: a known name, small plain data. 'location' is the phone arriving at or leaving
+ * the place of one routine (trigger { type: 'location', place, on }), checked on the phone against its place.
+ */
 export function cleanPhoneEvent(a = {}) {
   const raw = String(a.name || '').replace(/^phone\./, '');
+  if (raw === 'location') {
+    const d = a.data && typeof a.data === 'object' ? a.data : {};
+    const routineId = typeof d.routineId === 'string' ? d.routineId.slice(0, 80) : '';
+    if (!routineId) throw fail('bad_request', 'a location event names its routine');
+    return { name: 'location', data: { routineId, on: d.on === 'leave' ? 'leave' : 'enter', via: 'phone' } };
+  }
   if (!PHONE_EVENTS.includes(raw)) throw fail('bad_request', 'that phone event is not known');
   const d = a.data && typeof a.data === 'object' && !Array.isArray(a.data) ? a.data : {};
   const data = {};

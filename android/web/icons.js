@@ -4,7 +4,7 @@
 import { GLYPHS } from '../js/icons.js';
 
 /** Phone names drawn from glyphfox: phone name to glyph name. */
-export const FROM_GLYPHS = { plus: 'plus', stop: 'stop', mic: 'mic', camera: 'camera', image: 'image', share: 'share', copy: 'copy', check: 'check', close: 'x', download: 'download', trash: 'trash', wand: 'wand', book: 'book', sparkle: 'sparkle', chat: 'chat', link: 'link', qr: 'qr', play: 'play', mute: 'mute', mouse: 'mouse', undo: 'undo', settings: 'settings' };
+export const FROM_GLYPHS = { plus: 'plus', stop: 'stop', mic: 'mic', camera: 'camera', image: 'image', share: 'share', copy: 'copy', check: 'check', close: 'x', download: 'download', trash: 'trash', wand: 'wand', book: 'book', sparkle: 'sparkle', chat: 'chat', link: 'link', qr: 'qr', play: 'play', mute: 'mute', mouse: 'mouse', undo: 'undo', settings: 'settings', chart: 'chart', clock: 'clock', eye: 'eye', bell: 'bell' };
 
 const PATHS = {
   menu: 'M4 7h16M4 12h16M4 17h10',

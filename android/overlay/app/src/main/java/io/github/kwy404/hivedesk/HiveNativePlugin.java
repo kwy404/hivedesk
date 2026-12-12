@@ -1026,4 +1026,45 @@ public class HiveNativePlugin extends Plugin {
         getContext().startActivity(i);
         call.resolve();
     }
+
+    /**
+     * Shows a notification from the app: a Chirp character's message, a routine notice or a price alert.
+     * Tapping it opens the app. On Android 13 and later the system asks the person once; until they say yes,
+     * nothing is shown and { posted: false, reason: "permission" } comes back.
+     */
+    @PluginMethod
+    public void postNotification(PluginCall call) {
+        String title = call.getString("title", "HiveDesk");
+        String text = call.getString("text", "");
+        String channel = call.getString("channel", "everyday");
+        String channelName = call.getString("channelName", "HiveDesk");
+        int id = call.getInt("id", 1);
+        Context ctx = getContext();
+        JSObject r = new JSObject();
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(ctx, "android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+            if (getActivity() != null) ActivityCompat.requestPermissions(getActivity(), new String[] { "android.permission.POST_NOTIFICATIONS" }, 4711);
+            r.put("posted", false);
+            r.put("reason", "permission");
+            call.resolve(r);
+            return;
+        }
+        android.app.NotificationManager nm = (android.app.NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        if (nm == null) { call.reject("no notification service", "unavailable"); return; }
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(channel) == null) {
+            nm.createNotificationChannel(new android.app.NotificationChannel(channel, channelName, android.app.NotificationManager.IMPORTANCE_DEFAULT));
+        }
+        int imm = Build.VERSION.SDK_INT >= 23 ? android.app.PendingIntent.FLAG_IMMUTABLE : 0;
+        Intent open = new Intent(ctx, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        android.app.PendingIntent pi = android.app.PendingIntent.getActivity(ctx, 2, open, imm | android.app.PendingIntent.FLAG_UPDATE_CURRENT);
+        android.app.Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new android.app.Notification.Builder(ctx, channel) : new android.app.Notification.Builder(ctx);
+        b.setSmallIcon(android.R.drawable.stat_notify_chat)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(new android.app.Notification.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(pi);
+        nm.notify(channel, id, b.build());
+        r.put("posted", true);
+        call.resolve(r);
+    }
 }

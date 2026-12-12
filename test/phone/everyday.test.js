@@ -55,6 +55,8 @@ describe('everyday grants and ops', () => {
   it('cleans phone events and the live grant of a frame', () => {
     expect(cleanPhoneEvent({ name: 'phone.charging', data: { level: 40, evil: { x: 1 }, 'bad key': 1 } })).toEqual({ name: 'phone.charging', data: { level: 40 } });
     expect(cleanPhoneEvent({ name: 'wifi', data: { ssid: 'Casa' } })).toEqual({ name: 'phone.wifi', data: { ssid: 'Casa' } });
+    expect(cleanPhoneEvent({ name: 'phone.location', data: { routineId: 'r9', on: 'leave', lat: 1 } })).toEqual({ name: 'location', data: { routineId: 'r9', on: 'leave', via: 'phone' } });
+    expect(() => cleanPhoneEvent({ name: 'location', data: {} })).toThrow();
     expect(() => cleanPhoneEvent({ name: 'pc.login' })).toThrow();
     expect(() => cleanPhoneEvent({ name: 'phone.reboot' })).toThrow();
     expect(liveGrant('chirp.dm')).toBe('chirp.read');
@@ -69,10 +71,10 @@ describe('everyday grants and ops', () => {
     expect(await ev.run('chirp.feed', { tab: 'feed' })).toEqual({ ok: 'chirp.feed' });
     await ev.run('routines.settings', { paused: true, quiet: { on: false } });
     await expect(ev.run('routines.settings', { quiet: { on: false } })).rejects.toMatchObject({ code: 'bad_request' });
-    await ev.run('routines.event', { name: 'phone.enter', data: { place: 'Casa' } });
+    await ev.run('routines.event', { name: 'phone.wifi', data: { place: 'Casa' } });
     await expect(ev.run('markets.quote', { symbol: 'AAPL' })).rejects.toMatchObject({ code: 'unavailable' });
     await expect(ev.run('chirp.world.open', {})).rejects.toMatchObject({ code: 'bad_request' });
-    expect(calls).toEqual([['chirp.feed', { tab: 'feed' }], ['routines.settings', { paused: true }], ['routines.event', { name: 'phone.enter', data: { place: 'Casa' } }], ['markets.quote', { symbol: 'AAPL' }]]);
+    expect(calls).toEqual([['chirp.feed', { tab: 'feed' }], ['routines.settings', { paused: true }], ['routines.event', { name: 'phone.wifi', data: { place: 'Casa' } }], ['markets.quote', { symbol: 'AAPL' }]]);
   });
 
   it('caps live frames per second, chatty ones first', () => {

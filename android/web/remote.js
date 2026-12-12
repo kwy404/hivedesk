@@ -12,6 +12,7 @@ import { cleanName, identityOf } from '../phone/core/handshake.js';
 import { dial, rendezvousOf } from '../phone/core/connect.js';
 import { newIdentityKey, deviceIdOf } from '../phone/core/crypto.js';
 import { Emitter } from '../lend/core/emitter.js';
+import { OPS, allows } from '../phone/core/grants.js';
 
 const DB = 'hivedesk-android';
 const STORE = 'kv';
@@ -100,6 +101,8 @@ export class ComputerLink extends Emitter {
     client.on('remote', (m) => this._message(m));
     // what the computer allows this phone changed (Phone and computer there): mouse, notifications, ...
     client.on('grants', (g) => this.emit('grants', g));
+    // a routine notice or a price alert from the computer (src/routines/actions.js toPhone)
+    client.on('notice', (n) => this.emit('notice', n));
     client.on('close', (why) => {
       if (this.client !== client) return;
       this.client = null;
@@ -215,6 +218,8 @@ export class ComputerLink extends Emitter {
     if (m?.t === 'input.state') return void this.emit('input.state', b);
     // An answer typed on the computer to a phone notification, or Dismiss there (src/phone/alerts.js).
     if (m?.t === 'alert.reply' || m?.t === 'alert.dismiss') return void this.emit(m.t, b);
+    // Chirp, routines and markets live frames, after live.on (src/phone/everyday.js)
+    if (m?.t === 'live') return void this.emit('live', b);
     const s = typeof b.streamId === 'string' && this.streams.get(b.streamId);
     if (!s) return;
     if (m.t === 'ai.delta' && typeof b.text === 'string') s.delta(b.text);
@@ -301,6 +306,26 @@ export class ComputerLink extends Emitter {
   async alert(n, removed = false) {
     if (!this.client?.connected || !this.grants.includes('phone.alerts')) return null;
     return this.client.cmd(removed ? 'alert.remove' : 'alert.post', removed ? { key: n.key } : n).catch(() => null);
+  }
+
+  /** Whether the computer allows an everyday op now (Chirp, routines, markets; ui/phone/core/grants.js). */
+  allowsOp(op) {
+    return !!OPS[op]?.everyday && allows(Object.fromEntries(this.grants.map((g) => [g, true])), OPS[op]);
+  }
+
+  /** One Chirp, routines or markets command on the computer, once connected and allowed (android/web/phone-net.js). */
+  async everyday(op, args) {
+    const spec = OPS[op];
+    if (!spec?.everyday) throw err('phone_unsupported', 'do this on the computer');
+    if (!this.client?.connected) await this.connect();
+    if (!this.client?.connected) throw err('offline', 'the computer is not reachable');
+    if (!this.allowsOp(op)) throw err('not_granted', `on the computer, allow ${spec.grant} for this phone`);
+    try {
+      return await this.client.cmd(op, args || {});
+    } catch (e) {
+      if (e?.code === 'bad_request' && /unknown command/.test(e.message)) throw err('old_desktop', 'update HiveDesk on your computer to use this');
+      throw e;
+    }
   }
 
   /** The backend link (ui/chat/backend-android.js `remote`). */

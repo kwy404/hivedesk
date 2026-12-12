@@ -337,9 +337,14 @@ export async function openAlertsAccess() {
 
 /** Turns forwarding on or off; fn gets each { kind: 'post' | 'remove', key, app, pkg, title, text, at, canReply }. */
 let alertSub = null;
+// The native listener hands notifications to the app while either user wants them: forwarding to the computer,
+// or a routine that starts on "a notification arrived" (android/web/phone-events.js).
+const alertWant = { forward: false, routines: false };
+const applyAlertFlag = () => quiet(() => P.hive.setNotificationForward({ on: alertWant.forward || alertWant.routines }));
 export async function forwardAlerts(on, fn) {
   if (!isNative()) return false;
-  await quiet(() => P.hive.setNotificationForward({ on: !!on }));
+  alertWant.forward = !!on;
+  await applyAlertFlag();
   if (alertSub) { await quiet(() => alertSub.remove()); alertSub = null; }
   if (on && fn) alertSub = await quiet(() => P.hive.addListener('phoneAlert', fn), null);
   return !!on;
@@ -348,3 +353,62 @@ export async function forwardAlerts(on, fn) {
 /** Answers a phone notification through its reply action, or clears it. */
 export const replyAlert = (key, text) => (isNative() ? quiet(() => P.hive.replyNotification({ key, text }), { sent: false }) : Promise.resolve({ sent: false }));
 export const dismissAlert = (key) => (isNative() ? quiet(() => P.hive.dismissNotification({ key }), { dismissed: false }) : Promise.resolve({ dismissed: false }));
+
+/** Notifications for routines that start when one arrives (needs notification access): fn(n) or null to stop. */
+let routineAlertSub = null;
+export async function watchAlerts(fn) {
+  if (!isNative()) return false;
+  alertWant.routines = !!fn;
+  await applyAlertFlag();
+  if (routineAlertSub) { await quiet(() => routineAlertSub.remove()); routineAlertSub = null; }
+  if (fn) routineAlertSub = await quiet(() => P.hive.addListener('phoneAlert', fn), null);
+  return !!fn;
+}
+
+// ---------------------------------------------------------------- notifications from the app
+
+/**
+ * Shows a notification on the phone (a Chirp character's message, a routine notice, a price alert):
+ * { title, text, id?, channel? } -> { posted, reason? }. Older app builds without the native method, or a
+ * browser, show nothing natively and give { posted: false } (the caller then shows an in-app notice).
+ */
+export async function postNotification(n) {
+  const title = String(n?.title || 'HiveDesk').slice(0, 120);
+  const text = String(n?.text || '').slice(0, 600);
+  if (!isNative()) return { posted: false, reason: 'web' };
+  if (typeof P.hive.postNotification !== 'function') return { posted: false, reason: 'old_app' };
+  return quiet(() => P.hive.postNotification({ title, text, id: Number(n?.id) || 1, channel: n?.channel || 'everyday', channelName: n?.channelName || 'HiveDesk' }), { posted: false, reason: 'failed' });
+}
+
+// ---------------------------------------------------------------- where the phone is
+
+/**
+ * Watches the phone's position for routines that start on arriving at or leaving a place: fn({ lat, lon, acc })
+ * or null to stop. The WebView asks the person for the location permission the first time. Works while the app runs.
+ */
+let geoWatch = null;
+export function watchPosition(fn, onError) {
+  const geo = globalThis.navigator?.geolocation;
+  if (geoWatch !== null && geo) { geo.clearWatch(geoWatch); geoWatch = null; }
+  if (!fn || !geo) return false;
+  geoWatch = geo.watchPosition((p) => fn({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy }), (e) => onError?.(e), { enableHighAccuracy: false, maximumAge: 120000, timeout: 60000 });
+  return true;
+}
+
+/** The network the phone is on: { online, wifi } (the WebView Network Information API; wifi null when unknown). */
+export function network() {
+  const c = globalThis.navigator?.connection;
+  const online = globalThis.navigator?.onLine !== false;
+  const type = c?.type;
+  return { online, wifi: typeof type === 'string' && type !== 'unknown' ? type === 'wifi' || type === 'ethernet' : null };
+}
+
+/** Calls fn() when the network changes; returns the stop function. */
+export function onNetwork(fn) {
+  const c = globalThis.navigator?.connection;
+  const h = () => fn(network());
+  c?.addEventListener?.('change', h);
+  globalThis.addEventListener?.('online', h);
+  globalThis.addEventListener?.('offline', h);
+  return () => { c?.removeEventListener?.('change', h); globalThis.removeEventListener?.('online', h); globalThis.removeEventListener?.('offline', h); };
+}
