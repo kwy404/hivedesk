@@ -130,8 +130,8 @@ function brainChoices() {
     const isRec = rec && rec.backend === o.backend && (rec.model || '') === (o.model || '');
     const radio = h('input', { type: 'radio', name: 'brain-choice', checked, disabled: !o.available, tip: BACKEND_TIPS.includes(o.backend) ? `tip.settings.backend.${o.backend}` : 'tip.settings.backend.other', on: { change: () => { local.choice = key; local.model = o.model || ''; } } });
     box.append(h('label', { class: 'opt', 'aria-disabled': o.available ? null : 'true' }, radio,
-      h('div', { class: 'grow' }, h('div', { class: 'row', style: 'gap:6px' }, h('b', { text: o.label || backendLabel(o.backend) }), isRec ? h('span', { class: 'hchip hchip-honey', text: t('settings.choice.recommended') }) : null),
-        h('div', { class: 'muted', text: o.available ? [o.model ? shortModel(o.model) : null, o.url || null, o.size ? fmtBytes(o.size) : null].filter(Boolean).join(' · ') || backendHelp(o.backend) : (o.reason || t('settings.choice.notAvailable')) }))));
+      h('div', { class: 'grow' }, h('div', { class: 'row', style: 'gap:6px' }, h('b', { text: o.backend === 'openai' ? t('settings.choice.fallback.openai') : o.label || backendLabel(o.backend) }), isRec ? h('span', { class: 'hchip hchip-honey', text: t('settings.choice.recommended') }) : null),
+        h('div', { class: 'muted', text: o.available ? [o.model ? shortModel(o.model) : null, o.url || null, o.size ? fmtBytes(o.size) : null].filter(Boolean).join(' · ') || backendHelp(o.backend) : reasonText(o) }))));
   }
   const sel = list.find((o) => local.choice === `${o.backend}|${o.model || ''}` || local.choice === o.backend);
   if (sel?.backend === 'openai') {
@@ -155,6 +155,13 @@ function brainChoices() {
 }
 
 const BACKEND_HELP = tmap('settings.backendHelp');
+
+/** Why a server choice cannot be used, in the person's language (the engine reports it in English words). */
+function reasonText(o) {
+  if (o.reason === 'not running') return t('settings.choice.notDetected');
+  if (o.reason === 'no models' || o.reason === 'no model loaded') return t('settings.choice.noModels');
+  return o.reason || t('settings.choice.notAvailable');
+}
 
 function backendHelp(b) {
   return BACKEND_HELP[b] || '';

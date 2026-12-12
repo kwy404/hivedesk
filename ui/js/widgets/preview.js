@@ -62,7 +62,7 @@ register('preview', {
   min: [320, 240],
   cardH: 520,
   create(ctx) {
-    const url = h('div', { class: 'url' }, icon('lock'), h('span', { class: 'ellipsis grow' }));
+    const url = h('div', { class: 'url' }, icon('lock'), h('span', { class: 'ellipsis grow', translate: false }));
     const devSeg = h('div', { class: 'seg', role: 'group', ta: 'preview.deviceAria' },
       ...DEVICES.map((k) => h('button', { type: 'button', 'aria-pressed': String(pv.device === k), dataset: { k }, tx: `preview.device.${k}`, tip: `tip.preview.${k}`, on: { click: () => { pv.device = k; try { localStorage.setItem('hivedesk.preview.device', k); } catch {} } } })));
     const reload = h('button', { class: 'ibtn', type: 'button', ta: 'preview.reloadAria', tip: 'tip.preview.reload', on: { click: () => pv.nonce++ } },

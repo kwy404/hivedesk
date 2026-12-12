@@ -304,7 +304,7 @@ function renderList(list) {
     list.append(h('li', { class: `mx-row${m.giant ? ' giant' : ''}` },
       h('button', { type: 'button', class: 'mx-row-h', 'aria-haspopup': 'dialog', on: { click: () => openSheet(m) } },
         h('div', { class: 'grow' },
-          h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('b', { text: m.name }), ...badges(m)),
+          h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('b', { translate: false, text: m.name }), ...badges(m)),
           h('div', { class: 'small muted', text: [
             T('models.list.params', { n: fmtNumber(m.params) }), m.activeParams ? T('models.list.active', { n: fmtNumber(m.activeParams) }) : null,
             m.license?.name, T('models.sheet.tokens', { n: fmtNumber(m.contextLength) }), T('models.list.sizes', { count: m.variants.length }),
@@ -344,7 +344,7 @@ function rotationTab(box) {
         h('td', {}, p.workerId === 'chat' ? h('span', { class: 'tiny muted', text: T('models.rot.chatAuto') }) : pinSelect(p.workerId)))))),
     !(r.preview || []).length ? h('p', { class: 'small muted', text: T('models.rot.noBrain') }) : null,
     h('h4', { class: 'mx-sub', text: T('models.rot.loaded') }),
-    (r.resident || []).length ? h('ul', { class: 'mx-meter-list' }, r.resident.map((x) => h('li', {}, h('span', { class: 'dot v' }), h('b', { text: x.model }), h('span', { text: `${gb(x.need)}, ${x.where}${x.busy ? `, ${T('models.rot.busy')}` : ''}` }))))
+    (r.resident || []).length ? h('ul', { class: 'mx-meter-list' }, r.resident.map((x) => h('li', {}, h('span', { class: 'dot v' }), h('b', { translate: false, text: x.model }), h('span', { text: `${gb(x.need)}, ${x.where}${x.busy ? `, ${T('models.rot.busy')}` : ''}` }))))
       : h('p', { class: 'small muted', text: T('models.rot.noneLoaded') }),
     h('h4', { class: 'mx-sub', text: T('models.rot.log') }),
     ux.routes.length ? h('ul', { class: 'mx-log' }, ux.routes.slice(0, 20).map((e) => h('li', { class: e.type === 'model.rotated' ? 'rot' : '' },

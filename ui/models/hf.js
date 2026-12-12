@@ -57,7 +57,7 @@ function build(host, ctx, opts = {}) {
     if (!S.results.length) { body.append(h('div', { class: 'wp-empty', tx: 'wiring.hf.none' })); return; }
     for (const m of S.results) {
       body.append(h('div', { class: 'wp-item' },
-        h('div', { class: 'wp-grow' }, h('b', { text: m.id }),
+        h('div', { class: 'wp-grow' }, h('b', { translate: false, text: m.id }),
           h('span', { class: 'wp-muted', text: [params(m.params), m.activeParams && m.activeParams !== m.params ? t('wiring.hf.active', { n: params(m.activeParams) }) : '', m.license || '', t('wiring.hf.dl', { n: fmtNumber(m.downloads || 0) })].filter(Boolean).join(' · ') })),
         m.gated ? h('span', { class: 'hchip hchip-warn', tx: 'wiring.hf.gated' }) : null,
         h('button', { type: 'button', class: 'btn btn-xs btn-quiet', tx: 'wiring.hf.files', on: { click: () => openRepo(m.id) } })));

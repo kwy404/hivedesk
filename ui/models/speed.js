@@ -115,7 +115,7 @@ export function biggerBox(a, onGet, onUse) {
     const warn = (r.warnings || []).includes('hdd_stream') ? t('tune.bigger.hdd') : r.streamBytes > 0 ? t('tune.bigger.stream') : null;
     list.append(h('li', { class: 'sp-big-i' },
       h('div', { class: 'grow' },
-        h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('b', { text: r.name }),
+        h('div', { class: 'row', style: 'gap:6px;flex-wrap:wrap' }, h('b', { translate: false, text: r.name }),
           h('span', { class: `hchip hchip-${VERDICT_TONE[r.verdict] || 'info'}`, text: t('tune.bigger.speed', { words: fmtNumber(words(r.tps)) }) }),
           h('span', { class: 'tiny muted', text: r.basis === 'measured' ? t('tune.bigger.measured') : t('tune.bigger.estimated') })),
         h('div', { class: 'small muted', text: facts }),

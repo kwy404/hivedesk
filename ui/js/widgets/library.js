@@ -40,12 +40,13 @@ function star(e, after) {
 }
 
 function row(e, after) {
-  const r = h('li', { class: 'lib-row', tabindex: '0', role: 'button', 'aria-label': e.title, on: { click: () => openEntry(e.id), keydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openEntry(e.id); } } } },
+  // The library's playbooks are written in English for the model (title, when, tags): marked as English content.
+  const r = h('li', { class: 'lib-row', tabindex: '0', role: 'button', lang: 'en', 'aria-label': e.title, on: { click: () => openEntry(e.id), keydown: (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openEntry(e.id); } } } },
     h('div', { class: 'row' },
       h('div', { class: 'grow' }, h('div', { class: 'lib-t', text: e.title }), h('div', { class: 'tiny muted ellipsis', text: e.when })),
       star(e, after)),
     h('div', { class: 'row lib-meta' }, chip(e.category, 'hchip-honey'), e.source === 'user' ? chip(tr('library.yours')) : null,
-      ...e.tags.slice(0, 4).map((t) => chip(t)), h('span', { class: 'tiny faint', text: tr('library.tokens', { count: e.size }) })));
+      ...e.tags.slice(0, 4).map((t) => chip(t)), h('span', { class: 'tiny faint', lang: document.documentElement.lang, text: tr('library.tokens', { count: e.size }) })));
   return r;
 }
 

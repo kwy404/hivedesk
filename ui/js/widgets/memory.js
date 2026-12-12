@@ -7,7 +7,11 @@ import { S, ui, onEvent } from '../store.js';
 import { command } from '../net.js';
 import { notify } from '../notify.js';
 import { track, stateBox, btn } from './util.js';
-import { t, fmtDateTime } from '../i18n.js';
+import { t, has, fmtDateTime } from '../i18n.js';
+
+// The engine stores these preference notes in English (they go into the model's prompt); shown translated.
+const PREFS = { 'Prefers approval mode on: ask before risky steps.': 'mem.pref.approval', 'Prefers automatic mode: the crew acts without asking.': 'mem.pref.auto' };
+const word = (prefix, v) => (v && has(`${prefix}.${v}`) ? t(`${prefix}.${v}`) : v || '');
 
 const V = window.V;
 const box = V.reactive({ v: 0 });
@@ -18,7 +22,7 @@ async function send(type, data, fail) {
 }
 
 function entryRow(e, refresh) {
-  const text = h('span', { class: 'grow small', text: e.text });
+  const text = h('span', { class: 'grow small', text: PREFS[e.text] ? t(PREFS[e.text]) : e.text });
   const edit = async () => {
     const area = h('textarea', { class: 'brief-edit', rows: 2 });
     area.value = e.text;
@@ -27,7 +31,7 @@ function entryRow(e, refresh) {
     area.focus();
   };
   const row = h('li', { class: 'mem-row' },
-    h('span', { class: `hchip ${e.pinned ? 'hchip-honey' : ''}`, text: e.kind }),
+    h('span', { class: `hchip ${e.pinned ? 'hchip-honey' : ''}`, text: word('mem.kind', e.kind) }),
     h('span', { class: 'hchip', text: e.scope === 'user' ? t('mem.scope.user') : t('mem.scope.project') }),
     text,
     btn(e.pinned ? t('mem.unpin') : t('mem.pin'), async () => { if (await send('memory.update', { id: e.id, pinned: !e.pinned }, t('mem.err.pin'))) refresh(); }, 'btn btn-xs btn-quiet'),
@@ -55,7 +59,7 @@ function sessionRow(s, refresh) {
   };
   return h('li', { class: 'mem-srow' },
     h('div', { class: 'row' },
-      h('span', { class: `hchip ${s.status === 'done' ? 'hchip-ok' : s.status === 'failed' ? 'hchip-bad' : ''}`, text: s.status }),
+      h('span', { class: `hchip ${s.status === 'done' ? 'hchip-ok' : s.status === 'failed' ? 'hchip-bad' : ''}`, text: word('mem.status', s.status) }),
       h('span', { class: 'grow small ellipsis', text: s.request }),
       h('span', { class: 'tiny faint', text: s.startedAt ? fmtDateTime(s.startedAt) : '' }),
       btn(t('mem.open'), open, 'btn btn-xs btn-quiet')),

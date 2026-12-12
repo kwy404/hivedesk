@@ -22,7 +22,10 @@ const REPLACED = 'pt-BR';
 const USER_CONTENT = ['.cx-body', '.cx-msg', '.cx-item-t', '.cx-item-b', 'textarea', 'input', 'select', 'pre', 'code', '[contenteditable]',
   '.cm-editor', '.cm-content', '.md', '.markdown', '.fl-name', '.file-name', '.term', '.xterm', '[data-user-content]', 'iframe', 'svg text',
   // what the crew wrote while it worked (task notes, check findings in the crew chat) is job output, not app text
-  '.task-n', '.win[data-type=chat] li'].join(', ');
+  '.task-n', '.win[data-type=chat] li',
+  // names that stay as they are in every language (model names, file paths: translate="no") and content written in
+  // a declared language (the crew's English prompt library, an extension's own description: lang="en")
+  '[translate=no]', 'body [lang]'].join(', ');
 // the names of the crew members are names, the same in every language
 const NAMES = ['Mel', 'Dev', 'Designer', 'QA', 'Writer', 'Chat'];
 
@@ -70,7 +73,7 @@ function scanScript() {
       }
     }
     for (const el of root.querySelectorAll('[title], [aria-label], [placeholder], img[alt]')) {
-      if (el.closest('script, style') || !visible(el)) continue;
+      if (el.closest('script, style') || el.closest('[translate=no], body [lang]') || !visible(el)) continue;
       for (const a of ['title', 'aria-label', 'placeholder', 'alt']) if (el.hasAttribute(a)) look(el.getAttribute(a), el, a);
     }
     for (const el of root.querySelectorAll('button, [role=tab], [role=button], [role=menuitem], label, h1, h2, h3, h4, th, .chip, .btn')) {

@@ -8,6 +8,7 @@
 import { h, icon, clear } from '../js/dom.js';
 import { register } from '../js/wm.js';
 import * as wm from '../js/wm.js';
+import { roleName } from '../js/store.js';
 import * as net from '../js/net.js';
 import { notify } from '../js/notify.js';
 import { createCursor, typingDelays } from '../js/cursor.js';
@@ -307,7 +308,7 @@ register('canvas', {
         if (id === 'user') continue;
         const info = infoOf(id);
         const st = states.get(id);
-        legend.append(h('span', { class: `cv-chip${st.active ? ' on' : ''}`, role: 'listitem', title: info.role || info.name, style: { '--c': info.color } },
+        legend.append(h('span', { class: `cv-chip${st.active ? ' on' : ''}`, role: 'listitem', title: (info.role && roleName(info.role)) || info.name, style: { '--c': info.color } },
           h('span', { class: 'cv-dot', text: initials(info.name) }), h('span', { class: 'cv-chip-n', text: info.name })));
       }
     }

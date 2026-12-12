@@ -43,7 +43,7 @@ function card(id, p, refresh) {
     status.className = `small grow ${r?.ok ? 'ok' : 'bad'}`;
   };
   const el = h('article', { class: 'appr prov' },
-    h('div', { class: 'appr-h' }, h('div', { class: 'grow' }, h('div', { class: 'appr-t', text: p.label }), h('div', { class: 'small muted', text: id === 'compatible' ? t('prov.compatible') : '' }))),
+    h('div', { class: 'appr-h' }, h('div', { class: 'grow' }, h('div', { class: 'appr-t', text: id === 'compatible' ? t('settings.choice.fallback.openai') : p.label }), h('div', { class: 'small muted', text: id === 'compatible' ? t('prov.compatible') : '' }))),
     h('div', { class: 'prov-body' }, key, base, h('div', { class: 'row' }, model, btn(t('prov.models'), loadModels, 'btn btn-xs btn-quiet'))),
     h('div', { class: 'appr-a' }, status,
       p.configured ? btn(t('prov.removeKey'), async () => { if (await send('provider.removeKey', { provider: id }, t('prov.err.remove'))) refresh(); }, 'btn btn-xs btn-bad') : null,

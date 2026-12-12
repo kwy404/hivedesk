@@ -140,7 +140,7 @@ function extCard(ext, rerender) {
       h('div', { class: 'grow' }, h('div', { class: 'row' }, h('b', { class: 'ellipsis', text: ext.name }), h('span', { class: 'tiny faint', text: ext.version }), srcChip),
         h('div', { class: 'tiny faint', text: ext.author ? tr('extensions.by', { author: ext.author }) : '' })),
       tx(h('span', { class: `hchip ${ext.pending ? 'hchip-warn' : ext.enabled ? 'hchip-ok' : ''}` }), ext.pending ? 'extensions.pending' : ext.enabled ? 'extensions.enabled' : 'extensions.disabled')),
-    h('p', { class: 'extc-desc', text: ext.description }),
+    h('p', { class: 'extc-desc', lang: ext.lang || 'en', text: ext.description }), // the author's words, English unless the manifest says
     kinds.length ? h('p', { class: 'tiny faint' }, `${tr('extensions.contributes')}: ${kinds.join(', ')}`) : null,
     h('div', { class: 'tiny ext-ph' }, tx(h('span', { class: 'faint' }), 'extensions.permissions')), perms,
     ext.errors?.length ? h('div', { class: 'honest bad tiny' }, icon('x'), h('div', {}, tx(h('b'), 'extensions.errors'), h('ul', {}, ext.errors.slice(0, 6).map((e) => h('li', { text: e }))))) : null,

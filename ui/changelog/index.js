@@ -101,7 +101,7 @@ function proposalCard(p) {
     h('div', { class: 'cl-bump' },
       h('span', { class: `hchip ${p.suggestion.bump === 'major' ? 'hchip-bad' : p.suggestion.bump === 'minor' ? 'hchip-honey' : 'hchip-ok'}`, text: T(`changelog.bump.${p.suggestion.bump}`) }),
       h('span', { class: 'tiny', text: T('changelog.bump.line', { current: p.suggestion.current || T('changelog.noVersion'), version: p.suggestion.version }) }),
-      h('p', { class: 'tiny muted', text: p.suggestion.reason })),
+      h('p', { class: 'tiny muted', text: p.suggestion.why ? [T(`changelog.why.${p.suggestion.why}`), p.suggestion.preOne ? T('changelog.why.preOne') : ''].filter(Boolean).join(' ') : p.suggestion.reason })),
     h('div', { class: 'row gh-wrap' },
       h('label', { class: 'row tiny', for: `cl-rel-${p.proposalId}` }, release, T('changelog.release')), version,
       h('span', { class: 'grow' }),
