@@ -70,9 +70,7 @@ export default async function chirpPlugin(o) {
   async function openWorld(id = 'main', seed = null) {
     if (W) { W.sim.close(); for (const m of [W.narrator, W.history]) m?.close?.(); W.chirp.close(); }
     const chirp = createChirp({ dir: worldDir(id), bus, scheduler, turn: o.turn, image: o.image, voice: o.voice, now: o.now });
-    if (seed) chirp.load(seed);
-    const fresh = seedCast(chirp) > 0;
-    if (fresh) chirp.setSettings({});
+    if (seed) { chirp.load(seed); chirp.store.set('opened', true); }
     const media = createMedia({ chirp, image: o.image, now: o.now });
     const sim = createSim({ chirp, media, now: o.now });
     const narrator = createNarrator({ chirp, sim });
@@ -96,11 +94,20 @@ export default async function chirpPlugin(o) {
         if (r && typeof r === 'object' && r.name && !chirp.modules().includes(r.name)) chirp.use(r);
       } catch (err) { log(`chirp ${part} failed to load: ${err.message}`); }
     }
-    // portraits for the cast, a few at a time as the picture budget allows
-    if (!chirp.settings.light) for (const c of chirp.characters.list().slice(0, 3)) media.portrait(c);
-    if (chirp.settings.running && o.autostart !== false) sim.start();
+    // the world wakes the first time the person opens Chirp, and from then on whenever the app runs
+    if (chirp.store.get('opened', false)) activate(W);
     bus?.live?.('chirp.world', { id });
     return W;
+  }
+
+  /** Seeds the cast of a new world and starts its clock. */
+  function activate(w) {
+    const { chirp, sim, media } = w;
+    if (!chirp.store.get('opened', false)) chirp.store.set('opened', true);
+    if (seedCast(chirp) > 0) chirp.setSettings({});
+    // portraits for the cast, a few at a time as the picture budget allows
+    if (!chirp.settings.light) for (const c of chirp.characters.list().slice(0, 3)) media.portrait(c);
+    if (chirp.settings.running && o.autostart !== false && !sim.running()) sim.start();
   }
 
   const worlds = () => {
@@ -119,7 +126,7 @@ export default async function chirpPlugin(o) {
       sim: { running: sim.running(), stats: sim.stats }, worldNews: w.realworld.state(), rooms: rooms.list().filter((r) => r.live)
     });
 
-    reg('chirp.state', () => { chirp.updatePresence(); return state(); });
+    reg('chirp.state', () => { if (!sim.running() || !chirp.characters.all().length) activate(w); chirp.updatePresence(); return state(); });
     reg('chirp.feed', (d) => chirp.feed(d));
     reg('chirp.thread', (d) => { const t = chirp.thread(d.id); if (!t) throw fail('not_found', 'That chirp is gone.'); return t; });
     reg('chirp.post', (d) => {
