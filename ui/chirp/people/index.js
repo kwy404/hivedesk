@@ -3,7 +3,7 @@
 // a Promote button), the Algoritmo section (why each For You post was recommended, the bubble map with
 // percentages, reset, mute and boost topics, "see the world as"), and a profile extra with tribe, pay and family.
 import { h, icon } from '../../js/dom.js';
-import { t, fmtNumber } from '../../js/i18n.js';
+import { t, fmtNumber, locale } from '../../js/i18n.js';
 import { ensureCss } from '../../js/panel.js';
 import { hexAvatar } from '../logo.js';
 import { nav, run, num, rich, ago, avatar } from '../feed/kit.js';
@@ -117,7 +117,7 @@ async function algoView(host) {
   if (!b) return;
   const why = (w) => t(`people.why.${w.code}`, { id: w.name || w.id || '', pct: w.pct || 0, n: w.n || 0 });
   const bars = (items, kind) => h('div', { class: 'ppl-bars' }, items.length ? items.map((x) => h('div', { class: 'ppl-barrow' },
-    h('span', { class: 'ppl-bar-l', text: kind === 'topic' ? `#${x.id}` : x.name }),
+    h('span', { class: 'ppl-bar-l', text: kind === 'topic' ? `#${x.id}` : String(locale() || '').startsWith('pt') ? x.name : x.en || x.name }),
     h('span', { class: 'ppl-bar-t' }, h('span', { class: 'ppl-bar-f', style: { width: `${Math.max(2, x.pct)}%` } })),
     h('span', { class: 'ppl-bar-p', text: `${x.pct}%` }),
     h('button', { type: 'button', class: 'chp-chip chp-chip-btn', tx: 'people.mute', on: { click: async () => { await run('chirp.people.bubble.mute', { id: x.id }); rerender(); } } }),
@@ -153,6 +153,7 @@ async function profileExtra(id) {
   const fam = r.family;
   return h('div', { class: 'ppl-extra' },
     h('div', { class: 'ppl-chips' }, h('span', { class: 'chp-chip', tx: `people.tier.${r.tier}` }), r.tribes.map((x) => h('span', { class: 'chp-chip', text: x.name }))),
+    r.audience ? h('div', { class: 'chp-muted', tx: 'people.audience', txArgs: { n: num(r.audience) } }) : null,
     r.pay?.title ? h('div', { class: 'chp-muted', tx: 'people.payLine', txArgs: { job: r.pay.title, min: money(r.pay.min), max: money(r.pay.max) } }) : null,
     fam ? h('div', { class: 'chp-muted' },
       fam.partner ? h('div', { tx: 'people.partner', txArgs: { name: fam.partner.name } }) : null,
@@ -169,7 +170,16 @@ export async function crowdBox(host, post) {
   const why = r.why || post.why || [];
   if (why.length) host.append(h('div', { class: 'ppl-whybox' }, h('b', { tx: 'people.algo.whyThis' }), h('ul', { class: 'ppl-list' }, why.map((w) => h('li', { text: t(`people.why.${w.code}`, { id: w.name || w.id || '', pct: w.pct || 0, n: w.n || 0 }) })))));
   host.append(h('div', { class: 'chp-muted', tx: 'people.crowdLine', txArgs: { views: num(r.stats.views), likes: num(r.stats.likes), reposts: num(r.stats.reposts) } }));
-  for (const c of r.comments) host.append(h('div', { class: 'ppl-cm' }, h('button', { type: 'button', class: 'ppl-cm-n', text: `${c.name} @${c.handle}`, on: { click: (e) => { e.stopPropagation(); openPerson(c.id); } } }), h('span', { text: c.text }), c.likes ? h('span', { class: 'chp-muted', text: ` · ${num(c.likes)}` }) : null));
+  for (const c of r.comments) {
+    // answering a crowd comment pulls that person out of the crowd: their comment becomes a real reply you can answer
+    const answer = h('button', { type: 'button', class: 'chp-chip chp-chip-btn', tx: 'people.answer', on: { click: async (e) => {
+      e.stopPropagation();
+      answer.disabled = true;
+      const x = await run('chirp.people.promote', { id: c.id, postId: post.id, text: c.text });
+      if (x) nav.go('thread', { id: post.id, reply: true }); else answer.disabled = false;
+    } } });
+    host.append(h('div', { class: 'ppl-cm' }, h('button', { type: 'button', class: 'ppl-cm-n', text: `${c.name} @${c.handle}`, on: { click: (e) => { e.stopPropagation(); openPerson(c.id); } } }), h('span', { text: c.text }), c.likes ? h('span', { class: 'chp-muted', text: ` · ${num(c.likes)}` }) : null, answer));
+  }
 }
 
 let installed = false;

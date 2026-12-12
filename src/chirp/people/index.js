@@ -78,7 +78,10 @@ export function createPeople(o) {
   function promote(index, { reason = 'user', replyTo = null, text = null } = {}) {
     const id = extId(index);
     const have = chirp.characters.get(id);
-    if (have && !have.removed) return have;
+    if (have && !have.removed) {
+      if (replyTo && text) { try { chirp.post({ authorId: id, text, replyTo, kind: 'text' }); } catch { /* the reply is optional */ } }
+      return have;
+    }
     const p = expandAt(index);
     const c = chirp.characters.add(toSheet(p));
     if (!S.promoted.includes(id)) { S.promoted.push(id); store.set('people.promoted', S.promoted.slice(-400)); }
@@ -211,7 +214,13 @@ export function createPeople(o) {
       return { list: idx.map(expandAt).map(summary), population: names.size };
     },
     'chirp.people.search': (d) => search(d),
-    'chirp.people.promote': (d) => { const p = personOf(d); const c = promote(p.index); return { id: c.id, name: c.name, handle: c.handle }; },
+    // a crowd member the person answers or opens becomes a full character; with postId and text, their comment becomes a real reply
+    'chirp.people.promote': (d) => {
+      const p = personOf(d);
+      const parent = d.postId ? chirp.getPost(d.postId) : null;
+      const c = promote(p.index, parent && d.text ? { reason: 'reply', replyTo: parent.id, text: String(d.text).slice(0, 280) } : {});
+      return { id: c.id, name: c.name, handle: c.handle };
+    },
     'chirp.people.crowd': (d) => { const p = chirp.getPost(d.postId); if (!p) throw fail('not_found', 'That chirp is gone.'); const at = chirp.clock.now(); const st = crowdOf(p, at); return { stats: st, comments: crowd.comments(p, chirp.person(p.authorId), at, 8), poll: p.poll ? crowd.pollVotes(p, st) : null, why: S.whyLog.find((x) => x.id === p.id)?.why || null }; },
     'chirp.people.view': (d) => { const p = chirp.getPost(d.postId); if (p) bubble.learn('view', { post: p, author: chirp.person(p.authorId) }); return { ok: !!p }; },
     'chirp.people.bubble': () => ({ ...bubble.map(), recent: S.whyLog.slice(0, 20).map((x) => ({ ...x, text: String(chirp.getPost(x.id)?.text || '').slice(0, 140), authorId: chirp.getPost(x.id)?.authorId || null })), cast: chirp.characters.list().slice(0, 30).map((c) => ({ id: c.id, name: c.name, ...bubble.of(c) })), tribes: bubble.tribesKnown(), mapTribes: bubble.map().tribes }),
@@ -222,7 +231,7 @@ export function createPeople(o) {
     'chirp.people.character': (d) => {
       const c = chirp.characters.get(d.id);
       if (!c) throw fail('not_found', 'No such character.');
-      return { id: c.id, tier: c.tier || 'core', tribes: tribesOf(c).map((x) => ({ id: x, name: tribe(x)?.pt || x })), bubble: bubble.of(c), family: families.view(c.id), pay: salaryOf({ occupationId: c.occupationId, job: c.job, city: c.city || String(c.origin || '').split(',')[0], age: c.age }) };
+      return { id: c.id, tier: c.tier || 'core', audience: crowd.audienceOf(c.id), tribes: tribesOf(c).map((x) => ({ id: x, name: tribe(x)?.pt || x })), bubble: bubble.of(c), family: families.view(c.id), pay: salaryOf({ occupationId: c.occupationId, job: c.job, city: c.city || String(c.origin || '').split(',')[0], age: c.age }) };
     },
     'chirp.people.jobs': (d) => { const f = fold(d.q || ''); return { list: OCC.filter((x) => !f || fold(`${x.pt} ${x.en} ${x.sector}`).includes(f)).slice(0, 80).map((x) => ({ ...x, pay: salaryOf({ occupationId: x.id, city: d.city || 'São Paulo', seniority: d.seniority }), schedule: workLife(x).schedule })), seniority: SENIORITY.map((s) => s.id), total: OCC.length }; },
     'chirp.people.salary': (d) => salaryOf(d),

@@ -96,5 +96,7 @@
   "people.kids": "Família: {list}. Custo mensal com os filhos: {cost}",
   "people.kid": "{name}, {n}",
   "people.crowdLine": "{views} visualizações, {likes} curtidas e {reposts} reposts da multidão",
-  "people.crowdOpen": "Multidão e por que você vê isto"
+  "people.crowdOpen": "Multidão e por que você vê isto",
+  "people.answer": "Responder",
+  "people.audience": "{n} seguidores na multidão"
 }

@@ -58,7 +58,8 @@ export function expand({ names, worldSeed, index, lang = 'pt', now = Date.now() 
   const sexWord = n.sex === 'f' ? 'woman' : 'man';
   const lookPrompt = `portrait photo of an original fictional adult ${sexWord}, ${age} years old, ${look.build}, ${look.hair}, ${look.style}, ${city || 'a city street'}, natural light`;
   const jobTitle = en ? job.en : job.pt;
-  const joke = t1?.jokes?.length ? pick(r, t1.jokes) : '';
+  const joke0 = t1?.jokes?.length ? pick(r, t1.jokes) : '';
+  const joke = joke0 ? joke0[0].toUpperCase() + joke0.slice(1) : '';
   const bio = en
     ? `${jobTitle}${city ? ` in ${city}` : ''}. ${t1 ? t1.en : ''}.`.replace(/\s\./g, '.')
     : `${jobTitle}${city ? ` em ${city}` : ''}. ${t1 ? t1.pt : ''}. ${joke}`.replace(/\s\./g, '.').trim();
