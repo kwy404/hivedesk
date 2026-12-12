@@ -170,6 +170,33 @@ public class HiveNativePlugin extends Plugin {
         });
     }
 
+    /**
+     * A whole number from the web app. PluginCall.getLong only accepts a value the JSON parser made a Long, and it
+     * makes an Integer of anything below 2^31 (every model and voice file size), so getLong gave 0 and every
+     * download was refused as "bad download request" before it started (the 1.5.0 phone bug).
+     */
+    /** Which part of a download request is wrong, in words. */
+    static String badDownload(String url, String file, boolean nameOk, long size, String sha) {
+        StringBuilder b = new StringBuilder("bad download request:");
+        if (!url.startsWith("https://")) b.append(" the link is not https;");
+        if (!nameOk) b.append(" bad file name ").append(file).append(';');
+        if (size <= 0) b.append(" no size;");
+        if (!sha.matches("^[0-9a-f]{64}$")) b.append(" no SHA-256;");
+        return b.toString();
+    }
+
+    static long longArg(PluginCall call, String name) {
+        Object v = call.getData().opt(name);
+        if (v instanceof Number) {
+            double d = ((Number) v).doubleValue();
+            return d == Math.floor(d) && !Double.isInfinite(d) ? ((Number) v).longValue() : 0L;
+        }
+        if (v instanceof String) {
+            try { return Long.parseLong((String) v); } catch (NumberFormatException e) { return 0L; }
+        }
+        return 0L;
+    }
+
     @PluginMethod
     public void cancelDownload(PluginCall call) {
         cancelDownload = true;
@@ -185,10 +212,10 @@ public class HiveNativePlugin extends Plugin {
     public void download(PluginCall call) {
         final String url = call.getString("url", "");
         final String file = call.getString("file", "");
-        final long size = call.getLong("size", 0L);
+        final long size = longArg(call, "size");
         final String sha = call.getString("sha256", "").toLowerCase(Locale.ROOT);
         if (!url.startsWith("https://") || !MODEL_FILE.matcher(file).matches() || size <= 0 || !sha.matches("^[0-9a-f]{64}$")) {
-            call.reject("bad download request", "bad_request");
+            call.reject(badDownload(url, file, MODEL_FILE.matcher(file).matches(), size, sha), "bad_request");
             return;
         }
         net.execute(() -> {
@@ -213,7 +240,7 @@ public class HiveNativePlugin extends Plugin {
         final String url = call.getString("url", "");
         final String dir = call.getString("dir", "");
         final String file = call.getString("file", "");
-        final long size = call.getLong("size", 0L);
+        final long size = longArg(call, "size");
         final String sha = call.getString("sha256", "").toLowerCase(Locale.ROOT);
         final String extract = call.getString("extract", "");
         final String skipRe = call.getString("skip", "");
@@ -226,7 +253,7 @@ public class HiveNativePlugin extends Plugin {
         }
         if (!url.startsWith("https://") || !ASSET_DIR.matcher(dir).matches() || !ASSET_FILE.matcher(file).matches() || size <= 0
             || !sha.matches("^[0-9a-f]{64}$") || !(extract.isEmpty() || ("tar.bz2".equals(extract) && file.endsWith(".tar.bz2")))) {
-            call.reject("bad download request", "bad_request");
+            call.reject(badDownload(url, file, ASSET_DIR.matcher(dir).matches() && ASSET_FILE.matcher(file).matches(), size, sha) + (extract.isEmpty() || "tar.bz2".equals(extract) ? "" : " (unknown archive " + extract + ")"), "bad_request");
             return;
         }
         net.execute(() -> {
