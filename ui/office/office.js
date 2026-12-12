@@ -96,7 +96,7 @@ export function initOffice({ desk, barRight, addDockItem }) {
   barRight?.prepend(seg);
 
   const dockBtn = addDockItem?.({
-    id: 'widget', label: t('office.dock.label'), sub: () => t('office.dock.sub'),
+    id: 'widget', label: () => t('office.dock.label'), sub: () => t('office.dock.sub'),
     content: h('span', { class: 'dk-hex' }, miniGlyph()),
     onClick: () => openWidget(),
     menu: () => [

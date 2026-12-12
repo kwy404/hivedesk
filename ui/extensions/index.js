@@ -409,7 +409,7 @@ function runCommand(ext, cmd) {
 function addDock() {
   if (!document.querySelector('.dock-shelf')) { setTimeout(addDock, 300); return; }
   import('../js/dock.js').then(({ addDockItem }) => {
-    addDockItem?.({ id: 'extensions', label: tr('extensions.title'), sub: () => tr('extensions.subtitle', { count: state.list.length }), content: h('span', { class: 'dk-hex' }, icon('code')), onClick: () => wm.toggleFromDock('extensions') });
+    addDockItem?.({ id: 'extensions', label: () => tr('extensions.title'), sub: () => tr('extensions.subtitle', { count: state.list.length }), content: h('span', { class: 'dk-hex' }, icon('code')), onClick: () => wm.toggleFromDock('extensions') });
   }).catch(() => {});
 }
 addDock();

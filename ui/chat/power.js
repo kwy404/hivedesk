@@ -155,6 +155,8 @@ export function mountPower(X) {
     X.micBtn.addEventListener('pointerdown', start);
     X.micBtn.addEventListener('pointerup', () => end());
     X.micBtn.addEventListener('pointerleave', () => { if (rec) end(); else clearTimeout(timer); });
+    // data-tt: the hint follows a language switch (i18n retranslate)
+    X.micBtn.dataset.tt = 'cx.vn.hint';
     X.micBtn.setAttribute('title', t('cx.vn.hint'));
     // the click that ends a hold is not a dictation click
     X.micBtn.parentElement?.addEventListener('click', (e) => { if (held && X.micBtn.contains(e.target)) { e.stopPropagation(); e.preventDefault(); held = false; } }, true);

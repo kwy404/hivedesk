@@ -141,8 +141,8 @@ window.hivedeskGitHub = { runIntent, planAndRun, paletteCommands, confirmCard };
 function addDock() {
   if (!document.querySelector('.dock-shelf')) { setTimeout(addDock, 300); return; }
   import('/js/dock.js').then(({ addDockItem }) => {
-    addDockItem({ id: 'github', label: T('github.title'), sub: () => (gh.status?.account ? `@${gh.status.account.login}` : T('github.notConnected')), content: h('span', { class: 'dk-hex' }, icon('github')), onClick: () => wm.toggleFromDock('github') });
-    addDockItem({ id: 'changelog', label: T('changelog.title'), sub: () => T('changelog.dockSub'), content: h('span', { class: 'dk-hex' }, icon('tag')), onClick: () => wm.toggleFromDock('changelog') });
+    addDockItem({ id: 'github', label: () => T('github.title'), sub: () => (gh.status?.account ? `@${gh.status.account.login}` : T('github.notConnected')), content: h('span', { class: 'dk-hex' }, icon('github')), onClick: () => wm.toggleFromDock('github') });
+    addDockItem({ id: 'changelog', label: () => T('changelog.title'), sub: () => T('changelog.dockSub'), content: h('span', { class: 'dk-hex' }, icon('tag')), onClick: () => wm.toggleFromDock('changelog') });
   }).catch(() => {});
 }
 addDock();

@@ -9,7 +9,7 @@ import * as net from '/js/net.js';
 import * as wm from '/js/wm.js';
 import { notify } from '/js/notify.js';
 import { ui } from '/js/store.js';
-import { t as ti, has, locale, fmtNumber, fmtDate } from '/js/i18n.js';
+import { t as ti, has, locale, fmtNumber, fmtDate, onLocale } from '/js/i18n.js';
 import { format } from '/i18n/index.js';
 import { AVATARS, avatarSvg, monogramSvg, galleryId } from './avatars.js';
 import { badgeSvg } from './achievements.js';
@@ -86,7 +86,10 @@ function addTopButton() {
   if (!right) { setTimeout(addTopButton, 300); return; }
   if (right.querySelector('.pf-top')) return;
   const b = h('button', { type: 'button', class: 'ibtn pf-top', 'aria-label': pt('profile.open'), title: pt('profile.open'), dataset: { tipPos: 'bottom' }, on: { click: () => wm.open('profile') } }, myAvatarEl(22));
-  onProfile(() => { b.title = `${myName()} · ${pt('profile.open')}`; b.setAttribute('aria-label', b.title); });
+  const label = () => { b.title = `${myName()} · ${pt('profile.open')}`; b.setAttribute('aria-label', b.title); };
+  // the label follows the profile name and a language switch
+  onProfile(label);
+  onLocale(label);
   right.append(b);
 }
 

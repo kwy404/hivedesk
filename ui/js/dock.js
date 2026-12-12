@@ -9,7 +9,7 @@ import { provide } from './menu.js';
 import { workerMenu, workerStatus } from './widgets/worker.js';
 import { openHire } from './widgets/hire.js';
 import { track } from './widgets/util.js';
-import { t } from './i18n.js';
+import { t, onLocale } from './i18n.js';
 import { setTip } from './tooltip.js';
 
 /** Dock widgets: [window type, icon]. Labels and tooltips come from dock.<type> and tip.dock.<type>. */
@@ -28,7 +28,8 @@ export const widgetLabel = (type) => t(`dock.${type}`);
 const items = new Map(); // window id -> dock button
 let pluginBox = null;
 
-/** Lets another module add its own dock button (the Office adds the mini widget). */
+/** Lets another module add its own dock button (the Office adds the mini widget). `label` is the text or, so it
+ * follows a language switch, a function that returns it (`() => t('my.title')`). */
 export function addDockItem({ id, label, sub, content, onClick, menu }) {
   const b = dockBtn(id, { raw: label, sub }, content, onClick);
   if (menu) provide(b, menu);
@@ -36,18 +37,24 @@ export function addDockItem({ id, label, sub, content, onClick, menu }) {
   return b;
 }
 
+// dock buttons whose text comes from a function: written again when the language changes
+const relabel = new Map(); // button -> refresh
+onLocale(() => { for (const [b, fn] of relabel) { if (b.isConnected || items.get(b.dataset.win) === b) fn(); else relabel.delete(b); } });
+
 /**
  * A dock button. Fixed items pass translation keys (`label`, `tipKey`); crew and code items pass
- * plain text in `raw` with an optional `sub` line (a string, or a function read when hovered).
+ * plain text in `raw` (or a function that returns it, read again on a language switch) with an optional
+ * `sub` line (a string, or a function read when hovered).
  */
 function dockBtn(id, { label, raw, tipKey, sub }, content, onClick) {
   const b = h('button', { type: 'button', class: 'dk', dataset: { win: id, tipPos: 'top' } }, content);
   if (label) { b.dataset.ta = label; b.setAttribute('aria-label', t(label)); b.dataset.tip = tipKey; }
   else {
-    b.setAttribute('aria-label', raw);
-    const refresh = () => setTip(b, { title: raw, help: typeof sub === 'function' ? sub() : sub });
+    const text = () => String((typeof raw === 'function' ? raw() : raw) ?? '');
+    const refresh = () => { b.setAttribute('aria-label', text()); setTip(b, { title: text(), help: typeof sub === 'function' ? sub() : sub }); };
     refresh();
-    if (typeof sub === 'function') { b.addEventListener('pointerenter', refresh); b.addEventListener('focus', refresh); }
+    if (typeof sub === 'function' || typeof raw === 'function') { b.addEventListener('pointerenter', refresh); b.addEventListener('focus', refresh); }
+    if (typeof raw === 'function') relabel.set(b, refresh);
   }
   b.addEventListener('click', onClick);
   items.set(id, b);

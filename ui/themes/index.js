@@ -495,7 +495,7 @@ document.head.append(link);
 function addDock() {
   if (!document.querySelector('.dock-shelf')) { setTimeout(addDock, 300); return; }
   import('../js/dock.js').then(({ addDockItem }) => {
-    addDockItem?.({ id: 'themes', label: tr('themes.title'), sub: () => store.active?.name || '', content: h('span', { class: 'dk-hex' }, icon('design')), onClick: () => wm.toggleFromDock('themes') });
+    addDockItem?.({ id: 'themes', label: () => tr('themes.title'), sub: () => store.active?.name || '', content: h('span', { class: 'dk-hex' }, icon('design')), onClick: () => wm.toggleFromDock('themes') });
   }).catch(() => {});
 }
 addDock();

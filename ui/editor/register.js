@@ -179,9 +179,10 @@ async function decorate() {
   }
   const shelf = document.querySelector('.dock-shelf');
   if (shelf && !shelf.querySelector('[data-win="editor"]')) {
-    const btn = (id, label, svg) => h('button', { class: 'dk', type: 'button', dataset: { win: id }, title: label, attrs: { 'aria-label': label }, on: { click: () => wm.toggleFromDock(id) } }, h('span', { class: 'dk-hex', html: svg }));
+    // translation keys (tt, ta): the title and the label follow a language switch
+    const btn = (id, key, svg) => h('button', { class: 'dk', type: 'button', dataset: { win: id }, tt: key, ta: key, on: { click: () => wm.toggleFromDock(id) } }, h('span', { class: 'dk-hex', html: svg }));
     const sep = shelf.querySelector('.dock-sep:last-of-type');
-    const nodes = [btn('editor', t('code.title'), CODE_ICON), btn('collab', t('collab.title'), TOGETHER_ICON)];
+    const nodes = [btn('editor', 'code.title', CODE_ICON), btn('collab', 'collab.title', TOGETHER_ICON)];
     if (sep) sep.before(...nodes);
     else shelf.append(...nodes);
   }

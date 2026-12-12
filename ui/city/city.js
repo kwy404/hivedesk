@@ -258,7 +258,7 @@ export async function initCity({ desk, addDockItem, office: off }) {
   });
 
   addDockItem?.({
-    id: 'city', label: tr('city.dock'), sub: tr('city.dock.sub'),
+    id: 'city', label: () => tr('city.dock'), sub: () => tr('city.dock.sub'),
     content: h('span', { class: 'dk-hex' }, cityGlyph()),
     onClick: () => office.setMode(office.getMode() === 'city' ? 'desktop' : 'city'),
     menu: () => [
@@ -391,7 +391,7 @@ function buildHud() {
 
   // bottom: room bar, zoom, feed
   hud.rooms = h('nav', { class: 'ct-rooms', ta: 'city.rooms' });
-  const zb = (txt, key, fn) => h('button', { type: 'button', class: 'of-ib', ta: key, title: tr(key), on: { click: fn } }, h('span', { class: 'ct-gl', html: txt }));
+  const zb = (txt, key, fn) => h('button', { type: 'button', class: 'of-ib', ta: key, tt: key, on: { click: fn } }, h('span', { class: 'ct-gl', html: txt }));
   hud.zoom = h('div', { class: 'of-pill ct-zoom' },
     zb('<svg viewBox="0 0 24 24" class="ico"><path d="M12 6v12M6 12h12"/></svg>', 'city.zoomIn', () => scene.zoomAt(1.35, layer.clientWidth / 2, layer.clientHeight / 2)),
     zb('<svg viewBox="0 0 24 24" class="ico"><path d="M6 12h12"/></svg>', 'city.zoomOut', () => scene.zoomAt(1 / 1.35, layer.clientWidth / 2, layer.clientHeight / 2)),
@@ -529,7 +529,7 @@ function makeNote(id) {
 
 function paintNote(n, x) {
   const a = x.assignee && st.view.agents[x.assignee];
-  const key = `${x.title}|${x.status}|${x.room}|${x.assignee}|${x.loops}|${x.awaiting}`;
+  const key = `${locale()}|${x.title}|${x.status}|${x.room}|${x.assignee}|${x.loops}|${x.awaiting}`; // the language too: a switch repaints the words
   if (n._key === key) return;
   n._key = key;
   n.dataset.s = x.status;

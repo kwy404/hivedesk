@@ -23,7 +23,7 @@ export function createAgents(X) {
   const listEl = h('div', { class: 'cx-sec-list' });
   const sec = h('section', { class: 'cx-sec', ta: 'cx.ag.title' },
     h('div', { class: 'cx-sec-h' }, ic('people'), h('span', { tx: 'cx.ag.title' }), h('span', { class: 'cx-grow' }),
-      h('button', { type: 'button', class: 'cx-ib cx-ag-gallery', ta: 'cx.ag.explore', title: t('cx.ag.explore'), on: { click: () => gallery() } }, ic('search')),
+      h('button', { type: 'button', class: 'cx-ib cx-ag-gallery', ta: 'cx.ag.explore', tt: 'cx.ag.explore', on: { click: () => gallery() } }, ic('search')),
       h('button', { type: 'button', class: 'cx-ib cx-sec-add cx-ag-new', ta: 'cx.ag.create', tt: 'cx.ag.create', on: { click: () => creator() } }, ic('plus'))),
     listEl);
 

@@ -356,7 +356,7 @@ net.on('hello', () => { refresh(); });
 function addDock() {
   if (!document.querySelector('.dock-shelf')) { setTimeout(addDock, 300); return; }
   import('../js/dock.js').then(({ addDockItem }) => {
-    addDockItem?.({ id: 'matrix', label: t('matrix.title'), sub: () => { const n = S.missions.filter(isActive).length; return n ? t('matrix.sub.running', { count: n }) : t('matrix.sub.idle', { count: S.missions.length }); }, content: h('span', { class: 'dk-hex' }, icon('sparkle')), onClick: () => wm.toggleFromDock('matrix') });
+    addDockItem?.({ id: 'matrix', label: () => t('matrix.title'), sub: () => { const n = S.missions.filter(isActive).length; return n ? t('matrix.sub.running', { count: n }) : t('matrix.sub.idle', { count: S.missions.length }); }, content: h('span', { class: 'dk-hex' }, icon('sparkle')), onClick: () => wm.toggleFromDock('matrix') });
   }).catch(() => {});
 }
 
