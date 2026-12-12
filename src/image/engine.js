@@ -372,9 +372,17 @@ export function createImageEngine(o) {
       const t = job.tasks[i];
       const id = newId();
       const out = path.join(gallery.tmp, `${id}.png`);
-      const args = buildSdArgs({ ...t.args, output: out });
       const t0 = Date.now();
-      const r = await runSd(job, bin, args, t.kind === 'upscale' ? 'upscale' : 'generate', i);
+      let r;
+      try {
+        r = await runSd(job, bin, buildSdArgs({ ...t.args, output: out }), t.kind === 'upscale' ? 'upscale' : 'generate', i);
+      } catch (err) {
+        // Out of graphics memory (a small or shared GPU, a Mac VM): once more with the weights kept in RAM and the
+        // decoder in tiles, which fits far smaller cards; only a second failure reaches the person.
+        if (err.code !== 'out_of_memory' || job.cancelled || (t.args.offload && t.args.vaeTiling)) throw err;
+        bus.live('image.progress', { jobId: job.id, index: i, count: job.tasks.length, phase: 'retry_low_memory', fraction: i / job.tasks.length });
+        r = await runSd(job, bin, buildSdArgs({ ...t.args, offload: true, vaeTiling: true, output: out }), t.kind === 'upscale' ? 'upscale' : 'generate', i);
+      }
       if (!fs.existsSync(out)) throw new ImageError('failed', r.error || 'the picture engine finished without a picture');
       if (t.post) t.post(out);
       const ms = Date.now() - t0;
