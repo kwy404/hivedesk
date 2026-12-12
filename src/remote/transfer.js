@@ -21,6 +21,7 @@ import crypto from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import { RemoteError } from './desk.js';
 import { CAP_FILE, grantLive } from './policy.js';
+import { unpackFolder } from './folder.js';
 
 export const CHUNK = 64 * 1024;
 export const MAX_FILE = 2 * 1024 ** 3;
@@ -73,6 +74,14 @@ export async function sha256File(file) {
 
 const tid = () => `ft_${crypto.randomBytes(8).toString('hex')}`;
 
+/** The folder facts of an offer from a peer: a safe name and counts, or null. */
+export function cleanFolder(f) {
+  if (!f || typeof f !== 'object') return null;
+  const name = safeName(f.name || 'folder');
+  const n = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
+  return { name, files: n(f.files), bytes: n(f.bytes) };
+}
+
 export class FileTransfers extends EventEmitter {
   /**
    * @param {{ p2p: import('./port.js').P2PPort, desk: import('./desk.js').RemoteDesk, downloadsDir?: string, now?: () => number }} o
@@ -86,6 +95,8 @@ export class FileTransfers extends EventEmitter {
     this.out = new Map();
     this.in = new Map();
     this.paused = new Map();
+    /** The last files and folders received, newest first (the window lists them; the smoke test reads them). */
+    this.recent = [];
     /** Set by clipsync: { canSend(sessionId), receiveDir(session, offer) -> folder or null }. */
     this.clipGate = null;
     // One message at a time, in arrival order: a chunk is written before the next one is looked at.
@@ -115,7 +126,7 @@ export class FileTransfers extends EventEmitter {
   // ---------- sending ----------
 
   /** Offers a local file (picked by the person, or pasted by the peer through clipboard sync). */
-  async offer(sessionId, file, { temp = false, clipId = null, rel = null } = {}) {
+  async offer(sessionId, file, { temp = false, clipId = null, rel = null, folder = null } = {}) {
     const clip = clipId != null;
     if (clip ? !this.clipGate?.canSend(sessionId) : !this._allowed(sessionId)) throw new RemoteError('forbidden', 'file transfer was not allowed for this session');
     const abs = path.resolve(String(file || ''));
@@ -126,11 +137,15 @@ export class FileTransfers extends EventEmitter {
     const sha256 = await sha256File(abs);
     const t = {
       id: tid(), sessionId, peerId: this._peerOf(sessionId)?.peerId, file: abs, name: safeName(path.basename(abs)), size: st.size, sha256,
-      chunks: Math.ceil(st.size / CHUNK), next: 0, acked: 0, state: 'offered', fh: null, temp, clipId, rel: clip ? safeRel(rel) : null, paused: false
+      chunks: Math.ceil(st.size / CHUNK), next: 0, acked: 0, state: 'offered', fh: null, temp, clipId, rel: clip ? safeRel(rel) : null, paused: false,
+      folder: !clip && folder ? cleanFolder(folder) : null
     };
+    // A folder travels as its ZIP (src/remote/folder.js): the name the receiver sees is the folder's.
+    if (t.folder) t.name = safeName(`${t.folder.name}.zip`);
     this.out.set(t.id, t);
     const body = { id: t.id, name: t.name, size: t.size, sha256, chunks: t.chunks };
     if (clip) Object.assign(body, { clipId: String(clipId), rel: t.rel });
+    if (t.folder) body.folder = t.folder;
     if (!this.p2p.send(sessionId, 1, 'file.offer', body)) {
       this.out.delete(t.id);
       throw new RemoteError('not_found', 'the session closed');
@@ -214,7 +229,7 @@ export class FileTransfers extends EventEmitter {
       typeof b.sha256 === 'string' && /^[0-9a-f]{64}$/.test(b.sha256) && b.chunks === Math.ceil(b.size / CHUNK) && !this.in.has(b.id);
     if (!ok) return;
     const peer = this._peerOf(session.id);
-    const t = { id: b.id, sessionId: session.id, peerId: session.peerId, peerName: peer?.name || 'peer', name: safeName(b.name), size: b.size, sha256: b.sha256, chunks: b.chunks, state: 'offered', next: 0, at: this.now(), paused: false, clipId: null };
+    const t = { id: b.id, sessionId: session.id, peerId: session.peerId, peerName: peer?.name || 'peer', name: safeName(b.name), size: b.size, sha256: b.sha256, chunks: b.chunks, state: 'offered', next: 0, at: this.now(), paused: false, clipId: null, folder: typeof b.clipId === 'string' ? null : cleanFolder(b.folder) };
     // A file this side asked for by pasting: the clipboard gate decides, and no second click is needed.
     if (typeof b.clipId === 'string') {
       const rel = safeRel(b.rel);
@@ -257,7 +272,7 @@ export class FileTransfers extends EventEmitter {
     }
     this.in.set(t.id, t);
     this.desk.audit('file.offered', { peerId: t.peerId, name: t.name, size: t.size, sha256: t.sha256 });
-    this.emit('incoming', { id: t.id, sessionId: t.sessionId, from: t.peerName, name: t.name, size: t.size });
+    this.emit('incoming', { id: t.id, sessionId: t.sessionId, from: t.peerName, name: t.name, size: t.size, folder: t.folder });
     this.emit('changed');
   }
 
@@ -292,12 +307,46 @@ export class FileTransfers extends EventEmitter {
       this.emit('changed');
       return;
     }
+    if (t.folder) return this._finishFolder(t);
     const final = freePath(t.dir, t.finalName);
     await fsp.rename(t.part, final);
     this.p2p.send(t.sessionId, 1, 'file.done', { id: t.id, ok: true });
     this.desk.audit('file.receive', { peerId: t.peerId, name: path.basename(final), size: t.size, sha256: t.sha256, clip: !!t.clipId });
+    this._remember({ id: t.id, from: t.peerName, name: path.basename(final), path: final, size: t.size, sha256: t.sha256, folder: false, clip: !!t.clipId });
     this.emit('received', { id: t.id, from: t.peerName, path: final, size: t.size, clipId: t.clipId, rel: t.rel });
     this.emit('changed');
+  }
+
+  /** A folder's ZIP arrived whole (SHA-256 checked): unpack it next to the downloads, never over an existing folder. */
+  async _finishFolder(t) {
+    const tmp = path.join(t.dir, `.unpack-${t.id}`);
+    let r;
+    try {
+      r = await unpackFolder(t.part, tmp);
+    } catch (e) {
+      await fsp.rm(tmp, { recursive: true, force: true }).catch(() => {});
+      await fsp.rm(t.part, { force: true }).catch(() => {});
+      this.p2p.send(t.sessionId, 1, 'file.done', { id: t.id, ok: false, code: 'bad_folder' });
+      this.desk.audit('file.failed', { peerId: t.peerId, name: t.name, size: t.size, reason: String(e.code || 'bad_folder').slice(0, 30) });
+      this.emit('failed', { id: t.id, clipId: null });
+      this.emit('changed');
+      return;
+    }
+    const inner = r.top ? path.join(tmp, r.top) : tmp;
+    const final = freePath(t.dir, safeName(r.top || t.folder.name));
+    await fsp.rename(inner, final);
+    await fsp.rm(tmp, { recursive: true, force: true }).catch(() => {});
+    await fsp.rm(t.part, { force: true }).catch(() => {});
+    this.p2p.send(t.sessionId, 1, 'file.done', { id: t.id, ok: true });
+    this.desk.audit('file.receive', { peerId: t.peerId, name: path.basename(final), size: t.size, sha256: t.sha256, folder: true, files: r.files });
+    this._remember({ id: t.id, from: t.peerName, name: path.basename(final), path: final, size: r.bytes, zipBytes: t.size, sha256: t.sha256, folder: true, files: r.files, folders: r.folders });
+    this.emit('received', { id: t.id, from: t.peerName, path: final, size: t.size, clipId: null, folder: true, files: r.files });
+    this.emit('changed');
+  }
+
+  _remember(item) {
+    this.recent.unshift({ ...item, at: this.now() });
+    this.recent.length = Math.min(this.recent.length, 20);
   }
 
   async _cancelIn(t, reason, { notify = true } = {}) {
@@ -397,7 +446,7 @@ export class FileTransfers extends EventEmitter {
 
   list() {
     const pick = (t, dir) => ({
-      id: t.id, dir, sessionId: t.sessionId, name: t.name, size: t.size, state: t.state, paused: !!t.paused, clip: t.clipId != null,
+      id: t.id, dir, sessionId: t.sessionId, name: t.name, size: t.size, state: t.state, paused: !!t.paused, clip: t.clipId != null, folder: !!t.folder,
       done: Math.min(t.size, (dir === 'out' ? t.acked : t.next) * CHUNK)
     });
     return [...[...this.out.values()].map((t) => pick(t, 'out')), ...[...this.in.values()].map((t) => pick(t, 'in'))];

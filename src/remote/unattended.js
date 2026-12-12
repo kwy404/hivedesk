@@ -79,6 +79,17 @@ export class Unattended {
     return this.info();
   }
 
+  /** True the first time a peer gets in unattended (then remembered, at most 200 peers). */
+  firstUse(peerId) {
+    const id = String(peerId || '');
+    if (!id) return false;
+    const seen = Array.isArray(this.cfg.seen) ? this.cfg.seen : [];
+    if (seen.includes(id)) return false;
+    this.cfg.seen = [...seen, id].slice(-200);
+    try { this._save(); } catch { /* memory still knows */ }
+    return true;
+  }
+
   /**
    * Checks a password a peer sent inside its authenticated session.
    * @returns {{ ok: true, allow: object, minutes: number } | { ok: false, code: 'off' | 'locked_out' | 'unknown_peer' | 'wrong' }}

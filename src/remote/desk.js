@@ -65,6 +65,8 @@ export class RemoteDesk extends EventEmitter {
     /** @type {Map<string, any>} viewer side, by session id */
     this.views = new Map();
     this.chats = new Map();
+    /** Notices for the person at this computer (the scam warning on the first unattended connection of a peer). */
+    this.notices = [];
     this.helper = null;
     this.helperInfo = null;
     this.helperUsers = new Set();
@@ -108,14 +110,16 @@ export class RemoteDesk extends EventEmitter {
       helper: this.helper ? (this.helperInfo ? 'ready' : 'starting') : 'off',
       lock: { locked: this.lock.locked, fresh: now - this.lock.at <= this.lockFreshMs, source: this.lock.source },
       displays: this.helperInfo?.displays || [],
-      requests: [...this.requests.values()].map((r) => ({ ...r, timer: undefined, msLeft: Math.max(0, r.at + this.requestMs - now) })),
+      // warn: the accept screen always says that banks and support teams never ask for remote access
+      requests: [...this.requests.values()].map((r) => ({ ...r, timer: undefined, msLeft: Math.max(0, r.at + this.requestMs - now), warn: r.agentId ? null : 'scam' })),
+      notices: this.notices.slice(),
       shares: [...this.shares.values()].map((s) => {
         const ready = this._controlReady(s, now);
         return {
           sessionId: s.sessionId, peerId: s.peerId, name: s.name, address: s.address, agentId: s.agentId || null, mode: s.mode,
           expiresAt: s.expiresAt, startedAt: s.startedAt, sharing: s.tracks.length > 0, paused: s.paused, via: s.via,
           tracks: s.tracks.map((t) => ({ surface: t.surface, display: t.display })), clipboard: s.clipboard, files: s.files,
-          quality: s.quality, screenAsk: s.screenAsk, controlReady: ready.ok, controlReason: ready.reason
+          quality: s.quality, screenAsk: s.screenAsk, controlReady: ready.ok, controlReason: ready.reason, recorded: !!s.recorded
         };
       }),
       views: [...this.views.values()].map((v) => ({ ...v, bucket: undefined }))
@@ -653,7 +657,37 @@ export class RemoteDesk extends EventEmitter {
     const r = { id: rid('rq'), sessionId: session.id, peerId: session.peerId, name, words, address: this.addressOf(session.peerId), wants: body.control === true ? 'control' : 'view', asks: { view: true, control: true, clipboard: true, files: true }, at: this.now() };
     const d = decideAnswer(r, { allow: true, view: true, minutes: res.minutes, control: res.allow.control, clipboard: res.allow.clipboard ? 'both' : 'off', files: res.allow.files });
     this.audit('remote.unattended.accepted', { peerId: session.peerId, mode: d.mode });
+    // The first unattended connection of a peer: the person at this computer gets the scam warning with a Stop.
+    const first = typeof this.unattended.firstUse === 'function' ? this.unattended.firstUse(session.peerId) : false;
     this._grant(r, d, 'unattended');
+    if (first) this._notice({ kind: 'scam_warning', via: 'unattended', sessionId: session.id, peerId: session.peerId, name, address: r.address || null });
+  }
+
+  _notice(n) {
+    const item = { id: rid('nt'), at: this.now(), ...n };
+    this.notices.unshift(item);
+    this.notices.length = Math.min(this.notices.length, 10);
+    this.audit('remote.notice', { kind: n.kind, peerId: n.peerId });
+    this.emit('notice', item);
+    this._changed();
+    return item;
+  }
+
+  dismissNotice(id) {
+    const n = this.notices.length;
+    this.notices = this.notices.filter((x) => x.id !== id);
+    if (n !== this.notices.length) this._changed();
+    return { dismissed: n !== this.notices.length };
+  }
+
+  /** Viewer: tells the host this session is being recorded to a file here (its banner says so). */
+  setRecording(sessionId, on) {
+    const v = this._liveView(sessionId);
+    v.recording = on === true;
+    this.p2p.send(v.sessionId, 1, 'remote.rec', { on: v.recording });
+    this.audit(v.recording ? 'remote.record.start' : 'remote.record.stop', { peerId: v.peerId });
+    this._changed();
+    return { recording: v.recording };
   }
 
   /** The viewer window's input, forwarded to the host. The host checks everything again. */
@@ -773,6 +807,14 @@ export class RemoteDesk extends EventEmitter {
         if (!s || s.agentId || s.peerId !== session.peerId || this.now() >= s.expiresAt) return;
         s.screenAsk = { op: body.op === 'add' ? 'add' : 'switch', display: Number.isInteger(body.display) ? body.display : null, at: this.now() };
         this.audit('remote.screen.request', { peerId: s.peerId, op: s.screenAsk.op });
+        this._changed();
+        return;
+      }
+      case 'remote.rec': {
+        const s = this.shares.get(session.id);
+        if (!s || s.agentId || s.peerId !== session.peerId) return;
+        s.recorded = body.on === true;
+        this.audit(s.recorded ? 'remote.recorded.on' : 'remote.recorded.off', { peerId: s.peerId });
         this._changed();
         return;
       }

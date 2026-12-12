@@ -18,6 +18,9 @@ import { Unattended } from './unattended.js';
 import { helperSupport, startHelper, hasProgram } from './helper.js';
 import { deriveAddress, parseAddress, formatAddress, addressTopic, findCollision, avatarFor } from './address.js';
 import { DURATIONS, DEFAULT_MINUTES, HOTKEY, QUALITY } from './policy.js';
+import { zipFolder } from './folder.js';
+import { Recordings } from './record.js';
+import { WolDevices, wake, ownInterfaces } from './wol.js';
 
 const MAX_SIGNALS = 400;
 
@@ -32,7 +35,9 @@ export const COMMANDS = [
   'remote.signal', 'remote.signals', 'remote.share.started', 'remote.share.removed', 'remote.display', 'remote.pause', 'remote.input',
   'remote.screen', 'remote.quality', 'remote.chat.send', 'remote.chat.log', 'remote.clip.send', 'remote.clip.take', 'remote.clip.fetch',
   'remote.clip.folder', 'remote.file.offer', 'remote.file.answer', 'remote.file.cancel', 'remote.file.pause',
-  'remote.unattended.get', 'remote.unattended.set', 'remote.unattended.connect'
+  'remote.unattended.get', 'remote.unattended.set', 'remote.unattended.connect',
+  'remote.folder.offer', 'remote.received', 'remote.notice.dismiss', 'remote.record.start', 'remote.record.stop', 'remote.record.list', 'remote.record.remove',
+  'remote.wol.list', 'remote.wol.save', 'remote.wol.remove', 'remote.wol.wake', 'remote.wol.self'
 ];
 
 /**
@@ -67,13 +72,21 @@ export default function registerRemote(ctx) {
   const myAddress = (() => { try { return p2p.localPublicKey ? deriveAddress(p2p.localPublicKey) : null; } catch { return null; } })();
   const unattended = new Unattended({ file: ctx.home === null ? null : path.join(home, 'remote', 'unattended.json'), now: ctx.now });
   const desk = new RemoteDesk({ p2p, support, startHelper: ctx.startHelper || startHelper, unattended, addressOf, now: ctx.now });
-  const transfers = new FileTransfers({ p2p, desk, downloadsDir: ctx.downloadsDir, now: ctx.now });
+  // HIVEDESK_REMOTE_DOWNLOADS: where received files and folders land (the smoke test points it at its own folder).
+  const downloadsDir = ctx.downloadsDir || process.env.HIVEDESK_REMOTE_DOWNLOADS || undefined;
+  const transfers = new FileTransfers({ p2p, desk, downloadsDir, now: ctx.now });
   let provider = ctx.clipboardProvider;
   if (provider === undefined) {
     const kind = process.platform === 'linux' ? linuxClipboardKind(process.env, hasProgram) : null;
     provider = kind ? new LinuxClipboard({ kind }) : null;
   }
-  const clips = new ClipSync({ p2p, desk, transfers, provider, root: ctx.downloadsDir, now: ctx.now });
+  const clips = new ClipSync({ p2p, desk, transfers, provider, root: downloadsDir, now: ctx.now });
+  // Session recordings (the viewer records what it sees) and the Wake-on-LAN list of the person's own devices.
+  const recordings = new Recordings({
+    dir: path.join(home, 'remote', 'recordings'), now: ctx.now,
+    allowed: (sid) => { const v = desk.views.get(sid); return v && v.state === 'granted' && (ctx.now || Date.now)() < v.expiresAt ? { name: v.name } : null; }
+  });
+  const wol = new WolDevices({ file: ctx.home === null ? null : path.join(home, 'remote', 'wol.json') });
   const outbox = path.join(home, 'remote', 'outbox');
   const signals = new Map();
   let listening = false;
@@ -93,6 +106,7 @@ export default function registerRemote(ctx) {
   desk.on('refused', (e) => bus.live('remote.ended', { sessionId: e.sessionId, reason: e.reason === 'declined' ? 'refused' : e.reason }));
   desk.on('chat', (c) => bus.live('remote.chat', { sessionId: c.sessionId, mine: c.mine }));
   desk.on('quality', (q) => bus.live('remote.quality', { sessionId: q.sessionId }));
+  desk.on('notice', (n) => bus.live('remote.notice', { id: n.id, kind: n.kind }));
   clips.on('clip', (c) => bus.live('remote.clip', { id: c.id, sessionId: c.sessionId, kind: c.kind, bytes: c.bytes }));
   clips.on('applied', (c) => bus.live('remote.clip.applied', { sessionId: c.sessionId, kind: c.kind }));
   clips.on('files', (f) => bus.live('remote.clip.files', { id: f.id, sessionId: f.sessionId, count: f.count, total: f.total }));
@@ -108,6 +122,7 @@ export default function registerRemote(ctx) {
     requests: desk.snapshot().requests.map((r) => ({ ...r, addressText: r.address ? formatAddress(r.address) : null, avatar: avatarFor(r.address || r.peerId, r.name) })),
     clipboard: { synced: clips.status(), folder: clips.folder, native: !!(desk.support.kind === 'win-input' || provider), pendingFiles: [...clips.inFiles.values()].map((f) => ({ id: f.id, sessionId: f.sessionId, count: f.entries.length, total: f.total, state: f.state })) },
     transfers: transfers.list(),
+    received: transfers.recent.map((r) => ({ ...r })),
     incoming: [...transfers.in.values()].filter((t) => t.state === 'offered').map((t) => ({ id: t.id, sessionId: t.sessionId, from: t.peerName, name: t.name, size: t.size }))
   });
 
@@ -189,6 +204,89 @@ export default function registerRemote(ctx) {
   cmd('remote.file.answer', (d) => transfers.answer(String(d.id || ''), d.accept === true));
   cmd('remote.file.cancel', (d) => transfers.cancel(String(d.id || '')));
   cmd('remote.file.pause', (d) => transfers.pause(String(d.id || ''), d.on === true));
+  cmd('remote.received', () => ({ received: transfers.recent.map((r) => ({ ...r })) }));
+  // A whole folder: zipped on the fly into the outbox, offered like a file, unpacked on arrival (src/remote/folder.js).
+  cmd('remote.folder.offer', async (d) => {
+    const sessionId = String(d.sessionId || '');
+    if (!transfers._allowed(sessionId)) throw new RemoteError('forbidden', 'file transfer was not allowed for this session');
+    const src = path.resolve(String(d.path || ''));
+    const st = await fsp.stat(src).catch(() => null);
+    if (!st?.isDirectory()) throw new RemoteError('not_found', 'no such folder');
+    await fsp.mkdir(outbox, { recursive: true });
+    const dir = await fsp.mkdtemp(path.join(outbox, 'dir-'));
+    const zipFile = path.join(dir, `${safeName(path.basename(src) || 'folder')}.zip`);
+    try {
+      const z = await zipFolder(src, zipFile);
+      if (z.zipBytes > MAX_FILE) throw new RemoteError('bad_request', 'folders are limited to 2 GB packed');
+      const r = await transfers.offer(sessionId, zipFile, { temp: true, folder: { name: z.name, files: z.files, bytes: z.bytes } });
+      return { ...r, folder: { name: z.name, files: z.files, folders: z.folders, bytes: z.bytes, zipBytes: z.zipBytes } };
+    } catch (err) {
+      await fsp.rm(dir, { recursive: true, force: true }).catch(() => {});
+      if (err instanceof RemoteError) throw err;
+      throw new RemoteError(err.code === 'too_large' ? 'bad_request' : err.code === 'not_found' ? 'not_found' : 'internal', String(err.message || err));
+    }
+  });
+  cmd('remote.notice.dismiss', (d) => desk.dismissNotice(String(d.id || '')));
+  // Recording: the viewer window streams MediaRecorder pieces to POST /api/remote/record?id=
+  cmd('remote.record.start', async (d) => {
+    const sessionId = String(d.sessionId || '');
+    const r = await recordings.begin({ sessionId, mime: typeof d.mime === 'string' ? d.mime : 'video/webm' });
+    try { desk.setRecording(sessionId, true); } catch { /* the session ended meanwhile: end() still closes the file */ }
+    desk.audit('remote.record.file', { file: r.name });
+    return r;
+  });
+  cmd('remote.record.stop', async (d) => {
+    const id = String(d.id || '');
+    const rec = recordings.open.get(id);
+    const r = await recordings.end(id);
+    if (rec) { try { desk.setRecording(rec.sessionId, false); } catch { /* ended */ } }
+    changed();
+    return r;
+  });
+  cmd('remote.record.list', async () => ({ recordings: await recordings.list(), folder: recordings.dir }));
+  cmd('remote.record.remove', (d) => recordings.remove(String(d.name || '')));
+  // Wake-on-LAN for the person's own devices
+  cmd('remote.wol.list', () => ({ devices: wol.all(), self: ownInterfaces() }));
+  cmd('remote.wol.self', () => ({ interfaces: ownInterfaces() }));
+  cmd('remote.wol.save', (d) => ({ device: wol.save(d.device || d) }));
+  cmd('remote.wol.remove', (d) => wol.remove(String(d.id || '')));
+  cmd('remote.wol.wake', async (d) => {
+    const dev = d.id ? wol.get(String(d.id)) : null;
+    if (d.id && !dev) throw new RemoteError('not_found', 'no such device');
+    const mac = dev ? dev.mac : d.mac;
+    const r = await wake({ mac, address: d.address || dev?.address || '255.255.255.255', port: d.port ?? dev?.port ?? 9 }).catch((e) => { throw new RemoteError(e.code === 'bad_request' ? 'bad_request' : 'internal', e.message); });
+    desk.audit('remote.wol', { mac: r.mac, address: r.address, port: r.port });
+    return r;
+  });
+
+  // A piece of a running recording, in order (ui/remote/record.js); the body is the raw bytes, at most 16 MB.
+  server.route('POST', '/api/remote/record', async (req, res, url) => {
+    const reply = (status, body) => { res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
+    if (req.headers['x-hivedesk-upload'] !== '1') return reply(400, { error: { code: 'bad_request', message: 'missing upload header' } });
+    const id = String(url.searchParams.get('id') || '');
+    if (!recordings.open.has(id)) return reply(404, { error: { code: 'not_found', message: 'no such recording' } });
+    const parts = [];
+    let size = 0;
+    try {
+      await new Promise((resolve, reject) => {
+        req.on('data', (c) => { size += c.length; if (size > 16 * 1024 * 1024) { req.destroy(); reject(new RemoteError('bad_request', 'a recording piece is limited to 16 MB')); } else parts.push(c); });
+        req.on('end', resolve);
+        req.on('error', reject);
+      });
+      const r = await recordings.append(id, Buffer.concat(parts));
+      return reply(200, { ok: true, result: r });
+    } catch (err) {
+      return reply(400, { error: { code: err.code || 'bad_request', message: String(err.message) } });
+    }
+  });
+  // A finished recording, by file name.
+  server.route('GET', '/api/remote/recording', async (req, res, url) => {
+    const p = recordings.path(url.searchParams.get('name'));
+    if (!p || [...recordings.open.values()].some((r) => r.file === p)) { res.writeHead(404, { 'content-type': 'application/json' }); res.end(JSON.stringify({ error: { code: 'not_found', message: 'no such recording' } })); return; }
+    const st = await fsp.stat(p);
+    res.writeHead(200, { 'content-type': p.endsWith('.mp4') ? 'video/mp4' : 'video/webm', 'content-length': st.size, 'cache-control': 'no-store', 'content-disposition': `attachment; filename="${path.basename(p).replace(/[^\w. ()-]/g, '_')}"` });
+    fs.createReadStream(p).pipe(res);
+  });
 
   // A file from a browser window (a picker or a drop): streamed to the outbox, then offered, then removed.
   server.route('POST', '/api/remote/upload', async (req, res, url) => {
@@ -226,6 +324,8 @@ export default function registerRemote(ctx) {
     transfers,
     clips,
     unattended,
+    recordings,
+    wol,
     address: myAddress,
     /** For a local agent that asks to see the screen (view only; the host's dialog decides). */
     agentRequest: (agentId, o) => desk.agentRequest(agentId, o),
@@ -235,6 +335,7 @@ export default function registerRemote(ctx) {
     close() {
       if (listening) { try { p2p.listenAddress(addressTopic(myAddress), false); } catch { /* gone */ } }
       clips.close();
+      recordings.close().catch(() => {});
       transfers.close();
       desk.close();
     }
