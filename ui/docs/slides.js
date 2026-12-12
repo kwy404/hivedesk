@@ -4,7 +4,10 @@
 // themes of src/docs/themes.js, background colors, speaker notes under the slide, tables (cells edited in
 // place, rows and columns added or removed) and charts (data typed in a small grid), slide transitions and
 // entrance animations of the elements, "Redesign this slide" (src/docs/redesign.js through docs.redesign),
-// and presenting full screen (arrow keys, space or a click to go on, N shows the notes, Esc ends).
+// presenting full screen (arrow keys, space or a click to go on, N shows the notes, Esc ends), a rotation
+// handle above the selected element (Shift snaps to 15 degrees) and the presenter view: the audience sees the
+// slides in a second window placed on the other screen, while this window shows the current and next slide,
+// the notes, a timer and the buttons.
 import { h, clear, icon } from '../js/dom.js';
 import { t } from '../js/i18n.js';
 import * as net from '../js/net.js';
@@ -227,6 +230,7 @@ export function mountSlides(host, o) {
       if (S.editing !== S.sel) for (const corner of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) {
         box.append(h('span', { class: `dk-handle dk-h-${corner}`, style: `--k:${1 / S.scale}`, on: { pointerdown: (e) => resize(e, corner) } }));
       }
+      if (S.editing !== S.sel) box.append(h('span', { class: 'dk-rot', style: `--k:${1 / S.scale}`, ta: 'docs.slides.rotate', title: t('docs.slides.rotate'), on: { pointerdown: (e) => rotate(e) } }));
     }
     syncBar();
   }
@@ -286,6 +290,33 @@ export function mountSlides(host, o) {
       if (hh < 12) { if (corner.includes('n')) y -= 12 - hh; hh = 12; }
       Object.assign(el, { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(hh) });
       Object.assign(box.style, { left: `${el.x}px`, top: `${el.y}px`, width: `${el.w}px`, height: `${el.h}px` });
+    };
+    const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); paintStage(); paintList(); o.onChange(); };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+  }
+
+  /** Turns the selected element around its center; Shift snaps to 15 degrees, near a right angle it sticks. */
+  function rotate(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    const el = elOf(S.sel);
+    const box = stageInner.querySelector(`[data-id="${S.sel}"]`);
+    if (!el || !box) return;
+    before();
+    const r = box.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    const tip = h('span', { class: 'dk-rot-tip', style: `--k:${1 / S.scale}` });
+    box.append(tip);
+    const onMove = (ev) => {
+      let a = (Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180) / Math.PI + 90;
+      if (ev.shiftKey) a = Math.round(a / 15) * 15;
+      a = ((Math.round(a) % 360) + 360) % 360;
+      for (const k of [0, 90, 180, 270, 360]) if (Math.abs(a - k) <= 3) a = k % 360;
+      if (a) el.rot = a; else delete el.rot;
+      box.style.transform = a ? `rotate(${a}deg)` : '';
+      tip.textContent = `${a}\u00b0`;
     };
     const onUp = () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); paintStage(); paintList(); o.onChange(); };
     window.addEventListener('pointermove', onMove);
@@ -635,6 +666,126 @@ export function mountSlides(host, o) {
     paint(true);
   }
 
+  /**
+   * The presenter view: the audience window goes to the second screen (the browser asks once for the screens),
+   * this window keeps the current slide, the next one, the notes, a timer and the buttons. Keys and clicks work
+   * in both windows. When the second window cannot open, the normal full screen show starts.
+   */
+  function presenter(from = S.cur) {
+    endEdit();
+    const pop = window.open('', 'hivedesk-audience', 'popup=yes,width=960,height=540');
+    if (!pop) { o.notify?.(t('docs.slides.pv.blocked')); present(from); return; }
+    const pd = pop.document;
+    pd.open();
+    pd.write('<!doctype html><html><head><meta charset="utf-8"></head><body></body></html>');
+    pd.close();
+    pd.title = t('docs.slides.pv.audience');
+    pd.documentElement.dataset.theme = document.documentElement.dataset.theme || '';
+    const base = pd.createElement('base');
+    base.href = location.href;
+    pd.head.append(base);
+    for (const n of document.querySelectorAll('link[rel="stylesheet"], style')) pd.head.append(pd.importNode(n, true));
+    const css = pd.createElement('style');
+    css.textContent = 'html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}.dk-aud{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}';  // i18n-ok: CSS
+    pd.head.append(css);
+    const aud = pd.createElement('div');
+    aud.className = 'dk-aud';
+    const audHolder = pd.createElement('div');
+    audHolder.className = 'dk-pslide';
+    aud.append(audHolder);
+    pd.body.append(aud);
+    // to the other screen when the browser knows the screens (Window Management); otherwise it stays a window
+    // the person drags there, and a double click makes it full screen
+    (async () => {
+      try {
+        if (!('getScreenDetails' in window)) return;
+        const det = await window.getScreenDetails();
+        const other = det.screens.find((x) => x !== det.currentScreen);
+        if (other && !pop.closed) { pop.moveTo(other.availLeft, other.availTop); pop.resizeTo(other.availWidth, other.availHeight); paint(); }
+      } catch { /* no permission: the window stays where it opened */ }
+    })();
+
+    let i = from;
+    let steps = [];
+    let shown = 0;
+    let enter = '';
+    const started = Date.now();
+    const animated = (sl) => [...sl.elements].filter((e) => e.anim && e.anim.type !== 'none').sort((a, b) => (a.anim.order || 0) - (b.anim.order || 0)).map((e) => e.id);
+    const cur = h('div', { class: 'dk-pslide dk-pv-cur' });
+    const next = h('div', { class: 'dk-pslide dk-pv-next' });
+    const notesBox = h('div', { class: 'dk-pv-notes' });
+    const clock = h('span', { class: 'dk-pv-time', role: 'timer' });
+    const count = h('span', { class: 'dk-pv-count' });
+    const view = h('div', { class: 'dk-pv', role: 'dialog', 'aria-modal': 'true', ta: 'docs.slides.pv.title', tabindex: '-1' },
+      h('div', { class: 'dk-pv-main' }, h('div', { class: 'dk-pv-left' }, cur),
+        h('div', { class: 'dk-pv-side' }, h('div', { class: 'dk-pv-label', tx: 'docs.slides.pv.next' }), next, h('div', { class: 'dk-pv-label', tx: 'docs.slides.notes' }), notesBox)),
+      h('div', { class: 'dk-pv-bar' },
+        h('button', { type: 'button', class: 'dc-btn', on: { click: () => backward() } }, h('span', { tx: 'docs.slides.pv.prev' })),
+        h('button', { type: 'button', class: 'dc-btn dc-btn-p', on: { click: () => forward() } }, h('span', { tx: 'docs.slides.pv.nextBtn' })),
+        count, h('span', { class: 'wp-grow' }), clock,
+        h('button', { type: 'button', class: 'dc-btn', on: { click: () => close() } }, icon('x'), h('span', { tx: 'docs.slides.pv.end' }))));
+    const fitInto = (holder, slideNode, w, hh) => {
+      const k = Math.max(0.05, Math.min(w / D.size.w, hh / D.size.h));
+      slideNode.style.transform = `scale(${k})`;
+      holder.style.width = `${D.size.w * k}px`;
+      holder.style.height = `${D.size.h * k}px`;
+      holder.replaceChildren(slideNode);
+    };
+    const slideWith = (n, hideFrom) => {
+      const sl = renderSlide(D.slides[n], D, theme(), lib.themes);
+      if (hideFrom != null) for (const id of steps.slice(hideFrom)) { const x = sl.querySelector(`[data-id="${id}"]`); if (x) x.style.visibility = 'hidden'; }
+      return sl;
+    };
+    function paint(fresh = false, all = false) {
+      if (fresh) { steps = animated(D.slides[i]); shown = all ? steps.length : 0; }
+      if (!pop.closed) {
+        audHolder.className = `dk-pslide${enter ? ` dk-tr-${enter}` : ''}`;
+        fitInto(audHolder, pd.importNode(slideWith(i, shown), true), pop.innerWidth || 960, pop.innerHeight || 540);
+      }
+      enter = '';
+      const left = view.querySelector('.dk-pv-left');
+      fitInto(cur, slideWith(i, shown), (left?.clientWidth || 640) - 16, (left?.clientHeight || 400) - 16);
+      if (i < D.slides.length - 1) fitInto(next, slideWith(i + 1, null), 260, 146); else next.replaceChildren(h('div', { class: 'dk-pv-end', tx: 'docs.slides.pv.last' }));
+      notesBox.textContent = D.slides[i].notes || t('docs.slides.noNotes');
+      count.textContent = `${i + 1} / ${D.slides.length}`;
+    }
+    const reveal = () => {
+      const id = steps[shown++];
+      const el = D.slides[i].elements.find((e) => e.id === id);
+      for (const root of [audHolder, cur]) { const n = root.querySelector(`[data-id="${id}"]`); if (n) { n.style.visibility = ''; n.classList.add(`dk-an-${el?.anim?.type || 'appear'}`); } }
+    };
+    const forward = () => { if (shown < steps.length) reveal(); else if (i < D.slides.length - 1) { i++; enter = D.slides[i].transition?.type || ''; paint(true); } else close(); };
+    const backward = () => { if (i > 0) { i--; enter = ''; paint(true, true); } };
+    const tick = () => { const s = Math.floor((Date.now() - started) / 1000); clock.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
+    const timer = setInterval(() => { tick(); if (pop.closed && view.isConnected) close(); }, 1000);
+    const key = (e) => {
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); forward(); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); backward(); } else if (e.key === 'Home') { e.preventDefault(); i = 0; paint(true); } else if (e.key === 'End') { e.preventDefault(); i = D.slides.length - 1; paint(true, true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+    };
+    let closed = false;
+    function close() {
+      if (closed) return;
+      closed = true;
+      clearInterval(timer);
+      document.removeEventListener('keydown', key, true);
+      window.removeEventListener('resize', onResize);
+      try { pop.close(); } catch { /* gone */ }
+      view.remove();
+      go(i);
+    }
+    const onResize = () => paint();
+    document.addEventListener('keydown', key, true);
+    window.addEventListener('resize', onResize);
+    pd.addEventListener('keydown', key, true);
+    aud.addEventListener('click', (e) => { if (e.clientX < (pop.innerWidth || 960) / 4) backward(); else forward(); });
+    aud.addEventListener('dblclick', () => { try { if (pd.fullscreenElement) pd.exitFullscreen(); else pd.documentElement.requestFullscreen(); } catch { /* not allowed */ } });
+    pop.addEventListener('resize', onResize);
+    pop.addEventListener('pagehide', () => { if (!closed) setTimeout(() => { if (pop.closed) close(); }, 50); });
+    document.body.append(view);
+    view.focus();
+    tick();
+    requestAnimationFrame(() => paint(true));
+  }
+
   /* toolbar */
   const sizeSel = choice('docs.slides.size', [12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 60, 72].map((n) => [n, String(n)]), 18, (v) => setSize(Number(v)), 'dc-sel-s');
   const themeSel = choice('docs.theme', lib.themes.THEMES.map((x) => [x.id, x.name]), typeof D.theme === 'string' ? D.theme : D.theme?.id, (v) => { endEdit(); before(); D.theme = v; changed(); });
@@ -678,6 +829,7 @@ export function mountSlides(host, o) {
     tb('film', 'docs.slides.transition', (e) => popMenu(e.currentTarget, TRANSITIONS.map((k) => ({ label: `${(slide().transition?.type || 'none') === k ? '\u2713 ' : ''}${t(`docs.slides.tr.${k}`)}`, run: () => setTransition(k) })))),
     tb('play', 'docs.slides.anim', (e) => popMenu(e.currentTarget, ANIMS.map((k) => ({ label: `${(elOf(S.sel)?.anim?.type || 'none') === k ? '\u2713 ' : ''}${t(`docs.slides.an.${k}`)}`, run: () => setAnim(k) })))),
     redesignBtn, sep(),
+    tb('theater', 'docs.slides.pv.title', () => presenter()),
     h('button', { type: 'button', class: 'dc-btn dc-btn-p', on: { click: () => present() } }, h('span', { tx: 'docs.slides.present' })));
 
   function syncBar() {
@@ -721,6 +873,7 @@ export function mountSlides(host, o) {
     },
     focus() { stage.focus(); },
     present,
+    presenter,
     dispose() { ro?.disconnect(); }
   };
 }

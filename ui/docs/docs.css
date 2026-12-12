@@ -228,3 +228,25 @@
 .ds-cf-in { font: inherit; font-size: var(--fs-12, 12px); padding: 3px 6px; color: var(--text); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-sm, 4px); }
 .ds-cf-in:focus { border-color: var(--accent); outline: none; }
 .ds-cf-sw { flex: none; width: 22px; height: 16px; display: inline-grid; place-items: center; font-size: var(--fs-11, 11px); font-weight: 600; border: 1px solid var(--line-2); border-radius: var(--r-sm, 4px); }
+
+/* slides: rotation handle, presenter view */
+.dk-rot { position: absolute; left: 50%; top: calc(-26px * var(--k, 1)); width: calc(11px * var(--k, 1)); height: calc(11px * var(--k, 1)); transform: translate(-50%, 0); box-sizing: border-box; background: var(--panel); border: calc(1.5px * var(--k, 1)) solid var(--accent); border-radius: 50%; cursor: grab; z-index: 3; touch-action: none; }
+.dk-rot::after { content: ''; position: absolute; left: 50%; top: 100%; width: calc(1.5px * var(--k, 1)); height: calc(15px * var(--k, 1)); background: var(--accent); transform: translateX(-50%); }
+.dk-rot:active { cursor: grabbing; }
+.dk-rot-tip { position: absolute; left: 50%; top: calc(-52px * var(--k, 1)); transform: translateX(-50%); padding: calc(1px * var(--k, 1)) calc(6px * var(--k, 1)); font-size: calc(12px * var(--k, 1)); color: var(--text); background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-sm, 4px); white-space: nowrap; pointer-events: none; }
+.dk-rot-tip:empty { display: none; }
+.dk-pv { position: fixed; inset: 0; z-index: var(--z-menu, 10000); display: flex; flex-direction: column; background: var(--bg); color: var(--text); outline: none; }
+.dk-pv-main { flex: 1 1 auto; min-height: 0; display: flex; gap: 16px; padding: 16px; }
+.dk-pv-left { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.dk-pv-side { flex: 0 0 280px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.dk-pv-label { font-size: var(--fs-12, 12px); color: var(--muted-t); text-transform: uppercase; letter-spacing: .04em; }
+.dk-pv-next { border: 1px solid var(--line); border-radius: var(--r-sm, 4px); }
+.dk-pv-end { width: 260px; height: 146px; display: grid; place-items: center; font-size: var(--fs-13, 13px); color: var(--muted-t); border: 1px dashed var(--line-2); border-radius: var(--r-sm, 4px); }
+.dk-pv-notes { flex: 1 1 auto; min-height: 0; overflow: auto; white-space: pre-wrap; font-size: var(--fs-16, 16px); line-height: 1.5; padding: 10px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-win, 8px); }
+.dk-pv-bar { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--panel); }
+.dk-pv-time { font-variant-numeric: tabular-nums; font-size: var(--fs-16, 16px); font-weight: 600; }
+.dk-pv-count { font-size: var(--fs-13, 13px); color: var(--muted-t); }
+@media (max-width: 720px) {
+  .dk-pv-main { flex-direction: column; }
+  .dk-pv-side { flex: 0 0 auto; }
+}
