@@ -8,11 +8,16 @@
 //   4. microphone: the same recording played into the emulator's microphone is heard by the voice activity
 //      detection and transcribed (best effort: an emulator microphone is not always wired up; then a warning)
 //   5. pictures: one small picture is made on the phone (stable-diffusion.cpp with SDXS) and is a valid PNG
+//   6. the owner's journeys in the app's own screens (journeys.mjs): first run, the download state and an answer
+//      typed in the chat, light and dark, light Chirp with posts, a reply and a DM, Routines and Markets offline,
+//      every screen at 320 to 480 px with no sideways scroll and readable icons, and the pseudo-locale
 // Numbers printed are from an emulated x86_64 CPU, not from a phone.
 // usage: node test/android/e2e/drive.mjs <apk> <stage dir from fetch.mjs> <out dir>
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { MODELS } from '../../../android/web/models.js';
+import { runJourneys } from './journeys.mjs';
 
 const PKG = 'io.github.kwy404.hivedesk';
 const PORT = 9333;
@@ -223,6 +228,10 @@ await step('a picture is made on the phone', async () => {
   const info = pngInfo(buf);
   record('a picture is made on the phone', info.sig && info.ihdr && info.iend && info.width === 256 && info.height === 256, { ...info, ms: r.ms, model: r.model, phases: r.phases, lastFraction: r.last });
 });
+
+// ------------------------------------------------------------------ the app's screens, like a person taps them
+
+await runJourneys({ page, send, record, step, sleep, out, apk, adbTry, chatModelName: MODELS.find((m) => m.file === chatModel)?.name || MODELS[0].name });
 
 // ------------------------------------------------------------------ report
 

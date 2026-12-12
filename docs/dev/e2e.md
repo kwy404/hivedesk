@@ -84,6 +84,34 @@ Legend: **run** runs and must pass; **skip: reason** is the honest skip that run
 | Chirp social | `chirp-social` | a character starts a DM on its own and answers the user's reply; a group poll with the characters' votes and an event with every RSVP; warm DMs move feelings past the dating line, "date" says yes (dating) and "breakup" ends it; Adult mode off by default, needs 18+, PIN lock and unlock, and with it on the hard blocks still refuse a minor or a deepfake character and leave a DM asking for one unanswered; a second engine with HIVEDESK_FLAVOR=play has no Adult mode | run | run | run |
 | Chirp Favo economy | `chirp-favo` | 2026 CLT payslips equal hand worked values (and PJ 6%); Pix to a character (exact debit, affection up, DM back); limit order on a frozen in-world price fills at that price with the tier fee, one below waits and is cancelled; a company hires a character (contract PDF); a CLT job applied for and signed by name (contract PDF); skipped days bring the payslip (equal to favo.calc, in the statement), a late card invoice with the 2% fee, notice and score drop, its payment, and a financed purchase after an inspection | run | run | run |
 
+## Android (emulator)
+
+The job `e2e` of `.github/workflows/android.yml` builds an x86_64 debug APK, installs it on an API 34 emulator
+(`reactivecircus/android-emulator-runner`, KVM, 4 GB), pushes the small test models with adb
+(`test/android/e2e/fetch.mjs`, pinned SHA-256), switches Wi-Fi, mobile data and airplane mode so the app is
+offline, and drives the real app through its WebView over the DevTools protocol (`test/android/e2e/drive.mjs`
+for the engine, `test/android/e2e/journeys.mjs` for the screens, tapped like a person would). The job summary
+lists every check; the artifact `android-e2e` has the results, logcat, the spoken reply, the picture and a
+screenshot of every screen at 360 px in light and dark and in the pseudo-locale. Numbers are from an emulated
+x86_64 CPU, not from a phone.
+
+| Journey | Check | Android emulator (offline) |
+|---|---|---|
+| The app starts offline | the page boots inside the APK, no fatal screen, a fetch to the internet fails | run |
+| Chat on the phone (engine) | the pushed Qwen2.5 0.5B loads and answers "Paris" | run |
+| First run | the welcome sheet offers this phone or the computer; this phone is chosen | run |
+| Model download state | without the model the phone picked, the chat status names it, its size and a Download button | run (or the picked model is already there) |
+| Chat in the app | the pushed model is picked in Settings, a question typed in the chat is answered on the phone | run (the answer being "Paris" is a warning only) |
+| Light and dark | Settings > Look switches dark and light, the page color changes | run |
+| Header menu | the menu button lists Chirp, Routines, Markets and look at this screen | run |
+| Light Chirp offline | at least 4 posts from the cast, our post, a like, a reply from the cast and a DM answered (the page clock is moved minutes ahead, only in the page) | run |
+| Routines and Markets offline | each shows the "connect to your computer" page; its button opens pairing | run |
+| Voice offline | a recorded sentence to text (Whisper tiny), an answer, the answer spoken (Piper) as WAV and heard back | run (heard back: warning only) |
+| Microphone | the same recording played into the emulator microphone is heard by the VAD and transcribed | warning: the emulator microphone does not deliver host audio on the hosted runner |
+| Picture offline | one 256 px picture with SDXS (stable-diffusion.cpp), a valid PNG | run |
+| Every screen at every width | first run, chat, Settings, menu, light Chirp, DM, Routines, Markets, pairing and look at this screen at 320, 360, 390, 412 and 480 px, light and dark: no sideways scroll, no text cut at the edge, no column box that scrolls sideways, no black or unreadable line icon | run |
+| Pseudo-locale | the same screens in the accented, longer test locale at 320 and 412 px: no raw keys, no plain English, no sideways scroll | run |
+
 ## Notes per OS
 
 - **Ubuntu** runs under `xvfb-run` with a 1440x900 screen. `control` needs `xdotool` (installed by the workflow);
