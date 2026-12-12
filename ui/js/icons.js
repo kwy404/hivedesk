@@ -124,6 +124,14 @@ export const GLYPHS = {
   settings: '<path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/>',
   theater: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10v4"/><path d="M18 10v4"/>',
   mute: '<path d="M3 10a1 1 0 0 1 1-1h3l5-4.5v15L7 15H4a1 1 0 0 1-1-1Z"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/>',
+  pen: '<path d="M12 20l7-7 3 3-7 7z"/><path d="M18 13l-1.5-7.5L3 3l2.5 13.5L13 18z"/><path d="M3 3l7.6 7.6"/><circle cx="11.5" cy="11.5" r="1.5"/>',
+  pointer: '<path d="M5 3l6.5 17 2.5-7 7-2.5z"/>',
+  square: '<rect x="4" y="4" width="16" height="16" rx="2"/>',
+  circle: '<circle cx="12" cy="12" r="8"/>',
+  line: '<path d="M5 19L19 5"/>',
+  layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  magnet: '<path d="M5 4h4v8a3 3 0 0 0 6 0V4h4v8a7 7 0 0 1-14 0z"/><path d="M5 8h4"/><path d="M15 8h4"/>',
+  hand: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12"/><path d="M11 11V4a1.5 1.5 0 0 1 3 0v7"/><path d="M14 11V5.5a1.5 1.5 0 0 1 3 0V13"/><path d="M17 9.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5a6 6 0 0 1-4.8-2.4L4.5 14.6a1.5 1.5 0 0 1 2.3-2l1.2 1.4"/>'
 };
 
 const NS = 'http://www.w3.org/2000/svg';
