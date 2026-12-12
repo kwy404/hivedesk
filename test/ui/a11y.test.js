@@ -2,8 +2,9 @@
 // Accessibility settings (ui/js/a11y.js, ui/js/a11y-core.js, src/a11y/plugin.js): the choices become classes and
 // variables on <html>, high contrast switches to the AAA theme and back, reduce motion pins the animation tier,
 // focus mode shows only the chat with a timer and gentle reminders, screen reader mode reads a finished answer
-// once, and the main controls of the chat are reachable by keyboard with a name. When the owner's a11ymedic
-// package is present (A11YMEDIC=<path to its dist/index.js>, or installed), it audits the chat and the settings.
+// once, and the main controls of the chat are reachable by keyboard with a name. The owner's a11ymedic (a
+// devDependency, so it runs in CI; A11YMEDIC=<path to its dist/index.js> tries another build) audits the chat
+// and the settings.
 import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -252,11 +253,10 @@ describe('screen reader mode and keyboard', () => {
     sec.remove();
   });
 
-  it('a11ymedic finds no serious problem in the chat and the settings (when the package is present)', async () => {
-    let medic = null;
-    const spec = process.env.A11YMEDIC ? pathToFileURL(process.env.A11YMEDIC).href : ['a11y', 'medic'].join('');
-    try { medic = await import(/* @vite-ignore */ spec); } catch { medic = null; }
-    if (!medic?.audit) return; // the own checks above still ran
+  it('a11ymedic finds no serious problem in the chat and the settings', async () => {
+    const spec = process.env.A11YMEDIC ? pathToFileURL(process.env.A11YMEDIC).href : 'a11ymedic';
+    const medic = await import(/* @vite-ignore */ spec);
+    expect(typeof medic.audit).toBe('function');
     const sec = A.section();
     document.body.append(sec);
     // contrast needs real layout and colors (scripts/check-contrast.mjs checks them), region rules need a full page
