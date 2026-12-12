@@ -62,6 +62,11 @@ describe('tool protocol', () => {
     expect(parseToolCalls('```js\nconsole.log(1)\n```').calls).toEqual([]);
     expect(parseToolCalls('A plain answer.').calls).toEqual([]);
   });
+  it('takes the long, hyphenated names of MCP server tools', () => {
+    const name = 'hivedesk-smoke-notes__write_note';
+    expect(parseToolCalls(`\`\`\`tool\n{"tool": "${name}", "args": {"text": "hi"}}\n\`\`\``, { known: [name] }).calls[0]).toEqual({ tool: name, args: { text: 'hi' } });
+    expect(parseToolCalls('```tool\n{"tool": "rm -rf /", "args": {}}\n```').calls).toEqual([]);
+  });
   it('marks unknown tools', () => {
     expect(parseToolCalls('```tool\n{"tool": "rm_rf", "args": {}}\n```', { known: ['calculator'] }).calls[0]).toEqual({ tool: 'rm_rf', args: {}, unknown: true });
   });
