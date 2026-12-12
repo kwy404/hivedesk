@@ -219,6 +219,25 @@ export default async function createEcon(a, b = {}) {
       }
     }
   });
+  /* ---------- world events move the in-world assets (never the real ones) ---------- */
+  const worldSymbols = () => Object.keys(econ.S.world).filter((k) => !econ.S.world[k].delisted);
+  const shock = (pct, reason, only = null) => { for (const k of worldSymbols()) if (!only || only(k)) econ.E.prices.moveWorld(k, pct * (0.5 + econ.E.rng()), reason); econ.S.worldEvents.push({ at: nowFn(), reason, pct }); if (econ.S.worldEvents.length > 60) econ.S.worldEvents.shift(); };
+  chirp.on?.('story', (st) => {
+    if (!st || String(st.kind || '').startsWith('econ.')) return;
+    const r = econ.E.rng();
+    shock((r - 0.45) * 0.06, `story:${st.kind || 'news'}`);
+  });
+  let blackoutSeen = 0;
+  const checkBlackout = (at) => {
+    const until = chirp.store.get('blackoutUntil', 0) || 0;
+    if (until > at && until !== blackoutSeen) {
+      blackoutSeen = until;
+      shock(-0.12, 'blackout');
+      const nico = cast().find((c) => /conspir/i.test(`${c.archetype} ${c.job}`));
+      if (nico) moment(nico, 'panic', { asset: 'FOMO' });
+    }
+  };
+
   let lastSave = 0;
   const save = (force = false) => {
     if (!force && Date.now() - lastSave < 3000) return;
@@ -373,6 +392,7 @@ export default async function createEcon(a, b = {}) {
     call(name, data) { const fn = commands[name]; if (!fn) throw fail('not_found', `Unknown command ${name}.`); return fn(data); },
     flush: () => chain,
     async tick(sim, at) {
+      checkBlackout(Number(at) || nowFn());
       const r = await econ.tick(Number(at) || nowFn());
       save();
       return r;

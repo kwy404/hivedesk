@@ -134,7 +134,8 @@ export function createEconomy(o) {
     E.report.closeMonth(prevMonth);
   };
 
-  let lastRefresh = 0;
+  // The first live price refresh waits a little after start, so opening the app never waits on the network.
+  let lastRefresh = Date.now() - 4.5 * 60e3;
   let ticking = false;
   /**
    * Moves the economy to `at` (sim time): processes each whole day that passed (at most MAX_CATCHUP_DAYS),
