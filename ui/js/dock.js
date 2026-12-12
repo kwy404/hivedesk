@@ -124,7 +124,7 @@ export function init(el, desktopMenu) {
     clear(extraBox);
     for (const k of [...items.keys()]) if (k.startsWith('code:')) items.delete(k);
     for (const w of wm.list()) {
-      if (w.type === 'code') extraBox.append(dockBtn(w.id, { raw: w.arg.split('/').pop(), sub: w.arg }, h('span', { class: 'dk-hex' }, icon('code')), () => wm.toggleFromDock('code', w.arg)));
+      if (w.type === 'code' && typeof w.arg === 'string' && w.arg) extraBox.append(dockBtn(w.id, { raw: w.arg.split('/').pop(), sub: w.arg }, h('span', { class: 'dk-hex' }, icon('code')), () => wm.toggleFromDock('code', w.arg)));
     }
     for (const [id, b] of items) {
       const w = wm.get(id) || (id === 'lend' ? wm.get('lending') : null);
