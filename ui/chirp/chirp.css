@@ -35,7 +35,7 @@
 .chp-host { padding: 0 !important; overflow: hidden !important; }
 .chp {
   /* check-css: ok (the media queries below collapse the side columns on narrow screens) */
-  display: grid; grid-template-columns: 220px minmax(0, 1fr) 280px; height: 100%; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr) minmax(0, 280px); height: 100%; min-height: 0;
   background: var(--chp-bg); color: var(--chp-ink); font-family: var(--font-sans); font-size: var(--fs-14); line-height: var(--lh);
   position: relative;
 }
@@ -372,10 +372,19 @@
   .chp-badge-n { position: absolute; top: 2px; right: 6px; margin: 0; min-width: 16px; height: 16px; font-size: var(--fs-11); }
   .chp-post-btn { width: 44px; margin-left: auto; margin-right: auto; }
 }
-/* a window narrower than the app: Chirp sizes to its own window too */
-.chp-host .chp { container-type: inline-size; }
+/* a window narrower than the app: Chirp sizes to its own window too (the window body is the container) */
+.chp-host { container-type: inline-size; }
 @container (max-width: 980px) {
+  .chp { grid-template-columns: 72px minmax(0, 1fr); }
   .chp-rail { display: none; }
+  .chp-navl, .chp-word, .chp-post-btn span { display: none; }
+  .chp-navb { justify-content: center; padding: 0; }
+  .chp-brand { justify-content: center; padding: 6px 0 14px; }
+  .chp-post-btn { width: 44px; margin-left: auto; margin-right: auto; }
+}
+@container (max-width: 520px) {
+  .chp { grid-template-columns: 52px minmax(0, 1fr); }
+  .chp-card, .chp-compose { padding-left: var(--s-3); padding-right: var(--s-3); }
 }
 /* phone (the app's phone layout starts at 760px): one column, the navigation is a bottom bar */
 @media (max-width: 760px) {
