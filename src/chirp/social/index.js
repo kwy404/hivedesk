@@ -15,6 +15,9 @@ import { createWork } from './work.js';
 import { createMedia } from './media.js';
 
 // Mean sim time between beats of each kind; a tick turns them into chances for the time that passed.
+let voiceForFn = null;
+import('../core/rooms.js').then((m) => { voiceForFn = m.voiceFor || null; }).catch(() => { /* core without rooms: default voice */ });
+
 export const MEAN_MS = { dmStart: 50 * 60e3, groupBeat: 15 * 60e3, loveBeat: 90 * 60e3, careerBeat: 70 * 60e3, photoBeat: 35 * 60e3, workBeat: 45 * 60e3, userLove: 3 * 3600e3 };
 
 /**
@@ -23,6 +26,12 @@ export const MEAN_MS = { dmStart: 50 * 60e3, groupBeat: 15 * 60e3, loveBeat: 90 
  *   sync: run follow-ups (replies) before the command returns; used by tests.
  */
 export default function createSocial(chirp, o = {}) {
+  // the core's plug-in calls it with one object: { chirp, bus, config: { home }, sim, voice, ... }
+  if (chirp && chirp.chirp && !chirp.characters) {
+    const a = chirp;
+    chirp = a.chirp;
+    o = { ...a, home: a.config?.home ? `${a.config.home}` : a.home, ...o };
+  }
   const live = liveOf(chirp, o.bus);
   const queue = new Set();
   const moodMap = new Map();
@@ -40,6 +49,8 @@ export default function createSocial(chirp, o = {}) {
     async flush() { while (queue.size) await Promise.all([...queue]); },
     rates: Object.fromEntries(Object.keys(MEAN_MS).map((k) => [k, 0])),
     moods: { of: (id) => moodMap.get(id) || 'calm', set: (id, m) => moodMap.set(id, m) },
+    /** The local voice of a character for voice notes: { voice, rate, lang } (core rooms.js when present). */
+    voiceOf: (id) => { const c = sheetOf(chirp, id); return voiceForFn ? voiceForFn(c, chirp?.settings?.lang) : { voice: null, rate: 1, lang: chirp?.settings?.lang || 'en' }; },
     media: createMedia({ home: o.home || chirp?.home }),
     /** A notification for the user: the core keeps it in the bell and sends chirp.notify to the window. */
     notify: (n) => { try { if (typeof chirp?.notify === 'function') chirp.notify(n); else live('chirp.notify', n); } catch { /* no window */ } },

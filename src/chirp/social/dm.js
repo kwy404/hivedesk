@@ -84,7 +84,7 @@ export function createDms(ctx) {
       live('chirp.typing', { where: 'dm', threadId: th.id, characterId: th.id, typing: false });
     }
     if (!text) return null;
-    return deliver(th, { text, kind: extra.voice ? 'voice' : 'text', voice: extra.voice ? sheetOf(chirp, th.id)?.voice || null : null, meta: extra.meta || null });
+    return deliver(th, { text, kind: extra.voice ? 'voice' : 'text', voice: extra.voice ? ctx.voiceOf(th.id) : null, meta: extra.meta || null });
   }
 
   /** The honest side: irritation can end in a block, an unfollow, or venting about the user on the feed. */

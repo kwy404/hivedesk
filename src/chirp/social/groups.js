@@ -102,7 +102,7 @@ export function createGroups(ctx) {
       live('chirp.typing', { where: 'group', groupId: g.id, characterId: who, typing: false });
     }
     if (!text) return null;
-    const m = push(g, { id: newId('gm'), from: who, kind: voice ? 'voice' : 'text', text, voice: voice ? sheetOf(chirp, who)?.voice || null : null, replyTo, mentions: mentionsIn(g, text), at: ctx.now(), reactions: {}, readBy: { [who]: ctx.now() } });
+    const m = push(g, { id: newId('gm'), from: who, kind: voice ? 'voice' : 'text', text, voice: voice ? ctx.voiceOf(who) : null, replyTo, mentions: mentionsIn(g, text), at: ctx.now(), reactions: {}, readBy: { [who]: ctx.now() } });
     await emit(g, m);
     return m;
   }
