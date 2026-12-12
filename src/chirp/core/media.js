@@ -59,6 +59,7 @@ export function createMedia({ chirp, image = null, now = Date.now }) {
   let dayKey = '';
   let usedToday = 0;
   let lastError = null;
+  let lastCode = null;
   let offUntil = 0;
   // a portrait cut short when the app closed is asked again later
   for (const c of chirp.characters.list()) if (c.portraitPending) chirp.characters.update(c.id, { portraitPending: false });
@@ -88,6 +89,7 @@ export function createMedia({ chirp, image = null, now = Date.now }) {
       job.done?.(id);
     } catch (err) {
       lastError = String(err?.message || err);
+      lastCode = typeof err?.code === 'string' ? err.code : null;
       // no picture engine or model here: stop asking for a while, the posts stay text
       if (['needs_install', 'virtual_gpu', 'unavailable'].includes(err?.code)) { offUntil = now() + 30 * 60e3; job.skip?.(); } else job.fail?.(lastError);
     } finally {
@@ -128,5 +130,5 @@ export function createMedia({ chirp, image = null, now = Date.now }) {
     return true;
   }
 
-  return { forPost, portrait, available, budgetLeft, status: () => ({ queued: queue.length, busy, usedToday, available: available(), lastError }) };
+  return { forPost, portrait, available, budgetLeft, status: () => ({ queued: queue.length, busy, usedToday, available: available(), lastError, lastCode }) };
 }
