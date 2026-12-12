@@ -23,7 +23,7 @@ let current = null; // the open window's handler, so a second "open" reuses it
 
 function build(host, ctx, opts = {}) {
   host.classList.add('dc');
-  const S = { view: 'home', filter: 'all', templates: null, docs: null, ed: null, id: null, kind: null, dirty: false, saving: null, title: '', lib: null, error: null };
+  const S = { view: 'home', filter: 'all', templates: null, docs: null, ed: null, id: null, kind: null, dirty: false, saving: null, title: '', lib: null, error: null, session: 0 };
   let saveTimer = 0;
 
   async function ready() {
@@ -101,6 +101,7 @@ function build(host, ctx, opts = {}) {
 
   /* ---------- opening ---------- */
   async function create(o) {
+    await flush();
     const r = await call('docs.new', { kind: o.kind, template: o.template, title: o.title || '' });
     if (r?.model) edit(r.model, null);
   }
@@ -112,24 +113,27 @@ function build(host, ctx, opts = {}) {
   }
 
   async function openBytes(name, bytes) {
-    busy();
+    await busy();
     const r = await call('docs.import', { name, bytes }, LONG);
     if (r?.model) edit(r.model, null); else if (S.view === 'busy') home();
   }
 
   async function openSaved(id) {
-    busy();
+    await busy();
     const r = await call('docs.open', { id });
     if (r?.model) edit(r.model, r.id); else home();
   }
 
   async function openChatFile(o) {
-    busy();
+    await busy();
     const r = await call('docs.import', o.fileId || o.url ? { fileId: o.fileId, url: o.url } : { name: o.name, bytes: o.bytes }, LONG);
     if (r?.model) edit(r.model, null); else home();
   }
 
-  function busy() {
+  // The open document is saved before another one takes its place (a second file opened while this window is
+  // open used to lose the last edits, and a save still on its way could point the new editor at the old file).
+  async function busy() {
+    await flush();
     disposeEditor();
     S.view = 'busy';
     clear(host);
@@ -140,6 +144,7 @@ function build(host, ctx, opts = {}) {
   async function edit(model, id) {
     const L = await ready();
     disposeEditor();
+    const session = ++S.session;
     if (!L) { clear(host); host.append(h('div', { class: 'wp-empty' }, h('p', { tx: 'docs.loadFailed' }), h('p', { class: 'wp-muted', text: S.error || '' }))); return; }
     S.view = 'edit';
     S.id = id;
@@ -161,6 +166,7 @@ function build(host, ctx, opts = {}) {
     S.state = state;
     paintState();
     const mount = model.kind === 'sheet' ? (await import('./sheet.js')).mountSheet : model.kind === 'deck' ? (await import('./slides.js')).mountSlides : (await import('./doc.js')).mountDoc;
+    if (session !== S.session) return; // another document was opened meanwhile
     try {
       S.ed = mount(body, { model, lib: L, onChange: touch, notify: (msg) => notify({ title: msg, tone: 'info' }) });
     } catch (err) {
@@ -196,10 +202,13 @@ function build(host, ctx, opts = {}) {
     if (!S.ed || (!S.dirty && !loud)) return;
     const model = currentModel();
     if (!model) return;
+    const session = S.session;
     S.saving = true;
     paintState();
     const r = await call('docs.save', { id: S.id || undefined, model }, { quiet: !loud });
     S.saving = false;
+    // the answer belongs to the document that was saved: never give its id to one opened since
+    if (session !== S.session) return;
     if (r?.id) { S.id = r.id; S.dirty = false; if (loud) notify({ title: t('docs.savedNote'), tone: 'ok' }); }
     paintState();
   }

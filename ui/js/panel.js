@@ -59,7 +59,11 @@ export function openPanel(id, opts = {}) {
     return openSheet({ id, titleKey: def.titleKey, build: (host, ctx) => def.build(host, ctx, opts) });
   }
   pending.set(id, opts);
-  return wm.open(id);
+  const w = wm.open(id);
+  // an open window keeps its own state (the caller hands it the request); a request left here would reopen the
+  // old file the next time the window is made from the dock
+  pending.delete(id);
+  return w;
 }
 
 /**
