@@ -29,7 +29,8 @@ export function logoSvg({ size = 24, title = '' } = {}) {
     + '</svg>';
 }
 
-const TONES = [[24, 10, 30], [30, 12, 40], [210, 8, 34], [200, 10, 44], [40, 14, 52], [0, 0, 36], [160, 6, 38], [260, 8, 40]];
+// calm graphite and earth tones, all dark enough for white initials (at least 4.5:1)
+const TONES = [[24, 10, 30], [30, 12, 36], [210, 8, 34], [200, 10, 36], [40, 14, 34], [0, 0, 36], [160, 6, 34], [260, 8, 38]];
 
 /** Initials of a name (two letters). */
 export function initials(name) {
@@ -45,6 +46,6 @@ export function hexAvatar(seed, name, { human = false } = {}) {
   const ring = human ? '<polygon class="chp-av-ring" points="' + poly(hexPts(20, 20, 18.2, -90)) + '"/>' : '';
   const facet = poly([[20, 20], ...hexPts(20, 20, 19, -90).slice((s >> 3) % 6, ((s >> 3) % 6) + 2)]);
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="${pts}" fill="hsl(${hue} ${sat}% ${light}%)"/>`
-    + `<polygon points="${facet}" fill="hsl(${hue} ${sat}% ${light + 8}%)"/>${ring}`
-    + `<text x="20" y="24.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" font-family="system-ui, sans-serif">${initials(name).replace(/[<>&"]/g, '')}</text></svg>`;
+    + `<polygon points="${facet}" fill="hsl(${hue} ${sat}% ${light + 4}%)"/>${ring}`
+    + `<text x="20" y="24.5" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" style="fill: var(--on-color, #fff); font-family: var(--font-sans, system-ui, sans-serif)">${initials(name).replace(/[<>&"]/g, '')}</text></svg>`;
 }

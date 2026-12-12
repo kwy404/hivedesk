@@ -191,7 +191,7 @@
 .cs-graph .ed-rivals { stroke: var(--bad); opacity: .55; }
 .cs-graph .nd circle { fill: var(--panel-3); stroke: var(--line-3); stroke-width: 1.5; }
 .cs-graph .nd-me circle { fill: var(--accent-a); stroke: var(--accent); }
-.cs-graph .nd text { fill: var(--text-2); font-size: 11px; }
+.cs-graph .nd text { fill: var(--text-2); font-size: var(--fs-11); }
 .cs-legend { display: flex; flex-wrap: wrap; gap: 12px; color: var(--muted-t); font-size: var(--fs-12, 12px); }
 .cs-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .cs-legend i { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--line-3); }
@@ -215,7 +215,7 @@
 .cs-tile { position: relative; aspect-ratio: 1; padding: 0; border: 0; background: var(--panel-2); cursor: pointer; overflow: hidden; color: var(--text); }
 .cs-tile .cs-pic { width: 100%; height: 100%; border-radius: 0; }
 .cs-tile-text { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; font-size: var(--fs-12, 12px); text-align: center; overflow: hidden; }
-.cs-tile-badge, .cs-tile-ad, .cs-tile-likes { position: absolute; display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: 4px; background: rgb(var(--shadow-rgb) / .55); color: #fff; font-size: var(--fs-11, 11px); }
+.cs-tile-badge, .cs-tile-ad, .cs-tile-likes { position: absolute; display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px; border-radius: var(--r-sm, 4px); background: var(--media-scrim); color: var(--media-ink); font-size: var(--fs-11, 11px); }
 .cs-tile-badge { top: 6px; right: 6px; }
 .cs-tile-ad { top: 6px; left: 6px; }
 .cs-tile-likes { bottom: 6px; left: 6px; opacity: 0; }

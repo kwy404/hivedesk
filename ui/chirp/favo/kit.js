@@ -38,11 +38,16 @@ export function toast(key, params) {
   try { notify({ title: t('favo.title'), body: t(key, params), tone: 'ok', timeout: 3500 }); } catch { /* none */ }
 }
 
-/** F$ 1.234,56 in the person's number format. */
+/**
+ * F$ 1.234,56 in the person's number format, the way a bank writes it: always two decimals (compact only from
+ * 100 thousand when asked), the sign before the currency (-F$ 12,00, +F$ 5,00 with sign), and a no-break space
+ * between F$ and the number so an amount never splits over two lines. Rounded to cents, so -0,001 is F$ 0,00.
+ */
 export function money(n, { sign = false, compact = false } = {}) {
-  const v = Number(n) || 0;
+  const raw = Number(n);
+  const v = Number.isFinite(raw) ? Math.round(raw * 100) / 100 : 0;
   const s = fmtNumber(Math.abs(v), compact && Math.abs(v) >= 100000 ? { notation: 'compact', maximumFractionDigits: 1 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const body = t('favo.money', { n: s });
+  const body = t('favo.money', { n: s }).replace(/ /g, '\u00a0');
   return v < 0 ? `-${body}` : sign && v > 0 ? `+${body}` : body;
 }
 export const pct = (n, digits = 2) => `${(Number(n) || 0) > 0 ? '+' : ''}${fmtNumber(Number(n) || 0, { maximumFractionDigits: digits })}%`;

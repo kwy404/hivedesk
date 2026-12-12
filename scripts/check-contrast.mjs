@@ -205,6 +205,16 @@ export const APP_PAIRS = [
   pair('quiet text on hover', 'var(--text)', ['var(--panel)', 'var(--hover-2)'])
 ];
 
+/** The brand amber of the Chirp world (Chirp and Favo, tokens --amber*), over the app's default surfaces. */
+export const BRAND_PAIRS = [
+  ...['--bg', '--panel', '--panel-2'].map((b) => pair(`amber text on ${b}`, 'var(--amber)', `var(${b})`)),
+  pair('amber text on its wash', 'var(--amber)', ['var(--panel)', 'var(--amber-a)']),
+  pair('amber button text', 'var(--amber-ink)', 'var(--amber)'),
+  pair('amber button hover text', 'var(--amber-ink)', 'var(--amber-2)'),
+  pair('text on the amber wash', 'var(--text)', ['var(--bg)', 'var(--amber-a)']),
+  pair('amber focus ring', 'var(--amber)', 'var(--bg)', LARGE)
+];
+
 /** The chat (ui/chat/chat.css). */
 export const CHAT_PAIRS = [
   ...['--cx-bg', '--cx-side', '--cx-panel', '--cx-panel-2'].map((b) => pair(`chat text on ${b}`, 'var(--cx-text)', `var(${b})`)),
@@ -271,6 +281,7 @@ export async function contexts(root = ROOT) {
   for (const scheme of ['dark', 'light']) {
     const app = varsFor([tokens], scheme);
     out.push({ name: `desktop tokens (${scheme})`, scheme, vars: app, pairs: APP_PAIRS });
+    out.push({ name: `Chirp and Favo brand amber (${scheme})`, scheme, vars: app, pairs: BRAND_PAIRS });
     out.push({ name: `chat on the app tokens (${scheme})`, scheme, vars: { ...app, ...varsFor([chat], scheme, '.cx') }, pairs: CHAT_PAIRS });
     out.push({ name: `chat without the app tokens (${scheme})`, scheme, vars: varsFor([chat], scheme, '.cx'), pairs: CHAT_PAIRS });
     const phone = varsFor([tokens, android], scheme);

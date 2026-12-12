@@ -37,6 +37,10 @@
   --info: #74A7E6;
   --info-a: rgb(116 167 230 / .13);
   --outline: #060708;
+  /* Brand amber of the Chirp world (Chirp and the Favo bank): their one accent, never used elsewhere. */
+  --amber: #F2B441;
+  --amber-2: #F6C76B;
+  --amber-ink: #1B1405;
   --shadow-rgb: 0 0 0;
   --shadow-a: .5;
   /* "only": browser auto dark modes (Chrome, Edge, Opera, Android WebView) never recolor the theme. */
@@ -72,6 +76,9 @@
   --info: #2B5EA5;
   --info-a: rgb(43 94 165 / .10);
   --outline: #FFFFFF;
+  --amber: #8A5800;
+  --amber-2: #6E4600;
+  --amber-ink: #FFFFFF;
   --shadow-rgb: 22 24 29;
   --shadow-a: .14;
   color-scheme: only light;
@@ -93,6 +100,9 @@
   --warn-line: color-mix(in srgb, var(--warn) 34%, transparent);
   --bad-line: color-mix(in srgb, var(--bad) 34%, transparent);
   --info-line: color-mix(in srgb, var(--info) 30%, transparent);
+  --amber-a: color-mix(in srgb, var(--amber) 13%, transparent);
+  --amber-b: color-mix(in srgb, var(--amber) 24%, transparent);
+  --amber-line: color-mix(in srgb, var(--amber) 44%, transparent);
   --violet: var(--honey-2);
   --hover: color-mix(in srgb, var(--text) 6%, transparent);
   --hover-2: color-mix(in srgb, var(--text) 10%, transparent);

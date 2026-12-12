@@ -1,21 +1,36 @@
-/* Chirp: black and white with honey amber as the only accent, the app's type and spacing, hexagon avatars,
-   thin line icons. Three columns on a wide window, two on a medium one, one with a bottom bar on a phone. */
+/* Chirp: a serious social app with its own identity. Neutral black and white surfaces, honey amber
+   (the --amber brand tokens of ui/css/tokens.css) as the only accent, the app's type scale and spacing,
+   hexagon avatars, thin line icons, calm density. Three columns on a wide window, two on a medium one,
+   one with a bottom bar on a phone. */
 .chp, .chp-sidelink, .chp-host {
-  --chp-amber: #F2B441;
-  --chp-amber-ink: #1B1405;
-  --chp-amber-soft: rgb(242 180 65 / .14);
-  --chp-amber-line: rgb(242 180 65 / .45);
+  --chp-amber: var(--amber);
+  --chp-amber-ink: var(--amber-ink);
+  --chp-amber-soft: var(--amber-a);
+  --chp-amber-line: var(--amber-line);
   --chp-ink: var(--text);
   --chp-bg: var(--bg);
   --chp-card: var(--panel);
   --chp-hover: var(--hover);
   --chp-line: var(--line);
-}
-:root[data-theme=light] .chp, :root[data-theme=light] .chp-sidelink, :root[data-theme=light] .chp-host {
-  --chp-amber: #9A6206;
-  --chp-amber-ink: #FFFFFF;
-  --chp-amber-soft: rgb(154 98 6 / .10);
-  --chp-amber-line: rgb(154 98 6 / .40);
+  /* one accent inside Chirp: the app accent roles (buttons, focus rings, links, the social parts, native
+     controls) all read the amber here, so no indigo leaks into the Chirp world */
+  --honey: var(--amber);
+  --honey-2: var(--amber-2);
+  --honey-ink: var(--amber-ink);
+  --honey-a: var(--amber-a);
+  --honey-b: var(--amber-b);
+  --accent: var(--amber);
+  --accent-2: var(--amber-2);
+  --accent-ink: var(--amber-ink);
+  --accent-a: var(--amber-a);
+  --accent-b: var(--amber-b);
+  --accent-line: var(--amber-line);
+  --accent-soft: color-mix(in srgb, var(--amber) 7%, transparent);
+  --primary: var(--amber);
+  --primary-foreground: var(--amber-ink);
+  --ring: var(--amber);
+  --link: var(--amber);
+  accent-color: var(--amber);
 }
 .chp-host { padding: 0 !important; overflow: hidden !important; }
 .chp {
@@ -113,7 +128,7 @@
 .chp-name-n { border: 0; background: none; padding: 0; font-weight: var(--fw-semi); cursor: pointer; }
 .chp-name-n:hover { text-decoration: underline; }
 .chp-handle, .chp-time { color: var(--muted-t); font-size: var(--fs-13); white-space: nowrap; }
-.chp-ai, .chp-human { font-size: 10px; font-weight: var(--fw-semi); letter-spacing: .04em; padding: 1px 5px; border-radius: 4px; border: 1px solid var(--chp-line); color: var(--muted-t); line-height: 14px; }
+.chp-ai, .chp-human { font-size: var(--fs-11); font-weight: var(--fw-semi); letter-spacing: .04em; padding: 1px 5px; border-radius: var(--r-sm); border: 1px solid var(--chp-line); color: var(--muted-t); line-height: 14px; }
 .chp-human { border-color: var(--chp-amber-line); color: var(--chp-amber); }
 .chp-badge { font-size: var(--fs-11); color: var(--chp-amber); border: 1px solid var(--chp-amber-line); border-radius: var(--r-pill); padding: 0 6px; }
 
@@ -179,7 +194,7 @@
 .chp-poll-p { position: relative; font-variant-numeric: tabular-nums; }
 .chp-paper { border: 1px solid var(--chp-line); border-radius: var(--r-lg); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
 .chp-paper-h { display: flex; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--chp-line); padding-bottom: 6px; }
-.chp-paper-t { font-family: Georgia, 'Times New Roman', serif; font-size: var(--fs-20); font-weight: 700; letter-spacing: .01em; }
+.chp-paper-t { font-size: var(--fs-20); font-weight: var(--fw-semi); letter-spacing: var(--track-tight); }
 .chp-paper-lead { margin: 0; font-style: italic; }
 .chp-paper-l { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
 .chp-roomcard { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; height: 34px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--chp-amber-line); background: var(--chp-amber-soft); cursor: pointer; font-weight: var(--fw-semi); }
@@ -256,8 +271,8 @@
 .chp-node { cursor: pointer; }
 .chp-node polygon { fill: var(--panel-3, var(--panel-2)); stroke: var(--chp-ink); stroke-width: 1.2; }
 .chp-node.me polygon { stroke: var(--chp-amber); stroke-width: 2; }
-.chp-node text { fill: var(--text); font-size: 10px; font-weight: 600; }
-.chp-node .chp-node-l { fill: var(--muted-t); font-weight: 400; font-size: 10px; }
+.chp-node text { fill: var(--text); font-size: var(--fs-11); font-weight: var(--fw-semi); }
+.chp-node .chp-node-l { fill: var(--muted-t); font-weight: 400; font-size: var(--fs-11); }
 .chp-node:hover polygon, .chp-node:focus polygon { fill: var(--chp-amber-soft); outline: none; }
 .chp-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: var(--fs-12); color: var(--muted-t); }
 .chp-lg { display: inline-flex; align-items: center; gap: 6px; }
@@ -301,7 +316,7 @@
 .chp-stage { display: flex; flex-wrap: wrap; gap: var(--s-4); padding: var(--s-3); border: 1px solid var(--chp-line); border-radius: var(--r-lg); justify-content: center; }
 .chp-speaker { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: var(--fs-13); }
 .chp-speaker .chp-av { border-radius: 50%; }
-.chp-speaker.talking .chp-av { filter: drop-shadow(0 0 6px var(--chp-amber)); }
+.chp-speaker.talking .chp-av { outline: 1.5px solid var(--chp-amber); outline-offset: 3px; }
 .chp-room-lines { display: flex; flex-direction: column; gap: 8px; max-height: 50vh; overflow-y: auto; }
 .chp-line { display: flex; gap: 8px; }
 .chp-line p { margin: 2px 0 0; }
@@ -334,8 +349,8 @@
 .chp-main .chp-head .chp-head-clock { display: flex; }
 
 /* sheets inside Chirp */
-.chp-scrim { position: absolute; inset: 0; background: var(--scrim, rgb(0 0 0 / .45)); z-index: 20; }
-.chp-sheet { position: absolute; z-index: 21; left: 50%; top: 10%; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); max-height: 80%; overflow-y: auto; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-pop); padding: var(--s-4); }
+.chp-scrim { position: absolute; inset: 0; background: var(--scrim-dim, var(--scrim)); z-index: 20; }
+.chp-sheet { position: absolute; z-index: 21; left: 50%; top: 10%; transform: translateX(-50%); width: min(560px, calc(100% - 24px)); max-height: 80%; overflow-y: auto; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-lg); box-shadow: var(--shadow-modal); padding: var(--s-4); }
 .chp-sheet-h { display: flex; align-items: center; margin-bottom: var(--s-3); }
 .chp-sheet-h .chp-h2 { margin: 0; }
 
@@ -352,7 +367,7 @@
   .chp-navl, .chp-word, .chp-post-btn span { display: none; }
   .chp-navb { justify-content: center; padding: 0; }
   .chp-brand { justify-content: center; padding: 6px 0 14px; }
-  .chp-badge-n { position: absolute; top: 2px; right: 6px; margin: 0; min-width: 16px; height: 16px; font-size: 10px; }
+  .chp-badge-n { position: absolute; top: 2px; right: 6px; margin: 0; min-width: 16px; height: 16px; font-size: var(--fs-11); }
   .chp-post-btn { width: 44px; margin-left: auto; margin-right: auto; }
 }
 /* a window narrower than the app: Chirp sizes to its own window too */
@@ -380,7 +395,7 @@
   .chp-post-btn span { display: none; }
   /* fingers: actions and buttons at least 40px tall, fields at 16px so the phone does not zoom in */
   .chp-act { height: 40px; padding: 0 10px; }
-  .chp-field, .chp textarea, .chp input { font-size: 16px; }
+  .chp-field, .chp textarea, .chp input { font-size: var(--fs-16); }
   /* Chirp fills the phone: the panel over the chat takes the visible height, a desk card the space between the bars */
   .mxs:has(.chp) { height: 100dvh; padding-top: env(safe-area-inset-top, 0px); box-sizing: border-box; }
   .mxs:has(.chp) .mxs-h { padding-top: var(--s-2); padding-bottom: var(--s-2); }
