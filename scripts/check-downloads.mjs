@@ -52,6 +52,14 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     if (h.status >= 400) { problems.push({ ...f, problem: `HTTP ${h.status}` }); continue; }
     if (h.size && h.size !== f.bytes) problems.push({ ...f, problem: `size ${f.bytes} in the catalog, ${h.size} published` });
     else if (f.sha256 && /^[0-9a-f]{64}$/.test(h.lfs) && h.lfs !== f.sha256) problems.push({ ...f, problem: `SHA-256 ${f.sha256.slice(0, 12)} in the catalog, ${h.lfs.slice(0, 12)} published` });
+    else if (/piper-voices\/.*\.onnx\.json$/.test(f.url)) {
+      // the shipped Piper runtime (2023.11.14-2) stops on a voice whose phonemes have more than one character
+      try {
+        const j = await (await fetch(f.url, { signal: AbortSignal.timeout(20000) })).json();
+        const long = Object.keys(j.phoneme_id_map || {}).filter((k) => [...k].length !== 1);
+        if (long.length) problems.push({ ...f, problem: `phonemes the shipped Piper cannot read: ${long.slice(0, 5).join(' ')}` });
+      } catch (err) { problems.push({ ...f, problem: `voice settings not readable: ${err.message}` }); }
+    }
   }
 }));
 

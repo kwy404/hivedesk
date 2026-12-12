@@ -43,12 +43,16 @@ export const TTS_RUNTIMES = [
   { id: 'piper-mac-arm64', platform: 'darwin', arch: 'arm64', file: 'piper_macos_aarch64.tar.gz', bytes: 19146957, sha256: '6b1eb03b3735946cb35216e063e7eebcc33a6bbf5dd96ec0217959bf1cdcb0cc' }
 ].map((r) => ({ ...r, kind: 'tts-runtime', name: 'Piper', license: 'MIT', source: 'github.com/rhasspy/piper', url: `${GH_PIPER}/${r.file}`, binary: 'piper' }));
 
+// Each voice is pinned to a commit of the voice library: the files under main are replaced now and then, and
+// the newer exports name phonemes with more than one character, which the shipped Piper runtime cannot read
+// ("Phonemes must be one codepoint"). rev is the newest commit whose voice works with that runtime.
+const piperAt = (rev) => (rev ? HF_PIPER.replace(/\/resolve\/main$/, `/resolve/${rev}`) : HF_PIPER);
 const voice = (locale, dir, name, onnxSha, jsonBytes, jsonSha, bytes = 63201294, extra = {}) => ({
   id: `piper-${name}`, kind: 'tts', locale, name, source: 'huggingface.co/rhasspy/piper-voices', quality: 'medium', ...extra,
   files: [
     // the local file name stays plain ASCII (fileBase) when the published one has an accent
-    { file: `${extra.fileBase || name}.onnx`, bytes, sha256: onnxSha, url: `${HF_PIPER}/${dir}/${name}.onnx` },
-    { file: `${extra.fileBase || name}.onnx.json`, bytes: jsonBytes, sha256: jsonSha, url: `${HF_PIPER}/${dir}/${name}.onnx.json` }
+    { file: `${extra.fileBase || name}.onnx`, bytes, sha256: onnxSha, url: `${piperAt(extra.rev)}/${dir}/${name}.onnx` },
+    { file: `${extra.fileBase || name}.onnx.json`, bytes: jsonBytes, sha256: jsonSha, url: `${piperAt(extra.rev)}/${dir}/${name}.onnx.json` }
   ]
 });
 
@@ -60,18 +64,18 @@ const voice = (locale, dir, name, onnxSha, jsonBytes, jsonSha, bytes = 63201294,
  * European Portuguese accent; the low quality one (16 kHz) is the lighter fallback for weak computers.
  */
 export const TTS_VOICES = [
-  voice('en', 'en/en_US/lessac/medium', 'en_US-lessac-medium', '5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f', 4885, 'efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0', 63201294, { license: 'Blizzard 2013 Lessac license (non commercial)', redistribute: false, accent: 'en-US' }),
-  voice('pt-BR', 'pt/pt_BR/faber/medium', 'pt_BR-faber-medium', '75e913eb463db0b6ac7ddf68d3e4c9ac19ace36dc3b710a81039b448352b8ffc', 6257, '6b6801319e5a70aa4d75c63343515f55d1cd671ecd1ac511586bc16216812261', 63221984, { license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Faber' }),
-  voice('pt-BR', 'pt/pt_BR/cadu/medium', 'pt_BR-cadu-medium', 'd5a662e3f606d5a49dd29ba9ce90c304ae45dd9543f8b0c773bcb0de282499de', 6256, '28c27ae86debf5e304176c5be533bbb3a483e456f42272eeb7dbfede48dae741', 63221984, { license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Cadu' }),
-  voice('pt-BR', 'pt/pt_BR/jeff/medium', 'pt_BR-jeff-medium', '82ddcdb01a0342f078bd89ce2815eda27185818d15e15f06fb9a72ac3bce94e1', 6256, '8dc6e33760a02bc217ae83f8a8ede973c08b0e46c240f48f7f9fb9f0dbe45e0b', 63221984, { license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Jeff' }),
-  voice('pt-BR', 'pt/pt_BR/edresson/low', 'pt_BR-edresson-low', 'de4cecee38b30bb1a6378a337af605d59f0c377df702c6a6752870db8991cd84', 4168, 'f138992d2e777d1e3aa0bbb14c2d324307b0f342c1bcf20978765b3bea506c56', 63104526, { license: 'CC BY 4.0 (credit: Edresson Casanova, TTS-Portuguese-Corpus)', redistribute: true, accent: 'pt-BR', label: 'Edresson', quality: 'low' }),
-  voice('pt-BR', 'pt/pt_PT/tug%C3%A3o/medium', 'pt_PT-tug%C3%A3o-medium', 'f90d87efaa88ba0d24018f7e74a0ea3feeddeb407bf46332322a3824e9451219', 6280, '511b014b3baeeb7dabc0c96b35ebdc1a039e9436f6912ec94cd85e6a7a6a533e', 63221984, { license: 'CC0', redistribute: true, accent: 'pt-PT', label: 'Tugão', id: 'piper-pt_PT-tugao-medium', fileBase: 'pt_PT-tugao-medium' }),
-  voice('es', 'es/es_ES/davefx/medium', 'es_ES-davefx-medium', 'd2c9224e122321aac3c33343957fff4d0f465226cb74c66b0f520ca3f8c0dd07', 6175, '7d82d069eccca0f87963bd23c33166fe1ef6d24a6b231543931bfe692397f256', 63221984, { license: 'CC0', redistribute: true, accent: 'es-ES' }),
-  voice('fr', 'fr/fr_FR/siwis/medium', 'fr_FR-siwis-medium', 'b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef', 6369, '3b3efdbcdcae930c40d8255527170ec5c87bf05e510b67f53d75fd028df40f43', 63221984, { license: 'CC BY 4.0 (credit: SIWIS database)', redistribute: true, accent: 'fr-FR' }),
-  voice('de', 'de/de_DE/thorsten/medium', 'de_DE-thorsten-medium', 'fd270eb3d1ebf91d763f8a0f949b1b1bebdfefaea18c3aaf8577dd34536e064f', 6455, 'e5bb7410dcbbcc0be6f4544f6bc66612b315ab5cb3099ec44bb46d860bc7cca9', 63221984, { license: 'CC0', redistribute: true, accent: 'de-DE' }),
-  voice('it', 'it/it_IT/paola/medium', 'it_IT-paola-medium', 'f9b8658aa8c01f8280aa88488f6e7643a639b6225a81514c40440a01f6364a20', 6114, '10e46e8534dd2d4051f1534ba6542f189f854454acea44a6d45ff464a83260fa', 63221984, { license: 'CC0', redistribute: true, accent: 'it-IT' }),
-  voice('zh-CN', 'zh/zh_CN/huayan/medium', 'zh_CN-huayan-medium', '9929917bf8cabb26fd528ea44d3a6699c11e87317a14765312420be230be0f3d', 4822, 'd521dc45504a8ccc99e325822b35946dd701840bfb07e3dbb31a40929ed6a82b', 63201294, { license: 'unknown (not stated in the MODEL_CARD)', redistribute: false, accent: 'zh-CN' }),
-  voice('ru', 'ru/ru_RU/irina/medium', 'ru_RU-irina-medium', '4b728cb782e535c3042df35a7f29c08a720e72ceb3ad681d5bc786db4011fadd', 6142, 'f525573fbc96f2f8c07cb4a1299496bd1aee3b807c81a27f408a6a282310491f', 63221984, { license: 'unknown (not stated in the MODEL_CARD)', redistribute: false, accent: 'ru-RU' })
+  voice('en', 'en/en_US/lessac/medium', 'en_US-lessac-medium', '5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f', 4885, 'efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0', 63201294, { rev: '5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7', license: 'Blizzard 2013 Lessac license (non commercial)', redistribute: false, accent: 'en-US' }),
+  voice('pt-BR', 'pt/pt_BR/faber/medium', 'pt_BR-faber-medium', '858555e3a064209c57088fe6bd70c4c3dc54d03eaa00c45d5ecaf43a33f95aa7', 4855, '7e694de195ae3fc36dd732c445eb04fb49b649854893cb5506b978f0d50a1d6f', 63201294, { rev: 'ae9d8352b73c1b1750748843e753a504b00e05b0', license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Faber' }),
+  voice('pt-BR', 'pt/pt_BR/cadu/medium', 'pt_BR-cadu-medium', '765f0809a6ea9035d4a6d0d008dbf8876e68b2dd32029312672fa8f405bdb535', 5040, '5fe03aa3d4901880554905b12075713cd552598c8a350455a1ec73f8b4e6be19', 62950044, { rev: 'e7229f7d33a10e145e109b886d661984201ac3c4', license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Cadu' }),
+  voice('pt-BR', 'pt/pt_BR/jeff/medium', 'pt_BR-jeff-medium', '3a6f4c46355813c2b7bbc4d16b6d13d60ed72074b952a393baace82a7d0c94b5', 5041, '7bf8145b572b36806f5ce0f1d3322b6711975bc7d0473e8d36fced4a9ec0030d', 62950044, { rev: 'e7229f7d33a10e145e109b886d661984201ac3c4', license: 'CC0', redistribute: true, accent: 'pt-BR', label: 'Jeff' }),
+  voice('pt-BR', 'pt/pt_BR/edresson/low', 'pt_BR-edresson-low', 'de4cecee38b30bb1a6378a337af605d59f0c377df702c6a6752870db8991cd84', 4168, 'f138992d2e777d1e3aa0bbb14c2d324307b0f342c1bcf20978765b3bea506c56', 63104526, { rev: '5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7', license: 'CC BY 4.0 (credit: Edresson Casanova, TTS-Portuguese-Corpus)', redistribute: true, accent: 'pt-BR', label: 'Edresson', quality: 'low' }),
+  voice('pt-BR', 'pt/pt_PT/tug%C3%A3o/medium', 'pt_PT-tug%C3%A3o-medium', '223a7aaca69a155c61897e8ada7c3b13bc306e16c72dbb9c2fed733e2b0927d4', 5026, 'fe0918dfc0f1a89264a6eea4afe8e95d8e9fed3cc6c81b5c2f87fcb2b50c7320', 63201294, { rev: '2f358b6a560e3a913ebf509b2f3344f20b367f94', license: 'CC0', redistribute: true, accent: 'pt-PT', label: 'Tugão', id: 'piper-pt_PT-tugao-medium', fileBase: 'pt_PT-tugao-medium' }),
+  voice('es', 'es/es_ES/davefx/medium', 'es_ES-davefx-medium', '6658b03b1a6c316ee4c265a9896abc1393353c2d9e1bca7d66c2c442e222a917', 4817, '0e0dda87c732f6f38771ff274a6380d9252f327dca77aa2963d5fbdf9ec54842', 63201294, { rev: 'e7229f7d33a10e145e109b886d661984201ac3c4', license: 'CC0', redistribute: true, accent: 'es-ES' }),
+  voice('fr', 'fr/fr_FR/siwis/medium', 'fr_FR-siwis-medium', '641d1ab097da2b81128c076810edb052b385decc8be3381814802a64a73baf99', 4875, '39479916c2db192b5ac9764daddd0c744d83e023ad890c6976c0633ae4df8959', 63201294, { rev: 'e7229f7d33a10e145e109b886d661984201ac3c4', license: 'CC BY 4.0 (credit: SIWIS database)', redistribute: true, accent: 'fr-FR' }),
+  voice('de', 'de/de_DE/thorsten/medium', 'de_DE-thorsten-medium', '7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819', 4819, '974adee790533adb273a1ac88f49027d2a1b8f0f2cf4905954a4791e79264e85', 63201294, { rev: 'e7229f7d33a10e145e109b886d661984201ac3c4', license: 'CC0', redistribute: true, accent: 'de-DE' }),
+  voice('it', 'it/it_IT/paola/medium', 'it_IT-paola-medium', '6fc918b5a0ea6137382833dddfa567bffbe6a5060c02043c87192ee59c04210c', 7099, 'aea19c0a7fce29fbc359b93f10e7902854401e4c95ae2ea328ae516b15d296cf', 63511038, { rev: '2f358b6a560e3a913ebf509b2f3344f20b367f94', license: 'CC0', redistribute: true, accent: 'it-IT' }),
+  voice('zh-CN', 'zh/zh_CN/huayan/medium', 'zh_CN-huayan-medium', '9929917bf8cabb26fd528ea44d3a6699c11e87317a14765312420be230be0f3d', 4822, 'd521dc45504a8ccc99e325822b35946dd701840bfb07e3dbb31a40929ed6a82b', 63201294, { rev: '5e5cbfd83ff2692b1220d72e3effc4a4a62c6dd7', license: 'unknown (not stated in the MODEL_CARD)', redistribute: false, accent: 'zh-CN' }),
+  voice('ru', 'ru/ru_RU/irina/medium', 'ru_RU-irina-medium', '8ff38212d23da300bbe3705c645e6e5b9475f0bfde01558eb17813e22acaaaaa', 4765, 'c2ec28bb38e2b59e93b959b3e40348c1afebbd272f30fed5d41205d08e98a9d7', 63201294, { rev: 'b9110752e0ab85cfcf6fc4606b9a08df4c5c1c25', license: 'unknown (not stated in the MODEL_CARD)', redistribute: false, accent: 'ru-RU' })
 ].map((v) => ({ ...v, bytes: v.files.reduce((n, f) => n + f.bytes, 0) }));
 
 /** whisper.cpp language codes for the ten UI locales. */
