@@ -39,13 +39,15 @@ export function renderWeb(host, o = {}) {
   const addr = h('input', { class: 'input ap-addr', type: 'text', spellcheck: false, autocapitalize: 'off', tp: 'apps.web.addrPh', ta: 'apps.web.addr' });
   const star = h('button', { type: 'button', class: 'btn btn-sm btn-quiet', ta: 'apps.web.bookmark' }, icon('star'));
   const marks = h('div', { class: 'ap-marks' });
-  const frameEl = h('iframe', { class: 'ap-frame', title: t('apps.web.frame'), attrs: { sandbox: 'allow-scripts allow-forms', referrerpolicy: 'no-referrer' } });
+  // the frame is made only when a page opens (with its srcdoc set first), never with an empty or about:blank src
+  let frameEl = null;
+  const frameWrap = h('div', { class: 'ap-frame-wrap' });
   const alertBox = h('div', { class: 'ap-alert-host' });
   const lockTag = h('span', { class: 'ap-lock' });
   const browser = h('div', { class: 'ap-browser' },
     h('div', { class: 'ap-bbar' }, h('button', { type: 'button', class: 'btn btn-sm btn-quiet', ta: 'apps.back', on: { click: back } }, icon('chevronL')), h('button', { type: 'button', class: 'btn btn-sm btn-quiet', ta: 'apps.web.reload', on: { click: () => cur && open(cur.domain, cur.path, false) } }, icon('loop')), lockTag, addr, star,
       h('button', { type: 'button', class: 'btn btn-sm btn-quiet', ta: 'apps.web.report', on: { click: report } }, icon('approval'))),
-    marks, alertBox, h('div', { class: 'ap-frame-wrap' }, frameEl));
+    marks, alertBox, frameWrap);
   addr.addEventListener('keydown', (e) => { if (e.key === 'Enter') go(addr.value); });
   star.addEventListener('click', async () => { if (!cur) return; const on = !(st?.bookmarks || []).includes(cur.domain); const r = await run('hiveweb.bookmark', { domain: cur.domain, on }); if (r) { st.bookmarks = r.bookmarks; paintMarks(); } });
   function paintMarks() {
@@ -68,8 +70,18 @@ export function renderWeb(host, o = {}) {
     lockTag.replaceChildren(icon(r.info?.scam ? 'approval' : 'lock'));
     lockTag.title = t(r.info?.scam ? 'apps.web.notSecure' : 'apps.web.inWorld');
     const html = String(r.html || '');
-    frameEl.srcdoc = html.includes('<head>') ? html.replace('<head>', `<head>${META_CSP}`) : META_CSP + html;
+    const doc = html.includes('<head>') ? html.replace('<head>', `<head>${META_CSP}`) : META_CSP + html;
+    if (!frameEl) {
+      frameEl = h('iframe', { class: 'ap-frame', title: t('apps.web.frame'), attrs: { sandbox: 'allow-scripts allow-forms', referrerpolicy: 'no-referrer' } });
+      frameEl.srcdoc = doc;
+      frameWrap.replaceChildren(frameEl);
+    } else frameEl.srcdoc = doc;
     paintMarks();
+  }
+  /** Before any page: the bookmarks and the directory as a start page (no frame yet). */
+  function startPage() {
+    frameWrap.replaceChildren(h('div', { class: 'ap-start' }, h('p', { class: 'ap-muted', tx: 'apps.web.dirNote' }),
+      h('div', { class: 'ap-chips' }, (st?.directory || []).slice(0, 12).map((x) => h('button', { type: 'button', class: 'ap-chip', text: x.domain, on: { click: () => open(x.domain, '/') } })))));
   }
   function back() { const prev = hist.pop(); if (prev) open(prev.domain, prev.path, false); }
   async function report() { if (!cur) return; const r = await run('hiveweb.report', { domain: cur.domain }); if (r) { toast(t(r.down ? 'apps.web.takenDown' : 'apps.web.reportedOk')); open(cur.domain, cur.path, false); } }
@@ -83,7 +95,7 @@ export function renderWeb(host, o = {}) {
       h('div', { class: 'ap-actions' }, btn('apps.web.reportSite', report, { kind: 'danger' }), btn('apps.web.leave', () => back()))));
   }
   const onMsg = async (e) => {
-    if (e.source !== frameEl.contentWindow || !e.data?.hiveweb || !cur) return;
+    if (!frameEl || e.source !== frameEl.contentWindow || !e.data?.hiveweb || !cur) return;
     const d = e.data;
     if (d.type === 'nav') go(String(d.href || ''));
     else if (d.type === 'buy') {
@@ -107,7 +119,8 @@ export function renderWeb(host, o = {}) {
       paintMarks();
       const target = arg || pending;
       pending = null;
-      if (target) go(target); else if (!cur) open(st?.directory?.[0]?.domain || 'portal.hive', '/');
+      if (target) go(target);
+      else if (!cur) startPage();
       return null;
     }
     if (tab === 'directory') return load(b, async () => { await refresh(); return [note('apps.web.dirNote'), h('div', { class: 'ap-grid' }, st.directory.map((s) => h('button', { type: 'button', class: 'ap-card ap-site', on: { click: () => openTab(s.domain) } }, h('b', { text: s.title }), h('span', { class: 'ap-mono', text: s.domain }), h('span', { class: 'ap-muted', text: s.tagline || '' }), pill(`apps.web.tpl.${s.template}`)))) ]; }, 4);
