@@ -202,7 +202,7 @@ async function faithView(el, { repaint }) {
     h('div', { class: 'soc-acts' },
       btn('society.faith.prayer', async () => { const r = await run('society.faith.prayer', {}); if (r) out.textContent = r.text; }),
       btn('society.faith.hymn', async () => { const r = await run('society.faith.hymn', {}); if (r) out.textContent = r.text; }),
-      btn('society.faith.service', async () => { const r = await run('society.faith.service', {}); if (r) notify({ title: t('society.title'), body: t('society.faith.serviceOn', { topic: r.topic }), tone: 'info' }); })),
+      btn('society.faith.service', async () => { const r = await run('society.faith.service', {}); if (r) notify({ title: t('society.title'), body: t('society.faith.serviceOn', { topic: r.topic }), tone: 'info', actions: r.roomId ? [{ label: t('society.open'), primary: true, run: () => globalThis.hivedeskChirp?.open?.('room', { id: r.roomId }) }] : undefined }); })),
     out,
     h('div', { class: 'soc-form' }, amount, btn('society.faith.tithe', async () => { const r = await run('society.faith.tithe', { amount: Number(amount.value) }); if (r) notify({ title: t('society.title'), body: t('society.faith.thanks', { amount: money(r.paid) }), tone: 'info' }); })),
     muted('society.faith.tithes', { amount: money(f.tithes) })));

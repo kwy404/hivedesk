@@ -168,7 +168,7 @@ export function createFaith(k) {
     const pastor = k.role('pastor');
     if (!pastor) return null;
     const topic = line(chirp, T.topics, k.r, P());
-    const rooms = chirp.moduleList?.().find((m) => typeof m?.start === 'function' && typeof m?.join === 'function' && typeof m?.say === 'function');
+    const rooms = chirp.moduleList?.().find((m) => m?.name === 'rooms' && typeof m.start === 'function');
     let room = null;
     if (rooms) { try { room = rooms.start({ hostId: pastor, topic: line(chirp, T.service, k.r, { topic }), speakers: of('believer').slice(0, 2) }); } catch { room = null; } }
     if (!room) await k.post(pastor, line(chirp, T.service, k.r, { topic }), { area: 'faith', society: { kind: 'service' } });
