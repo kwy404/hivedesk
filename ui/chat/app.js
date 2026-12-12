@@ -722,11 +722,13 @@ export function mountChat(o) {
       S.busy = false;
       S.ctrl = null;
       S.control = null;
-      setBusy(false);
       conv.updated = Date.now();
-      await save();
+      // the finished answer is on screen before the busy mark goes: screen reader mode reads the answer when the
+      // mark goes, and it read the last streamed frame (half an answer) while the save was still running
       paintThread();
       toBottom();
+      setBusy(false);
+      await save();
     }
     return out;
   }
