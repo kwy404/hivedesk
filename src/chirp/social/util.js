@@ -109,6 +109,15 @@ const TONE_LINE = {
   savage: 'Tone setting: savage. Be brutally honest in character: roasting, insults and swearing are fine when you dislike something.',
 };
 
+// Lines of the instructions above: a small model sometimes copies them back as the post itself.
+const RULE_ECHOES = ['rules that always apply', 'tone setting:', 'keep it clean: flirting', 'adult mode is on and the user', 'the only real human in this network'];
+
+/** True when a written line repeats the instructions instead of speaking in character. */
+export function echoesRules(text) {
+  const s = String(text || '').toLowerCase();
+  return RULE_ECHOES.some((x) => s.includes(x));
+}
+
 /** What core say() is asked to write, in plain words, from a social kind. */
 const sayKind = (kind) => (String(kind).startsWith('dm.') ? 'direct message' : String(kind).startsWith('group.') ? 'group chat message' : /comment|defend|disagree|side|bossread|bossreacts|mock/.test(kind) ? 'reply' : 'post');
 
@@ -139,8 +148,10 @@ export async function speak(chirp, o) {
     // the core fell back to a feed template (the model failed): a social line fits a DM or a group better
     if (typeof chirp?.modelOk === 'function' && !chirp.modelOk()) out = template() || out;
   }
-  const text = cleanText(typeof out === 'string' ? out : out?.text, 1200).replace(/^["']|["']$/g, '');
-  if (!text) return null;
+  let text = cleanText(typeof out === 'string' ? out : out?.text, 1200).replace(/^["']|["']$/g, '');
+  // the instructions copied back are not a message: a social line speaks instead
+  if (echoesRules(text)) { const line = template(); text = cleanText(typeof line === 'string' ? line : line?.text, 1200); }
+  if (!text || echoesRules(text)) return null;
   if (checkContent(text, { kind: 'text' }).blocked) return null;
   return text;
 }
