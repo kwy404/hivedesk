@@ -49,7 +49,9 @@ function paint(theme) {
   root.style.setProperty('--hd-ok', theme.colors.ok);
   root.style.setProperty('--hd-bad', theme.colors.bad);
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme.colors.bg);
-  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme.scheme);
+  // Both schemes stay declared; the CSS color-scheme "only light" or "only dark" (themeVars, tokens.css) picks the
+  // one in use and keeps browser auto dark modes from inverting the theme.
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light dark');
   // A theme without motion caps the automatic animation tier at minimal; a tier picked by hand still wins.
   capMotion(theme.motion === 0 ? 'minimal' : null);
   globalThis.hivedeskSoundPack = PACKS[theme.sound] || null;

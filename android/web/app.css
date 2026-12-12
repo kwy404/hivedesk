@@ -13,9 +13,10 @@
   --ad-spring: cubic-bezier(.32, .72, 0, 1);
   --ad-touch: 44px;
   --ad-r: 14px;
-  color-scheme: dark;
+  color-scheme: only dark;
 }
-:root[data-theme=light] { color-scheme: light; }
+/* "only": the WebView's algorithmic darkening never inverts the light theme. */
+:root[data-theme=light] { color-scheme: only light; }
 
 /* Safe areas: the larger of env() and the overlap HiveNative reports (android/web/viewport.js), since some
    Android System WebView versions report 0 for env() under edge to edge. Never the sum. */
@@ -298,7 +299,7 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
     --ok-line: rgb(93 179 138 / .34); --warn-line: rgb(212 166 74 / .34); --bad-line: rgb(232 113 106 / .34); --info-line: rgb(116 167 230 / .3);
     --hover: rgb(236 237 239 / .06); --hover-2: rgb(236 237 239 / .1); --press: rgb(236 237 239 / .13);
     --well: rgb(11 12 14 / .7); --glass: rgb(20 21 24 / .88); --glass-2: rgb(25 26 30 / .92); --glass-line: rgb(236 237 239 / .09);
-    --glass-hi: rgb(236 237 239 / .03); --scrim: rgb(11 12 14 / .66); --ring: rgb(124 140 255 / .6);
+    --glass-hi: rgb(236 237 239 / .03); --scrim: rgb(11 12 14 / .66); --ring: rgb(124 140 255);
   }
   :root[data-theme=light] {
     --accent-a: rgb(74 86 212 / .12); --accent-b: rgb(74 86 212 / .22); --accent-line: rgb(74 86 212 / .42);
@@ -306,7 +307,7 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
     --ok-line: rgb(29 119 77 / .34); --warn-line: rgb(135 87 0 / .34); --bad-line: rgb(179 54 42 / .34); --info-line: rgb(43 94 165 / .3);
     --hover: rgb(22 24 29 / .06); --hover-2: rgb(22 24 29 / .1); --press: rgb(22 24 29 / .13);
     --well: rgb(246 246 247 / .7); --glass: rgb(255 255 255 / .88); --glass-2: rgb(247 247 248 / .92); --glass-line: rgb(22 24 29 / .09);
-    --glass-hi: rgb(22 24 29 / .03); --scrim: rgb(246 246 247 / .66); --ring: rgb(74 86 212 / .6);
+    --glass-hi: rgb(22 24 29 / .03); --scrim: rgb(246 246 247 / .66); --ring: rgb(74 86 212);
   }
   .vm-orb i { background: radial-gradient(circle at 38% 32%, var(--accent-2), var(--accent) 58%, transparent 74%); }
 }
