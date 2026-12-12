@@ -40,7 +40,7 @@ function obedient(messages) {
   if (/^You turn short, vague or misspelled requests/.test(sys)) return BRIEF;
   if (/day of the week|dia da semana/i.test(user)) return parseClock(sys)?.weekday || 'Monday';
   const quoted = /:\n(.+)$/m.exec(user)?.[1];
-  if (/document/i.test(user)) return `# Study plan\n\n${quoted}\n\nKeep it simple — and steady.`;
+  if (/document/i.test(user)) return `# Study plan\n\n${quoted}\n\nKeep it simple \u2014 and steady.`;
   if (quoted) return quoted;
   return 'Lisboa tem 16 graus e o dolar vale 5,40 reais.';
 }
@@ -111,7 +111,7 @@ describe('worldinfo smoke stage', () => {
     expect(localDay(at, 'America/Sao_Paulo')).toEqual({ date: '2026-12-12', weekday: 'Saturday' });
     expect(parseClock("Today is Saturday, 2026-12-12 (the user's local date). The user's time zone is Europe/Lisbon (UTC+00:00).")).toEqual({ weekday: 'Saturday', date: '2026-12-12', tz: 'Europe/Lisbon' });
     expect(clockMatches({ weekday: 'Saturday', date: '2026-12-12', tz: 'UTC' }, at, at)).toBe(true);
-    expect(namesWeekday('Hoje é sábado.', 'Saturday')).toBe(true);
+    expect(namesWeekday('Hoje \u00e9 s\u00e1bado.', 'Saturday')).toBe(true);
     expect(namesWeekday('Today is 12 December.', 'Saturday')).toBe(false);
   });
 });
@@ -127,8 +127,8 @@ describe('style smoke stage', () => {
   }, 60000);
 
   it('helpers', () => {
-    expect(outsideCode('a ```x — y``` b `–` c')).not.toMatch(/[–—]/);
+    expect(outsideCode('a ```x \u2014 y``` b `\u2013` c')).not.toMatch(/[\u2013\u2014]/);
     expect(styleCheck('From 10-20 min, then rest.')).toEqual({ ok: true, dashes: 0, range: true });
-    expect(styleCheck('From 10–20 min — rest.')).toMatchObject({ ok: false, dashes: 2, range: false });
+    expect(styleCheck('From 10\u201320 min \u2014 rest.')).toMatchObject({ ok: false, dashes: 2, range: false });
   });
 });

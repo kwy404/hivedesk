@@ -17,7 +17,7 @@ const WEEKDAYS = {
   Sunday: ['sunday', 'domingo'], Monday: ['monday', 'segunda'], Tuesday: ['tuesday', 'terca'], Wednesday: ['wednesday', 'quarta'],
   Thursday: ['thursday', 'quinta'], Friday: ['friday', 'sexta'], Saturday: ['saturday', 'sabado']
 };
-const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 /** Date and weekday of `at` in time zone `tz`, computed here (not by the app). */
 export function localDay(at, tz) {
@@ -91,7 +91,7 @@ export default async function stage(ctx) {
   if (!resClock || resClock.weekday !== today) fail('assist.send gave no world.clock with today', detail.ask);
   if (!namesWeekday(r.text, today)) {
     // One more try in Portuguese: small models sometimes answer the date instead of the weekday.
-    r = await cmd('assist.send', { reqId: `smoke-worldinfo-pt-${Date.now()}`, messages: [{ role: 'user', content: 'Que dia da semana é hoje? Responda só com o nome do dia.' }], lang: 'pt-BR', effort: 'fast' }, 10 * 60_000);
+    r = await cmd('assist.send', { reqId: `smoke-worldinfo-pt-${Date.now()}`, messages: [{ role: 'user', content: 'Que dia da semana \u00e9 hoje? Responda s\u00f3 com o nome do dia.' }], lang: 'pt-BR', effort: 'fast' }, 10 * 60_000);
     detail.ask.retry = String(r.text || '').slice(0, 200);
     if (!namesWeekday(r.text, today)) fail(`the model did not name today's weekday (${today})`, detail.ask);
   }
@@ -106,7 +106,7 @@ export default async function stage(ctx) {
     detail.cards = { weather: wx.card ? { place: wx.card.place, temp: wx.card.now?.temp } : wx.error, currency: fx.card ? { rate: fx.card.rate, date: fx.card.date } : fx.error };
     if (wx.card?.kind !== 'weather' || !Number.isFinite(Number(wx.card.now?.temp))) fail('the weather lookup gave no card with a temperature', detail.cards);
     if (fx.card?.kind !== 'currency' || !(Number(fx.card.rate) > 0)) fail('the currency lookup gave no card with a rate', detail.cards);
-    const c = await cmd('assist.send', { reqId: `smoke-worldinfo-cards-${Date.now()}`, messages: [{ role: 'user', content: 'Como está o tempo em Lisboa agora e quanto está o dólar em reais?' }], lang: 'pt-BR', effort: 'fast' }, 10 * 60_000);
+    const c = await cmd('assist.send', { reqId: `smoke-worldinfo-cards-${Date.now()}`, messages: [{ role: 'user', content: 'Como est\u00e1 o tempo em Lisboa agora e quanto est\u00e1 o d\u00f3lar em reais?' }], lang: 'pt-BR', effort: 'fast' }, 10 * 60_000);
     const kinds = (c.world?.cards || []).filter((x) => !x.failed).map((x) => x.kind);
     detail.cards.chat = { kinds, answer: String(c.text || '').slice(0, 200) };
     if (!kinds.includes('weather') || !kinds.includes('currency')) fail('the chat turn did not come back with the weather and currency cards', detail.cards);

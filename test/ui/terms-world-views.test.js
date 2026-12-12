@@ -59,7 +59,7 @@ describe('terms, brief and live cards in every language', () => {
       expect(text).not.toMatch(RAW);
       expect(terms.querySelectorAll('section')).toHaveLength(legal.TERMS.length);
       expect(privacy.querySelectorAll('section')).toHaveLength(legal.PRIVACY.length);
-      expect(text).not.toMatch(/[–—]/);
+      expect(text).not.toMatch(/[\u2013\u2014]/);
       expect(cards.querySelectorAll('.und-card')).toHaveLength(9);
       expect(cards.querySelectorAll('.und-fail')).toHaveLength(2);
     });

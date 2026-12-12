@@ -11,8 +11,8 @@
 import { tools, openPage, collect, sleep } from '../lib/stage.mjs';
 import { checkDocx, zipEntries, zipRead } from '../lib/validate.mjs';
 
-const DASHES = /[–—]/;
-const SENTENCE = 'Study in blocks of 10-20 minutes — then rest for 5 – 10 minutes — then review what you learned.';
+const DASHES = /[\u2013\u2014]/;
+const SENTENCE = 'Study in blocks of 10-20 minutes \u2014 then rest for 5 \u2013 10 minutes \u2014 then review what you learned.';
 export const SLOPPY = 'faz um trab de bio sobre celula pra amanha';
 
 /** The text without fenced code blocks and inline code. */
@@ -23,7 +23,7 @@ export function outsideCode(text) {
 /** { ok, dashes, range } for one text: no en or em dash outside code, and the 10-20 range kept. */
 export function styleCheck(text) {
   const out = outsideCode(text);
-  const dashes = (out.match(/[–—]/g) || []).length;
+  const dashes = (out.match(/[\u2013\u2014]/g) || []).length;
   const range = /\b10-20\b/.test(out);
   return { ok: dashes === 0 && range, dashes, range };
 }
@@ -58,7 +58,7 @@ export default async function stage(ctx) {
   detail.fast = { answer: String(r.text || '').slice(0, 300), ...c };
   if (c.dashes) fail('the fast answer still has en or em dashes outside code', detail.fast);
   if (!c.range) {
-    r = await send(`Write one sentence that contains the exact text "10-20 minutes" and an em dash (—).`);
+    r = await send(`Write one sentence that contains the exact text "10-20 minutes" and an em dash (\u2014).`);
     c = styleCheck(r.text);
     detail.fast.retry = { answer: String(r.text || '').slice(0, 300), ...c };
     if (!c.ok) fail('the fast answer lost the 10-20 range or kept a dash', detail.fast);
@@ -72,7 +72,7 @@ export default async function stage(ctx) {
   if (!valid.ok) fail(`the DOCX is broken: ${valid.error}`, valid);
   const text = docxText(bytes);
   const dc = styleCheck(text);
-  detail.docx = { bytes: bytes.length, answer: String(d.text || '').slice(0, 300), dashesInDoc: (text.match(/[–—]/g) || []).length, ...dc };
+  detail.docx = { bytes: bytes.length, answer: String(d.text || '').slice(0, 300), dashesInDoc: (text.match(/[\u2013\u2014]/g) || []).length, ...dc };
   if (DASHES.test(text)) fail('the generated DOCX has en or em dashes', detail.docx);
   if (!dc.range) fail('the generated DOCX lost the 10-20 range', detail.docx);
 
