@@ -1,4 +1,5 @@
 {
+  "gaps2.cf.tokenHelp": "사이트를 Cloudflare Pages로 바로 보내려면 이 페이지에서 API 토큰을 한 번 만들고(\"Edit Cloudflare Workers\" 템플릿 또는 Account, Cloudflare Pages, Edit 권한의 사용자 지정 토큰) 여기에 붙여 넣으세요. 토큰은 시스템 키체인이 보관하며 HiveDesk는 저장하지 않습니다.",
   "gaps2.e2e.badKey": "페이지를 열 수 없습니다. 키가 맞지 않거나 공유가 중지되었습니다. 새 링크를 요청하세요.",
   "gaps2.e2e.badge": "종단 간 암호화: 키는 링크의 #k= 뒤에 있으며 어떤 서버에도 전달되지 않습니다.",
   "gaps2.e2e.e2e": "종단 간 암호화",

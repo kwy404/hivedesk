@@ -76,21 +76,22 @@ function build(host, ctx, opts = {}) {
           h('button', { type: 'button', class: 'btn btn-xs btn-quiet', on: { click: () => call('folder.fs', { root: r.dir, op: 'reveal', path: '' }) } }, icon('folder'), h('span', { tx: 'devchat.tree.reveal' })));
         if (r.url) out.append(h('p', { tx: 'devchat.pub.live' }), linkRow(r.url), qrBox(r.qr?.svg, t('devchat.wow.qrLabel')));
         if (r.command) out.append(h('p', { tx: 'devchat.pub.command' }), ...[linkRow(r.command.command), r.command.drop && linkRow(r.command.drop)].filter(Boolean));
-        if (r.needsToken) out.append(netlifyToken(r.tokenPage, () => btn.click()));
+        if (r.needsToken) out.append(hostToken(target, r.tokenPage, () => btn.click()));
       } } }, icon('upload'), h('span', { tx: 'devchat.wow.publish' }))), out, h('p', { class: 'wp-muted', tx: 'devchat.pub.tokens' }));
   }
 
-  /** Netlify sign in: a personal access token pasted once, kept by the system keychain; then publish again. */
-  function netlifyToken(page, again) {
+  /** Netlify or Cloudflare sign in: a token pasted once, kept by the system keychain; then publish again. */
+  function hostToken(target, page, again) {
+    const cf = target === 'cloudflare';
     const input = h('input', { type: 'password', class: 'wp-in dcw-token-in', autocomplete: 'off', spellcheck: false, ta: 'devchat.pub.tokenLabel', placeholder: t('devchat.pub.tokenLabel') });
     const save = h('button', { type: 'button', class: 'btn btn-sm btn-primary', on: { click: async () => {
       save.disabled = true;
-      const r = await call('wow.netlify.token', { token: input.value });
+      const r = await call(cf ? 'wow.cloudflare.token' : 'wow.netlify.token', { token: input.value });
       save.disabled = false;
       input.value = '';
       if (r?.saved) again();
     } } }, h('span', { tx: 'devchat.pub.tokenSave' }));
-    return h('div', { class: 'dcw-token' }, h('p', { class: 'wp-muted', tx: 'devchat.pub.tokenHelp' }), linkRow(page), h('div', { class: 'wp-row' }, input, save));
+    return h('div', { class: 'dcw-token' }, h('p', { class: 'wp-muted', tx: cf ? 'gaps2.cf.tokenHelp' : 'devchat.pub.tokenHelp' }), linkRow(page), h('div', { class: 'wp-row' }, input, save));
   }
 
   function kit() {

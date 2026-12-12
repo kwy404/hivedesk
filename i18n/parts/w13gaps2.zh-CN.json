@@ -1,4 +1,5 @@
 {
+  "gaps2.cf.tokenHelp": "要把网站直接发送到 Cloudflare Pages，请在此页面创建一次 API 令牌（模板 \"Edit Cloudflare Workers\"，或带有 Account、Cloudflare Pages、Edit 权限的自定义令牌），然后粘贴到这里。令牌由系统钥匙串保存，HiveDesk 不保存。",
   "gaps2.e2e.badKey": "无法打开此页面：密钥不匹配或共享已停止。请索取新链接。",
   "gaps2.e2e.badge": "端到端加密：密钥位于链接中 #k= 之后，绝不会发送到任何服务器。",
   "gaps2.e2e.e2e": "端到端加密",

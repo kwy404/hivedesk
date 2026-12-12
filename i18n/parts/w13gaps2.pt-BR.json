@@ -1,4 +1,5 @@
 {
+  "gaps2.cf.tokenHelp": "Para enviar o site direto ao Cloudflare Pages, crie uma vez um token de API nesta página (modelo \"Edit Cloudflare Workers\" ou um token personalizado com Account, Cloudflare Pages, Edit) e cole aqui. O chaveiro do sistema guarda o token; o HiveDesk não.",
   "gaps2.e2e.badKey": "Não foi possível abrir a página: a chave não confere ou o compartilhamento parou. Peça um link novo.",
   "gaps2.e2e.badge": "Criptografado de ponta a ponta: a chave fica no link depois de #k= e nunca chega a nenhum servidor.",
   "gaps2.e2e.e2e": "Criptografado de ponta a ponta",

@@ -26,6 +26,9 @@
 //                 netlify: sent through Netlify's API with the person's token from the system keychain
 //                 (src/devchat/netlify.js); without a token: { command, needsToken: true, tokenPage }
 //   wow.netlify.token { token } -> { saved } (into the system keychain, never into HiveDesk's files)
+//                 cloudflare: Cloudflare Pages Direct Upload with the person's API token from the system keychain
+//                 (src/devchat/cloudflare.js); without a token: { command, needsToken: true, tokenPage }
+//   wow.cloudflare.token { token } -> { saved }
 //   wow.kit { root?, business, words } -> { written, page, pix }
 //   wow.personas { root?, fix?, live? } -> { pages, personas, fixed, replay, total }  (live: in a real headless
 //                                              browser with speed and accessibility checks, src/devchat/personas-live.js)
@@ -45,6 +48,7 @@ import { applyEdit, locate, getAttr } from './html.js';
 import { understand } from './say.js';
 import { buildSite, pushPages, originOf, hostCommands, pagesUrl } from './publish.js';
 import { readToken, saveToken, deployNetlify, TOKEN_PAGE } from './netlify.js';
+import * as cloudflare from './cloudflare.js';
 import { applyKit } from './kit.js';
 import { runPersonas } from './personas.js';
 import { runPersonasLive } from './personas-live.js';
@@ -360,10 +364,16 @@ export default function devchatPlugin({ bus, server, config, toolbox, log = () =
       if (!token) Object.assign(res, { needsToken: true, tokenPage: TOKEN_PAGE });
       else { const dep = await deployNetlify({ dir: site.dir, root, home, token }); Object.assign(res, { url: dep.url, siteId: dep.siteId, admin: dep.admin, created: dep.created }); delete res.command; }
     }
+    if (target === 'cloudflare') {
+      const token = cloudflare.readToken();
+      if (!token) Object.assign(res, { needsToken: true, tokenPage: cloudflare.TOKEN_PAGE });
+      else { const dep = await cloudflare.deployCloudflare({ dir: site.dir, root, home, token }); Object.assign(res, { url: dep.url, deployUrl: dep.deployUrl, project: dep.project, created: dep.created, sent: dep.sent }); delete res.command; }
+    }
     if (res.url) { const qr = encodeQR(res.url, { ecl: 'M' }); res.qr = { text: res.url, svg: qrSvg(qr, { margin: 3, dark: '#111827', light: '#FFFFFF', title: 'QR' }) }; }
     return res;
   });
   cmd('wow.netlify.token', (d) => ({ saved: !!saveToken(d.token).saved }));
+  cmd('wow.cloudflare.token', (d) => ({ saved: !!cloudflare.saveToken(d.token).saved }));
   cmd('wow.kit', (d) => {
     const root = rootOf(d);
     const b = d.business && typeof d.business === 'object' ? d.business : {};
