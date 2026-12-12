@@ -213,7 +213,17 @@ export class ComputerLink extends Emitter {
     if (!s) return;
     if (m.t === 'ai.delta' && typeof b.text === 'string') s.delta(b.text);
     else if (m.t === 'ai.done') { this.streams.delete(b.streamId); s.done(b); }
-    else if (m.t === 'ai.image') { this.streams.delete(b.streamId); s.done(b); }
+    else if (m.t === 'ai.image.part' && typeof b.data === 'string') s.part(b);
+    else if (m.t === 'ai.image') {
+      this.streams.delete(b.streamId);
+      // a large picture came in parts (src/phone/ai.js imageFrames)
+      if (!b.parts) s.done(b);
+      else {
+        const data = s.joined(b.parts);
+        if (data === null) s.fail(err('failed', 'the picture did not arrive whole'));
+        else s.done({ ...b, data });
+      }
+    }
     else if (m.t === 'ai.error') { this.streams.delete(b.streamId); s.fail(err(b.code || 'failed', b.message || 'the computer could not answer')); }
   }
 
@@ -230,11 +240,14 @@ export class ComputerLink extends Emitter {
       if (!streamId) throw err('failed', 'the computer did not start the answer');
       return new Promise((resolve, reject) => {
         let text = '';
+        const parts = [];
         const onAbort = () => client.cmd('ai.stop', { streamId }).catch(() => {});
         signal?.addEventListener('abort', onAbort, { once: true });
         const end = () => signal?.removeEventListener?.('abort', onAbort);
         this.streams.set(streamId, {
           delta: (piece) => { text += piece; onDelta?.(piece, text); },
+          part: (b) => { if (Number.isInteger(b.i) && b.i < 100) parts[b.i] = b.data; },
+          joined: (n) => (parts.length === n && Array.from({ length: n }, (_, i) => typeof parts[i] === 'string').every(Boolean) ? parts.join('') : null),
           done: (b) => { end(); resolve({ ...b, text: typeof b.text === 'string' && b.text ? b.text : text }); },
           fail: (e) => { end(); reject(e); }
         });
@@ -270,7 +283,7 @@ export class ComputerLink extends Emitter {
         options: { maxTokens: options?.maxTokens, temperature: options?.temperature, task: options?.task, lang: options?.lang, effort: options?.effort }
       }, { signal, onDelta: onToken }),
       image: async ({ prompt, signal }) => {
-        const r = await this._stream('ai.image', { prompt }, { signal });
+        const r = await this._stream('ai.image', { prompt, parts: true }, { signal });
         return { mime: r.mime || 'image/png', data: r.data, url: `data:${r.mime || 'image/png'};base64,${r.data}` };
       },
       stop: () => {

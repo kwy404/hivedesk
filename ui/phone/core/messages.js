@@ -49,7 +49,9 @@ def('cmd.re', { down: true, max: 1024 * KB });
 def('ai.delta', { down: true, max: 64 * KB });
 def('ai.done', { down: true, max: 512 * KB });
 def('ai.error', { down: true, max: 4 * KB });
-def('ai.image', { down: true, max: 1100 * KB });
+def('ai.image', { down: true, max: 1100 * KB, norm: (b) => ({ streamId: str(b.streamId, 40), mime: str(b.mime, 40), data: str(b.data, 1100 * KB), parts: num(b.parts, 1, 100) }) });
+// a large picture in parts (src/phone/ai.js imageFrames), joined on the phone when 'ai.image' { parts: n } closes it
+def('ai.image.part', { down: true, max: 300 * KB, norm: (b) => ({ streamId: str(b.streamId, 40), i: num(b.i, 0, 99), n: num(b.n, 1, 100), data: str(b.data, 256 * KB) }) });
 // chats, settings or files shared with the phone changed on the computer (src/sync/index.js)
 def('sync.changed', { down: true, max: 4 * KB });
 // what the desktop pushes
