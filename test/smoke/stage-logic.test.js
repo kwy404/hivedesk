@@ -36,3 +36,56 @@ describe('chatdev fairness', () => {
     expect(f.waits).toEqual([]);
   });
 });
+
+// The audio helpers of "captions" and "talk" (test/smoke/lib/speech.mjs).
+import { readWav, encodeWav, resample, rms, overlap } from './lib/speech.mjs';
+
+describe('smoke speech helpers', () => {
+  it('reads back the WAV it writes, and a streamed WAV with an open data size', () => {
+    const tone = Float32Array.from({ length: 1600 }, (_, i) => 0.5 * Math.sin(i / 5));
+    const wav = encodeWav(tone, 16000);
+    const back = readWav(wav);
+    expect(back.rate).toBe(16000);
+    expect(back.samples.length).toBe(1600);
+    expect(Math.abs(back.samples[10] - tone[10])).toBeLessThan(0.001);
+    const open = Buffer.from(wav);
+    open.writeUInt32LE(0xffffffff, 40);
+    expect(readWav(open).samples.length).toBe(1600);
+    expect(() => readWav(Buffer.from('not a wav at all, really'))).toThrow(/not a WAV/);
+  });
+  it('resamples to 16 kHz and measures loudness', () => {
+    const r = resample(new Float32Array(22050).fill(0.25), 22050, 16000);
+    expect(r.length).toBe(16000);
+    expect(rms(r)).toBeCloseTo(0.25, 3);
+    expect(rms(new Float32Array(10))).toBe(0);
+  });
+  it('counts the words heard, without accents or case', () => {
+    expect(overlap('Qual é a cor do céu num dia de sol?', 'qual e a cor do ceu num dia de sol')).toMatchObject({ hit: 6, of: 6, ratio: 1 });
+    expect(overlap('the solar system', 'nothing here').hit).toBe(0);
+  });
+});
+
+// The color finder of "control": the scripted planner sees the button and the box in real screenshots this way.
+import { findColor, MAGENTA, GREEN } from './stages/control.mjs';
+import { encodePng, decodePng } from '../../src/control/png.js';
+import { toNormalized, toPixels } from '../../src/control/coords.js';
+
+describe('control target finder', () => {
+  it('finds the button by color and the click maps back to its center', () => {
+    const width = 400, height = 300, channels = 4;
+    const data = Buffer.alloc(width * height * channels, 255);
+    const paint = (x0, y0, w, h, [r, g, b]) => { for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) { const i = (y * width + x) * channels; data[i] = r; data[i + 1] = g; data[i + 2] = b; } };
+    paint(50, 40, 120, 60, [255, 0, 255]);
+    paint(60, 200, 200, 8, [0, 255, 0]);
+    const img = decodePng(encodePng({ width, height, channels, data }));
+    const b = findColor(img, MAGENTA);
+    expect(b).toMatchObject({ x: 50, y: 40 });
+    expect(Math.abs(b.cx - 109)).toBeLessThanOrEqual(1);
+    expect(Math.abs(b.cy - 69)).toBeLessThanOrEqual(1);
+    expect(findColor(img, GREEN)).not.toBeNull();
+    expect(findColor(decodePng(encodePng({ width, height, channels, data: Buffer.alloc(width * height * channels, 255) })), MAGENTA)).toBeNull();
+    const shot = { width, height, display: { x: 1920, y: 0, w: width, h: height } };
+    const p = toPixels(toNormalized({ x: 1920 + b.cx, y: b.cy }, shot), shot);
+    expect(Math.hypot(p.x - (1920 + b.cx), p.y - b.cy)).toBeLessThanOrEqual(1);
+  });
+});
