@@ -32,10 +32,10 @@
 .strip { max-width: 380px; }
 .bar-right { gap: 4px; min-width: 0; }
 .pill.model .pill-txt { max-width: 170px !important; }
-@media (max-width: 1500px) and (min-width: 761px) {
+@media (max-width: 1600px) and (min-width: 761px) {
   .strip-label { display: none; }
-  /* City, Office and Desktop show their icons (names in the tooltip and for screen readers): on a 1366 px
-     laptop the labels pushed the buttons on the right of the bar off the screen. */
+  /* City, Office and Desktop show their icons (names in the tooltip and for screen readers): on a 1366 px laptop
+     and on a 1920 px screen at 125 % (1536 px) the labels pushed the buttons on the right of the bar off the screen. */
   .of-seg button span { display: none; }
   .pill.model .pill-txt { max-width: 110px !important; }
 }
