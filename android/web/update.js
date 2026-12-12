@@ -58,11 +58,47 @@ export function offerFromRelease(r, current) {
   return { version: tag, url: asset.browser_download_url, size: asset.size, notes: { en: String(r.body || '').slice(0, 4000) }, channel: r.prerelease ? 'beta' : 'stable' };
 }
 
+/** The beta channel: the installed app is itself a prerelease (1.5.0-beta.2), so it is offered newer betas too. */
+export const onBeta = (current) => /-/.test(String(current || ''));
+
+/**
+ * The newest release in a GitHub API release list that has the APK and is newer than `current`, betas
+ * included (the list is newest first, drafts skipped). Returns the release or null.
+ */
+export function newestWithApk(list, current) {
+  let best = null;
+  for (const r of Array.isArray(list) ? list : []) {
+    const offer = offerFromRelease(r, current);
+    if (offer && (!best || compareVersions(offer.version, best.offer.version) > 0)) best = { r, offer };
+  }
+  return best;
+}
+
 /**
  * Looks for a newer APK. get(url) resolves { status, bytes: Uint8Array } (native HTTP in the app, so
  * the GitHub redirects work without CORS). Resolves { offer, verified } or { offer: null }.
  */
 export async function checkForUpdate(current, get) {
+  if (onBeta(current)) {
+    // Betas are prereleases, which releases/latest never returns: read the list, then the signed manifest
+    // of the chosen release when it has one (a bad signature refuses the offer).
+    const r = await get(`https://api.github.com/repos/${REPO}/releases?per_page=15`).catch(() => ({ status: 0 }));
+    if (r.status !== 200) return { offer: null, reason: 'offline' };
+    const best = newestWithApk(JSON.parse(new TextDecoder().decode(r.bytes)), current);
+    if (!best) return { offer: null, reason: 'none' };
+    const tag = best.r.tag_name;
+    const base = `https://github.com/${REPO}/releases/download/${tag}/`;
+    if ((best.r.assets || []).some((x) => x?.name === 'latest.json')) {
+      const [m, s] = await Promise.all([get(`${base}latest.json`), get(`${base}latest.json.sig`)]).catch(() => [{ status: 0 }, { status: 0 }]);
+      if (m.status === 200 && m.bytes?.length) {
+        const verified = s.status === 200 ? await verifySignature(m.bytes, new TextDecoder().decode(s.bytes)) : false;
+        if (verified === false) return { offer: null, reason: 'bad_signature' };
+        const offer = offerFromManifest(JSON.parse(new TextDecoder().decode(m.bytes)), current);
+        if (offer) return { offer, verified: verified === true };
+      }
+    }
+    return { offer: best.offer, verified: false };
+  }
   try {
     const [m, s] = await Promise.all([get(`${LATEST}latest.json`), get(`${LATEST}latest.json.sig`)]);
     if (m.status === 200 && m.bytes?.length) {
