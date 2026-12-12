@@ -64,6 +64,9 @@ export function renderDms(host, o = {}) {
     if (m.kind === 'voice') body.push(mine ? audioOf(m.media) : voiceNote(m.text, m.voice));
     else if (m.kind === 'photo' || m.kind === 'sticker') { body.push(picture(m.media, { cls: m.kind === 'sticker' ? 'cs-sticker' : '' })); if (m.text) body.push(h('div', { class: 'cs-text', text: m.text })); }
     else body.push(h('div', { class: 'cs-text', text: m.text }));
+    // Favo adds Pix cards and Copy and Pay buttons for keys and codes (ui/chirp/favo/pix.js)
+    const extra = globalThis.hivedeskDmExtras?.(m);
+    if (extra?.node) { if (extra.replace) body.splice(0, body.length, extra.node); else body.push(extra.node); }
     const ticks = mine ? h('span', { class: ['cs-tick', m.readAt && 'read'], title: t(m.readAt ? 'chirp.social.read' : m.delivered === false ? 'chirp.social.notDelivered' : 'chirp.social.sent') }, icon(m.delivered === false ? 'x' : 'check')) : null;
     return h('div', { class: ['cs-msg', mine && 'mine'], dataset: { id: m.id } }, h('div', { class: 'cs-bubble' }, ...body, h('span', { class: 'cs-meta' }, when(m.at), ticks)));
   }
@@ -100,6 +103,7 @@ export function renderDms(host, o = {}) {
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     const compose = h('div', { class: 'cs-compose' },
       ib('chirp.social.attachPhoto', 'image', async () => { const f = await pickPicture(); if (!f) return; try { const media = await upload(f); const m = await run('chirp.dm.send', { id: th.id, kind: 'photo', media }); if (m) addMessage(m); } catch (err) { oops(err); } }),
+      ...(globalThis.hivedeskDmTools || []).map((tool) => tool({ id: th.id })),
       input, h('button', { type: 'button', class: 'btn btn-sm btn-primary cs-send', ta: 'chirp.social.send', on: { click: send } }, icon('arrow')));
     paneEl.append(...[head, menu, msgs, note, th.blockedByMe ? null : compose].filter((x) => x != null && x !== false));
     msgs.scrollTop = msgs.scrollHeight;

@@ -3,6 +3,7 @@
 import { h, icon, clear } from '../../js/dom.js';
 import { t } from '../../js/i18n.js';
 import { cmd, run, money, pct, day, date, monthName, tone, nameOf, avatar, remember, people, section, stat, btn, empty, note, pill, simLine, field, numInput, textInput, select, sheet, row, load, bar, toast, oops } from './kit.js';
+import { pendingBlock } from './pix.js';
 
 /** The flat ring of the score gauge: a track and the filled part as SVG strokes (no gradients). */
 function gaugeRing(frac) {
@@ -33,6 +34,8 @@ export function noteText(n) {
   if (p.due) p.due = date(p.due);
   if (p.month) p.month = monthName(p.month);
   if (p.id && n.key === 'favo.n.achievement') p.id = t(`favo.ach.${p.id}`);
+  if (p.until) p.until = date(p.until);
+  if (p.outcome) p.outcome = t(`favo.pix.disp.${p.outcome}`);
   return t(n.key, p);
 }
 
@@ -71,7 +74,8 @@ export function homeView(host, go) {
           stat('favo.worth', money(s.worth.total)),
           stat('favo.score.title', String(s.score), { cls: 'fv-stat-score' }))),
       h('div', { class: 'fv-actions' },
-        action('arrow', 'favo.act.pix', () => pixSheet(s, () => go('home'))),
+        action('arrow', 'favo.act.pix', () => go('pix')),
+        action('bell', 'favo.debt.title', () => go('debt')),
         action('key', 'favo.act.payInvoice', () => paySheet(s, () => go('home'))),
         action('lock', 'favo.act.save', () => savingsSheet(s, () => go('home'))),
         action('clock', 'favo.act.loan', () => go('loans')),
@@ -171,7 +175,7 @@ export function statementView(host) {
   });
   pick.addEventListener('change', refresh);
   filter.append(field('favo.st.month', pick));
-  clear(host).append(section('favo.act.statement', filter, list), simLine());
+  clear(host).append(pendingBlock(), section('favo.act.statement', filter, list), simLine());
   return refresh();
 }
 

@@ -1,0 +1,42 @@
+/* Favo Pix and debts: receipts, Pix cards in Chirp DMs, the QR, warnings and the debt screen. */
+.fv-pill-bad { color: var(--bad); border-color: var(--bad-a); background: var(--bad-a); }
+.fv-receipt { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--panel); min-width: 0; max-width: 100%; }
+.fv-receipt-top { display: flex; align-items: center; gap: 6px; font-size: var(--fs-12); color: var(--text-2); }
+.fv-receipt-top .fv-pill { margin-left: auto; }
+.fv-receipt-v { font-size: 1.25rem; font-weight: var(--fw-semi); color: var(--text); font-variant-numeric: tabular-nums; }
+.fv-receipt-l { font-size: var(--fs-13); color: var(--text-2); overflow-wrap: anywhere; }
+.fv-receipt-s { font-size: var(--fs-11); color: var(--muted-t); overflow-wrap: anywhere; }
+.fv-receipt-canceled .fv-receipt-v, .fv-receipt-failed .fv-receipt-v { text-decoration: line-through; color: var(--muted-t); }
+.fv-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-11); color: var(--text-2); overflow-wrap: anywhere; word-break: break-all; }
+.fv-code-in { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--fs-12); resize: vertical; }
+.fv-row-gap { display: flex; flex-direction: column; gap: 8px; }
+.fv-row-x { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 8px 44px; }
+.fv-ask { border-bottom: 1px solid var(--line); }
+.fv-ask:last-child { border-bottom: 0; }
+.fv-pay-to { display: flex; align-items: center; gap: 10px; padding: 4px 0 8px; }
+.fv-pay-name { display: block; font-size: 1.1rem; }
+.fv-warns { align-items: flex-start; }
+.fv-warns ul { margin: 4px 0 0; padding-left: 18px; font-size: var(--fs-13); }
+.fv-lesson { font-size: var(--fs-13); color: var(--text-2); }
+.fv-lesson summary { cursor: pointer; color: var(--text); }
+.fv-lesson ul, .fv-lesson-list { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: var(--fs-13); }
+.fv-success { display: flex; align-items: center; gap: 8px; color: var(--ok); font-weight: var(--fw-semi); padding: 4px 0 10px; }
+.fv-sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; padding-top: 10px; }
+.fv-qr-box { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0; }
+.fv-qr { background: #fff; border-radius: 6px; padding: 6px; }
+.fv-qr rect { fill: #111; }
+.fv-code { max-width: 100%; text-align: center; }
+.fv-verify { display: block; min-height: 1em; }
+.fv-ok { color: var(--ok); }
+.fv-bad { color: var(--bad); }
+.fv-stress { display: grid; gap: 4px; margin-top: 10px; }
+.fv-bar-bad > span { background: var(--bad) !important; }
+.fv-pending .fv-row-v { color: var(--muted-t); }
+.fv-statement-shot { gap: 2px; }
+.fv-shot-row { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-12); font-variant-numeric: tabular-nums; }
+/* inside Chirp DMs */
+.fv-dm-card { display: flex; flex-direction: column; gap: 6px; min-width: min(240px, 100%); max-width: 320px; }
+.fv-dm-pix { display: grid; gap: 6px; margin-top: 6px; }
+.fv-dm-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.fv-dm-tools .fv-mono { flex: 1 1 100%; }
+.fv-dm-pixbtn { flex: 0 0 auto; }

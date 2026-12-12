@@ -11,6 +11,8 @@ import { marketView } from './market.js';
 import { companiesView, companyView } from './company.js';
 import { workView } from './work.js';
 import { dashView } from './dash.js';
+import { pixView, installDmHooks } from './pix.js';
+import { debtView } from './debt.js';
 
 const NAV = [
   { id: 'home', icon: 'hive', key: 'favo.nav.home' },
@@ -20,8 +22,8 @@ const NAV = [
   { id: 'work', icon: 'hire', key: 'favo.nav.work' },
   { id: 'dash', icon: 'compass', key: 'favo.nav.dash' }
 ];
-const PARENT = { statement: 'home', card: 'home', loans: 'home', score: 'home', portfolio: 'invest', leaderboard: 'invest', company: 'companies' };
-const VIEWS = { home: homeView, statement: statementView, card: cardView, loans: loansView, score: scoreView, invest: investView, portfolio: portfolioView, leaderboard: leaderboardView, market: marketView, companies: companiesView, company: companyView, work: workView, dash: dashView };
+const PARENT = { statement: 'home', card: 'home', loans: 'home', score: 'home', pix: 'home', debt: 'home', portfolio: 'invest', leaderboard: 'invest', company: 'companies' };
+const VIEWS = { pix: pixView, debt: debtView, home: homeView, statement: statementView, card: cardView, loans: loansView, score: scoreView, invest: investView, portfolio: portfolioView, leaderboard: leaderboardView, market: marketView, companies: companiesView, company: companyView, work: workView, dash: dashView };
 
 /** The Favo mark: a rounded hexagon cell with an F, drawn in the brand amber. */
 export function favoMark(size = 28) {
@@ -111,6 +113,7 @@ export function install() {
   if (installed) return;
   installed = true;
   globalThis.hivedeskFavo = { render, open: openPanel, noteText, registerChirp };
+  installDmHooks();
   watchNotes();
   if (!registerChirp()) {
     // The Chirp window may load after this module: register for real once it is there.
