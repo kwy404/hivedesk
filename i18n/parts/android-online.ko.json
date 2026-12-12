@@ -1,0 +1,22 @@
+{
+  "android.dl.retryingNow": "연결이 끊겼습니다. 다시 시도 중({n}번째), 멈춘 곳부터 이어서 받습니다",
+  "android.online.source": "출처",
+  "android.online.sources": "출처",
+  "android.online.weather.now": "현재 {temp} °C, {sky}, 바람 {wind} km/h.",
+  "android.online.weather.day": "{day}: {min}~{max} °C, {sky}, 강수 확률 {rain}%",
+  "android.online.weather.noPlace": "어느 도시인가요? 예: 리스본 날씨.",
+  "android.online.weather.notFound": "{place}(이)라는 장소를 찾지 못했습니다.",
+  "android.online.sky.clear": "맑음",
+  "android.online.sky.cloudy": "흐림",
+  "android.online.sky.fog": "안개",
+  "android.online.sky.drizzle": "이슬비",
+  "android.online.sky.rain": "비",
+  "android.online.sky.snow": "눈",
+  "android.online.sky.showers": "소나기",
+  "android.online.sky.thunder": "뇌우",
+  "android.online.currency": "{amount} = {value} (환율 {rate}, {date} 기준).",
+  "android.online.crypto": "{coin}: {price} (24시간 {change}%).",
+  "android.online.needsInternet": "인터넷이 필요한데 휴대폰이 연결하지 못했습니다: {why}",
+  "android.online.failed": "인터넷 조회에 실패했습니다: {why}",
+  "android.online.noResults": "\"{query}\"에 대한 웹 검색 결과가 없습니다."
+}

@@ -45,6 +45,7 @@ import { createContinuity, sendFile, receiveFile } from '../chat/continuity.js';
 import { defaultEffort, rememberEffort } from '../chat/effort-picker.js';
 import { textView as legalText, LEGAL_VERSION } from '../legal/index.js';
 import { installEveryday } from './everyday.js';
+import { createOnline } from './online.js';
 
 const S = {
   version: '', // from android/build.json (package.json at build time), then the installed versionName
@@ -131,7 +132,9 @@ async function boot() {
     talk: () => S.talk,
     makeFile: async (spec) => forChat(await backend.makeFile(spec)),
     onProgress: progress,
-    describe
+    describe,
+    // weather, money, crypto and web search on the phone itself, through the app's native network path
+    online: createOnline({ request: N.request, t, locale })
   });
   backend.onChange(() => refreshStatus());
   link.on('state', ({ state }) => { S.linkState = state; refreshStatus(); });
@@ -277,7 +280,7 @@ function progress(p) {
     setStatus({ ready: false, label: t('android.status.downloading', { done: fmtBytes(S.dl.received), total: fmtBytes(S.dl.total) }), progress: S.dl.total ? S.dl.received / S.dl.total : null,
       action: { label: t('android.dl.pause'), run: () => downloads.cancel() } });
   } else if (p?.phase === 'retry') {
-    setStatus({ ready: false, label: t('android.dl.retrying', { n: p.attempt, total: 3 }) + (p.message ? ` (${p.message})` : ''), progress: S.dl?.total ? S.dl.received / S.dl.total : null });
+    setStatus({ ready: false, label: t('android.dl.retryingNow', { n: p.attempt }) + (p.message ? ` (${p.message})` : ''), progress: S.dl?.total ? S.dl.received / S.dl.total : null });
   } else if (p?.phase === 'load') {
     S.dl = null;
     setStatus({ ready: false, label: t('android.status.loading') });

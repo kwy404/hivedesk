@@ -1,0 +1,22 @@
+{
+  "android.dl.retryingNow": "La connexion a coupé. Nouvel essai (essai {n}) ; il reprend là où il s'est arrêté",
+  "android.online.source": "Source",
+  "android.online.sources": "Sources",
+  "android.online.weather.now": "Maintenant {temp} °C, {sky}, vent de {wind} km/h.",
+  "android.online.weather.day": "{day} : de {min} à {max} °C, {sky}, {rain} % de risque de pluie",
+  "android.online.weather.noPlace": "Quelle ville ? Par exemple : météo à Lisbonne.",
+  "android.online.weather.notFound": "Je n'ai pas trouvé de lieu appelé {place}.",
+  "android.online.sky.clear": "ciel dégagé",
+  "android.online.sky.cloudy": "nuageux",
+  "android.online.sky.fog": "brouillard",
+  "android.online.sky.drizzle": "bruine",
+  "android.online.sky.rain": "pluie",
+  "android.online.sky.snow": "neige",
+  "android.online.sky.showers": "averses",
+  "android.online.sky.thunder": "orages",
+  "android.online.currency": "{amount} = {value} (taux {rate}, référence du {date}).",
+  "android.online.crypto": "{coin} : {price} ({change} % sur 24 h).",
+  "android.online.needsInternet": "Il faut internet, et le téléphone n'a pas pu s'y connecter : {why}",
+  "android.online.failed": "La recherche sur internet a échoué : {why}",
+  "android.online.noResults": "La recherche web n'a rien trouvé pour « {query} »."
+}

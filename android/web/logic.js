@@ -95,7 +95,9 @@ export function errorKey(code) {
  * (ui/chat/backend-android.js). On the phone it builds the system prompt and the effort plan itself; in
  * connected mode the computer does that, so the focus, language and effort travel as options.
  * @param {{ backend: any, systemPrompt: (o: object) => string, effort?: () => string, talk?: () => (null | { style: string, langName: string }),
- *   makeFile?: Function, onProgress?: Function, describe?: (err: any) => string | null }} o
+ *   makeFile?: Function, onProgress?: Function, describe?: (err: any) => string | null, online?: any }} o
+ *   online: the phone's own online answers (online.js createOnline): weather, money and crypto answered from the
+ *   data with the source; a web search handed to the model, its sources listed under the answer.
  */
 export function chatBackend(o) {
   const b = o.backend;
@@ -117,12 +119,34 @@ export function chatBackend(o) {
             options: { task: talk ? 'talk' : req.task, lang: req.lang, effort: EFFORTS.includes(pick) ? pick : 'auto', ...(talk ? { style: talk.style, maxTokens: 300 } : {}) }
           });
         }
-        const system = talk ? talkPrompt(talk) : o.systemPrompt({ task: req.task, lang: req.lang, profile: req.profile, brief: true });
-        return await b.chat({
+        let system = talk ? talkPrompt(talk) : o.systemPrompt({ task: req.task, lang: req.lang, profile: req.profile, brief: true });
+        let found = null;
+        if (o.online && !talk && last && !req.task) {
+          try {
+            found = await o.online.lookup(last.content);
+          } catch (e) {
+            const text = o.online.failText(e);
+            req.onToken?.(text, text);
+            return { text, model: 'web', online: { kind: e?.intent?.kind, error: e?.code || 'failed' } };
+          }
+          if (found && found.kind !== 'search') {
+            const text = o.online.answer(found);
+            req.onToken?.(text, text);
+            return { text, model: found.source?.name || 'web', online: { kind: found.kind } };
+          }
+          if (found?.results?.length) system = `${system}\n\n${o.online.context(found)}`;
+        }
+        const r = await b.chat({
           messages: localMessages({ history, system, plan: talk ? { reason: false } : plan }),
           signal: req.signal, onToken: req.onToken,
           options: { maxTokens: talk ? 200 : plan.maxTokens, temperature: talk ? 0.8 : plan.temperature, onProgress: o.onProgress }
         });
+        if (found?.kind === 'search' && r && typeof r.text === 'string') {
+          const tail = `\n\n${o.online.sources(found)}`;
+          req.onToken?.(tail, r.text + tail);
+          return { ...r, text: r.text + tail, online: { kind: 'search', results: found.results.length } };
+        }
+        return r;
       } catch (err) {
         if (err?.code === 'policy') return { blocked: true, rule: err.rule || 'policy', text: err.message };
         const nice = o.describe?.(err);

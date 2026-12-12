@@ -1,0 +1,22 @@
+{
+  "android.dl.retryingNow": "接続が切れました。再試行中（{n} 回目）。止まったところから続けます",
+  "android.online.source": "出典",
+  "android.online.sources": "出典",
+  "android.online.weather.now": "現在 {temp} °C、{sky}、風速 {wind} km/h。",
+  "android.online.weather.day": "{day}: {min}〜{max} °C、{sky}、降水確率 {rain}%",
+  "android.online.weather.noPlace": "どの都市ですか？例: リスボンの天気。",
+  "android.online.weather.notFound": "{place} という場所が見つかりませんでした。",
+  "android.online.sky.clear": "晴れ",
+  "android.online.sky.cloudy": "くもり",
+  "android.online.sky.fog": "霧",
+  "android.online.sky.drizzle": "霧雨",
+  "android.online.sky.rain": "雨",
+  "android.online.sky.snow": "雪",
+  "android.online.sky.showers": "にわか雨",
+  "android.online.sky.thunder": "雷雨",
+  "android.online.currency": "{amount} = {value}（レート {rate}、{date} の参考値）。",
+  "android.online.crypto": "{coin}: {price}（24 時間で {change}%）。",
+  "android.online.needsInternet": "インターネットが必要ですが、接続できませんでした: {why}",
+  "android.online.failed": "インターネットでの検索に失敗しました: {why}",
+  "android.online.noResults": "「{query}」のウェブ検索結果はありませんでした。"
+}

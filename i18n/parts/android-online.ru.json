@@ -1,0 +1,22 @@
+{
+  "android.dl.retryingNow": "Связь прервалась. Повторная попытка ({n}); загрузка продолжится с того же места",
+  "android.online.source": "Источник",
+  "android.online.sources": "Источники",
+  "android.online.weather.now": "Сейчас {temp} °C, {sky}, ветер {wind} км/ч.",
+  "android.online.weather.day": "{day}: от {min} до {max} °C, {sky}, вероятность дождя {rain}%",
+  "android.online.weather.noPlace": "Какой город? Например: погода в Лиссабоне.",
+  "android.online.weather.notFound": "Не удалось найти место {place}.",
+  "android.online.sky.clear": "ясно",
+  "android.online.sky.cloudy": "облачно",
+  "android.online.sky.fog": "туман",
+  "android.online.sky.drizzle": "морось",
+  "android.online.sky.rain": "дождь",
+  "android.online.sky.snow": "снег",
+  "android.online.sky.showers": "ливни",
+  "android.online.sky.thunder": "грозы",
+  "android.online.currency": "{amount} = {value} (курс {rate}, справочный на {date}).",
+  "android.online.crypto": "{coin}: {price} ({change}% за 24 ч).",
+  "android.online.needsInternet": "Нужен интернет, но телефон не смог подключиться: {why}",
+  "android.online.failed": "Запрос в интернете не удался: {why}",
+  "android.online.noResults": "Веб-поиск ничего не нашёл по запросу «{query}»."
+}

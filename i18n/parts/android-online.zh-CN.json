@@ -1,0 +1,22 @@
+{
+  "android.dl.retryingNow": "连接中断。正在重试（第 {n} 次），会从中断处继续",
+  "android.online.source": "来源",
+  "android.online.sources": "来源",
+  "android.online.weather.now": "现在 {temp} °C，{sky}，风速 {wind} km/h。",
+  "android.online.weather.day": "{day}：{min} 至 {max} °C，{sky}，降雨概率 {rain}%",
+  "android.online.weather.noPlace": "哪个城市？例如：里斯本的天气。",
+  "android.online.weather.notFound": "找不到名为 {place} 的地方。",
+  "android.online.sky.clear": "晴",
+  "android.online.sky.cloudy": "多云",
+  "android.online.sky.fog": "雾",
+  "android.online.sky.drizzle": "毛毛雨",
+  "android.online.sky.rain": "雨",
+  "android.online.sky.snow": "雪",
+  "android.online.sky.showers": "阵雨",
+  "android.online.sky.thunder": "雷暴",
+  "android.online.currency": "{amount} = {value}（汇率 {rate}，{date} 参考价）。",
+  "android.online.crypto": "{coin}：{price}（24 小时 {change}%）。",
+  "android.online.needsInternet": "这需要联网，但手机无法连接：{why}",
+  "android.online.failed": "联网查询失败：{why}",
+  "android.online.noResults": "网页搜索没有找到关于“{query}”的结果。"
+}

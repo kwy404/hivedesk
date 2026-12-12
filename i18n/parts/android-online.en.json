@@ -1,0 +1,22 @@
+{
+  "android.dl.retryingNow": "The connection dropped. Trying again (try {n}); it continues where it stopped",
+  "android.online.source": "Source",
+  "android.online.sources": "Sources",
+  "android.online.weather.now": "Now {temp} °C, {sky}, wind {wind} km/h.",
+  "android.online.weather.day": "{day}: {min} to {max} °C, {sky}, {rain}% chance of rain",
+  "android.online.weather.noPlace": "Which city? For example: weather in Lisbon.",
+  "android.online.weather.notFound": "I could not find a place called {place}.",
+  "android.online.sky.clear": "clear sky",
+  "android.online.sky.cloudy": "cloudy",
+  "android.online.sky.fog": "fog",
+  "android.online.sky.drizzle": "drizzle",
+  "android.online.sky.rain": "rain",
+  "android.online.sky.snow": "snow",
+  "android.online.sky.showers": "showers",
+  "android.online.sky.thunder": "thunderstorms",
+  "android.online.currency": "{amount} = {value} (rate {rate}, reference of {date}).",
+  "android.online.crypto": "{coin}: {price} ({change}% in 24 h).",
+  "android.online.needsInternet": "This needs the internet, and the phone could not reach it: {why}",
+  "android.online.failed": "The lookup on the internet failed: {why}",
+  "android.online.noResults": "The web search found nothing for \"{query}\"."
+}

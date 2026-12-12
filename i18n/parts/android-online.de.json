@@ -1,0 +1,22 @@
+{
+  "android.dl.retryingNow": "Die Verbindung ist abgebrochen. Neuer Versuch ({n}); es geht dort weiter, wo es aufgehört hat",
+  "android.online.source": "Quelle",
+  "android.online.sources": "Quellen",
+  "android.online.weather.now": "Jetzt {temp} °C, {sky}, Wind {wind} km/h.",
+  "android.online.weather.day": "{day}: {min} bis {max} °C, {sky}, {rain} % Regenwahrscheinlichkeit",
+  "android.online.weather.noPlace": "Welche Stadt? Zum Beispiel: Wetter in Lissabon.",
+  "android.online.weather.notFound": "Ich habe keinen Ort namens {place} gefunden.",
+  "android.online.sky.clear": "klarer Himmel",
+  "android.online.sky.cloudy": "bewölkt",
+  "android.online.sky.fog": "Nebel",
+  "android.online.sky.drizzle": "Nieselregen",
+  "android.online.sky.rain": "Regen",
+  "android.online.sky.snow": "Schnee",
+  "android.online.sky.showers": "Schauer",
+  "android.online.sky.thunder": "Gewitter",
+  "android.online.currency": "{amount} = {value} (Kurs {rate}, Referenz vom {date}).",
+  "android.online.crypto": "{coin}: {price} ({change} % in 24 h).",
+  "android.online.needsInternet": "Dafür braucht es Internet, und das Telefon kam nicht durch: {why}",
+  "android.online.failed": "Die Abfrage im Internet ist fehlgeschlagen: {why}",
+  "android.online.noResults": "Die Websuche hat nichts zu \"{query}\" gefunden."
+}
