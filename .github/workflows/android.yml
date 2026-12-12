@@ -1,7 +1,7 @@
 name: Android
 
 # Builds the HiveDesk Android app (android/, a Capacitor shell around the chat UI) as hivedesk-android.apk.
-#   push to wip-android, or run by hand: builds and uploads the APK as a workflow artifact only.
+#   push to main (files the phone app uses) or wip-android, or run by hand: builds and uploads the APK as a workflow artifact only.
 #   called by desktop.yml on a v* tag (release: true): the same build, and a missing signing key is an error.
 # The web assets are copied from this checkout at build time (android/scripts/assemble.mjs), the native
 # project is made by `npx cap add android` and finished from android/overlay (android/scripts/prepare-native.mjs),
@@ -9,7 +9,8 @@ name: Android
 
 on:
   push:
-    branches: [wip-android]
+    branches: [wip-android, main]
+    paths: ['android/**', 'ui/chat/**', 'ui/css/**', 'ui/js/**', 'ui/imagine/**', 'i18n/**', 'src/files/**', 'src/policy/**', '.github/workflows/android.yml']
   workflow_dispatch:
   workflow_call:
     inputs:
