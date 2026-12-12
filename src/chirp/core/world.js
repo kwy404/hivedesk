@@ -49,6 +49,7 @@ export function cleanSettings(patch = {}, base = DEFAULT_SETTINGS) {
   if (typeof patch.background === 'boolean') out.background = patch.background;
   if (typeof patch.world === 'boolean') out.world = patch.world;
   if (patch.brain !== undefined) { if (!['auto', 'model', 'templates'].includes(patch.brain)) throw fail('bad_request', 'brain must be auto, model or templates'); out.brain = patch.brain; }
+  if (typeof patch.langChosen === 'boolean') out.langChosen = patch.langChosen;
   if (typeof patch.lang === 'string' && /^[a-z]{2}(-[A-Z]{2})?$/.test(patch.lang)) out.lang = patch.lang;
   if (patch.budget && typeof patch.budget === 'object') {
     const tph = Number(patch.budget.textPerHour); if (Number.isFinite(tph)) out.budget.textPerHour = Math.max(0, Math.min(600, Math.round(tph)));

@@ -121,7 +121,7 @@ export default async function chirpPlugin(o) {
     const { chirp, sim, narrator, events, rooms, history, communities, media } = w;
     const summary = (c) => ({ id: c.id, handle: c.handle, name: c.name, bio: c.bio, archetype: c.archetype, job: c.job, age: c.age, avatarImageId: c.avatarImageId || null, look: { seed: c.look?.seed }, title: c.title || null, ai: true });
     const state = () => ({
-      world: w.id, settings: chirp.settings, clock: chirp.clock.state(), me: chirp.me(), cast: chirp.characters.list().map(summary), presence: chirp.presence(),
+      world: w.id, settings: chirp.settings, clock: chirp.clock.state(), me: chirp.me(), following: chirp.following(ME), cast: chirp.characters.list().map(summary), presence: chirp.presence(),
       unread: chirp.unread(), trends: chirp.trends(8), model: { has: chirp.hasModel(), ok: chirp.modelOk() }, media: media.status(), modules: chirp.modules(),
       sim: { running: sim.running(), stats: sim.stats }, worldNews: w.realworld.state(), rooms: rooms.list().filter((r) => r.live)
     });
