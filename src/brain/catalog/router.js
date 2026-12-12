@@ -101,7 +101,8 @@ export function route(input) {
       // Memory free right now: a model that is not loaded must fit next to what is.
       if (!c.resident && pl.where === 'gpu' && input.freeVram != null && c.need > input.freeVram && !c.skip) c.skip = 'not enough free VRAM now';
       if (!c.resident && pl.where === 'cpu' && input.freeRam != null && c.need > input.freeRam && !c.skip) c.skip = 'not enough free RAM now';
-      if (pl.where === 'none' && !c.skip) c.skip = 'does not fit this PC';
+      // A model that is loaded already runs here, whatever the estimate says.
+      if (pl.where === 'none' && c.resident) { c.where = 'cpu'; c.tps = c.tps || 2; } else if (pl.where === 'none' && !c.skip) c.skip = 'does not fit this PC';
     }
     if ((!local || c.skip === 'does not fit this PC') && input.peers?.[p.id]?.length) {
       c.where = 'peer';

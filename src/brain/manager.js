@@ -825,7 +825,9 @@ export class BrainManager {
       defaultCtx: this.flags.ctx || contextFor(this.hardware, null, gpu),
       installed: () => {
         if (!cache || Date.now() - cacheAt > 5000) { cache = this.installedPicks().map((p) => p.id); cacheAt = Date.now(); }
-        return cache;
+        // A model already loaded can always serve, also when its file lives outside the models folder (a model
+        // chosen by path): without this the router saw nothing installed and every answer failed with no_model.
+        return [...new Set([...cache, ...pool.resident.keys()])];
       },
       fallback: () => this.consent.data.selected || this.currentPick?.id || null,
       worker: (id) => (this.bus.state.crew || []).find((w) => w.id === id) || null,

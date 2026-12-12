@@ -247,5 +247,9 @@ describe('a model given by path', () => {
     expect(bus.state.brain.detail || '').not.toMatch(/ramBytes/);
     expect(bus.state.brain.state).toBe('ready');
     expect(m.hardware).toBeTruthy();
+    // The automatic router answers with it although its file is outside the models folder (the smoke run on
+    // all three systems got "no installed model can run this turn" here).
+    const r = await m.brain.chat([{ role: 'user', content: 'oi' }], { turn: { workerId: 'chat' } });
+    expect(r.text).toBe('ok');
   });
 });
