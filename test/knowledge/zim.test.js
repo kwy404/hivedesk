@@ -49,6 +49,7 @@ const KINDS = [
   ['uncompressed', { compression: 'none', perCluster: 3 }],
   ['zlib', { compression: 'zlib', perCluster: 4 }],
   ['extended offsets', { compression: 'none', perCluster: 2, extended: true }],
+  ['newer file without a header title list', { compression: 'none', perCluster: 5, titleListing: true }],
   ['zstd', { compression: 'zstd', perCluster: 100, compress: () => Buffer.from(fix('sample.zst')) }],
   ['xz', { compression: 'xz', perCluster: 100, compress: () => Buffer.from(fix('sample.xz')) }]
 ];
@@ -61,7 +62,7 @@ group('ZIM files', () => {
       const zim = await openZim(file, { js: true });
       try {
         expect(zim.header.major).toBe(6);
-        expect(zim.entryCount).toBe(SAMPLE.length);
+        expect(zim.entryCount).toBe(SAMPLE.length + (opts.titleListing ? 1 : 0));
         expect(zim.contentNs).toBe('C');
         expect(zim.meta).toMatchObject({ Title: 'Wikipédia de teste', Language: 'por', Creator: 'Wikipedia', Name: 'wikipedia_pt_test' });
         expect(zim.mimes).toEqual(expect.arrayContaining(['text/html', 'image/png', 'text/plain']));
@@ -76,7 +77,7 @@ group('ZIM files', () => {
         expect((await zim.mainPage()).title).toBe('Página principal');
 
         const hits = await zim.searchTitles('mito');
-        expect(hits.map((x) => x.title)).toEqual(expect.arrayContaining(['Mitocôndria', 'Mitocondria']));
+        expect(hits.map((x) => x.title)).toEqual(['Mitocôndria']); // the redirect leads to the same article
         expect((await zim.searchTitles('ciclo krebs'))[0].title).toBe('Ciclo de Krebs');
         expect((await zim.searchTitles('KREBS'))[0].url).toBe('Ciclo_de_Krebs');
         expect(await zim.searchTitles('cell.png')).toEqual([]); // images are not articles

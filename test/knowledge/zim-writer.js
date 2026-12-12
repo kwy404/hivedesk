@@ -21,15 +21,25 @@ export function clusterBody(blobs, extended = false) {
 /**
  * @param {{ entries: Array<{ ns: string, url: string, title?: string, mime?: string, content?: string|Buffer, redirect?: string }>,
  *   compression?: 'none'|'zlib'|'xz'|'zstd', compress?: (body: Buffer) => Buffer, perCluster?: number, extended?: boolean,
- *   mainPage?: string, minor?: number }} o
+ *   mainPage?: string, minor?: number, titleListing?: boolean }} o
+ *   titleListing: like newer files, no title list in the header but X/listing/titleOrdered/v1 (the articles)
  *   compress: makes the xz or zstd bytes of a cluster body (the tests read them from fixture files)
  * @returns {Buffer}
  */
 export function writeZim(o) {
   const comp = o.compression || 'none';
   const pack = comp === 'none' ? (b) => b : comp === 'zlib' ? (b) => zlib.deflateSync(b) : o.compress;
-  const entries = o.entries.map((e) => ({ ...e, title: e.title || '', key: Buffer.from(e.ns + e.url) }))
+  const list = o.titleListing ? [...o.entries, { ns: 'X', url: 'listing/titleOrdered/v1', mime: 'application/octet-stream+zimlisting', content: '' }] : o.entries;
+  const entries = list.map((e) => ({ ...e, title: e.title || '', key: Buffer.from(e.ns + e.url) }))
     .sort((a, b) => Buffer.compare(a.key, b.key));
+  const tkey = (e) => Buffer.from(e.ns + (e.title || e.url));
+  if (o.titleListing) {
+    const front = entries.map((e, i) => i).filter((i) => entries[i].ns === 'C' && entries[i].redirect == null && /html/.test(entries[i].mime || 'text/html'))
+      .sort((a, b) => Buffer.compare(tkey(entries[a]), tkey(entries[b])));
+    const buf = Buffer.alloc(front.length * 4);
+    front.forEach((idx, i) => buf.writeUInt32LE(idx, i * 4));
+    entries.find((e) => e.ns === 'X').content = buf;
+  }
   const byUrl = new Map(entries.map((e, i) => [e.ns + e.url, i]));
   const mimes = [...new Set(entries.filter((e) => e.redirect == null).map((e) => e.mime || 'text/html'))];
   // clusters
@@ -82,7 +92,7 @@ export function writeZim(o) {
   header.writeUInt32LE(n, 24);
   header.writeUInt32LE(clusters.length, 28);
   header.writeBigUInt64LE(BigInt(urlPtrPos), 32);
-  header.writeBigUInt64LE(BigInt(titlePtrPos), 40);
+  header.writeBigUInt64LE(o.titleListing ? 0xffffffffffffffffn : BigInt(titlePtrPos), 40);
   header.writeBigUInt64LE(BigInt(clusterPtrPos), 48);
   header.writeBigUInt64LE(BigInt(mimeListPos), 56);
   header.writeUInt32LE(o.mainPage ? byUrl.get(o.mainPage) : 0xffffffff, 64);

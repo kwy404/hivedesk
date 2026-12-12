@@ -77,7 +77,7 @@ export async function openZim(file, o = {}) {
       mainPage: h.readUInt32LE(64), layoutPage: h.readUInt32LE(68), checksumPos: u64(h, 72)
     };
     if (header.major !== 5 && header.major !== 6) throw new ZimError('unsupported', `ZIM version ${header.major} is not supported.`);
-    for (const k of ['urlPtrPos', 'titlePtrPos', 'clusterPtrPos', 'mimeListPos']) if (header[k] > size) throw new ZimError('corrupt', 'The ZIM file is damaged (a pointer past its end).');
+    for (const k of ['urlPtrPos', 'clusterPtrPos', 'mimeListPos']) if (header[k] > size) throw new ZimError('corrupt', 'The ZIM file is damaged (a pointer past its end).');
     // MIME types: zero-terminated strings until an empty one
     const mimeBuf = await read(header.mimeListPos, Math.min(65536, size - header.mimeListPos));
     const mimes = [];
@@ -108,6 +108,19 @@ class Zim {
     // the content namespace: "C" since minor version 1 (2021 files), "A" before
     const c = await this.findByUrl('C', '', { prefix: true });
     this.contentNs = c != null || this.header.minor >= 1 ? 'C' : 'A';
+    // the title order: the header list, or in newer files (no header list) the listing entries, the articles only
+    // list (v1) first, the list of every entry (v0) otherwise
+    this.titleCount = this.header.entryCount;
+    if (!(this.header.titlePtrPos + this.header.entryCount * 4 <= this.size)) {
+      let list = null;
+      for (const name of ['listing/titleOrdered/v1', 'listing/titleOrdered/v0']) {
+        const idx = await this.findByUrl('X', name);
+        if (idx != null) { list = (await this.content(await this.entry(idx))).bytes; break; }
+      }
+      if (!list) throw new ZimError('corrupt', 'This ZIM file has no title index.');
+      this.titleList = Buffer.from(list);
+      this.titleCount = this.titleList.length >> 2;
+    }
     this.meta = {};
     for (const k of ['Title', 'Description', 'Language', 'Creator', 'Publisher', 'Date', 'Name', 'Flavour', 'Source', 'License', 'Tags', 'Counter']) {
       try { const v = await this.metadata(k); if (v) this.meta[k] = v; } catch { /* optional */ }
@@ -145,6 +158,7 @@ class Zim {
 
   /** The entry index at a position of the title list. */
   async titleAt(pos) {
+    if (this.titleList) return this.titleList.readUInt32LE(pos * 4);
     const b = await this.read(this.header.titlePtrPos + pos * 4, 4);
     return b.readUInt32LE(0);
   }
@@ -173,14 +187,14 @@ class Zim {
   async titlePrefix(ns, prefix, limit = 20) {
     const key = Buffer.from(ns + prefix);
     let lo = 0;
-    let hi = this.header.entryCount;
+    let hi = this.titleCount;
     while (lo < hi) {
       const mid = (lo + hi) >>> 1;
       const e = await this.entry(await this.titleAt(mid));
       if (Buffer.compare(Buffer.from(e.ns + e.title), key) < 0) lo = mid + 1; else hi = mid;
     }
     const out = [];
-    for (let pos = lo; pos < this.header.entryCount && out.length < limit; pos++) {
+    for (let pos = lo; pos < this.titleCount && out.length < limit; pos++) {
       const e = await this.entry(await this.titleAt(pos));
       if (e.ns !== ns || !e.title.startsWith(prefix)) break;
       out.push(e);
@@ -192,11 +206,11 @@ class Zim {
   async allTitles() {
     if (this.titles) return this.titles;
     const list = [];
-    for (let pos = 0; pos < this.header.entryCount; pos++) {
+    for (let pos = 0; pos < this.titleCount; pos++) {
       const e = await this.entry(await this.titleAt(pos));
       if (e.ns !== this.contentNs) continue;
       if (e.redirect == null && !/html/.test(e.mime || '')) continue;
-      list.push({ index: e.index, title: e.title, url: e.url, f: fold(e.title) });
+      list.push({ index: e.index, title: e.title, url: e.url, ns: e.ns, mime: e.mime, ...(e.redirect != null ? { redirectTo: e.redirect } : {}), f: fold(e.title) });
     }
     this.dirents.clear();
     this.titles = list;
@@ -212,14 +226,20 @@ class Zim {
     const q = String(query || '').trim().replace(/\s+/g, ' ');
     if (!q) return [];
     const seen = new Map();
-    const add = (e) => { if (!seen.has(e.url) && seen.size < limit * 3) seen.set(e.url, { index: e.index, title: e.title, url: e.url }); };
+    // a redirect ("Mitocondria") counts as the article it leads to ("Mitocôndria")
+    const add = async (e) => {
+      let t = e;
+      if (e.redirect != null || e.redirectTo != null) { try { t = await this.entry(e.redirect ?? e.redirectTo); } catch { return; } }
+      if (t.ns !== this.contentNs || (t.redirect == null && !/html/.test(t.mime || ''))) return;
+      if (!seen.has(t.url) && seen.size < limit * 3) seen.set(t.url, { index: t.index, title: t.title, url: t.url });
+    };
     const cap = (s) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
     const variants = [...new Set([q, cap(q), q.split(' ').map(cap).join(' '), q.toLocaleLowerCase(), cap(q.toLocaleLowerCase())])];
-    for (const v of variants) for (const e of await this.titlePrefix(this.contentNs, v, limit)) if (e.redirect != null || /html/.test(e.mime || '')) add(e);
-    if (this.header.entryCount <= (this.o.scanLimit ?? 300_000) && seen.size < limit) {
+    for (const v of variants) for (const e of await this.titlePrefix(this.contentNs, v, limit)) if (e.redirect != null || /html/.test(e.mime || '')) await add(e);
+    if (this.titleCount <= (this.o.scanLimit ?? 300_000) && seen.size < limit) {
       const words = fold(q).split(/[^a-z0-9À-￿]+/).filter(Boolean);
       for (const t of await this.allTitles()) {
-        if (words.every((w) => t.f.includes(w))) add(t);
+        if (words.every((w) => t.f.includes(w))) await add(t);
         if (seen.size >= limit * 3) break;
       }
     }
