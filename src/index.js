@@ -281,6 +281,8 @@ export async function startHive(opts) {
   const load = async (name, fn) => { try { extra[name] = await fn(); } catch (err) { log(`${name} plug-in failed to load: ${err.message}`); } };
   await load('image', async () => (await import('./image/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('video', async () => (extra.image ? (await import('./video/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice }) : null));
+  // The video editor (src/video/studio): timeline projects, social presets, proxies, captions, silences, reframe.
+  await load('studio', async () => (await import('./video/studio/plugin.js')).default({ bus, server: plug, config: { home }, image: extra.image, voice, video: extra.video, turn: (await import('./image/enhance.js')).schedulerTurn(scheduler) }));
   await load('files', async () => (await import('./files/plugin.js')).default({ server: plug, config: { home } }));
   await load('docs', async () => (await import('./docs/index.js')).default({ server: plug, config: { home } }));
   await load('study', async () => (await import('./study/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
@@ -296,6 +298,8 @@ export async function startHive(opts) {
   await load('a11y', async () => (await import('./a11y/plugin.js')).default({ server: plug, config: { home } }));
   await load('captions', async () => (await import('./captions/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
   await load('notes', async () => (await import('./notes/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
+  // Group chat between computers over the p2p sessions, no server (src/groups/); "@hive" asks this computer's model.
+  await load('groups', async () => (p2p ? (await import('./groups/index.js')).default({ bus, server: plug, config: { home }, p2p, name: () => profile?.store?.profile?.name || '', ask: assist ? ((ai) => ({ text, signal }) => ai.chat({ messages: [{ role: 'user', content: text }], signal }))((await import('./phone/engine-ai.js')).createEngineAi({ chat: assist, bus, home })) : undefined }) : null));
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
   try {
     const { default: startProfile } = await import('./profile/index.js');
@@ -372,7 +376,8 @@ export async function startHive(opts) {
       await part('city', () => city?.close());
       extensions?.close();
       voice?.close();
-      for (const name of ['knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'video', 'image']) await part(name, () => extra[name]?.close?.());
+      for (const name of ['knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'studio', 'video', 'image']) await part(name, () => extra[name]?.close?.());
+      await part('groups', () => extra.groups?.close?.());
       await part('mcp', () => mcp?.close?.());
       try { live?.close(); control?.close(); vision?.close?.(); } catch { /* closing anyway */ }
       dev?.close();

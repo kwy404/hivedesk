@@ -34,6 +34,8 @@ const DATA = {
   'study.cite.styles': { picks: [{ id: 'associacao-brasileira-de-normas-tecnicas', label: 'ABNT', short: 'abnt' }, { id: 'apa', label: 'APA 7', short: 'apa' }], cached: [], attribution: { text: 'CSL' } },
   'captions.status': { stt: { ready: true, model: 'base' }, translate: true, languages: ['en', 'pt-BR'] },
   'captions.list': { sessions: [{ id: 'cap_abc123', title: 'Aula de biologia', started: 1, lines: 12, lang: 'pt-BR', to: 'en', preview: 'Bom dia' }] },
+  'groups.list': { me: 'hd1me', groups: [{ id: 'gr_0123456789abcdef', name: 'Grupo de estudo', createdAt: 1, left: false, count: 3, members: [{ peerId: 'hd1me', name: 'Bia', me: true, online: true }, { peerId: 'hd1ana', name: 'Ana', online: false }], last: { name: 'Ana', kind: 'text', text: 'oi', ts: 2 } }] },
+  'groups.messages': { group: { id: 'gr_0123456789abcdef', name: 'Grupo de estudo', createdAt: 1, left: false, members: [{ peerId: 'hd1me', name: 'Bia', me: true, online: true }, { peerId: 'hd1ana', name: 'Ana', online: false }] }, messages: [{ id: 'gm_1', kind: 'join', name: 'Ana', member: { name: 'Bia' }, ts: 1 }, { id: 'gm_2', kind: 'text', name: 'Ana', text: '@hive o que e DNA?', ts: 2 }, { id: 'gm_3', kind: 'ai', name: 'Ana', re: 'gm_2', text: 'A molecula da heranca.', ts: 3 }] },
   'notes.get': { note: { id: 'nt_abc123', title: 'Aula de biologia', kind: 'class', created: 1, state: 'done', duration: 600, source: { kind: 'record' },
     notes: { summary: 'A aula explicou a fotossintese.', decisions: ['Prova na sexta'], tasks: [{ task: 'Ler o capitulo 3', when: 'segunda' }], terms: [{ term: 'Cloroplasto', meaning: 'Organela' }], flashcards: [{ front: 'Onde?', back: 'Nos cloroplastos' }], by: 'model' },
     transcript: [{ t0: 0, t1: 3, text: 'Bom dia', spk: 1, speaker: 'Pessoa 1' }, { t0: 4, t1: 6, text: 'Professora?', spk: 2, speaker: 'Pessoa 2' }] } },
@@ -51,7 +53,7 @@ vi.mock('../../ui/js/net.js', async (importOriginal) => {
 });
 vi.mock('../../ui/js/store.js', () => ({ ui: {}, rev: {}, onLive: () => () => {} }));
 
-const RAW = /(?:wiring|kits|cx|kn|captions|notes)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
+const RAW = /(?:wiring|kits|cx|kn|captions|notes|groups)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 /** Text and the translated attributes of everything on the page. */
@@ -100,6 +102,17 @@ const PANELS = [
   ['offline knowledge', '../../ui/knowledge/index.js', async (m) => { m.open('mine'); await tick(); await tick(); return 2; }],
   ['second brain', '../../ui/brain/index.js', async (m) => { m.open('timeline'); await tick(); await tick(); return 3; }],
   ['live captions', '../../ui/captions/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
+  ['groups', '../../ui/groups/index.js', async (m) => {
+    m.open();
+    await tick(); await tick();
+    // the list with one group, then that group's conversation (a join notice, a message, an answer of a member's computer)
+    expect(document.body.textContent).toContain('Grupo de estudo');
+    document.querySelector('.gr-item').click();
+    await tick(); await tick(); await tick();
+    expect(document.querySelectorAll('.gr-msg').length).toBe(2);
+    expect(document.body.textContent).toContain(EN['groups.aiFrom'].replace('{name}', 'Ana'));
+    return 0;
+  }],
   ['classes and meetings', '../../ui/notes/index.js', async (m) => {
     m.open();
     await tick(); await tick();

@@ -47,6 +47,7 @@ const TOOLS = [
     { id: 'editor', icon: 'edit', action: 'editor' },
     { id: 'docs', icon: 'file', action: 'docs' },
     { id: 'video', icon: 'video', action: 'video' },
+    { id: 'videostudio', icon: 'video', action: 'videoStudio' },
   ] },
   { group: 'screen', items: [
     { id: 'screenshot', icon: 'screen', action: 'screenshot' },
@@ -57,6 +58,7 @@ const TOOLS = [
   { group: 'assist', items: [
     { id: 'talk', icon: 'speaker', action: 'talk' },
     { id: 'learned', icon: 'pin', action: 'learned' },
+    { id: 'groups', icon: 'people', action: 'groups' },
     { id: 'knowledge', icon: 'book', action: 'knowledge' },
     { id: 'brain', icon: 'search', action: 'brain' },
     { id: 'captions', icon: 'globe', action: 'captions' },

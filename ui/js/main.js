@@ -378,9 +378,11 @@ feature('knowledge', '/knowledge/index.js', (m) => { m.install(); dockFor('knowl
 feature('second brain', '/brain/index.js', (m) => { m.install(); dockFor('brain', t('kn.brain.title'), 'notes', () => m.open()); });
 feature('captions', '/captions/index.js', (m) => { m.install(); dockFor('captions', t('captions.title'), 'words', () => m.open()); });
 feature('notes', '/notes/index.js', (m) => { m.install(); dockFor('notes', t('notes.title'), 'playbook', () => m.open()); });
+feature('groups', '/groups/index.js', (m) => { m.install(); dockFor('groups', t('groups.title'), 'people', () => m.open()); });
 feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', t('wiring.browser.title'), 'globe', () => m.open()); });
 feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-models', t('wiring.hf.title'), 'model', () => m.open()); });
 feature('documents', '/docs/index.js', (m) => { m.install(); dockFor('docs', t('docs.title'), 'doc', () => m.open()); });
+feature('video editor', '/video-studio/index.js', (m) => { m.install(); dockFor('video-studio', t('vs.title'), 'film', () => m.open()); });
 feature('areas', '/kits/index.js', (m) => { m.install(); dock.addDockItem({ id: 'kits', label: t('kits.title'), content: h('span', { class: 'dk-hex' }, icon('compass')), onClick: () => m.open() }); });
 initOffice({ desk, barRight: bar.querySelector('.bar-right'), addDockItem: dock.addDockItem });
 initCity({ desk, addDockItem: dock.addDockItem, office: { addView, setMode, getMode } });
