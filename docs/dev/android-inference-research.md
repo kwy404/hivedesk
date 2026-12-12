@@ -88,3 +88,99 @@ we did not measure on a phone are marked as estimates.
 The build server has no Android SDK and no phone, so nothing in this file was measured on a device by
 us. Speeds in notes-android.md are estimates from memory bandwidth and model size, and they are marked
 as such. The tuner measures the real numbers on each phone and shows them in Settings.
+
+## 5. Voice, pictures and the speed work on the phone (v1.5.0, read 2026-12-12)
+
+Same method: the facts below were read with curl from the linked files and release APIs on
+2026-12-12. Sizes and SHA-256 come from the GitHub release digests or, where the release has none,
+from hashing the published file here.
+
+### 5.1 Speech to text, voice activity and voices
+
+| Option | What it gives on Android | Why it was or was not picked |
+| --- | --- | --- |
+| sherpa-onnx (k2-fsa, Apache 2.0) | One runtime (ONNX Runtime) for Whisper speech to text, Silero voice activity detection and Piper (VITS) voices; prebuilt Android libraries for arm64-v8a, armeabi-v7a, x86 and x86_64; a plain C API | Picked. One prebuilt library covers the three jobs, the x86_64 build makes the emulator test possible, and the C API is stable enough to bind with a small JNI file |
+| whisper.cpp (ggml) | Same Whisper weights as the desktop (ggml files); an Android example; no prebuilt Android libraries in the release (v1.9.6 has no assets) | Not picked for the phone: it would be a second copy of ggml next to llama.cpp's (same symbol names in one process), and it has no voice activity detection or voices |
+| Piper (rhasspy) | Desktop voice program; no Android build | Its voices are used through sherpa-onnx, which ships them repackaged with the phoneme data |
+| Android SpeechRecognizer / TextToSpeech | The system services; offline only when the phone has the offline language pack; quality and latency depend on the maker | Kept as the fallback when the on-device voice pack is not downloaded |
+
+Sources:
+- sherpa-onnx release v2.0.4 (2026-12-09): `sherpa-onnx-2.0.4.aar`, 58117176 bytes,
+  sha256 1a0408dd0b315e20c2f7a340476c56e5581e923f44e0dc38e9f7750640905efc. Inside: `jni/<abi>/libonnxruntime.so`
+  and `libsherpa-onnx-c-api.so` for arm64-v8a, armeabi-v7a, x86, x86_64 (arm64 sizes 22.2 MB and 6.5 MB;
+  the C API library needs only libonnxruntime.so and system libraries, checked with readelf).
+  https://github.com/k2-fsa/sherpa-onnx/releases/tag/v2.0.4
+- C API: `SherpaOnnxCreateOfflineRecognizer` (Whisper encoder, decoder, tokens, language, task),
+  `SherpaOnnxCreateVoiceActivityDetector` (Silero: threshold, min silence, min speech, window 512 at
+  16 kHz), `SherpaOnnxCreateOfflineTts` (VITS model, tokens, espeak-ng data dir).
+  https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.4/sherpa-onnx/c-api/c-api.h
+- Models, release `asr-models`: `sherpa-onnx-whisper-tiny.tar.bz2` 116204861 bytes (sha256 computed
+  here c46116994e539aa165266d96b325252728429c12535eb9d8b6a2b10f129e66b1; int8 encoder 12.9 MB, int8
+  decoder 89.9 MB, multilingual), `sherpa-onnx-whisper-base.tar.bz2` 207557382 bytes (sha256
+  911b2083efd7c0dca2ac3b358b75222660dc09fb716d64fbfc417ba6c99ff3de; int8 29.1 MB + 130.7 MB),
+  `silero_vad.onnx` 643854 bytes (sha256 9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6).
+  The Whisper archives carry `test_wavs/0.wav` with `trans.txt`, used by the emulator test.
+  https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+- Voices, release `tts-models`: the int8 Piper voices are about 21 MB each and contain the voice, its
+  tokens and espeak-ng-data. Brazilian Portuguese: `vits-piper-pt_BR-faber-medium-int8.tar.bz2`
+  21336772 bytes, sha256 dbc8b1d7d729fd417ea78a350ed35696c928770ac93513d3f507bd4e88eee3fd (the same
+  faber voice the desktop uses). Also cadu, jeff, edresson, miro, dii for pt_BR. There are no Piper
+  voices for Japanese or Korean: those languages use the system voice.
+  https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+
+Per device: base Whisper on phones with 6 GB or more, tiny below (tiny int8 needs about 300 MB while
+it runs, base about 500 MB). The system recognizer is used when the voice pack is not there; it may
+need the network unless the offline language pack is installed, so the app says so.
+
+### 5.2 Pictures on the phone
+
+| Option | Notes | Decision |
+| --- | --- | --- |
+| stable-diffusion.cpp (ggml, MIT) | The desktop's picture engine; builds for Android with the NDK (docs/build.md has an Android section, with optional OpenCL); runs SD1.x, SD2.x, SDXS, SDXL; GGUF quantized weights | Picked: the same command line and progress output as the desktop (src/image/args.js and progress.js are reused) |
+| Local Diffusion (rmatif) | An Android app around stable-diffusion.cpp (Apache 2.0, last push 2025-07-21) | Confirms the approach works on phones; not a library |
+| MNN diffusion (Alibaba, Apache 2.0, active 2026-12-10) | Fast on phones with OpenCL; models must be converted to MNN format | Later option; a second model format |
+| ONNX Runtime with NNAPI or QNN | NNAPI is deprecated in Android 15; QNN needs Qualcomm's SDK | Not picked |
+
+Model files (sizes and SHA-256 from the Hugging Face resolve headers `x-linked-size` and
+`x-linked-etag`, pinned to the repository commit in `x-repo-commit`):
+- SDXS-512 (one step, distilled SD 1.x with a tiny autoencoder, license openrail++):
+  `concedo/sdxs-512-tinySDdistilled-GGUF` commit 3144d898d61492f8382ffcabec055733fc5b2a0e,
+  `sdxs-512-tinySDdistilled_Q8_0.gguf` 682847200 bytes, sha256
+  409ab23582ee074c6b9d5395784fc0741b0599fb9d138686c69087c71678eb6a. stable-diffusion.cpp
+  `docs/models/distilled_sd.md` lists this repository as ready to run and says SDXS needs
+  `--cfg-scale 1 --steps 1`.
+- Stable Diffusion 1.5 Q4_0: `second-state/stable-diffusion-v1-5-GGUF` commit
+  031b5f5df991f511b3f5fa8fed6d99048ababb69, 1566768416 bytes, sha256
+  b8944e9fe0b69b36ae1b5bb0185b3a7b8ef14347fe0fa9af6c64c4829022261f, with the LCM LoRA the desktop
+  already pins (4 steps).
+- SD-Turbo GGUF exists (`Green-Sky/SD-Turbo-GGUF`, `sd_turbo-f16-q8_0.gguf` 2023745376 bytes) but its
+  license is not one the desktop downloads automatically, so the phone does not either.
+
+Per device: SDXS on every phone with 4 GB or more (one step, 512 px); SD 1.5 with LCM on phones with 8 GB
+or more for better pictures; below 4 GB, or when the person asks for the best quality, the job goes to
+the paired computer (the desktop's bigger models, Qwen-Image and others).
+
+### 5.3 GPU, quantized cache and speculative decoding in the pinned llama.cpp
+
+- `llama.h` at 1579b025 has `llama_context_params.type_k` / `type_v` and `flash_attn_type`: the JNI bridge
+  now loads the KV cache as q8_0 (q4_0 under 6 GB) with flash attention on, and falls back to f16 when a
+  model refuses it.
+- Speculative decoding needs only the public API (two contexts, `llama_batch_ext` with logits for every
+  drafted token, `llama_memory_seq_rm` to drop rejected tokens). The bridge implements it with a tiny
+  draft model of the same family (role "draft" in the phone catalog). A model whose memory cannot drop a
+  suffix (recurrent layers) turns drafting off by itself.
+- GPU: `ggml/src` at that commit has `ggml-vulkan` and `ggml-opencl`. With `GGML_BACKEND_DL` a GPU backend
+  is one more library that `ggml_backend_load_all_from_path` picks up from the app's library folder. The
+  APK workflow now tries to build `libggml-vulkan.so` with the NDK as an optional step; when it builds, the
+  tuner measures GPU layers against the CPU on that phone and keeps the faster one. OpenCL needs the
+  Khronos ICD loader built for Android and the vendor library listed in `uses-native-library`; not done
+  yet. If the Vulkan step fails in CI, the APK is CPU only and the tuner says so (gpuNote cpu_only_build).
+
+### 5.4 Emulator test
+
+- reactivecircus/android-emulator-runner v2.38.0 (inputs `api-level`, `arch` default x86, `target`,
+  `ram-size`, `disk-size`, `emulator-options` default `-no-window -gpu swiftshader_indirect -no-snapshot
+  -noaudio -no-boot-anim`). https://github.com/ReactiveCircus/android-emulator-runner/blob/v2.38.0/action.yml
+- The test APK is a debug build for x86_64 only (the release APK stays arm64-v8a). Everything that runs is
+  the same code as on a phone, but on an emulated x86_64 CPU with no GPU, so the numbers it prints are not
+  phone numbers.
