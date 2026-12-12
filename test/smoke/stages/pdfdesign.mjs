@@ -89,7 +89,8 @@ export default async function stage(ctx) {
       coverFilled: new RegExp(`${navy.replace(/\./g, '\\.')} 0 0 [\\d.]+ [\\d.]+ re f`).test(cover),
       goldOnCover: cover.includes(gold), whiteTitle: /1 1 1 rg \/F\d+ [\d.]+ Tf[^\n]*\(Relat/.test(cover),
       navyHeadings: new RegExp(`${navy.replace(/\./g, '\\.')} /F\\d+ [\\d.]+ Tf[^\\n]*\\(Resultados\\)`).test(body),
-      header: (pdf.text.match(/Relatório anual da Cooperativa/g) || []).length >= 2,
+      // the header line on the text page (the cover's 40 pt title wraps, so it is not counted)
+      header: /\(Relat.{1,8}rio anual da Cooperativa\) Tj/.test(body),
       footer: /Página 1 de 1/.test(pdf.text)
     };
     if (pdf.v.pages !== 2) fail(`the saved template PDF has ${pdf.v.pages} pages, a cover and one page of text expected`, detail.saved);
