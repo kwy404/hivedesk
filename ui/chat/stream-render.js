@@ -63,9 +63,12 @@ export function createStreamRenderer(root, render) {
   return {
     /** Renders the text so far: new and changed blocks only. Returns how many blocks were rendered. */
     update(md) {
-      if (md === lastMd) return 0;
-      lastMd = md;
-      const blocks = splitBlocks(md);
+      // A piece may end in the first half of an emoji (a UTF-16 surrogate pair cut in two): it waits for its
+      // second half instead of showing as a broken character.
+      const src = /[\uD800-\uDBFF]$/.test(md) ? md.slice(0, -1) : md;
+      if (src === lastMd) return 0;
+      lastMd = src;
+      const blocks = splitBlocks(src);
       let painted = 0;
       for (let i = 0; i < blocks.length; i++) {
         const md1 = blocks[i];

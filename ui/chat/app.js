@@ -228,7 +228,9 @@ export function mountChat(o) {
     paintTitle();
     thread.replaceChildren();
     if (!S.cur || !S.cur.messages.length) { thread.append(emptyState()); return; }
-    S.cur.messages.forEach((m, i) => thread.append(msgEl(m, i)));
+    // The answer being written keeps its live node: a repaint meanwhile (language, effort, a feature message)
+    // must not leave the stream writing into a detached copy.
+    S.cur.messages.forEach((m, i) => thread.append(S.live?.msg === m ? S.live.node : msgEl(m, i)));
   }
 
   function emptyState() {
@@ -535,6 +537,7 @@ export function mountChat(o) {
       h('div', { class: 'cx-typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
     const md = createStreamRenderer(body, (src, growing) => renderMarkdown(src, { highlight: o.highlight, copyLabel: t('cx.copy'), streaming: growing }));
     thread.append(node);
+    S.live = { msg, node };
     toBottom(true);
     let pending = false;
     const repaint = () => {
@@ -572,6 +575,7 @@ export function mountChat(o) {
       else { msg.error = { code: err.code || 'failed', message: String(err.message || '') }; if (err.partial) msg.content = err.partial; out = { msg, error: true }; }
     } finally {
       clearInterval(ticker);
+      if (S.live?.msg === msg) S.live = null;
       endThinking();
       delete msg.thinkStart;
       msg.streaming = false;
@@ -775,7 +779,8 @@ export function mountChat(o) {
   reload().then(() => { paintThread(); paintStatus(); autosize(); });
   paintThread();
   paintChips();
-  return { ...api, el, refreshStatus: paintStatus, refresh: () => paintThread(), destroy() { document.removeEventListener('keydown', onKey); offLocale(); offStatus?.(); el.remove(); } };
+  // Copied with their getters: a spread would freeze `current` and `effort` at their first value (null).
+  return Object.defineProperties({ el, refreshStatus: paintStatus, refresh: () => paintThread(), destroy() { document.removeEventListener('keydown', onKey); offLocale(); offStatus?.(); el.remove(); } }, Object.getOwnPropertyDescriptors(api));
 }
 
 function readAs(file, how) {
