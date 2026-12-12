@@ -19,6 +19,10 @@ import { ROOT, UI, DESK_SIZES, copyUi, wider, clipped, dialogs, gridWraps, layou
 import { overflowing } from '../android/layout-model.js';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// Gives the test runner's own messages a turn between long synchronous layouts (a worker that never yields
+// trips the runner's progress timeout on slow CI machines).
+const tick = () => new Promise((r) => setImmediate(r));
+
 async function until(fn, ms = 8000) {
   const end = Date.now() + ms;
   while (Date.now() < end) { const v = fn(); if (v) return v; await wait(25); }
@@ -208,7 +212,8 @@ describe('desktop shell fits the screen', () => {
   for (const mode of ['chat', 'dev']) {
     for (const size of DESK_SIZES) {
       it(`${mode} mode ${size.name}: nothing wider than the screen, no text cut`, async () => {
-        const win = layoutWindow(shots.get(mode), size, UNCLIP);
+        await tick();
+      const win = layoutWindow(shots.get(mode), size, UNCLIP);
         if (process.env.LAYOUT_DEBUG) console.log('MEASURE', mode, win.document.querySelectorAll('*').length, 'elements', Math.round(win.document.querySelector('style:last-of-type').textContent.length / 1024), 'KB css', [...shots.get(mode).matchAll(/<link\b[^>]*rel="stylesheet"[^>]*>/g)].map((m) => /href="([^"]+)"/.exec(m[0])?.[1]).join(' '), 'heap', Math.round(process.memoryUsage().heapUsed / 1e6));
         const over = overflowing(win.document, win, size.width);
         const cut = clipped(win.document, win);
@@ -229,7 +234,8 @@ describe('every window fits its own width', () => {
       const bad = [];
       for (const [type, shot] of winShots) {
         const W = winWidth(shot.def || {}, size.width);
-        const win = layoutWindow(shot.html, size, `${UNCLIP} .win, .win-body { overflow: visible !important; }`);
+        await tick();
+      const win = layoutWindow(shot.html, size, `${UNCLIP} .win, .win-body { overflow: visible !important; }`);
         const el = [...win.document.querySelectorAll('.win')].find((e) => e.dataset.id === shot.id);
         if (!el) { bad.push(`${type}: not on the desk`); await win.happyDOM.close(); continue; }
         el.style.width = `${W}px`;
@@ -249,6 +255,7 @@ describe('every window fits at its smallest size', () => {
     const bad = [];
     for (const [type, shot] of winShots) {
       const W = (shot.def?.min || [280, 180])[0];
+      await tick();
       const win = layoutWindow(shot.html, DESK_SIZES[1], `${UNCLIP} .win, .win-body { overflow: visible !important; }`);
       const el = [...win.document.querySelectorAll('.win')].find((e) => e.dataset.id === shot.id);
       if (el) {
@@ -280,7 +287,8 @@ describe('overlays fit the screen', () => {
     it(`${size.name}: dialogs, menus and toasts fit or scroll inside`, async () => {
       const bad = [];
       for (const name of names()) {
-        const win = layoutWindow(shots.get(name), size, UNCLIP);
+        await tick();
+      const win = layoutWindow(shots.get(name), size, UNCLIP);
         for (const o of overflowing(win.document, win, size.width)) bad.push(`${name}: ${o.path} needs ${o.width}px`);
         for (const d of dialogs(win.document, win, size.width, size.height)) bad.push(`${name}: ${d.path} ${d.problem}`);
         for (const c of clipped(win.document, win)) bad.push(`${name}: text cut ${c.path} "${c.text}"`);
