@@ -16,7 +16,7 @@ const ask = [{ role: 'user', content: 'Oi' }];
 
 describe('llama.cpp SSE stream', () => {
   it('joins characters cut across chunks (accents, emoji) and streams every piece once, in order', async () => {
-    const pieces = ['Olá, ', 'ação ', 'e coração ', '🙂', ' 日本語', ' fim.'];
+    const pieces = ['Olá, ', 'ação ', 'e coração ', '\u{1F642}', ' \u65E5\u672C\u8A9E', ' fim.'];
     const { brain } = await serve([{ pieces, splitBytes: true }]);
     const got = [];
     const r = await brain.chat(ask, { onToken: (t) => got.push(t) });
