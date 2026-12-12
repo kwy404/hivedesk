@@ -6,6 +6,8 @@
 //   image.select   { id }                                    the generation model to use
 //   image.generate { prompt, negative?, size?, aspect?, steps?, seed?, count? }   -> { jobId, estimate } or { refused, rule, message, key }
 //   image.edit     { mode, imageId? | image?, mask?, prompt?, strength?, grow?, region?, refs?, count?, seed? }
+//                  mode 'words': a whole picture edit from plain words (src/image/wordedit.js), the editor when
+//                  installed else a close redraw with an automatic mask; the answer has plan { route, kind, mode?, region? }
 //   image.enhance  { text, context?, edit?, previous?, withPhoto? }  a sloppy request as a brief and a strong prompt
 //                  (the chat model when loaded, else rules) -> { prompt, negative, aspect, brief, source } or { instruction, prompt }
 //   image.addManual { id, files: { role: absolutePath } }   files for a model whose license forbids an automatic download
