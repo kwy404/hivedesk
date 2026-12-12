@@ -57,11 +57,26 @@ export function quoteText(q) {
 }
 
 /**
+ * The end to end tests' fake sources (test/smoke/lib/fakemarket.mjs): with HIVEDESK_MARKETS_FAKE set to a
+ * loopback address, every source call goes to <that address>/<host>/<path> instead of the real host. Any other
+ * address is ignored, so this can never send market calls to a remote machine.
+ * @returns {typeof fetch | null}
+ */
+export function fakeSourcesFetch(env = process.env, f = globalThis.fetch) {
+  const raw = String(env.HIVEDESK_MARKETS_FAKE || '').trim().replace(/\/+$/, '');
+  if (!raw || typeof f !== 'function') return null;
+  let base;
+  try { base = new URL(raw); } catch { return null; }
+  if (base.protocol !== 'http:' || !['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)) return null;
+  return (url, init) => { const u = new URL(String(url)); return f(`${raw}/${u.host}${u.pathname}${u.search}`, init); };
+}
+
+/**
  * @param {{ bus?, server, config: { home }, fetch?, world?, routines?: () => object, markets? }} o
  */
 export default function marketsPlugin(o) {
   const { server, config = {} } = o;
-  const markets = o.markets || createMarkets({ home: config.home || null, fetch: o.fetch });
+  const markets = o.markets || createMarkets({ home: config.home || null, fetch: o.fetch || fakeSourcesFetch() || undefined });
   const dir = config.home ? path.join(config.home, 'markets') : null;
   const wlFile = dir ? path.join(dir, 'watchlist.json') : null;
   let watch = [];
