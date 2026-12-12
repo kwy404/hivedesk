@@ -141,6 +141,11 @@ export async function startHive(opts) {
   const plug = { route: server.route, command: server.command };
   let mcp = null;
   try { mcp = (await import('./mcp/index.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`mcp plug-in failed to load: ${err.message}`); }
+  // Real-time world info (src/world/): the local clock, live lookups (weather, rates, holidays, news) and their chat cards.
+  let world = null;
+  try { world = (await import('./world/plugin.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`world plug-in failed to load: ${err.message}`); }
+  // Terms of use and privacy (src/legal/): which version the person accepted, kept in <home>/legal.json.
+  try { (await import('./legal/plugin.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`legal plug-in failed to load: ${err.message}`); }
   // What the assistant learns (src/learn/) and the assisted answer around each chat turn (src/assist/): memories,
   // the brief of a sloppy request, documents, calculator, JavaScript, web search with sources, self-check, style.
   let learn = null;
@@ -150,7 +155,7 @@ export async function startHive(opts) {
     // chat tools beside the built in ones: the MCP servers and the offline knowledge packs (src/knowledge)
     const { combineToolsets } = await import('./mcp/chat-tools.js');
     const extraTools = () => {
-      const sets = [mcp?.chatToolset?.(), extra.knowledge?.chatToolset?.(), extra.brain?.chatToolset?.()].filter(Boolean);
+      const sets = [mcp?.chatToolset?.(), extra.knowledge?.chatToolset?.(), extra.brain?.chatToolset?.(), world?.chatToolset?.()].filter(Boolean);
       return sets.length > 1 ? combineToolsets(...sets) : sets[0] || null;
     };
     learn = (await import('./learn/index.js')).default({ bus, server: plug, config: { home }, runJs, extraTools });
@@ -163,7 +168,12 @@ export async function startHive(opts) {
       ctxSize: () => brains?.brain?.info?.()?.contextSize || 4096,
       brainInfo: () => { const i = brains?.brain?.info?.() || {}; return { model: i.model || null }; },
       assisted: learn ? (a) => learn.assistant.answer(a) : undefined,
-      runJs: runJs || undefined
+      runJs: runJs || undefined,
+      // live data and the clock of each turn; the human writing style and brief settings for the fast answers
+      world: world || undefined,
+      style: learn ? () => learn.settings() : undefined,
+      // custom assistants (src/agents, loaded below): instructions and cited knowledge files per chat turn
+      agents: (id, q) => extra.agents?.context?.(id, q) || null
     });
   } catch (err) { log(`chat plug-in failed to load: ${err.message}`); }
   try { await (await import('./github/index.js')).default({ bus, hive, scheduler, toolbox, server: { route: server.route, command: server.command }, config: { dir, home, workspace: paths.workspace, demo: !!opts.demo, version: VERSION, github: opts.github } }); } catch (err) { log(`github plug-in failed to load: ${err.message}`); }
@@ -290,8 +300,10 @@ export async function startHive(opts) {
   await load('three', async () => (await import('./three/plugin.js')).default({ bus, server: plug, config: { home }, image: extra.image }));
   await load('files', async () => (await import('./files/plugin.js')).default({ server: plug, config: { home } }));
   await load('docs', async () => (await import('./docs/index.js')).default({ server: plug, config: { home } }));
-  await load('study', async () => (await import('./study/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
-  await load('kits', async () => (await import('./kits/index.js')).default({ bus, scheduler, server: plug, config: { home }, log }));
+  // Prose the model writes outside the chat (study material, Areas answers, notes) gets the human writing style.
+  const styled = (await import('./style/scheduler.js')).withHumanStyle(scheduler, { settings: () => learn?.settings?.() || {} });
+  await load('study', async () => (await import('./study/plugin.js')).default({ bus, scheduler: styled, server: plug, config: { home } }));
+  await load('kits', async () => (await import('./kits/index.js')).default({ bus, scheduler: styled, server: plug, config: { home }, log }));
   await load('browser', async () => (await import('./browser/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('matrix', async () => (await import('./matrix/index.js')).default({ bus, scheduler, server: plug, config: { home }, mcp, control }));
   await load('canvas', async () => (await import('./canvas/index.js')).default({ bus, hive, toolbox, server: plug }));
@@ -302,7 +314,10 @@ export async function startHive(opts) {
   await load('brain', async () => (await import('./learn/second-brain.js')).default({ bus, server: plug, config: { home }, learn }));
   await load('a11y', async () => (await import('./a11y/plugin.js')).default({ server: plug, config: { home } }));
   await load('captions', async () => (await import('./captions/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
-  await load('notes', async () => (await import('./notes/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
+  await load('notes', async () => (await import('./notes/plugin.js')).default({ bus, scheduler: styled, server: plug, config: { home }, voice }));
+  // Custom assistants and their gallery (src/agents); deep research and reminders of the chat (src/chat/power.js).
+  await load('agents', async () => (await import('./agents/index.js')).default({ server: plug, config: { home } }));
+  await load('chatpower', async () => (await import('./chat/power.js')).default({ bus, scheduler, server: plug, config: { home }, chat: assist, knowledge: () => extra.knowledge, webSearch: (await import('./assist/web.js')).webSearch, log }));
   // Group chat between computers over the p2p sessions, no server (src/groups/); "@hive" asks this computer's model.
   await load('groups', async () => (p2p ? (await import('./groups/index.js')).default({ bus, server: plug, config: { home }, p2p, name: () => profile?.store?.profile?.name || '', ask: assist ? ((ai) => ({ text, signal }) => ai.chat({ messages: [{ role: 'user', content: text }], signal }))((await import('./phone/engine-ai.js')).createEngineAi({ chat: assist, bus, home })) : undefined }) : null));
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
@@ -381,7 +396,7 @@ export async function startHive(opts) {
       await part('city', () => city?.close());
       extensions?.close();
       voice?.close();
-      for (const name of ['knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'studio', 'video', 'image']) await part(name, () => extra[name]?.close?.());
+      for (const name of ['chatpower', 'agents', 'knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'studio', 'video', 'image']) await part(name, () => extra[name]?.close?.());
       await part('groups', () => extra.groups?.close?.());
       await part('mcp', () => mcp?.close?.());
       try { live?.close(); control?.close(); vision?.close?.(); } catch { /* closing anyway */ }
