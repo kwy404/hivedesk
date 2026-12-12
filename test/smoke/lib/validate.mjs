@@ -260,3 +260,166 @@ export function firstDiff(a, b) {
   if (i === n && a.length === b.length) return null;
   return { at: i, a: a.slice(Math.max(0, i - 20), i + 40), b: b.slice(Math.max(0, i - 20), i + 40), lengths: [a.length, b.length] };
 }
+
+/* ---------- audio and pictures of the wow stages (test/smoke/stages/wow-*.mjs) ---------- */
+
+/** WAV: RIFF/WAVE, 16 bit PCM fmt, data; { ok, rate, channels, seconds, samples (mono float), rms }. */
+export function checkWav(buf, { minSeconds = 0, maxSeconds = Infinity } = {}) {
+  if (!Buffer.isBuffer(buf) || buf.length < 44) return { ok: false, error: `too small (${buf?.length || 0} bytes)` };
+  if (buf.toString('latin1', 0, 4) !== 'RIFF' || buf.toString('latin1', 8, 12) !== 'WAVE') return { ok: false, error: 'not RIFF/WAVE' };
+  let p = 12;
+  let fmt = null;
+  let data = null;
+  while (p + 8 <= buf.length) {
+    const id = buf.toString('latin1', p, p + 4);
+    let size = buf.readUInt32LE(p + 4);
+    if (id === 'data' && (size === 0 || size === 0xffffffff || p + 8 + size > buf.length)) size = buf.length - p - 8;
+    if (id === 'fmt ') fmt = { format: buf.readUInt16LE(p + 8), channels: buf.readUInt16LE(p + 10), rate: buf.readUInt32LE(p + 12), bits: buf.readUInt16LE(p + 22) };
+    else if (id === 'data') { data = buf.subarray(p + 8, p + 8 + size); break; }
+    p += 8 + size + (size & 1);
+  }
+  if (!fmt || !data) return { ok: false, error: 'no fmt or data chunk' };
+  if (fmt.format !== 1 || fmt.bits !== 16) return { ok: false, error: `format ${fmt.format}, ${fmt.bits} bits (16 bit PCM expected)` };
+  const frames = Math.floor(data.length / (2 * fmt.channels));
+  const samples = new Float32Array(frames);
+  let sq = 0;
+  for (let i = 0; i < frames; i++) {
+    let s = 0;
+    for (let c = 0; c < fmt.channels; c++) s += data.readInt16LE((i * fmt.channels + c) * 2);
+    samples[i] = s / fmt.channels / 32768;
+    sq += samples[i] * samples[i];
+  }
+  const seconds = frames / fmt.rate;
+  const out = { ok: true, rate: fmt.rate, channels: fmt.channels, seconds: Math.round(seconds * 100) / 100, rms: Math.round(Math.sqrt(sq / Math.max(1, frames)) * 1e4) / 1e4, samples };
+  if (out.rms < 0.003) return { ...out, ok: false, error: 'silent' };
+  if (seconds < minSeconds || seconds > maxSeconds) return { ...out, ok: false, error: `${out.seconds} s, expected ${minSeconds} to ${maxSeconds} s` };
+  return out;
+}
+
+const MP3_KBPS = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
+const MP3_RATES = [44100, 48000, 32000];
+/** MP3 (MPEG 1 Layer III): skips an ID3v2 tag, walks every frame header; { ok, frames, seconds, rate, kbps }. */
+export function checkMp3(buf, { minSeconds = 0, maxSeconds = Infinity } = {}) {
+  if (!Buffer.isBuffer(buf) || buf.length < 128) return { ok: false, error: `too small (${buf?.length || 0} bytes)` };
+  let p = 0;
+  if (buf.toString('latin1', 0, 3) === 'ID3') p = 10 + ((buf[6] & 0x7f) << 21 | (buf[7] & 0x7f) << 14 | (buf[8] & 0x7f) << 7 | (buf[9] & 0x7f));
+  let frames = 0;
+  let rate = 0;
+  let kbps = 0;
+  while (p + 4 <= buf.length) {
+    const b1 = buf[p + 1];
+    if (buf[p] !== 0xff || (b1 & 0xe0) !== 0xe0) { if (frames) break; p++; continue; }
+    const version = (b1 >> 3) & 3;
+    const layer = (b1 >> 1) & 3;
+    const bi = buf[p + 2] >> 4;
+    const ri = (buf[p + 2] >> 2) & 3;
+    if (version !== 3 || layer !== 1 || bi === 0 || bi === 15 || ri === 3) { if (frames) break; p++; continue; }
+    rate = MP3_RATES[ri];
+    kbps = MP3_KBPS[bi];
+    const len = Math.floor((144000 * kbps) / rate) + ((buf[p + 2] >> 1) & 1);
+    frames++;
+    p += len;
+  }
+  if (frames < 10) return { ok: false, frames, error: 'no run of MPEG 1 Layer III frames' };
+  const seconds = Math.round(((frames * 1152) / rate) * 100) / 100;
+  const out = { ok: true, frames, seconds, rate, kbps, bytes: buf.length };
+  if (seconds < minSeconds || seconds > maxSeconds) return { ...out, ok: false, error: `${seconds} s, expected ${minSeconds} to ${maxSeconds} s` };
+  return out;
+}
+
+/** The median voice pitch (Hz) of float samples, by autocorrelation over 40 ms frames with sound; 0 when none. */
+export function voicePitch(samples, rate, { from = 0, to = Infinity } = {}) {
+  const a = Math.max(0, Math.floor(from * rate));
+  const b = Math.min(samples.length, Math.floor(Math.min(to, samples.length / rate) * rate));
+  const n = Math.floor(rate * 0.04);
+  const minLag = Math.floor(rate / 400);
+  const maxLag = Math.floor(rate / 60);
+  const found = [];
+  for (let s = a; s + n + maxLag < b; s += n) {
+    let e = 0;
+    for (let i = 0; i < n; i++) e += samples[s + i] * samples[s + i];
+    if (Math.sqrt(e / n) < 0.02) continue;
+    let best = 0;
+    let lag = 0;
+    const r = [];
+    for (let L = minLag; L <= maxLag; L++) {
+      let c = 0;
+      for (let i = 0; i < n; i++) c += samples[s + i] * samples[s + i + L];
+      r.push(c / e);
+      if (c / e > best) { best = c / e; lag = L; }
+    }
+    if (best < 0.5) continue;
+    // the first strong peak (an octave below is as strong): the smallest lag near the best
+    for (let k = 1; k < r.length - 1; k++) if (r[k] >= 0.9 * best && r[k] >= r[k - 1] && r[k] >= r[k + 1]) { lag = k + minLag; break; }
+    found.push(rate / lag);
+  }
+  if (found.length < 3) return 0;
+  found.sort((x, y) => x - y);
+  return Math.round(found[Math.floor(found.length / 2)]);
+}
+
+/**
+ * Two voices in one recording: the median pitch of the segments of speaker A and of speaker B ({ t0, t1 } in
+ * seconds) differ by at least minRatio. { ok, a, b, ratio }.
+ */
+export function checkTwoVoices(samples, rate, segA, segB, { minRatio = 1.06 } = {}) {
+  const pitchOf = (segs) => {
+    const all = segs.map((s) => voicePitch(samples, rate, { from: s.t0, to: s.t1 })).filter(Boolean).sort((x, y) => x - y);
+    return all.length ? all[Math.floor(all.length / 2)] : 0;
+  };
+  const a = pitchOf(segA);
+  const b = pitchOf(segB);
+  if (!a || !b) return { ok: false, a, b, error: 'no voiced speech found for one of the two speakers' };
+  const ratio = Math.round((Math.max(a, b) / Math.min(a, b)) * 1000) / 1000;
+  return ratio >= minRatio ? { ok: true, a, b, ratio } : { ok: false, a, b, ratio, error: `the two speakers sound the same (pitch ${a} Hz and ${b} Hz)` };
+}
+
+// A 5 by 7 capital letter font for test pictures that a text reader or a vision model must read.
+const FONT = {
+  A: '.###.#...##...#######...##...##...#', B: '####.#...##...#####.#...##...#####.', C: '.###.#...##....#....#....#...#.###.',
+  D: '####.#...##...##...##...##...#####.', E: '######....#....####.#....#....#####', F: '######....#....####.#....#....#....',
+  G: '.###.#...##....#.####...##...#.####', H: '#...##...##...#######...##...##...#', I: '.###...#....#....#....#....#...###.',
+  J: '..###...#....#....#....##..#..##...', K: '#...##..#.#.#..##...#.#..#..#.#...#', L: '#....#....#....#....#....#....#####',
+  M: '#...###.###.#.##.#.##...##...##...#', N: '#...##...###..##.#.##..###...##...#', O: '.###.#...##...##...##...##...#.###.',
+  P: '####.#...##...#####.#....#....#....', Q: '.###.#...##...##...##.#.##..#..##.#', R: '####.#...##...#####.#.#..#..#.#...#',
+  S: '.#####....#.....###.....#....#####.', T: '#####..#....#....#....#....#....#..', U: '#...##...##...##...##...##...#.###.',
+  V: '#...##...##...##...##...#.#.#...#..', W: '#...##...##...##.#.##.#.##.#.#.#.#.', X: '#...##...#.#.#...#...#.#.#...##...#',
+  Y: '#...##...#.#.#...#....#....#....#..', Z: '#####....#...#...#...#...#....#####',
+  0: '.###.#...##..###.#.###..##...#.###.', 1: '..#...##....#....#....#....#...###.', 2: '.###.#...#....#...#...#...#...#####',
+  3: '####.....#....#.###.....#....#####.', 4: '...#...##..#.#.#..#.#####...#....#.', 5: '######....####.....#....##...#.###.',
+  6: '..##..#...#....####.#...##...#.###.', 7: '#####....#...#...#...#....#....#...', 8: '.###.#...##...#.###.#...##...#.###.',
+  9: '.###.#...##...#.####....#...#..##..', ':': '.......#....#.........#....#.......', '.': '..........................##...##..',
+  '-': '...............#####...............', '+': '.......#....#..#####..#....#.......', ' ': '...................................'
+};
+
+/**
+ * A picture with text and boxes, black on white: { w, h, lines: [{ text, x, y, scale }], boxes: [{ x, y, w, h }] }.
+ * Returns PNG bytes (8 bit RGB).
+ */
+export function textPng({ w = 800, h = 600, lines = [], boxes = [], ink = [20, 20, 20], paper = [250, 250, 245] }) {
+  const px = Buffer.alloc(w * h * 3);
+  for (let i = 0; i < w * h; i++) px.set(paper, i * 3);
+  const dot = (x, y) => { if (x >= 0 && y >= 0 && x < w && y < h) px.set(ink, (y * w + x) * 3); };
+  const rect = (x, y, rw, rh) => { for (let j = y; j < y + rh; j++) for (let i = x; i < x + rw; i++) dot(i, j); };
+  for (const b of boxes) { const t = b.t || 4; rect(b.x, b.y, b.w, t); rect(b.x, b.y + b.h - t, b.w, t); rect(b.x, b.y, t, b.h); rect(b.x + b.w - t, b.y, t, b.h); }
+  for (const l of lines) {
+    const s = l.scale || 6;
+    let x = l.x;
+    for (const ch of String(l.text).toUpperCase()) {
+      const g = FONT[ch] || FONT[' '];
+      for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) if (g[r * 5 + c] === '#') rect(x + c * s, l.y + r * s, s, s);
+      x += 6 * s;
+    }
+  }
+  const raw = Buffer.alloc((w * 3 + 1) * h);
+  for (let y = 0; y < h; y++) { raw[y * (w * 3 + 1)] = 0; px.copy(raw, y * (w * 3 + 1) + 1, y * w * 3, (y + 1) * w * 3); }
+  const chunk = (type, data) => {
+    const len = Buffer.alloc(4); len.writeUInt32BE(data.length);
+    const td = Buffer.concat([Buffer.from(type, 'latin1'), data]);
+    const crc = Buffer.alloc(4); crc.writeUInt32BE(crc32(td));
+    return Buffer.concat([len, td, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4); ihdr[8] = 8; ihdr[9] = 2; ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+}
