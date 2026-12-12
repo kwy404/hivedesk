@@ -99,5 +99,6 @@
   "people.crowdOpen": "군중과 이 게시물이 표시되는 이유",
   "people.answer": "답글",
   "people.audience": "군중 속 팔로워 {n}명",
-  "people.algo.seeAs": "이 시점으로 보기"
+  "people.algo.seeAs": "이 시점으로 보기",
+  "people.searchWorld": "전체 세계에서 검색"
 }

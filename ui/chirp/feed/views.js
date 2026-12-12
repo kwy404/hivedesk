@@ -214,6 +214,8 @@ export async function exploreView(host, o = {}) {
     const r = await run('chirp.search', { q: q.value }, { quiet: true });
     results.replaceChildren();
     if (!r) return;
+    // the whole world: millions of people from the crowd, jobs, photos, groups (src/chirp/people)
+    if (q.value.trim() && globalThis.hivedeskChirp?.hasSection?.('people')) results.append(h('button', { type: 'button', class: 'chp-btn', tx: 'people.searchWorld', on: { click: () => nav.go('section:people', { q: q.value.trim() }) } }));
     if (!r.people.length && !r.posts.length) { results.append(h('div', { class: 'chp-empty' }, h('p', { tx: 'chirp.search.none' }))); return; }
     if (r.people.length) results.append(h('div', { class: 'chp-people' }, r.people.map((c) => { S.people.set(c.id, { ...person(c.id), ...c }); return personRow(c.id); })));
     for (const p of r.posts) results.append(card(p));

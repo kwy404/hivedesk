@@ -99,5 +99,6 @@
   "people.crowdOpen": "群衆とこの投稿が表示される理由",
   "people.answer": "返信",
   "people.audience": "群衆内のフォロワー{n}人",
-  "people.algo.seeAs": "この視点で見る"
+  "people.algo.seeAs": "この視点で見る",
+  "people.searchWorld": "世界全体で検索"
 }

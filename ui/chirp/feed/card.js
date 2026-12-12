@@ -134,7 +134,7 @@ function action(kind, p) {
  */
 export function card(p, o = {}) {
   remember(p);
-  const el = h('article', { class: `chp-card ${o.focus ? 'chp-card-focus' : ''} ${p.authorId === ME ? 'mine' : ''}`, tabindex: '0', on: { click: () => { if (!o.focus) nav.go('thread', { id: p.id }); }, keydown: (e) => { if (e.key === 'Enter' && e.target === el && !o.focus) nav.go('thread', { id: p.id }); } } });
+  const el = h('article', { class: `chp-card ${o.focus ? 'chp-card-focus' : ''} ${p.authorId === ME ? 'mine' : ''}`, tabindex: '0', on: { click: () => { if (!o.focus) { globalThis.hivedeskChirp?.people?.viewed?.(p.id); nav.go('thread', { id: p.id }); } }, keydown: (e) => { if (e.key === 'Enter' && e.target === el && !o.focus) nav.go('thread', { id: p.id }); } } });
   el.dataset.id = p.id;
   fill(el, p, o);
   if (!cards.has(p.id)) cards.set(p.id, new Set());

@@ -198,5 +198,6 @@ export function install() {
     Object.assign((g.pendingSections ||= {}), { people, algo });
     globalThis.addEventListener?.('hivedesk-chirp-ready', () => g.addProfileExtra?.(profileExtra), { once: true });
   }
-  g.people = { crowdBox, openPerson };
+  // opening a chirp is a soft signal for the For You bubble
+  g.people = { crowdBox, openPerson, viewed: (id) => { run('chirp.people.view', { postId: id }, { quiet: true }); } };
 }
