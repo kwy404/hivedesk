@@ -151,3 +151,20 @@ describe('the brief of a sloppy request on every path', () => {
     expect(brain.calls.length).toBe(1);
   });
 });
+
+describe('what the assistant learned on the fast answer', () => {
+  it('joins memories and feedback guidance to the system prompt and names the examples used', async () => {
+    const { chat, brain } = setup(() => 'ok', { learned: (text) => ({ text: `MEMO for ${text.slice(0, 10)}`, examples: ['f1'] }) });
+    const r = await chat.send({ effort: 'fast', messages: [{ role: 'user', content: 'Oi, tudo bem?' }] });
+    expect(brain.calls[0].messages[0].content).toContain('MEMO for Oi, tudo b');
+    expect(r.examples).toEqual(['f1']);
+  });
+
+  it('is not added twice on the assisted path', async () => {
+    let called = 0;
+    const { chat } = setup(() => 'x', { learned: () => { called++; return { text: 'MEMO' }; }, assisted: async (a) => { a.onToken('A'); return { text: 'A', sources: [], examples: ['f2'] }; } });
+    const r = await chat.send({ effort: 'think', messages: [{ role: 'user', content: 'Prove que a raiz de 2 e irracional, passo a passo.' }] });
+    expect(called).toBe(0);
+    expect(r.examples).toEqual(['f2']);
+  });
+});

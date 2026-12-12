@@ -112,7 +112,20 @@ export function createAssistant(o) {
     return { ...r, text: finish(r.text), brief, fixes, learned, examples: fb.ids };
   }
 
-  return { answer, toolset };
+  /**
+   * What the assistant learned that fits a request, for the answers that do not go through answer() (the fast
+   * plan of the chat engine): the memories and style, and the feedback on similar past requests. Read only.
+   * @param {string} text the person's request
+   * @returns {{ text: string, memories: string[], examples: string[] }}
+   */
+  function context(text) {
+    const s = settings();
+    const p = s.memory !== false ? o.profile.forPrompt(String(text || '')) : { text: '', memories: [] };
+    const fb = s.learnFeedback !== false ? o.feedback.guidance(String(text || '')) : { text: '', ids: [] };
+    return { text: [p.text, fb.text].filter(Boolean).join('\n\n'), memories: p.memories || [], examples: fb.ids };
+  }
+
+  return { answer, context, toolset };
 }
 
 /** A toolset made on first use (the MCP plug-in may load after the assistant). */

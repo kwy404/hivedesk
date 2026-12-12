@@ -40,6 +40,8 @@ export function thinkingModel(name) {
  *   style: the learn settings ({ humanize, emoji, brief }) for the human writing style and the brief of the answers
  *     that do not go through the assisted runner (which applies both itself)
  *   assisted: the tool loop and self-check runner (src/assist/run.js runAssisted), used when the plan asks for them
+ *   learned: (text) => { text } what the assistant learned for a request (src/assist/assistant.js context), joined
+ *     to the system prompt of the answers that do not go through `assisted`
  *   runJs: the sandbox (src/assist/sandbox.js) the test-time compute strategies use to run code in an answer
  *   ttc: the setting that allows test-time compute (default on); "Think more" and "Maximum" use it
  */
@@ -193,7 +195,11 @@ export function createChat(o) {
       if (live?.cards?.length) bus.live('assist.event', { reqId, type: 'world', cards: live.cards });
     }
     const clockText = `${clockPrompt(at)} ${timeLine(at, undefined, asksTime(last.content) || !!live?.cards?.length)}`;
-    const extra = [joinExtra(kit?.extra, agent?.extra, d.instructions, ctx), live?.prompt, human ? styleRule(hopts) : ''].filter(Boolean).join('\n\n') || undefined;
+    // What the assistant learned (memories, style, feedback on similar requests): the assisted runner adds it
+    // itself, every other answer gets it here, so a memory is used on the fast plan too.
+    let learned = null;
+    if (!assistedPath && o.learned) { try { learned = o.learned(last.content) || null; } catch { learned = null; } }
+    const extra = [joinExtra(kit?.extra, agent?.extra, d.instructions, ctx), learned?.text, live?.prompt, human ? styleRule(hopts) : ''].filter(Boolean).join('\n\n') || undefined;
     const system = systemPrompt({ task, lang: d.lang, profile: d.profile, now: at, clock: clockText, brief: ctx < 4096, extra });
     const fit = fitContext({ system, messages, ctx, reply: reply + (p.reasoning ? Math.min(p.budget, Math.floor(ctx / 4)) : 0) });
     const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
@@ -388,6 +394,8 @@ export function createChat(o) {
         ...(thought ? { thought, thoughtMs: (turn.thoughtEnd || end) - started } : {}),
         ...(turn.answerNow ? { answeredNow: true } : {}),
         ...(assisted ? { sources: assisted.sources || [], check: assisted.check || null } : {}),
+        // the feedback examples given to the model as guidance (ids of learn.state feedback)
+        ...((assisted?.examples || learned?.examples || []).length ? { examples: assisted?.examples || learned.examples } : {}),
         ...(agent ? { agent: { id: agent.id, name: agent.name }, cites: agent.cites || [] } : {}),
         ...(ttc ? { ttc } : {}),
         ...(understood?.brief || assisted?.brief ? { brief: understood?.brief || assisted.brief } : {}),
@@ -573,8 +581,8 @@ export function ttcLabel(st, lang) {
 }
 
 /** The plug-in: assist.* commands (chat.* belongs to the crew chat) for the person at this computer (never for peers). */
-export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents, world, style }) {
-  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents, world, style });
+export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents, world, style, learned }) {
+  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc, kits, agents, world, style, learned });
   const local = (fn) => (d, client, ctx) => {
     const kind = ctx?.origin?.kind || 'user';
     if (kind !== 'user') throw Object.assign(new Error('the chat is for the person at this computer'), { code: 'forbidden' });
