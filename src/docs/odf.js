@@ -375,6 +375,15 @@ function odtStyles(d) {
     + `<office:master-styles><style:master-page style:name="Standard" style:page-layout-name="pm1">${header}${footer}</style:master-page></office:master-styles></office:document-styles>`;
 }
 
+/** Paragraph properties of a block: alignment, line spacing (a multiple, as a percent) and first line indent (cm). */
+function paraProps(b) {
+  const p = [];
+  if (b.align && b.align !== 'left') p.push(`fo:text-align="${ALIGN_OUT[b.align]}"`);
+  if (b.line > 0) p.push(`fo:line-height="${Math.round(Math.min(5, b.line) * 100)}%"`);
+  if (b.indent > 0) p.push(`fo:text-indent="${Math.round(Math.min(10, b.indent) * 1000) / 1000}cm"`);
+  return p.join(' ');
+}
+
 function odtBody(d, st, imgs) {
   const out = [];
   const stack = [];
@@ -386,7 +395,7 @@ function odtBody(d, st, imgs) {
       return runsText(b.runs).split('\n').map((l) => `<text:p text:style-name="${name}">${spansXml([{ text: l }], st)}</text:p>`).join('');
     }
     const base = PARA[b.style || 'normal'] || 'Standard';
-    const name = st.paraStyle(base, b.align && b.align !== 'left' ? `fo:text-align="${ALIGN_OUT[b.align]}"` : '');
+    const name = st.paraStyle(base, paraProps(b));
     if (/^h\d$/.test(b.style || '')) return `<text:h text:style-name="${name}" text:outline-level="${b.style[1]}">${spansXml(b.runs, st)}</text:h>`;
     return `<text:p text:style-name="${name}">${spansXml(b.runs, st)}</text:p>`;
   };
@@ -501,11 +510,16 @@ export async function readOdt(bytes) {
     if (brk && prop(map, sname, 'fo:break-before', 'para') === 'page' && blocks.length) blocks.push({ t: 'pagebreak' });
     if (hrLine && !runsText(runs).trim()) { blocks.push({ t: 'hr' }); return; }
     const align = ALIGN_IN[prop(map, sname, 'fo:text-align', 'para')];
+    // line spacing as a percent (150% is 1.5 lines) and the first line indent, kept when set
+    const lh = /^([\d.]+)%$/.exec(String(prop(map, sname, 'fo:line-height', 'para') || ''));
+    const line = lh && Number(lh[1]) !== 100 ? Math.round(Number(lh[1])) / 100 : 0;
+    const ti = lengthPt(prop(map, sname, 'fo:text-indent', 'para'));
+    const indent = ti > 0 ? Math.round((ti / 28.3465) * 100) / 100 : 0;
     if (runsText(runs) || !frames.length) {
       if (!(brk && !runsText(runs) && !frames.length)) {
         const prev = blocks[blocks.length - 1];
         if (style === 'code' && prev?.t === 'p' && prev.style === 'code' && !extra.list) prev.runs = mergeRuns([...prev.runs, { text: '\n' }, ...runs]);
-        else blocks.push({ t: 'p', ...(style !== 'normal' ? { style } : {}), ...(align && align !== 'left' ? { align } : {}), ...extra, runs });
+        else blocks.push({ t: 'p', ...(style !== 'normal' ? { style } : {}), ...(align && align !== 'left' ? { align } : {}), ...(line ? { line } : {}), ...(indent ? { indent } : {}), ...extra, runs });
       }
     }
     for (const f of frames) {
