@@ -191,6 +191,24 @@ describe('the manager uses the speed test', () => {
     expect(await cmds.get('models.tune.forget')({})).toEqual({ removed: true });
   });
 
+  it('the automatic test after a download gives way to a question and the model comes back', async () => {
+    const dir = tmp();
+    const file = path.join(dir, 'tiny.gguf');
+    fs.writeFileSync(file, Buffer.alloc(64));
+    const { m, bus, scheduler } = manager({
+      flags: { model: file },
+      createLocal: async (o) => { const b = await fakeLoader(() => 10)(o); return { ...b, id: o.id || 'local', kind: 'local', label: 'tiny', chat: (msgs, opts) => new Promise((resolve) => { opts.onToken?.('x'); const t = setTimeout(() => resolve({ text: 'x', tps: 10 }), 200); opts.signal?.addEventListener('abort', () => { clearTimeout(t); resolve({ text: 'x', completionTokens: 1 }); }); }) }; }
+    });
+    await m.start();
+    expect(await m.tuner.run({ reason: 'first' })).toMatchObject({ started: true, budgetMs: 30000 });
+    await new Promise((r) => setTimeout(r, 50));
+    bus.live('assist.status', { reqId: 'r1', state: 'loading' });
+    await m.tuner.wait();
+    expect(m.tuner.running).toBe(false);
+    expect(scheduler.hasBrain).toBe(true);
+    expect((await m.tuner.status()).last).toMatchObject({ error: 'cancelled' });
+  });
+
   it('a saved profile that no longer loads is forgotten and the defaults load', async () => {
     const dir = tmp();
     const file = path.join(dir, 'tiny.gguf');

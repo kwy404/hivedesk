@@ -876,6 +876,7 @@ export class BrainManager {
         }
       });
       this._installedCache = null;
+      this.fresh.add(modelPath(this.home, p));
       this.bus.emit('models.install.finished', { id: p.id, model: p.name, bytes: p.bytes, ms: Date.now() - started });
     } catch (err) {
       this.bus.emit(ctrl.signal.aborted ? 'models.install.cancelled' : 'models.install.failed', { id: p.id, model: p.name, code: err.code || 'io', message: String(err.message || err).slice(0, 300), hint: err.hint, ...dlFacts(err) });
@@ -927,6 +928,8 @@ export class BrainManager {
     const p = path.resolve(String(file || ''));
     if (!p.startsWith(root + path.sep) || !/\.gguf$/i.test(p)) throw Object.assign(new Error('only a model file inside the models folder can be used'), { code: 'bad_request' });
     if (!fs.existsSync(p)) throw Object.assign(new Error('the model file is not there'), { code: 'not_found' });
+    // A model downloaded from Hugging Face gets its speed test on its first load, like a catalog download.
+    if (!this._profile(p)) this.fresh.add(p);
     this.flags = { ...this.flags, brain: 'local', model: p, modelId: undefined, modelUrl: undefined };
     this.start();
     return { path: p, name: path.basename(p) };
