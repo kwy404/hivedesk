@@ -287,6 +287,7 @@ export async function startHive(opts) {
   await load('hf', async () => (await import('./brain/hf/index.js')).default({ bus, server: plug, config: { home } }));
   await load('a11y', async () => (await import('./a11y/plugin.js')).default({ server: plug, config: { home } }));
   await load('captions', async () => (await import('./captions/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
+  await load('notes', async () => (await import('./notes/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
   try {
     const { default: startProfile } = await import('./profile/index.js');
