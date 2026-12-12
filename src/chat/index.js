@@ -42,10 +42,79 @@ export function createChat(o) {
   const running = new Map();
   const ctxSize = () => Math.max(2048, Number(o.ctxSize?.()) || 4096);
   const clock = o.clock || Date.now;
+  const T = { ...TIMEOUTS, ...(o.timeouts || {}) };
+  /** The brain status the manager reported (brain.status): ready, downloading, loading, needs_download, error. */
+  const brainState = () => o.brainState?.() || bus.state?.brain || null;
+  /** reqId -> what a window that lost its connection needs to pick the answer up again (assist.resume). */
+  const recent = new Map();
 
   function status() {
     const info = o.brainInfo?.() || {};
-    return { ready: !!scheduler.hasBrain, ctx: ctxSize(), model: info.model || null, state: info.state || (scheduler.hasBrain ? 'ready' : 'none'), thinking: thinkingModel(info.model) };
+    const b = brainState() || {};
+    return {
+      ready: !!scheduler.hasBrain, ctx: ctxSize(), model: info.model || b.model || null, state: scheduler.hasBrain ? 'ready' : b.state || info.state || 'none',
+      thinking: thinkingModel(info.model), ...(b.code ? { code: b.code } : {}), ...(Array.isArray(b.actions) ? { actions: b.actions } : {}),
+      busy: running.size
+    };
+  }
+
+  function remember(reqId) {
+    const rec = { reqId, text: '', thought: '', state: 'running', status: null, result: null, error: null, at: clock() };
+    recent.set(reqId, rec);
+    // Only the last answers, for a few minutes: enough to come back after a dropped connection.
+    for (const [k, r] of recent) if (recent.size > 30 || (r.state !== 'running' && clock() - r.at > 10 * 60_000)) recent.delete(k);
+    return rec;
+  }
+
+  /**
+   * Waits for the model while it downloads, installs or loads (the first answer of a fresh install), with
+   * assist.status frames the chat shows ("baixando 45%", "carregando o modelo"). Throws no_model at once when
+   * nothing is on its way (an error, a download that needs a yes), with the brain status for the buttons.
+   */
+  async function waitForModel(reqId, rec, signal) {
+    if (scheduler.hasBrain) return;
+    const coming = () => {
+      const b = brainState();
+      if (!b) return false;
+      if (['downloading', 'loading'].includes(b.state)) return true;
+      if (b.state === 'none' && /start/i.test(String(b.detail || ''))) return true;
+      return bus.state?.runtime?.state === 'installing';
+    };
+    const noModel = () => {
+      const b = brainState() || {};
+      return Object.assign(new Error(b.state === 'needs_download' ? 'the model is not downloaded yet' : b.state === 'error' ? `the model could not start: ${String(b.detail || '').slice(0, 300)}` : 'no model is ready yet'),
+        { code: 'no_model', brain: { state: b.state || 'none', code: b.code || null, model: b.model || null } });
+    };
+    if (!coming()) throw noModel();
+    const set = (state, extra = {}) => {
+      const key = `${state}:${extra.pct ?? ''}`;
+      if (rec.statusKey === key) return;
+      rec.statusKey = key;
+      rec.status = { state, ...extra };
+      bus.live('assist.status', { reqId, state, ...extra });
+    };
+    const b0 = brainState() || {};
+    set(b0.state === 'downloading' ? 'downloading' : bus.state?.runtime?.state === 'installing' ? 'installing' : 'loading', { model: b0.model || null });
+    await new Promise((resolve, reject) => {
+      const offs = [];
+      const done = (err) => { for (const f of offs) f(); clearInterval(poll); clearTimeout(limit); if (err) reject(err); else resolve(); };
+      offs.push(bus.onLive((type, data) => {
+        if (type === 'brain.download.progress' && data?.total) set('downloading', { model: data.model || null, pct: Math.floor((data.received / data.total) * 100) });
+        else if (type === 'brain.load.progress') set('loading', { model: data?.model || null, pct: data?.pct ?? null });
+        else if (type === 'brain.runtime.progress') set('installing');
+      }));
+      offs.push(bus.on((e) => {
+        if (e.type === 'brain.status' && e.data?.state === 'loading') set('loading', { model: e.data.model || null });
+        else if (e.type === 'brain.status' && e.data?.state === 'downloading') set('downloading', { model: e.data.model || null });
+      }));
+      const poll = setInterval(() => {
+        if (scheduler.hasBrain) return done();
+        if (!coming()) done(noModel());
+      }, T.pollMs);
+      const limit = setTimeout(() => done(Object.assign(new Error('the model took too long to get ready'), { code: 'model_loading_timeout' })), T.waitModelMs);
+      const onAbort = () => done(Object.assign(new Error('cancelled'), { code: 'stopped' }));
+      if (signal.aborted) onAbort(); else { signal.addEventListener('abort', onAbort, { once: true }); offs.push(() => signal.removeEventListener('abort', onAbort)); }
+    });
   }
 
   function machineModels() {
@@ -75,7 +144,21 @@ export function createChat(o) {
     if (!last) throw Object.assign(new Error('no user message'), { code: 'bad_request' });
     const verdict = checkContent(last.content, { kind: 'text' });
     if (verdict.blocked) return { reqId, blocked: true, rule: verdict.rule, text: verdict.message };
-    if (!scheduler.hasBrain) throw Object.assign(new Error('no model is ready yet'), { code: 'no_model' });
+    const rec = remember(reqId);
+    const turn = { ctrl: new AbortController(), phase: 'start', answerNow: false };
+    running.set(reqId, turn);
+    const sentAt = clock();
+    try {
+      // The first question of a fresh install arrives while the model still downloads or loads: wait for it
+      // with a visible status instead of failing at once (or hanging).
+      await waitForModel(reqId, rec, turn.ctrl.signal);
+    } catch (err) {
+      running.delete(reqId);
+      bus.live('chat.done', { reqId });
+      if (err.code === 'stopped') { finish(rec, { reqId, text: '', stopped: true, ms: clock() - sentAt }); return rec.result; }
+      fail(rec, err);
+      throw err;
+    }
     const ctx = ctxSize();
     const task = TASK_IDS.includes(d.task) ? d.task : 'chat';
     const p = planTurn({
@@ -90,25 +173,46 @@ export function createChat(o) {
     const fit = fitContext({ system, messages, ctx, reply: reply + (p.reasoning ? Math.min(p.budget, Math.floor(ctx / 4)) : 0) });
     const cacheKey = d.convId ? `chat:${String(d.convId).slice(0, 80)}` : undefined;
     const temperature = typeof d.temperature === 'number' ? Math.min(1.5, Math.max(0, d.temperature)) : p.temperature;
-    const turn = { ctrl: new AbortController(), phase: 'start', answerNow: false };
-    running.set(reqId, turn);
     const started = clock();
     let first = 0;
     let text = '';
     let thought = '';
     const tick = () => { if (!first) first = clock(); };
+    // Watchdog: a model turn that does not start answering (firstTokenMs), an answer that stops in the middle
+    // (idleMs) or a whole answer that runs too long (totalMs) ends with a clear error and a retry button,
+    // never a chat that waits forever. Every piece of text, reasoning or tool step counts as a sign of life.
+    const dog = { inTurn: false, turnStart: 0, turnGot: false, last: clock() };
+    const beat = () => { dog.last = clock(); dog.turnGot = dog.inTurn || dog.turnGot; };
+    const fire = (kind) => { if (turn.timedOut) return; turn.timedOut = kind; turn.ctrl.abort(); };
+    const watch = setInterval(() => {
+      const now = clock();
+      if (now - sentAt > T.totalMs) fire('too_long');
+      else if (dog.inTurn && !dog.turnGot && now - dog.turnStart > T.firstTokenMs) fire('first_token_timeout');
+      else if (dog.inTurn && dog.turnGot && now - dog.last > T.idleMs) fire('stalled');
+      else if (!dog.inTurn && dog.turnStart && now - dog.last > T.firstTokenMs) fire('stalled');
+    }, Math.max(10, Math.min(1000, Math.floor(Math.min(T.firstTokenMs, T.idleMs) / 4))));
+    watch.unref?.();
+    const setStatus = (state, extra = {}) => {
+      if (rec.status?.state === state) return;
+      rec.status = { state, ...extra };
+      bus.live('assist.status', { reqId, state, ...extra });
+    };
     const onThought = (t) => {
       if (!t) return;
       tick();
-      if (turn.phase !== 'thinking') { turn.phase = 'thinking'; bus.live('assist.phase', { reqId, phase: 'thinking' }); }
+      beat();
+      if (turn.phase !== 'thinking') { turn.phase = 'thinking'; bus.live('assist.phase', { reqId, phase: 'thinking' }); setStatus('thinking'); }
       if (thought.length < MAX_THOUGHT) thought += t;
+      if (rec.thought.length < MAX_THOUGHT) rec.thought += t;
       bus.live('assist.thought', { reqId, text: t });
     };
     const onText = (t) => {
       if (!t) return;
       tick();
-      if (turn.phase !== 'answering') { if (turn.phase === 'thinking' && !turn.thoughtEnd) turn.thoughtEnd = clock(); turn.phase = 'answering'; bus.live('assist.phase', { reqId, phase: 'answering' }); }
+      beat();
+      if (turn.phase !== 'answering') { if (turn.phase === 'thinking' && !turn.thoughtEnd) turn.thoughtEnd = clock(); turn.phase = 'answering'; bus.live('assist.phase', { reqId, phase: 'answering' }); setStatus('answering'); }
       text += t;
+      rec.text += t;
       bus.live('assist.token', { reqId, text: t });
     };
     bus.live('assist.plan', { reqId, effort: p.effort, requested: p.requested, difficulty: p.difficulty, model: p.model, reasoning: p.reasoning, budget: p.budget, tools: p.tools, selfCheck: p.selfCheck, verify: p.verify, summary: describePlan(p) });
@@ -116,12 +220,18 @@ export function createChat(o) {
     /** One model turn with this plan; inline <think> text is split off into the reasoning. */
     const modelTurn = async (msgs, opts = {}) => {
       const split = createThinkSplitter();
-      const route = (c) => { const r = split.push(c); onThought(r.thought); (opts.onToken || onText)(r.text); };
-      const r = await scheduler.turn({
+      const route = (c) => { if (c) beat(); const r = split.push(c); onThought(r.thought); (opts.onToken || onText)(r.text); };
+      // Every brain busy (a crew job, a title): the chat says it waits its turn.
+      const slots = [...(scheduler.brains?.values?.() || [])];
+      if (slots.length && slots.every((x) => x.busy)) setStatus('queued');
+      let r;
+      try {
+        r = await scheduler.turn({
         workerId: CHAT_WORKER,
         messages: msgs,
         noRetry: true,
         signal: opts.signal || turn.ctrl.signal,
+        onStart: () => { dog.inTurn = true; dog.turnGot = false; dog.turnStart = clock(); dog.last = dog.turnStart; if (!first) setStatus('thinking'); },
         options: {
           maxTokens: opts.maxTokens || reply,
           temperature: opts.temperature ?? temperature,
@@ -132,7 +242,11 @@ export function createChat(o) {
           onThought,
           onToken: route
         }
-      });
+        });
+      } finally {
+        dog.inTurn = false;
+        dog.last = clock();
+      }
       const tail = split.end();
       onThought(tail.thought);
       (opts.onToken || onText)(tail.text);
@@ -178,8 +292,8 @@ export function createChat(o) {
             ...(useTtc ? { ttc: { name: strategy.name, run: (msgs, opts = {}) => runTtc(msgs, opts.onToken || onText) } } : {}),
             toolset: o.toolset || null,
             onToken: onText,
-            onReset: () => { text = ''; bus.live('assist.reset', { reqId }); },
-            onEvent: (e) => bus.live('assist.event', { reqId, ...e }),
+            onReset: () => { text = ''; rec.text = ''; bus.live('assist.reset', { reqId }); },
+            onEvent: (e) => { beat(); bus.live('assist.event', { reqId, ...e }); },
             signal: turn.ctrl.signal,
             maxTokens: reply,
             temperature
@@ -191,7 +305,7 @@ export function createChat(o) {
           r = await modelTurn(fit.messages);
         }
       } catch (err) {
-        if (!turn.answerNow) throw err;
+        if (!turn.answerNow || turn.timedOut) throw err;
         // The person asked for the answer now: a new turn without thinking, from what was thought so far.
         turn.ctrl = new AbortController();
         turn.phase = 'answering';
@@ -213,23 +327,58 @@ export function createChat(o) {
       const stats = turnStats({ started, first, end, completionTokens: r?.completionTokens, promptTokens: r?.promptTokens, cachedTokens: r?.cachedTokens, tps: r?.tps, text, thought });
       if (ttc) { stats.ttcCalls = ttc.calls; stats.ttc = ttc.strategy; }
       bus.live('assist.stats', { reqId, ...stats, model: r?.model || null, plan: describePlan(p) });
-      return {
+      if (!text.trim() && !thought.trim()) {
+        // The model ended without a word (a broken chat template, a stop token at once): say so, never an
+        // empty bubble that looks like an answer that did not come.
+        throw Object.assign(new Error('the model ended without writing an answer'), { code: 'empty_answer' });
+      }
+      return finish(rec, {
         reqId, text, model: r?.model || null, ms: end - started, dropped: fit.dropped, cut: fit.cut,
-        truncated: (r?.completionTokens || 0) >= reply - 2,
+        truncated: !!r?.truncated || (r?.completionTokens || 0) >= reply - 2,
         ...(thought ? { thought, thoughtMs: (turn.thoughtEnd || end) - started } : {}),
         ...(turn.answerNow ? { answeredNow: true } : {}),
         ...(assisted ? { sources: assisted.sources || [], check: assisted.check || null } : {}),
         ...(ttc ? { ttc } : {}),
         plan: { effort: p.effort, requested: p.requested, difficulty: p.difficulty, reasoning: p.reasoning, tools: p.tools, selfCheck: p.selfCheck },
         stats
-      };
+      });
     } catch (err) {
-      if (turn.ctrl.signal.aborted) return { reqId, text, stopped: true, ms: clock() - started, dropped: fit.dropped, cut: fit.cut, ...(thought ? { thought } : {}) };
-      throw Object.assign(new Error(String(err?.message || err)), { code: err?.code === 'no_memory' ? 'no_memory' : 'model_failed', partial: text });
+      if (turn.timedOut) {
+        const e = Object.assign(new Error(TIMEOUT_TEXT[turn.timedOut]), { code: turn.timedOut, partial: text });
+        fail(rec, e);
+        throw e;
+      }
+      if (turn.ctrl.signal.aborted) return finish(rec, { reqId, text, stopped: true, ms: clock() - started, dropped: fit.dropped, cut: fit.cut, ...(thought ? { thought } : {}) });
+      const code = PASS_CODES.has(err?.code) ? err.code : 'model_failed';
+      const e = Object.assign(new Error(String(err?.message || err)), { code, partial: text || err?.partial || '' });
+      fail(rec, e);
+      throw e;
     } finally {
+      clearInterval(watch);
       running.delete(reqId);
       bus.live('chat.done', { reqId });
     }
+  }
+
+  function finish(rec, result) {
+    Object.assign(rec, { state: 'done', result, at: clock() });
+    return result;
+  }
+
+  function fail(rec, err) {
+    Object.assign(rec, { state: 'failed', error: { code: err.code || 'model_failed', message: String(err.message || err) }, at: clock() });
+  }
+
+  /**
+   * assist.resume: a window that lost its connection in the middle of an answer asks again. running gives
+   * the text and reasoning so far (the live frames go on); done gives the whole result; failed the error.
+   */
+  function resume(reqId) {
+    const rec = recent.get(String(reqId || ''));
+    if (!rec) return { state: 'unknown' };
+    if (rec.state === 'done') return { state: 'done', result: rec.result };
+    if (rec.state === 'failed') return { state: 'failed', error: rec.error, text: rec.text };
+    return { state: 'running', text: rec.text, thought: rec.thought, status: rec.status };
   }
 
   /** Stop thinking and answer now: cuts the reasoning of a running turn short (false when it is not thinking). */
@@ -293,8 +442,25 @@ export function createChat(o) {
     }
   }
 
-  return { send, stop, answerNow, warm, plan, title, status, running };
+  return { send, stop, answerNow, warm, plan, title, status, resume, running };
 }
+
+/**
+ * Time limits of one answer. firstTokenMs: a model turn that has not written anything yet (a long prompt on a
+ * slow CPU takes minutes); idleMs: silence in the middle of an answer; totalMs: the whole answer, below the
+ * window's own 45 minute limit so the engine's clear message arrives first; waitModelMs: waiting for a model
+ * that downloads or loads.
+ */
+export const TIMEOUTS = { firstTokenMs: 300_000, idleMs: 120_000, totalMs: 40 * 60_000, waitModelMs: 60 * 60_000, pollMs: 500 };
+
+const TIMEOUT_TEXT = {
+  first_token_timeout: 'the model did not start answering in time',
+  stalled: 'the answer stopped arriving',
+  too_long: 'the answer took too long'
+};
+
+/** Error codes from the brain the chat passes on as they are (the window explains each one). */
+const PASS_CODES = new Set(['no_memory', 'model_offline', 'stream_closed', 'loading', 'model_error', 'empty_answer', 'no_model', 'rate_limited', 'auth']);
 
 const TTC_WORDS = {
   en: { sample: 'attempt', judge: 'comparing the answers', vote: 'answers that agree', plan: 'planning the steps', solve: 'solving', draft: 'first draft', critique: 'reviewing', revise: 'fixing', debate: 'debating' },
@@ -331,7 +497,56 @@ export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo,
   server.command('assist.plan', local((d) => chat.plan(d)), { local: true });
   server.command('assist.title', local((d) => chat.title(d)), { local: true });
   server.command('assist.status', local(() => chat.status()), { local: true });
+  server.command('assist.resume', local((d) => chat.resume(d.reqId)), { local: true });
+  // Smoke hooks over plain HTTP (token required like every /api route; briefs/contracts.md "smoke hooks"):
+  //   GET  /api/assist/status   { ready, state, model, code?, actions? }  ready is true once the model answers
+  //   POST /api/assist/ask      { text | messages, lang?, effort?, task? }  the whole answer as JSON, or with
+  //        ?stream=1 the live frames as Server-Sent Events (status, token, thought, then done or error)
+  if (typeof server.route === 'function') {
+    server.route('GET', '/api/assist/status', (req, res) => sendJson(res, 200, chat.status()));
+    server.route('POST', '/api/assist/ask', async (req, res, url) => {
+      let d;
+      try { d = JSON.parse((await readBody(req, 2_000_000)) || '{}'); } catch { return sendJson(res, 400, { error: { code: 'bad_request', message: 'expected a JSON body' } }); }
+      const messages = Array.isArray(d.messages) ? d.messages : [{ role: 'user', content: String(d.text || '') }];
+      const reqId = `h${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      const stream = url.searchParams.get('stream') === '1';
+      let off = null;
+      if (stream) {
+        res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store' });
+        const kinds = { 'assist.token': 'token', 'assist.thought': 'thought', 'assist.status': 'status' };
+        off = bus.onLive((type, data) => { if (data?.reqId === reqId && kinds[type]) res.write(`event: ${kinds[type]}\ndata: ${JSON.stringify(data)}\n\n`); });
+      }
+      res.on('close', () => { if (!res.writableEnded) chat.stop(reqId); });
+      try {
+        const r = await chat.send({ reqId, messages, lang: d.lang, effort: d.effort, task: d.task, convId: d.convId });
+        if (stream) res.end(`event: done\ndata: ${JSON.stringify(r)}\n\n`);
+        else sendJson(res, 200, r);
+      } catch (err) {
+        const e = { code: err.code || 'model_failed', message: String(err.message || err), ...(err.partial ? { partial: err.partial } : {}) };
+        if (stream) res.end(`event: error\ndata: ${JSON.stringify(e)}\n\n`);
+        else sendJson(res, err.code === 'no_model' ? 503 : 500, { error: e });
+      } finally {
+        off?.();
+      }
+    });
+  }
   return chat;
+}
+
+function sendJson(res, status, body) {
+  if (res.headersSent) return;
+  res.writeHead(status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+  res.end(JSON.stringify(body));
+}
+
+function readBody(req, max) {
+  return new Promise((resolve, reject) => {
+    let n = 0;
+    const parts = [];
+    req.on('data', (c) => { n += c.length; if (n > max) { reject(new Error('too big')); req.destroy(); } else parts.push(c); });
+    req.on('end', () => resolve(Buffer.concat(parts).toString('utf8')));
+    req.on('error', reject);
+  });
 }
 
 /** The answer of a whole text without an inline <think> block. */
