@@ -4,7 +4,8 @@
 //   1. the window opens with its tray icon; the tray menu has Open, Ask, New chat, Look, Routines, Pause,
 //      Pause everything and Quit
 //   2. the window's close button (the same request the custom frame's X sends) hides the window: the engine,
-//      the window runtime and the tray stay, and the engine still answers
+//      the window runtime and the tray stay, and the engine still answers (with the token: every /api route,
+//      /api/health included, needs it, as the tray and the floating assistant send it)
 //   3. "Pause everything" in the tray pauses the crew and every routine
 //   4. Quit in the tray ends everything: the child exits by itself, the window runtime and the floating
 //      assistant are gone, and no process that belongs to this run is left
@@ -79,7 +80,7 @@ try {
   result.afterClose = {
     visible: await desk.native.call('window.isVisible').catch((err) => 'error ' + err.message),
     mainHidden: desk.mainHidden, quitting: desk.quitting, runtimeAlive: !desk.native.closed && desk.native.child.exitCode === null,
-    trayOk: desk.trayOk, health: (await fetch('http://127.0.0.1:' + app.server.port + '/api/health').then((x) => x.status, () => 0)),
+    trayOk: desk.trayOk, health: (await fetch('http://127.0.0.1:' + app.server.port + '/api/health', { headers: { authorization: 'Bearer ' + app.server.token } }).then((x) => x.status, () => 0)),
     widget: desk.widget ? desk.widget.visible : null
   };
   step('closed', result.afterClose);
