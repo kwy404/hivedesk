@@ -39,6 +39,11 @@ const DATA = {
   'notes.get': { note: { id: 'nt_abc123', title: 'Aula de biologia', kind: 'class', created: 1, state: 'done', duration: 600, source: { kind: 'record' },
     notes: { summary: 'A aula explicou a fotossintese.', decisions: ['Prova na sexta'], tasks: [{ task: 'Ler o capitulo 3', when: 'segunda' }], terms: [{ term: 'Cloroplasto', meaning: 'Organela' }], flashcards: [{ front: 'Onde?', back: 'Nos cloroplastos' }], by: 'model' },
     transcript: [{ t0: 0, t1: 3, text: 'Bom dia', spk: 1, speaker: 'Pessoa 1' }, { t0: 4, t1: 6, text: 'Professora?', spk: 2, speaker: 'Pessoa 2' }] } },
+  'code.open': { root: '/home/ana/site', name: 'site', stats: { files: 3 }, checks: { test: 'npm test' }, git: { isRepo: false } },
+  'code.tree': { name: 'site', dir: true, children: [{ name: 'src', dir: true, children: [{ name: 'app.js' }] }, { name: 'index.html' }, { name: 'main.js' }] },
+  'code.read': { path: 'main.js', text: "console.log('hello');\n" },
+  'code.changes': { id: 'cs_1', title: 'greeting', applied: null, files: [{ path: 'main.js', kind: 'modified', added: 1, removed: 1, patch: '', hunks: [{ id: 0, oldStart: 1, newStart: 1, before: [], removed: ["console.log('hello');"], added: ["console.log('hi');"], after: [], state: 'pending' }] }] },
+  'browser.adblock': { enabled: true, blocked: 3, page: 3, session: 3, rules: 110, builtin: 110, lists: [{ id: 'easylist', name: 'EasyList', license: 'GPL-3.0-or-later / CC BY-SA 3.0', approxBytes: 1900000, installed: false }, { id: 'easyprivacy', name: 'EasyPrivacy', license: 'GPL-3.0-or-later / CC BY-SA 3.0', approxBytes: 1400000, installed: false }] },
   'notes.list': { notes: [{ id: 'nt_abc123', title: 'Aula de biologia', kind: 'class', created: 1, state: 'done', duration: 600, lines: 40, by: 'model', cards: 6 }] },
 };
 const calls = [];
@@ -53,7 +58,7 @@ vi.mock('../../ui/js/net.js', async (importOriginal) => {
 });
 vi.mock('../../ui/js/store.js', () => ({ ui: {}, rev: {}, onLive: () => () => {} }));
 
-const RAW = /(?:wiring|kits|cx|kn|captions|notes|groups)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
+const RAW = /(?:wiring|kits|cx|kn|captions|notes|groups|devpro)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 /** Text and the translated attributes of everything on the page. */
@@ -96,7 +101,30 @@ const PANELS = [
   ['what I learned', '../../ui/learn/index.js', async (m) => { m.open(); await tick(); await tick(); return 5; }],
   ['mcp servers and store', '../../ui/mcp/index.js', async (m) => { m.open('servers'); await tick(); await tick(); return 0; }],
   ['just talk', '../../ui/talk/index.js', async (m) => { m.open(); await tick(); return 0; }],
-  ['agent browser', '../../ui/browser/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
+  ['agent browser', '../../ui/browser/index.js', async (m) => {
+    m.open();
+    await tick(); await tick();
+    // the ad and tracker blocker: its switch, the count of this page and the offer of the full lists
+    expect(shown()).toContain(EN['wiring.browser.ads.on']);
+    expect(document.querySelector('.ab-count').textContent).toContain('3');
+    expect(shown()).toContain(EN['wiring.browser.ads.get']);
+    return 0;
+  }],
+  ['code project (Dev mode)', '../../ui/devpro/index.js', async (m) => {
+    m.open({ root: '/home/ana/site' });
+    await tick(); await tick(); await tick();
+    // the tree, a file opened in the editor, then the Changes tab with a part to accept or reject
+    const file = [...document.querySelectorAll('.dp-node')].find((b) => b.textContent === 'main.js');
+    file.click();
+    await tick(); await tick();
+    expect(document.querySelector('.dp-editor').value).toContain('hello');
+    expect(calls).toEqual(expect.arrayContaining(['code.open', 'code.tree', 'code.changes', 'code.read']));
+    document.querySelectorAll('.wp-tab')[2].click();
+    await tick();
+    expect(document.querySelectorAll('.dp-hunk .dp-add').length).toBe(1);
+    expect(shown()).toContain(EN['devpro.apply']);
+    return 3;
+  }],
   ['model search', '../../ui/models/hf.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['areas of study', '../../ui/kits/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['offline knowledge', '../../ui/knowledge/index.js', async (m) => { m.open('mine'); await tick(); await tick(); return 2; }],

@@ -3,7 +3,9 @@
 // controls to pause, take over (click, scroll and type in the picture) and hand back. A CAPTCHA, 2FA or login
 // wall pauses the task with "I need you here". The engine side is src/browser/plugin.js (commands browser.*,
 // live frames browser.state, browser.frame, browser.cursor, browser.target, browser.step, browser.needs_you,
-// browser.done, browser.install); its questions before purchases, logins and sending go through ui/mcp/confirm.js.
+// browser.done, browser.install, browser.blocked, browser.filters); its questions before purchases, logins and
+// sending go through ui/mcp/confirm.js. The ad and tracker blocker shows how many requests it stopped on this
+// page and offers the full EasyList and EasyPrivacy lists (downloaded only after a yes).
 import { h, icon, clear, fmtBytes } from '../js/dom.js';
 import * as net from '../js/net.js';
 import { t, onLocale } from '../js/i18n.js';
@@ -20,7 +22,7 @@ export function toPage(px, py, shown, page) {
 
 function build(host, ctx, opts = {}) {
   host.classList.add('wp');
-  const S = { st: null, status: null, steps: [], page: { w: 1280, h: 800 }, needs: null, installing: null };
+  const S = { st: null, status: null, steps: [], page: { w: 1280, h: 800 }, needs: null, installing: null, ads: null, adsBusy: false, adsFailed: false };
   const url = h('input', { class: 'wp-in wp-grow', type: 'url', tp: 'wiring.browser.url', 'aria-label': t('wiring.browser.url') });
   const goal = h('input', { class: 'wp-in wp-grow', tp: 'wiring.browser.goal', value: opts.goal || '' });
   const tabs = h('select', { class: 'wp-sel', 'aria-label': t('wiring.browser.tabs'), on: { change: (e) => call('browser.tab', { action: 'switch', index: +e.target.value }) } });
@@ -32,6 +34,9 @@ function build(host, ctx, opts = {}) {
   const needs = h('div', { class: 'wp-needs', hidden: true, role: 'alert' });
   const ctl = h('div', { class: 'wp-row' });
   const offer = h('div');
+  const ads = h('div', { class: 'wp-row ab-ads' });
+  const adsCount = h('span', { class: 'hchip ab-count', 'aria-live': 'polite' });
+  const adsCard = h('div');
   const speed = h('select', { class: 'wp-sel', 'aria-label': t('wiring.browser.speed'), on: { change: (e) => call('browser.settings', { speed: e.target.value }) } },
     SPEEDS.map((s) => h('option', { value: s, text: t(`wiring.browser.speed.${s}`) })));
 
@@ -52,7 +57,7 @@ function build(host, ctx, opts = {}) {
       h('button', { type: 'button', class: 'ibtn', ta: 'wiring.back', title: t('wiring.back'), on: { click: () => call('browser.back') } }, icon('replay')),
       url, h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'wiring.browser.go', on: { click: go } }), tabs),
     h('div', { class: 'wp-row' }, goal, h('button', { type: 'button', class: 'btn btn-sm btn-primary', tx: 'wiring.browser.start', on: { click: start } })),
-    offer, needs, stage, ctl,
+    offer, needs, stage, ctl, ads, adsCard,
     h('div', { class: 'wp-row' }, h('h3', { class: 'wp-grow', tx: 'wiring.browser.steps' }), h('span', { class: 'wp-muted', tx: 'wiring.browser.speed' }), speed),
     steps);
 
@@ -110,6 +115,53 @@ function build(host, ctx, opts = {}) {
       } } }))));
   }
 
+  function paintCount() {
+    const b = S.st?.blocked || { page: S.ads?.page || 0, total: S.ads?.session || 0 };
+    adsCount.hidden = !(S.ads?.enabled ?? S.st?.adblock ?? true);
+    adsCount.textContent = t('wiring.browser.ads.count', { page: b.page || 0, total: b.total || 0 });
+  }
+
+  function paintAds() {
+    clear(ads);
+    clear(adsCard);
+    const a = S.ads;
+    const on = h('input', { type: 'checkbox', checked: a ? a.enabled : true, on: { change: async () => { const r = await call('browser.adblock', { enabled: on.checked }); if (r) { S.ads = r; paintAds(); } } } });
+    ads.append(icon('lock'), h('label', { class: 'wp-grow' }, on, ' ', h('span', { tx: 'wiring.browser.ads.on' })), adsCount);
+    paintCount();
+    if (!a || !a.enabled) return;
+    const lists = a.lists || [];
+    const have = lists.filter((l) => l.installed);
+    const stale = have.some((l) => l.stale);
+    const size = lists.reduce((n, l) => n + (l.approxBytes || 0), 0);
+    const get = async () => {
+      S.adsBusy = true;
+      S.adsFailed = false;
+      paintAds();
+      const r = await call('browser.adblock.update', { consent: true }, { timeout: 600000 });
+      S.adsBusy = false;
+      S.adsFailed = !r || !r.updated?.length;
+      if (r?.status) S.ads = { ...S.ads, ...r.status };
+      paintAds();
+    };
+    const card = h('div', { class: 'wp-card' });
+    if (have.length === lists.length && lists.length) {
+      card.append(h('p', { class: 'wp-muted', text: t('wiring.browser.ads.ready', { rules: a.rules || 0 }) }));
+      if (stale) card.append(h('p', { tx: 'wiring.browser.ads.stale' }), h('button', { type: 'button', class: 'btn btn-sm btn-quiet', disabled: S.adsBusy, tx: 'wiring.browser.ads.update', on: { click: get } }));
+    } else {
+      card.append(
+        h('p', { class: 'wp-muted', text: t('wiring.browser.ads.builtin', { rules: a.builtin || a.rules || 0 }) }),
+        h('p', { text: t('wiring.browser.ads.offer', { size: fmtBytes(size), license: lists[0]?.license || '' }) }),
+        h('button', { type: 'button', class: 'btn btn-sm btn-quiet', disabled: S.adsBusy, tx: S.adsBusy ? 'wiring.browser.ads.getting' : 'wiring.browser.ads.get', on: { click: get } }));
+    }
+    if (S.adsFailed) card.append(h('p', { class: 'wp-err', tx: 'wiring.browser.ads.failed' }));
+    adsCard.append(card);
+  }
+
+  async function refreshAds() {
+    const r = await call('browser.adblock', {}, { quiet: true });
+    if (r) { S.ads = r; paintAds(); }
+  }
+
   const scale = () => ({ x: stage.clientWidth / S.page.w, y: stage.clientHeight / S.page.h });
 
   async function refresh() {
@@ -126,7 +178,8 @@ function build(host, ctx, opts = {}) {
   const off = net.on('live', (f) => {
     const d = f.data || {};
     switch (f.type) {
-      case 'browser.state': S.st = d; paintState(); break;
+      case 'browser.state': S.st = d; paintState(); paintCount(); break;
+      case 'browser.blocked': S.st = { ...(S.st || {}), blocked: { total: d.total, page: d.page } }; paintCount(); break;
       case 'browser.frame':
         if (d.w && d.h && (d.w !== S.page.w || d.h !== S.page.h)) { S.page = { w: d.w, h: d.h }; stage.style.aspectRatio = `${d.w} / ${d.h}`; }
         img.src = `data:image/jpeg;base64,${d.data}`;
@@ -173,9 +226,11 @@ function build(host, ctx, opts = {}) {
     else if (['Enter', 'Tab', 'Backspace', 'Delete', 'Escape', 'ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); call('browser.input', { kind: 'key', key: e.key.toLowerCase() }, { quiet: true }); }
   });
 
-  const offL = onLocale(() => { paintCtl(); paintSteps(); paintOffer(); });
+  const offL = onLocale(() => { paintCtl(); paintSteps(); paintOffer(); paintAds(); });
   ctx.onDispose?.(() => { off(); offL(); cursor.destroy(); });
   paintSteps();
+  paintAds();
+  refreshAds();
   refresh().then(() => { if (S.status?.available?.found !== false) call('browser.view', {}, { quiet: true, timeout: 60000 }).then((r) => { if (r) { S.status = r; S.st = r.state || S.st; paintState(); } }); });
   if (opts.goal) start();
 }
