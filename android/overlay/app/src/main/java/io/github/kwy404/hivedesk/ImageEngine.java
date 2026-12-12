@@ -99,7 +99,10 @@ final class ImageEngine {
         pb.environment().put("LD_LIBRARY_PATH", ctx.getApplicationInfo().nativeLibraryDir);
         String last = "";
         try {
-            new File(output).delete();
+            File outFile = new File(output);
+            outFile.delete();
+            File parent = outFile.getParentFile();
+            if (parent != null) parent.mkdirs();
             proc = pb.start();
             try (InputStream in = proc.getInputStream()) {
                 StringBuilder line = new StringBuilder();
