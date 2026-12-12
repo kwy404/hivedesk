@@ -166,13 +166,17 @@ const DEGREE_GENRE = { mestrado: 'Dissertação (Mestrado)', doutorado: 'Tese (D
  * @param {object} r
  */
 export function fromStudyRecord(r = {}) {
-  const name = (a) => (a.literal ? { literal: a.literal } : { family: a.family, given: a.given });
+  const name = (a) => (typeof a === 'string'
+    ? (a.includes(',') ? { family: a.split(',')[0].trim(), given: a.split(',').slice(1).join(',').trim() } : { literal: a.trim() })
+    : a.literal ? { literal: a.literal } : { family: a.family, given: a.given });
+  // "Silva, Maria; Souza, Joao" as typed by hand is a list too
+  const list = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v.trim() ? v.split(/\s*;\s*/).filter(Boolean) : []);
   const it = {
     id: r.key || r.id,
     type: REF_TO_CSL[r.type] || 'document',
     title: r.subtitle ? `${r.title}: ${r.subtitle}` : r.title,
-    author: (r.authors || []).map(name),
-    editor: (r.editors || []).map(name),
+    author: list(r.authors).map(name),
+    editor: list(r.editors).map(name),
     'container-title': r.container,
     edition: r.edition,
     publisher: r.type === 'thesis' ? r.institution || r.publisher : r.publisher || r.institution,
