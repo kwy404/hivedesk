@@ -23,6 +23,7 @@ Commands (no command means start):
   share                 what this machine shares with peers (off by default)
   doctor [--p2p]        check Node, GPU, RAM, disk, models, the project log and ports
   code ["<request>"]    the coding agent in the terminal (hivedesk code --help)
+  code <folder or file> open it in the HiveDesk window, like "hivedesk ." (hivedesk code .)
   help                  this help
 
 Options of start:
@@ -208,6 +209,9 @@ function makeProgress() {
 export function splitCommand(argv) {
   const first = argv[0];
   if (first !== undefined && !first.startsWith('--')) {
+    // `hivedesk code .` or `hivedesk code <folder or file>` opens it in the window like editors do; a request in
+    // words (anything that is not an existing path) still goes to the coding agent in the terminal.
+    if (first === 'code' && argv.length === 2 && !argv[1].startsWith('-') && fs.existsSync(path.resolve(argv[1]))) return { command: 'start', rest: [argv[1]] };
     if (isSubcommand(first)) return { command: first, rest: argv.slice(1) };
     if (/^file:\/\//i.test(first) || fs.existsSync(path.resolve(first))) return { command: 'start', rest: argv };
     throw Object.assign(new Error(`unknown command: ${first}`), { code: 'usage' });
