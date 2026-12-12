@@ -22,6 +22,10 @@ export const DESK_SIZES = [
   { name: '1280x720 at 150%', width: 853, height: 480 },
 ];
 
+// Every folder of ui/ (new panels included) plus i18n: a module path in a string ('/study/index.js') points there.
+const UI_DIRS = [...fs.readdirSync(UI, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name), 'i18n'];
+const STRING_PATH = new RegExp(`(['"])\\/((?:${UI_DIRS.map((d) => d.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\/[\\w./-]+\\.js)\\1`, 'g');
+
 /** A copy of ui/ (and the i18n loaders) where '/js/x.js' imports become relative, so Node can load the modules. */
 export function copyUi(extra = []) {
   const cache = path.join(ROOT, 'node_modules', '.cache');
@@ -40,7 +44,7 @@ export function copyUi(extra = []) {
       return `${pre}${q}${rel}${q}`;
     });
     // Module paths held in strings ('/imagine/index.js' passed to a loader) become relative too.
-    src = src.replace(/(['"])\/((?:js|chat|imagine|live|matrix|canvas|remote|phone|models|themes|extensions|profile|github|changelog|office|city|lend|workbench|editor|talk|mcp|i18n)\/[\w./-]+\.js)\1/g, (m, q, rest) => {
+    src = src.replace(STRING_PATH, (m, q, rest) => {
       let rel = path.relative(path.dirname(to), path.join(www, rest)).split(path.sep).join('/');
       if (!rel.startsWith('.')) rel = `./${rel}`;
       return `${q}${rel}${q}`;
