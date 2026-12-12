@@ -93,6 +93,8 @@ jobs:
             -out:build\hivedesk.exe -win32icon:desktop\icons\hivedesk.ico -r:System.Windows.Forms.dll `
             desktop\launcher\windows\Launcher.cs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      # the runtime dependencies the package copies (desktop/scripts/prod-deps.mjs)
+      - run: npm ci --omit=dev --ignore-scripts
       - name: Stage
         shell: pwsh
         run: node desktop/scripts/package.mjs --target windows-x64 --node "${{ steps.node.outputs.bin }}" --launcher build\hivedesk.exe --out stage
@@ -150,6 +152,8 @@ jobs:
           lipo -create "$arm" "$x64" -output build/node-universal
           lipo -info build/node-universal
           cp "$(dirname "$(dirname "$arm")")/LICENSE" build/LICENSE
+      # the runtime dependencies the package copies (desktop/scripts/prod-deps.mjs)
+      - run: npm ci --omit=dev --ignore-scripts
       - name: Stage
         run: node desktop/scripts/package.mjs --target macos-universal --node build/node-universal --npm "$(ls -d build/node-arm64/node-*/lib/node_modules/npm)" --out stage
       - name: Ad hoc signature (Apple Silicon needs one; this is not a Developer ID signature)
@@ -188,6 +192,8 @@ jobs:
           node-version: 22
       - name: Bundled Node.js
         run: echo "NODE_BIN=$(node desktop/scripts/fetch-node.mjs --version "$BUNDLED_NODE" --platform linux-x64 --out build/node | tail -n 1)" >> "$GITHUB_ENV"
+      # the runtime dependencies the package copies (desktop/scripts/prod-deps.mjs)
+      - run: npm ci --omit=dev --ignore-scripts
       - name: Stage
         run: node desktop/scripts/package.mjs --target linux-x64 --node "$NODE_BIN" --out stage
       - name: Starts (version check with the bundled Node)
