@@ -72,9 +72,9 @@ export function renderPhotos(host) {
       const send = async () => { const text = input.value.trim(); if (!text) return; input.value = ''; const c = await run('chirp.photos.comment', { postId: p.id, text }); if (c) comments.append(h('div', { class: 'cs-comment' }, h('b', { tx: 'chirp.social.you' }), ' ', h('span', { text: c.text }))); };
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
       body.classList.add('cs-viewer');
-      body.append(picture(p.media, { filter: filterOf(p), cls: 'cs-big' }),
+      body.append(...[picture(p.media, { filter: filterOf(p), cls: 'cs-big' }),
         h('div', { class: 'cs-post-h' }, h('button', { type: 'button', class: 'cs-link', text: nameOf(p.authorId), on: { click: () => { done(null); openProfile(p.authorId); } } }), p.meta?.sponsored ? h('span', { class: 'cs-chip', tx: 'chirp.social.photos.ad' }) : null, h('span', { class: 'cs-time', text: when(p.at) })),
-        p.text ? h('p', { class: 'cs-text', text: p.text }) : null, like, comments, h('div', { class: 'cs-compose' }, input, btn('chirp.social.send', 'arrow', send, 'btn btn-sm btn-primary')));
+        p.text ? h('p', { class: 'cs-text', text: p.text }) : null, like, comments, h('div', { class: 'cs-compose' }, input, btn('chirp.social.send', 'arrow', send, 'btn btn-sm btn-primary'))].filter((x) => x != null && x !== false));
     });
   }
 
@@ -89,11 +89,11 @@ export function renderPhotos(host) {
       if (!s) { close(); return; }
       cmd('chirp.photos.view', { id: s.id }).catch(() => {});
       clear(box).append(
-        h('div', { class: 'cs-story-bars' }, ...list.map((_, k) => h('i', { class: k < i ? 'done' : k === i ? 'now' : '' }))),
+        ...[h('div', { class: 'cs-story-bars' }, ...list.map((_, k) => h('i', { class: k < i ? 'done' : k === i ? 'now' : '' }))),
         h('div', { class: 'cs-story-h' }, avatar(s.authorId, 28), h('b', { text: nameOf(s.authorId) }), h('span', { class: 'cs-time', text: when(s.at) }), ib('chirp.social.close', 'x', close)),
         s.media ? picture(s.media, { filter: s.filter, cls: 'cs-big' }) : h('div', { class: 'cs-story-text', text: s.text }),
         s.media && s.text ? h('p', { class: 'cs-story-cap', text: s.text }) : null,
-        h('div', { class: 'cs-story-nav' }, ib('chirp.social.prev', 'chevronL', () => { i = Math.max(0, i - 1); show(); }), ib('chirp.social.next', 'arrow', () => { i++; show(); })));
+        h('div', { class: 'cs-story-nav' }, ib('chirp.social.prev', 'chevronL', () => { i = Math.max(0, i - 1); show(); }), ib('chirp.social.next', 'arrow', () => { i++; show(); }))].filter((x) => x != null && x !== false));
       clearTimeout(timer);
       timer = setTimeout(() => { i++; show(); }, 6000);
     };
@@ -114,8 +114,8 @@ export function renderPhotos(host) {
       const chips = h('div', { class: 'cs-filters' }, ...FILTERS.map((f) => h('button', { type: 'button', class: ['cs-filter', f === filter && 'on'], tx: `chirp.social.filter.${f}`, on: { click: (e) => { filter = f; prev.className = `cs-pic f-${f} cs-big`; for (const b of chips.children) b.classList.toggle('on', b === e.currentTarget); } } })));
       const cap = h('textarea', { class: 'field-in cs-input', rows: 2, tp: 'chirp.social.photos.caption', ta: 'chirp.social.photos.caption', maxLength: 2200 });
       const reel = h('input', { type: 'checkbox' });
-      body.append(prev, chips, cap, story ? null : h('label', { class: 'cs-check' }, reel, h('span', { tx: 'chirp.social.photos.asReel' })),
-        h('div', { class: 'cs-sheet-f' }, btn('chirp.social.photos.share', 'check', () => done({ filter, caption: cap.value.trim(), reel: reel.checked }), 'btn btn-sm btn-primary')));
+      body.append(...[prev, chips, cap, story ? null : h('label', { class: 'cs-check' }, reel, h('span', { tx: 'chirp.social.photos.asReel' })),
+        h('div', { class: 'cs-sheet-f' }, btn('chirp.social.photos.share', 'check', () => done({ filter, caption: cap.value.trim(), reel: reel.checked }), 'btn btn-sm btn-primary'))].filter((x) => x != null && x !== false));
     });
     if (!v) return;
     if (story) await run('chirp.photos.story', { media, text: v.caption, filter: v.filter });

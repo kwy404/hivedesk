@@ -63,12 +63,12 @@ function contractSheet(c, go) {
       }, { kind: 'primary', ic: 'writer' }))));
     }
     if (c.status === 'active') {
-      body.append(section('favo.work.slips', c.slips.length ? h('div', { class: 'fv-list' }, c.slips.slice().reverse().map((s) => row({ lead: h('span', { class: 'fv-cat' }, icon('doc')), title: monthName(s.month), sub: s.kind === 'clt' ? s.deductions.map((x) => `${t(`favo.slip.${x.code}`)} ${money(x.amount)}`).join(' . ') : t('favo.slip.das', { amount: money(s.das) }), value: money(s.net), on: () => slipSheet(s) }))) : empty('favo.work.noSlips')),
+      body.append(...[section('favo.work.slips', c.slips.length ? h('div', { class: 'fv-list' }, c.slips.slice().reverse().map((s) => row({ lead: h('span', { class: 'fv-cat' }, icon('doc')), title: monthName(s.month), sub: s.kind === 'clt' ? s.deductions.map((x) => `${t(`favo.slip.${x.code}`)} ${money(x.amount)}`).join(' . ') : t('favo.slip.das', { amount: money(s.das) }), value: money(s.net), on: () => slipSheet(s) }))) : empty('favo.work.noSlips')),
         h('div', { class: 'fv-btns fv-btns-wrap' },
           c.regime === 'clt' ? btn('favo.work.ferias', async () => { const r = await run('job.ferias', { contractId: c.id }); if (r) { toast('favo.work.feriasPaid', { amount: money(r.net) }); close(); go('work'); } }) : null,
           btn('favo.work.resign', async () => { const r = await run('job.end', { contractId: c.id, kind: 'pedido' }); if (r) { toast('favo.work.resigned'); close(); go('work'); } }, { kind: 'danger' }),
           c.regime === 'clt' ? btn('favo.work.agreement', async () => { const r = await run('job.end', { contractId: c.id, kind: 'acordo' }); if (r) { close(); go('work'); } }) : null),
-        c.regime === 'clt' ? note('favo.work.feriasNote') : null);
+        c.regime === 'clt' ? note('favo.work.feriasNote') : null].filter((x) => x != null && x !== false));
     }
     if (c.rescisao) body.append(section('favo.work.rescisao', rescisaoTable(c.rescisao)));
     body.append(simLine());
@@ -78,11 +78,11 @@ function contractSheet(c, go) {
 function slipSheet(s) {
   sheet('favo.slip.title', (body) => {
     if (s.kind === 'pj') { body.append(table(['favo.slip.item', 'favo.amount'], [[t('favo.slip.invoice'), money(s.gross)], [t('favo.slip.das', { amount: pct(s.rate * 100, 1) }), money(-s.das)], [t('favo.slip.net'), money(s.net)]])); return; }
-    body.append(table(['favo.slip.item', 'favo.amount'], [
+    body.append(...[table(['favo.slip.item', 'favo.amount'], [
       ...s.earnings.map((x) => [t(`favo.slip.${x.code}`), money(x.amount)]),
       ...s.deductions.map((x) => [t(`favo.slip.${x.code}`), money(-x.amount)]),
       [t('favo.slip.net'), money(s.net)], [t('favo.slip.fgts'), money(s.fgts)]
-    ]), note(s.irrfSimplified ? 'favo.slip.simplified' : 'favo.slip.legal'), s.irrfReduction ? note('favo.slip.reduction', { amount: money(s.irrfReduction) }) : null);
+    ]), note(s.irrfSimplified ? 'favo.slip.simplified' : 'favo.slip.legal'), s.irrfReduction ? note('favo.slip.reduction', { amount: money(s.irrfReduction) }) : null].filter((x) => x != null && x !== false));
   }, { month: monthName(s.month) });
 }
 

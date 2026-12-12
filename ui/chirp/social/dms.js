@@ -98,7 +98,7 @@ export function renderDms(host, o = {}) {
     const compose = h('div', { class: 'cs-compose' },
       ib('chirp.social.attachPhoto', 'image', async () => { const f = await pickPicture(); if (!f) return; try { const media = await upload(f); const m = await run('chirp.dm.send', { id: th.id, kind: 'photo', media }); if (m) addMessage(m); } catch (err) { oops(err); } }),
       input, h('button', { type: 'button', class: 'btn btn-sm btn-primary cs-send', ta: 'chirp.social.send', on: { click: send } }, icon('arrow')));
-    paneEl.append(head, menu, msgs, note, th.blockedByMe ? null : compose);
+    paneEl.append(...[head, menu, msgs, note, th.blockedByMe ? null : compose].filter((x) => x != null && x !== false));
     msgs.scrollTop = msgs.scrollHeight;
     if (window.matchMedia?.('(min-width: 721px)').matches) input.focus();
   }

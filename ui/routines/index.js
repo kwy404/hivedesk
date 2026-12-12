@@ -545,7 +545,7 @@ function build(host, ctx, opts = {}) {
     if (state.edit) { editor(root, state.edit, () => go({ tab: 'mine' })); return; }
     const paused = !!cache.settings?.paused;
     root.append(
-      h('div', { class: 'wp-row' }, h('div', { class: 'wp-grow' }, words), h('button', { type: 'button', class: 'btn btn-sm btn-primary', on: { click: fromWords } }, icon('wand'), h('span', { tx: 'rt.words.go' }))),
+      ...[h('div', { class: 'wp-row' }, h('div', { class: 'wp-grow' }, words), h('button', { type: 'button', class: 'btn btn-sm btn-primary', on: { click: fromWords } }, icon('wand'), h('span', { tx: 'rt.words.go' }))),
       h('p', { class: 'wp-muted', tx: 'rt.words.help' }),
       h('div', { class: 'wp-row' },
         h('button', { type: 'button', class: 'btn btn-sm btn-quiet', on: { click: () => go({ edit: { name: '', trigger: { type: 'time', at: '08:00' }, actions: [{ type: 'notify', title: '', text: '' }] } }) } }, icon('plus'), h('span', { tx: 'rt.new' })),
@@ -554,7 +554,7 @@ function build(host, ctx, opts = {}) {
         h('button', { type: 'button', class: 'btn btn-sm btn-quiet', on: { click: importFile } }, icon('upload'), h('span', { tx: 'rt.import' })),
         h('button', { type: 'button', class: 'btn btn-sm btn-quiet', on: { click: exportAll } }, icon('download'), h('span', { tx: 'rt.export' }))),
       paused ? h('p', { class: 'rt-needs', tx: 'rt.pausedAll' }) : null,
-      h('div', { class: 'wp-tabs', role: 'tablist' }, ['mine', 'templates', 'history', 'cost'].map((k) => h('button', { type: 'button', role: 'tab', class: 'wp-tab', 'aria-selected': String(k === state.tab), tx: `rt.tab.${k}`, on: { click: () => go({ tab: k }) } }))));
+      h('div', { class: 'wp-tabs', role: 'tablist' }, ['mine', 'templates', 'history', 'cost'].map((k) => h('button', { type: 'button', role: 'tab', class: 'wp-tab', 'aria-selected': String(k === state.tab), tx: `rt.tab.${k}`, on: { click: () => go({ tab: k }) } })))].filter((x) => x != null && x !== false));
     const body = h('div', { class: 'wp-list' });
     root.append(body);
     if (state.tab === 'mine') {
@@ -616,7 +616,7 @@ function routineCard(c) {
   }
   const r = c.routine || {};
   const live = cache.routines.find((x) => x.id === r.id) || r;
-  sec.append(h('h4', { class: 'und-ct' }, icon('clock'), h('span', { text: ` ${live.name}` })),
+  sec.append(...[h('h4', { class: 'und-ct' }, icon('clock'), h('span', { text: ` ${live.name}` })),
     h('p', { class: 'und-line', text: describeTrigger(live.trigger) }),
     live.conditions ? h('p', { class: 'und-m', text: condLine(live.conditions) }) : null,
     h('ul', { class: 'und-list' }, (live.actions || []).map((a) => h('li', { text: actionLine(a) }))),
@@ -624,7 +624,7 @@ function routineCard(c) {
     h('div', { class: 'und-acts' },
       h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'rt.edit', on: { click: () => open({ edit: live }) } }),
       h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'rt.test', on: { click: async () => { const x = await call('routines.dryRun', { id: live.id }, { timeout: 120000 }); if (x?.run) notify({ title: live.name, body: (x.run.steps || []).map((s) => s.text || s.error || '').filter(Boolean).join('\n').slice(0, 300) || t(x.run.ok ? 'rt.run.ok' : 'rt.run.fail'), tone: x.run.ok ? 'ok' : 'bad' }); } } }),
-      h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'rt.pause', on: { click: async (e) => { await call('routines.toggle', { id: live.id, enabled: false }); e.target.disabled = true; refresh(); } } })));
+      h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'rt.pause', on: { click: async (e) => { await call('routines.toggle', { id: live.id, enabled: false }); e.target.disabled = true; refresh(); } } }))].filter((x) => x != null && x !== false));
   return sec;
 }
 

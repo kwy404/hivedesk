@@ -158,7 +158,7 @@ function build(host, ctx) {
     const sw = h('input', { type: 'checkbox', id: 'ev-on', role: 'switch', checked: on, on: { change: (e) => set({ enabled: e.target.checked }) } });
     const gateWhy = s.gate?.ok ? 'ready' : (s.gate?.why || 'off');
     root.append(
-      h('div', { class: 'ev-top' },
+      ...[h('div', { class: 'ev-top' },
         h('label', { class: 'ev-switch', for: 'ev-on' }, sw, h('b', { tx: on ? 'evolve.on' : 'evolve.off' })),
         h('span', { class: `ev-badge ${s.gate?.ok ? 'ok' : ''}`, tx: `evolve.gate.${['ready', 'off', 'daily_cap', 'unplugged', 'in_use'].includes(gateWhy) ? gateWhy : 'off'}` }),
         s.running ? h('button', { type: 'button', class: 'btn btn-sm', tx: 'evolve.stop', on: { click: async () => { await call('evolve.stop'); refresh(); } } })
@@ -177,7 +177,7 @@ function build(host, ctx) {
         type: 'button', role: 'tab', class: `wp-tab${tab === id ? ' on' : ''}`, 'aria-selected': String(tab === id), tx: `evolve.tab.${id}`,
         on: { click: () => { tab = id; paint(); } }
       }))),
-      ...({ overview, versions, tools, repairs, limits }[tab])());
+      ...({ overview, versions, tools, repairs, limits }[tab])()].filter((x) => x != null && x !== false));
   }
 
   paint();

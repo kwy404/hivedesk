@@ -166,7 +166,7 @@ function build(host, ctx, opts = {}) {
     const online = S.st.cast.filter((c) => S.presence[c.id]?.online).slice(0, 8);
     const rooms = (S.st.rooms || []).filter((r) => r.live);
     const news = S.st.worldNews;
-    rail.replaceChildren(search,
+    rail.replaceChildren(...[search,
       rooms.length ? h('section', { class: 'chp-box chp-box-live' }, h('h3', { class: 'chp-h3' }, h('span', { class: 'chp-live', tx: 'chirp.live' }), ' ', h('span', { tx: 'chirp.rooms' })),
         rooms.map((r) => h('button', { type: 'button', class: 'chp-link', text: r.topic, on: { click: () => nav.go('room', { id: r.id }) } }))) : null,
       h('section', { class: 'chp-box' }, h('h3', { class: 'chp-h3', tx: 'chirp.trending' }), trendList(S.st.trends || [])),
@@ -174,7 +174,7 @@ function build(host, ctx, opts = {}) {
         online.length ? h('div', { class: 'chp-people' }, online.map((c) => personRow(c.id))) : h('p', { class: 'chp-muted', tx: 'chirp.online.none' })),
       news?.items?.length ? h('section', { class: 'chp-box' }, h('h3', { class: 'chp-h3', tx: 'chirp.realWorld' }), news.stale ? h('p', { class: 'chp-muted', tx: 'chirp.realWorld.stale' }) : null,
         h('ul', { class: 'chp-news' }, news.items.slice(0, 4).map((x) => h('li', { text: x.title })))) : null,
-      h('p', { class: 'chp-muted chp-ainote', tx: S.st.model?.has ? 'chirp.aiNote' : 'chirp.aiNoteNoModel' }));
+      h('p', { class: 'chp-muted chp-ainote', tx: S.st.model?.has ? 'chirp.aiNote' : 'chirp.aiNoteNoModel' })].filter((x) => x != null && x !== false));
   }
 
   /* ---------- live ---------- */

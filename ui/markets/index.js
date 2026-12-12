@@ -266,10 +266,10 @@ export function marketView(c) {
       }
     });
     paintFoot();
-    sec.append(blk.box, foot,
+    sec.append(...[blk.box, foot,
       c.mode === 'chart' && c.series?.[0] ? h('div', { class: 'und-acts mk-acts' },
         h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', on: { click: () => watchAdd(c.series[0].symbol) } }, icon('star'), h('span', { tx: 'mk.watch.add' })),
-        h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', on: { click: () => open({ tab: 'watch', alert: c.series[0].symbol }) } }, icon('bell'), h('span', { tx: 'mk.alert.make' }))) : null);
+        h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', on: { click: () => open({ tab: 'watch', alert: c.series[0].symbol }) } }, icon('bell'), h('span', { tx: 'mk.alert.make' }))) : null].filter((x) => x != null && x !== false));
   }
   return sec;
 }

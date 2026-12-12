@@ -138,11 +138,11 @@ function raiseSheet(id, e, go) {
 function fireSheet(id, e, go) {
   sheet('favo.co.fire', (body, close) => {
     const cause = h('input', { type: 'checkbox' });
-    body.append(note(e.regime === 'clt' ? 'favo.co.fireClt' : 'favo.co.firePj'), e.regime === 'clt' ? h('label', { class: 'fv-switch' }, cause, h('span', { tx: 'favo.co.justCause' })) : null,
+    body.append(...[note(e.regime === 'clt' ? 'favo.co.fireClt' : 'favo.co.firePj'), e.regime === 'clt' ? h('label', { class: 'fv-switch' }, cause, h('span', { tx: 'favo.co.justCause' })) : null,
       h('div', { class: 'fv-btns' }, btn('favo.co.fire', async () => {
         const r = await run('company.fire', { id, employeeId: e.id, cause: cause.checked });
         if (r) { toast('favo.co.fired', { who: nameOf(e.id), amount: money(r.paid) }); close(); go('company', id); }
-      }, { kind: 'danger' })));
+      }, { kind: 'danger' }))].filter((x) => x != null && x !== false));
   });
 }
 function investSheet(id, go) {

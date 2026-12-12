@@ -195,10 +195,10 @@ export function loansView(host, go) {
       const q = await run('favo.loan.quote', { amount: Number(amount.value), months: Number(months.value) });
       if (!q) return;
       clear(quote).append(
-        h('div', { class: 'fv-stats' }, stat('favo.loan.rate', t('favo.loan.rateV', { m: pct(q.rate * 100), y: pct(q.yearly) })), stat('favo.loan.payment', money(q.payment)), stat('favo.loan.total', money(q.total)), stat('favo.loan.interest', money(q.interest))),
+        ...[h('div', { class: 'fv-stats' }, stat('favo.loan.rate', t('favo.loan.rateV', { m: pct(q.rate * 100), y: pct(q.yearly) })), stat('favo.loan.payment', money(q.payment)), stat('favo.loan.total', money(q.total)), stat('favo.loan.interest', money(q.interest))),
         h('details', { class: 'fv-details' }, h('summary', { tx: 'favo.loan.table' }), table(['favo.loan.n', 'favo.loan.payment', 'favo.loan.interest', 'favo.loan.amort', 'favo.loan.balance'], q.table.map((r) => [String(r.n), money(r.payment), money(r.interest), money(r.amortization), money(r.balance)]))),
         h('div', { class: 'fv-btns' }, btn('favo.loan.take', async () => { if (await run('favo.loan.take', { amount: Number(amount.value), months: Number(months.value) })) { toast('favo.loan.taken'); go('loans'); } }, { kind: 'primary', disabled: Number(amount.value) > q.limit })),
-        Number(amount.value) > q.limit ? note('favo.loan.overLimit', { limit: money(q.limit) }) : null);
+        Number(amount.value) > q.limit ? note('favo.loan.overLimit', { limit: money(q.limit) }) : null].filter((x) => x != null && x !== false));
     };
     amount.addEventListener('change', show); months.addEventListener('change', show);
     show();

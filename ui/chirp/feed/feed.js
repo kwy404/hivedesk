@@ -60,9 +60,9 @@ export function feedView(host, o = {}) {
   for (const [i, m] of ['forYou', 'following'].entries()) modes.children[i].dataset.m = m;
 
   host.append(
-    tab === 'feed' && !o.authorId && !o.tag ? modes : null,
+    ...[tab === 'feed' && !o.authorId && !o.tag ? modes : null,
     o.noComposer ? null : composer({ community: o.community || null, onSent: (p) => { if (!p.replyTo) prepend([p]); } }),
-    typingBar, pill, list, more);
+    typingBar, pill, list, more].filter((x) => x != null && x !== false));
 
   function prepend(items) {
     for (const p of items.slice().reverse()) {
@@ -86,7 +86,7 @@ export function feedView(host, o = {}) {
     for (const p of [...(r.refs || []), ...r.items]) remember(p);
     for (const p of r.items) { if (shown.has(p.id)) continue; shown.add(p.id); list.append(card(p)); }
     if (!list.children.length) list.append(h('div', { class: 'chp-empty' }, h('p', { tx: mode === 'following' ? 'chirp.empty.following' : 'chirp.empty.feed' })));
-    more.replaceChildren(next ? h('button', { type: 'button', class: 'chp-btn chp-btn-q', tx: 'chirp.more', on: { click: () => load() } }) : null);
+    more.replaceChildren(...[next ? h('button', { type: 'button', class: 'chp-btn chp-btn-q', tx: 'chirp.more', on: { click: () => load() } }) : null].filter((x) => x != null && x !== false));
   }
 
   function paintPill() {

@@ -53,7 +53,7 @@ function listingSheet(l, after) {
     fin.addEventListener('change', () => { finBox.hidden = !fin.checked; });
     const financeable = ['house', 'apartment', 'land', 'car', 'motorcycle'].includes(l.kind);
     body.append(
-      photo(l),
+      ...[photo(l),
       h('div', { class: 'fv-stats' }, stat('favo.mk.price', money(l.agreed || l.price)), stat('favo.mk.seller', nameOf(l.seller)), stat('favo.mk.listed', date(l.at))),
       l.description ? h('p', { text: l.description }) : null,
       l.inspected ? h('div', { class: ['fv-alert', l.inspected.found === 'ok' ? 'fv-alert-ok' : 'fv-alert-bad'] }, icon('approval'), h('span', { tx: `favo.mk.found.${l.inspected.found}` })) : note('favo.mk.inspectDesc'),
@@ -75,7 +75,7 @@ function listingSheet(l, after) {
         else toast('favo.mk.bought', { item: l.name });
         close(); after?.();
       }, { kind: 'primary' })) : note('favo.mk.yourListing'),
-      simLine());
+      simLine()].filter((x) => x != null && x !== false));
   }, { text: l.name });
 }
 
@@ -84,7 +84,7 @@ function assetSheet(a, after) {
     const rent = numInput(String(a.rent?.amount || Math.round(a.value * 0.005)), { min: 0, step: '50' });
     const price = numInput(String(Math.round(a.value)), { min: 1, step: '100' });
     const prop = ['house', 'apartment'].includes(a.kind);
-    body.append(photo(a),
+    body.append(...[photo(a),
       h('div', { class: 'fv-stats' }, stat('favo.mk.value', money(a.value)), stat('favo.mk.paid', money(a.price)), stat('favo.mk.since', date(a.boughtAt))),
       a.problem ? h('div', { class: 'fv-alert fv-alert-warn' }, icon('bell'), h('span', { tx: `favo.mk.problem.${a.problem}` })) : null,
       note(`favo.mk.costs.${a.kind}`),
@@ -92,7 +92,7 @@ function assetSheet(a, after) {
       prop ? h('label', { class: 'fv-switch' }, h('input', { type: 'checkbox', checked: a.livesIn, on: { change: async (e) => { await run('chirp.market.livesIn', { assetId: a.id, on: e.target.checked }); after?.(); } } }), h('span', { tx: 'favo.mk.willLive' })) : null,
       ['house', 'apartment'].includes(a.kind) ? section('favo.mk.rentOut', h('div', { class: 'fv-form' }, field('favo.mk.rentAmount', rent, 'favo.mk.rentHint')), h('div', { class: 'fv-btns' }, btn('favo.mk.rentOut', async () => { if (await run('chirp.market.rent', { assetId: a.id, amount: Number(rent.value) })) { toast('favo.mk.rentListed'); close(); after?.(); } }), a.rent ? btn('favo.mk.rentStop', async () => { if (await run('chirp.market.rent', { assetId: a.id, amount: 0 })) { close(); after?.(); } }) : null)) : null,
       section('favo.mk.sell', h('div', { class: 'fv-form' }, field('favo.mk.askPrice', price)), h('div', { class: 'fv-btns' }, btn('favo.mk.list', async () => { if (await run('chirp.market.sell', { assetId: a.id, price: Number(price.value) })) { toast('favo.mk.listedOk'); close(); after?.(); } }, { kind: 'primary' }))),
-      simLine());
+      simLine()].filter((x) => x != null && x !== false));
   }, { text: a.name });
 }
 

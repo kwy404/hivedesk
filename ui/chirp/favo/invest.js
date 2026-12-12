@@ -58,10 +58,10 @@ export function assetSheet(symbol, after) {
       const ind = data.indicators;
       const closes = data.points.map((p) => p.c);
       clear(chartBox).append(
-        priceChart({ closes, sma20: ind?.sma20, sma50: ind?.sma50, ema20: ind?.ema20, bollinger: ind?.bollinger, levels: ind?.levels, show, label: t('favo.inv.chartLabel', { s: short(symbol) }) }),
+        ...[priceChart({ closes, sma20: ind?.sma20, sma50: ind?.sma50, ema20: ind?.ema20, bollinger: ind?.bollinger, levels: ind?.levels, show, label: t('favo.inv.chartLabel', { s: short(symbol) }) }),
         show.has('rsi') && ind ? h('div', { class: 'fv-sub' }, h('span', { class: 'fv-sub-l', tx: 'favo.ind.rsi' }), rsiChart(ind.rsi, t('favo.ind.rsi'))) : null,
         show.has('macd') && ind ? h('div', { class: 'fv-sub' }, h('span', { class: 'fv-sub-l', tx: 'favo.ind.macd' }), macdChart(ind.macd, t('favo.ind.macd'))) : null,
-        h('p', { class: 'fv-note', tx: data.source === 'illustrative' ? 'favo.inv.illustrative' : data.source === 'world' ? 'favo.inv.worldChart' : data.stale ? 'favo.inv.frozenChart' : 'favo.inv.liveChart' }));
+        h('p', { class: 'fv-note', tx: data.source === 'illustrative' ? 'favo.inv.illustrative' : data.source === 'world' ? 'favo.inv.worldChart' : data.stale ? 'favo.inv.frozenChart' : 'favo.inv.liveChart' })].filter((x) => x != null && x !== false));
       clear(toggles).append(...['sma', 'ema', 'bb', 'sr', 'rsi', 'macd'].map((k) => h('button', { type: 'button', class: ['fv-chip', show.has(k) ? 'is-on' : ''], 'aria-pressed': String(show.has(k)), tx: `favo.ind.${k}`, on: { click: () => { if (show.has(k)) show.delete(k); else show.add(k); drawChart(); } } })));
       const r = ind?.reading;
       clear(reading).append(...(r ? [
