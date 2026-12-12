@@ -34,9 +34,9 @@ export const inProject = (convs, id) => convs.filter((c) => (id ? c.projectId ==
 export function createProjects(X) {
   let projects = [];
   const listEl = h('div', { class: 'cx-sec-list' });
-  const sec = h('section', { class: 'cx-sec', 'aria-label': t('cx.proj.title') },
+  const sec = h('section', { class: 'cx-sec', ta: 'cx.proj.title' },
     h('div', { class: 'cx-sec-h' }, ic('folder'), h('span', { tx: 'cx.proj.title' }), h('span', { class: 'cx-grow' }),
-      h('button', { type: 'button', class: 'cx-ib cx-sec-add', ta: 'cx.proj.new', title: t('cx.proj.new'), on: { click: () => create() } }, ic('plus'))),
+      h('button', { type: 'button', class: 'cx-ib cx-sec-add', ta: 'cx.proj.new', tt: 'cx.proj.new', on: { click: () => create() } }, ic('plus'))),
     listEl);
 
   async function load() {

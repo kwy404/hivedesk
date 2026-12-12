@@ -21,10 +21,10 @@ export function createAgents(X) {
   let agents = [];
   const cmd = (type, data = {}, ms = 30000) => X.backend.command(type, data, { timeout: ms });
   const listEl = h('div', { class: 'cx-sec-list' });
-  const sec = h('section', { class: 'cx-sec', 'aria-label': t('cx.ag.title') },
+  const sec = h('section', { class: 'cx-sec', ta: 'cx.ag.title' },
     h('div', { class: 'cx-sec-h' }, ic('people'), h('span', { tx: 'cx.ag.title' }), h('span', { class: 'cx-grow' }),
       h('button', { type: 'button', class: 'cx-ib cx-ag-gallery', ta: 'cx.ag.explore', title: t('cx.ag.explore'), on: { click: () => gallery() } }, ic('search')),
-      h('button', { type: 'button', class: 'cx-ib cx-sec-add cx-ag-new', ta: 'cx.ag.create', title: t('cx.ag.create'), on: { click: () => creator() } }, ic('plus'))),
+      h('button', { type: 'button', class: 'cx-ib cx-sec-add cx-ag-new', ta: 'cx.ag.create', tt: 'cx.ag.create', on: { click: () => creator() } }, ic('plus'))),
     listEl);
 
   async function load() {

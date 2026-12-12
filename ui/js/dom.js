@@ -11,6 +11,7 @@ import { glyph } from './icons.js';
  * Translated props (they follow a live language switch, see i18n.js):
  *   tx: key     text content          ta: key   aria-label
  *   tp: key     placeholder           txArgs: { ... } parameters for those keys
+ *   tt: key     title (plain tooltip)
  *   tip: key    rich tooltip, reads <key>.title and <key>.help (tooltip.js)
  *   kb: 'Ctrl K'  shortcut shown in the tooltip
  * @param {string} tag
@@ -30,6 +31,7 @@ export function h(tag, props, ...children) {
       if (k === 'tx') { el.dataset.tx = v; el.textContent = t(v, a); continue; }
       if (k === 'ta') { el.dataset.ta = v; el.setAttribute('aria-label', t(v, a)); continue; }
       if (k === 'tp') { el.dataset.tp = v; el.setAttribute('placeholder', t(v, a)); continue; }
+      if (k === 'tt') { el.dataset.tt = v; el.setAttribute('title', t(v, a)); continue; }
       if (k === 'tip') { el.dataset.tip = v; continue; }
       if (k === 'kb') { el.dataset.kb = v; continue; }
       if (k === 'class') el.setAttribute('class', Array.isArray(v) ? v.filter(Boolean).join(' ') : v);

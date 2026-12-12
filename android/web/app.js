@@ -146,7 +146,7 @@ async function boot() {
     everyday = installEveryday({ link, N, sheet, toast, ic, attach, chatEl: () => chatUi.el, pairSheet });
   } catch (err) { console.error(err); }
   decorate(chatUi.el);
-  onLocale(() => decorate(chatUi.el));
+  onLocale(() => { decorate(chatUi.el); refreshStatus(); });
 
   N.onBack(handleBack);
   N.onResume(() => { if (link.paired && S.mode === 'computer' && S.linkState === 'off') link.connect().catch(() => {}); checkUpdates(false); alertFwd.sync().catch(() => {}); });
