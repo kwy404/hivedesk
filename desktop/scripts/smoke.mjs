@@ -22,7 +22,7 @@ console.log(`runtime: ${rt.source} ${rt.path} (${sec()})`);
 
 const home = fs.mkdtempSync(path.join(os.tmpdir(), 'hivedesk-smoke-home-'));
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hivedesk-smoke-dir-'));
-const app = await startHive({ dir, home, demo: true, demoApproveMs: 300 });
+const app = await startHive({ dir, home, demo: true, demoApproveMs: 300, log: (l) => console.log(`  engine: ${l}`) });
 const result = { ok: false };
 let desk = null;
 try {
@@ -51,13 +51,23 @@ try {
   result.error = err.message;
 } finally {
   const child = desk?.native?.child;
-  if (desk) await desk.close();
-  await app.close();
+  // Each step is timed and capped, so a step that hangs is named in the log instead of stalling the run.
+  const step = async (name, fn) => {
+    const s0 = Date.now();
+    let timer;
+    const r = await Promise.race([Promise.resolve().then(fn).then(() => 'done', (e) => `error ${e.message}`), new Promise((r2) => { timer = setTimeout(() => r2('TIMED OUT'), 20000); })]);
+    clearTimeout(timer);
+    console.log(`close ${name}: ${r} (${Date.now() - s0} ms)`);
+    if (r !== 'done') result.closeProblems = [...(result.closeProblems || []), `${name}: ${r}`];
+  };
+  if (desk) await step('window', () => desk.close());
+  await step('engine', () => app.close());
   await new Promise((r) => setTimeout(r, 500));
   result.runtimeExited = !child || child.exitCode !== null || child.signalCode !== null;
   fs.rmSync(home, { recursive: true, force: true });
   fs.rmSync(dir, { recursive: true, force: true });
 }
 console.log(JSON.stringify(result, null, 2));
-console.log(result.ok && result.runtimeExited ? `smoke: ok (${sec()})` : 'smoke: FAILED');
-process.exit(result.ok && result.runtimeExited ? 0 : 1);
+console.log(result.ok && result.runtimeExited && !result.closeProblems ? `smoke: ok (${sec()})` : 'smoke: FAILED');
+const good = result.ok && result.runtimeExited && !result.closeProblems;
+process.exit(good ? 0 : 1);

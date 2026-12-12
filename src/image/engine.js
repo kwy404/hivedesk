@@ -428,7 +428,7 @@ export function createImageEngine(o) {
         if (job.cancelled) return reject(new ImageError('cancelled', 'stopped'));
         if (code !== 0) {
           const msg = parser.lastError || `the picture engine stopped (${signal || `exit code ${code}`})`;
-          const mem = /out of memory|alloc|cudaMalloc|ErrorOutOfDeviceMemory/i.test(parser.tail(40));
+          const mem = /out of memory|alloc|cudaMalloc|ErrorOutOfDeviceMemory|buffer is nil|ggml_metal_synchronize|command buffer \d+ failed/i.test(parser.tail(40));
           return reject(new ImageError(mem ? 'out_of_memory' : 'failed', msg, mem ? { hint: 'Try a smaller size, or close other programs that use the graphics card.' } : { log: parser.tail(20) }));
         }
         resolve({ secondsPerStep: sps, error: parser.lastError });

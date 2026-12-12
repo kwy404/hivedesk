@@ -331,35 +331,41 @@ export async function startHive(opts) {
     bus, hive, scheduler, approvals, playbooks, toolbox, server, brains, paths, home, memory, city, tasks, router, dir, compute, p2p, remote, workbench, phone, live, mcp, learn, extra,
     url: server.url,
     async close() {
+      // Every part gets a few seconds: one that hangs (a stuck child process, a socket that never closes) is
+      // named in the log and skipped, so quitting the app never stalls.
+      const part = async (name, fn, ms = 5000) => {
+        let timer;
+        const r = await Promise.race([Promise.resolve().then(fn).then(() => true, () => true), new Promise((res) => { timer = setTimeout(() => res(false), ms); timer.unref?.(); })]);
+        clearTimeout(timer);
+        if (!r) log(`closing ${name} took over ${ms / 1000} s, going on`);
+      };
       if (demoTimer) clearInterval(demoTimer);
       if (demoFallback) clearTimeout(demoFallback);
       demoCtrl.abort();
       crewRunner.close();
       membership?.close();
-      try { await workbench?.close(); } catch { /* closing anyway */ }
+      await part('workbench', () => workbench?.close());
       workbenchPort?.close();
       try { remote?.close(); } catch { /* closing anyway */ }
-      try { await phone?.close(); } catch { /* closing anyway */ }
+      await part('phone', () => phone?.close());
       profile?.close();
       computeTasks?.close();
-      await city?.close();
+      await part('city', () => city?.close());
       extensions?.close();
       voice?.close();
-      for (const name of ['hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'video', 'image']) {
-        try { await extra[name]?.close?.(); } catch { /* closing anyway */ }
-      }
-      try { await mcp?.close?.(); } catch { /* closing anyway */ }
+      for (const name of ['hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'video', 'image']) await part(name, () => extra[name]?.close?.());
+      await part('mcp', () => mcp?.close?.());
       try { live?.close(); control?.close(); vision?.close?.(); } catch { /* closing anyway */ }
       dev?.close();
-      await hive.close();
+      await part('hive', () => hive.close());
       tasks.close();
-      await brains?.close();
-      await compute?.close();
-      try { await p2p?.close?.(); } catch { /* closing anyway */ }
-      await scheduler.close();
+      await part('brains', () => brains?.close(), 8000);
+      await part('compute', () => compute?.close());
+      await part('p2p', () => p2p?.close?.());
+      await part('scheduler', () => scheduler.close());
       bus.emit('session.stopped', { reason: 'closed' });
       bus.close();
-      await server.close();
+      await part('server', () => server.close());
       // The demo home is ephemeral: identity, peers, settings and agents of a demo do not outlive it.
       if (opts.demo) { try { fs.rmSync(home, { recursive: true, force: true }); } catch { /* still open: the OS temp cleanup takes it */ } }
     }
