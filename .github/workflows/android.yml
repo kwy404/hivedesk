@@ -60,6 +60,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Gradle's downloads cached between runs: Maven Central answers 429 to busy runners
+          cache: gradle
+          cache-dependency-path: android/overlay/**/*.gradle
       - name: Android SDK packages (NDK and CMake for llama.cpp)
         run: |
           sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
@@ -111,7 +114,8 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleRelease
+          # up to 3 tries: a rate limited dependency download (HTTP 429) is not a build error
+          for i in 1 2 3; do ./gradlew --no-daemon --stacktrace assembleRelease && break; [ $i = 3 ] && exit 1; echo "::warning::gradle try $i failed, retrying in 90 s"; sleep 90; done
       - name: Check, verify the signature and name the APK
         run: |
           mkdir -p dist
@@ -157,6 +161,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          # Gradle's downloads cached between runs: Maven Central answers 429 to busy runners
+          cache: gradle
+          cache-dependency-path: android/overlay/**/*.gradle
       - name: Android SDK packages
         run: |
           sdk="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
@@ -188,7 +195,8 @@ jobs:
           HIVEDESK_ABIS: x86_64
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleDebug
+          # up to 3 tries: a rate limited dependency download (HTTP 429) is not a build error
+          for i in 1 2 3; do ./gradlew --no-daemon --stacktrace assembleDebug && break; [ $i = 3 ] && exit 1; echo "::warning::gradle try $i failed, retrying in 90 s"; sleep 90; done
           ls -la app/build/outputs/apk/debug
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -E "lib/x86_64/"
       - name: Test models (cached by their pinned hashes)
