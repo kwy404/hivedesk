@@ -11,10 +11,14 @@ import { McpClient } from './client.js';
 import { classifyTool } from './permissions.js';
 import { classifyAction } from '../control/gate.js';
 import { buildConfig, installOptions } from './install.js';
+import { withDeadline, isTimeout } from '../libs/deadline.js';
+import { errorLog } from '../libs/errors.js';
 
 export const PERMISSIONS = ['auto', 'ask', 'readonly'];
 const SEP = '__';
 const LIST_TIMEOUT_MS = 90_000;
+/** Default time limits of one tool call: the built in tools are local and quick, servers get longer. */
+export const TOOL_TIMEOUT_MS = { builtin: 60_000, server: 120_000 };
 
 export class McpError extends Error {
   constructor(code, message, extra) { super(message); this.code = code; Object.assign(this, extra); }
@@ -50,7 +54,7 @@ const textOf = (content) => (Array.isArray(content) ? content : []).map((c) => (
 /**
  * @param {{ home: string, spawn?: Function, fetch?: typeof fetch, platform?: string, builtin?: object | null,
  *           clientFactory?: (o: { id: string, config: object }) => object, onChange?: (status: object) => void,
- *           now?: () => number, listTimeoutMs?: number }} o
+ *           now?: () => number, listTimeoutMs?: number, toolTimeoutMs?: { builtin?: number, server?: number } }} o
  */
 export function createMcpManager(o) {
   const dir = path.join(o.home, 'mcp');
@@ -371,7 +375,9 @@ export function createMcpManager(o) {
      * @param {object} [args]
      * @param {{ confirm?: (req: { toolId: string, server: string, serverName: string, tool: string, title: string, args: object, kind: string, reason: string }) => boolean | Promise<boolean>,
      *           signal?: AbortSignal, timeoutMs?: number }} [x]
-     * @returns {Promise<{ ok: boolean, refused?: boolean, blocked?: boolean, isError: boolean, text: string, content: any[], structuredContent?: any }>}
+     * Every call has a deadline (x.timeoutMs, else TOOL_TIMEOUT_MS): past it the work is aborted and the answer
+     * says so (timedOut: true); x.signal stops it early and rejects with its reason.
+     * @returns {Promise<{ ok: boolean, refused?: boolean, blocked?: boolean, timedOut?: boolean, isError: boolean, text: string, content: any[], structuredContent?: any }>}
      */
     async callTool(toolId, args = {}, x = {}) {
       const id = String(toolId || '');
@@ -384,12 +390,18 @@ export function createMcpManager(o) {
       let d;
       let serverName;
       let run;
+      const limit = (kind) => {
+        const ms = Number(x.timeoutMs ?? o.toolTimeoutMs?.[kind] ?? TOOL_TIMEOUT_MS[kind]);
+        return Number.isFinite(ms) && ms > 0 ? ms : TOOL_TIMEOUT_MS[kind];
+      };
+      let ms;
       if (o.builtin && serverId === o.builtin.id) {
         tool = o.builtin.listTools().find((t) => t.name === name);
         if (!tool) throw new McpError('not_found', `no tool called ${name}`);
         d = builtinDecision(tool, a);
         serverName = 'hivedesk';
-        run = () => o.builtin.callTool(name, a);
+        ms = limit('builtin');
+        run = (signal) => o.builtin.callTool(name, a, { signal });
       } else {
         const s = must(serverId);
         if (s.enabled === false) throw new McpError('disabled', 'That server is turned off.');
@@ -398,7 +410,9 @@ export function createMcpManager(o) {
         if (!tool) throw new McpError('not_found', `the server has no tool called ${name}`);
         d = decision(s, tool, a);
         serverName = s.title || s.name;
-        run = () => client(s).callTool(name, a, { signal: x.signal, timeoutMs: x.timeoutMs });
+        ms = limit('server');
+        // The deadline's signal cancels the request on the server too; its own timer is a little later.
+        run = (signal) => client(s).callTool(name, a, { signal, timeoutMs: ms + 1000 });
       }
       if (d.mode === 'blocked') return { ok: false, blocked: true, isError: true, text: `Not run: ${d.reason}.`, content: [] };
       if (d.mode === 'ask') {
@@ -407,7 +421,15 @@ export function createMcpManager(o) {
         try { yes = x.confirm ? (await x.confirm(req)) === true : false; } catch { yes = false; }
         if (!yes) return { ok: false, refused: true, isError: true, text: x.confirm ? 'The person said no, so the tool did not run.' : 'This tool needs a yes from the person, so it did not run.', content: [] };
       }
-      const r = await run();
+      let r;
+      try {
+        r = await withDeadline(run, ms, { signal: x.signal, what: `tool ${name}`, message: `${name} took longer than ${Math.ceil(ms / 1000)} s` });
+      } catch (err) {
+        // Failures and timeouts go to the engine's error log as structured records (a stop by the person does not).
+        if (!x.signal?.aborted) await errorLog({ home: o.home }).record(`tool ${name}`, err, { toolId: id, timeoutMs: ms });
+        if (!isTimeout(err)) throw err;
+        return { ok: false, isError: true, timedOut: true, via: err.via || null, text: `The tool ${tool.title || name} took longer than ${Math.ceil(ms / 1000)} seconds, so it was stopped.`, content: [] };
+      }
       return { ok: !r.isError, isError: !!r.isError, text: textOf(r.content).slice(0, 100_000), content: r.content || [], ...(r.structuredContent !== undefined ? { structuredContent: r.structuredContent } : {}) };
     },
 

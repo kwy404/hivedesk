@@ -12,17 +12,22 @@ const MAX_LIST = 500;
 
 const fail = (code, message) => Object.assign(new Error(message), { code });
 
-/** Runs a program with optional stdin text; resolves { stdout, stderr, code }. */
-export function runIO(cmd, args, { input, env, timeoutMs = 10000, spawn = nodeSpawn } = {}) {
+/** Runs a program with optional stdin text; resolves { stdout, stderr, code }. A signal stops the program. */
+export function runIO(cmd, args, { input, env, timeoutMs = 10000, spawn = nodeSpawn, signal } = {}) {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) { reject(signal.reason); return; }
     let child;
     try { child = spawn(cmd, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, env: env ? { ...process.env, ...env } : process.env }); } catch (err) { reject(err); return; }
     let out = '', err = '';
-    const t = setTimeout(() => { try { child.kill(); } catch { /* gone */ } }, timeoutMs);
+    const kill = () => { try { child.kill(); } catch { /* gone */ } };
+    const t = setTimeout(kill, timeoutMs);
+    const onAbort = () => { kill(); reject(signal.reason); };
+    signal?.addEventListener('abort', onAbort, { once: true });
+    const done = () => { clearTimeout(t); signal?.removeEventListener('abort', onAbort); };
     child.stdout.on('data', (d) => { if (out.length < 4 * 1024 * 1024) out += d; });
     child.stderr.on('data', (d) => { if (err.length < 65536) err += d; });
-    child.on('error', (e) => { clearTimeout(t); reject(e); });
-    child.on('close', (code) => { clearTimeout(t); resolve({ stdout: out, stderr: err, code }); });
+    child.on('error', (e) => { done(); reject(e); });
+    child.on('close', (code) => { done(); resolve({ stdout: out, stderr: err, code }); });
     child.stdin.on('error', () => {});
     if (input != null) child.stdin.end(String(input)); else child.stdin.end();
   });
@@ -75,6 +80,8 @@ export function createBuiltin(o) {
   const env = o.env || process.env;
   const root = () => o.settings()?.folder || null;
   const exists = (p) => { try { fs.lstatSync(p); return true; } catch { return false; } };
+  // The caller's signal (a deadline or a stop) reaches every program a tool starts.
+  const withSignal = (ctx) => (c, a, x) => run(c, a, { ...x, ...(ctx?.signal ? { signal: ctx.signal } : {}) });
 
   const tools = [
     {
@@ -157,21 +164,22 @@ export function createBuiltin(o) {
       name: 'clipboard_read', title: 'Read the clipboard', description: 'Reads the text that is on the clipboard.',
       inputSchema: { type: 'object', properties: {} },
       annotations: { readOnlyHint: true, openWorldHint: false },
-      async call() { return text(await readClipboard(platform, run, env)); }
+      async call(_, ctx) { return text(await readClipboard(platform, withSignal(ctx), env)); }
     },
     {
       name: 'clipboard_write', title: 'Copy to the clipboard', description: 'Puts text on the clipboard.',
       inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       confirm() { return null; },
-      async call({ text: t = '' }) { await writeClipboard(platform, run, env, String(t)); return text('Copied.'); }
+      async call({ text: t = '' }, ctx) { await writeClipboard(platform, withSignal(ctx), env, String(t)); return text('Copied.'); }
     },
     {
       name: 'open_url', title: 'Open a web address', description: 'Opens a web address (http or https) in the default browser.',
       inputSchema: { type: 'object', properties: { url: { type: 'string' } }, required: ['url'] },
       annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
       confirm() { return null; },
-      async call({ url }) {
+      async call({ url }, ctx) {
+        const run = withSignal(ctx);
         let u;
         try { u = new URL(String(url)); } catch { throw fail('bad_request', 'That is not a web address.'); }
         if (!['http:', 'https:'].includes(u.protocol)) throw fail('bad_request', 'Only http and https addresses are opened.');
@@ -185,8 +193,8 @@ export function createBuiltin(o) {
       name: 'system_info', title: 'System information', description: 'Tells the operating system, processor, memory, free disk space and battery of this computer.',
       inputSchema: { type: 'object', properties: {} },
       annotations: { readOnlyHint: true, openWorldHint: false },
-      async call() {
-        const info = await systemInfo(platform, run);
+      async call(_, ctx) {
+        const info = await systemInfo(platform, withSignal(ctx));
         return { content: [{ type: 'text', text: JSON.stringify(info) }], isError: false, structuredContent: info };
       }
     },
@@ -195,12 +203,12 @@ export function createBuiltin(o) {
       inputSchema: { type: 'object', properties: { query: { type: 'string' } }, required: ['query'] },
       annotations: { readOnlyHint: true, openWorldHint: true },
       internet: true,
-      async call({ query }) {
+      async call({ query }, ctx) {
         if (!o.settings()?.webSearch) throw fail('disabled', 'Web search is off. The person can turn it on in the tool settings.');
         const q = String(query || '').trim().slice(0, 300);
         if (!q) throw fail('bad_request', 'Say what to search for.');
         const f = o.fetch || globalThis.fetch;
-        const res = await f(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; hivedesk)', accept: 'text/html' } });
+        const res = await f(`https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`, { headers: { 'user-agent': 'Mozilla/5.0 (compatible; hivedesk)', accept: 'text/html' }, signal: ctx?.signal });
         if (!res.ok) throw fail('http_error', `The search did not work (HTTP ${res.status}).`);
         const results = parseDuckDuckGo(await res.text());
         return { content: [{ type: 'text', text: JSON.stringify(results) }], isError: false, structuredContent: { results } };
@@ -223,12 +231,14 @@ export function createBuiltin(o) {
       if (typeof t.confirm === 'function') return t.confirm(args || {});
       return t.annotations?.readOnlyHint ? null : undefined;
     },
-    async callTool(name, args = {}) {
+    /** @param {{ signal?: AbortSignal }} [ctx] the deadline or stop of this call */
+    async callTool(name, args = {}, ctx = {}) {
       const t = byName.get(name);
       if (!t) throw fail('not_found', `no tool called ${name}`);
       try {
-        return await t.call(args && typeof args === 'object' ? args : {});
+        return await t.call(args && typeof args === 'object' ? args : {}, ctx);
       } catch (err) {
+        if (ctx.signal?.aborted) throw ctx.signal.reason;
         return { content: [{ type: 'text', text: String(err.message || err) }], isError: true, code: err.code || 'failed' };
       }
     }

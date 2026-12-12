@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { withFileLock } from '../libs/lock.js';
 
 export const RUNTIME_PACKAGE = 'node-llama-cpp';
 export const RUNTIME_VERSION = '3.22.1';
@@ -161,9 +162,14 @@ export async function loadRuntime(home, opts = {}) {
   let installed = false;
   if (!found) {
     if (opts.noInstall) return null;
-    opts.onInstall?.();
-    found = await installRuntime(home, opts);
-    installed = true;
+    // Two processes must not run npm into the same folder: the second waits, then finds the first one's install.
+    await withFileLock(runtimeDir(home), async () => {
+      found = await findRuntime(home);
+      if (found) return;
+      opts.onInstall?.();
+      found = await installRuntime(home, opts);
+      installed = true;
+    }, { onWait: opts.onLockWait, what: 'runtime install' });
   }
   const mod = await import(pathToFileURL(found.entry).href);
   return { mod, version: found.version, entry: found.entry, installed };

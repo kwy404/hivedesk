@@ -13,7 +13,7 @@
 //   mcp.logs            { id }                               { lines }
 //   mcp.builtin.set     { folder?, webSearch? }              { builtin }
 //   mcp.tools.all       { refresh? }                         { tools }    every tool the assistant may use now
-//   mcp.call            { toolId, args }                     { ok, refused?, text, ... }   asks first when needed
+//   mcp.call            { toolId, args, timeoutMs? }         { ok, refused?, timedOut?, text, ... }   asks first when needed
 //   mcp.confirm         { confirmId, yes }                   the answer to a question
 //   mcp.pending         {}                                   { questions } open questions (for a late window)
 //   mcp.store.status    {}                                   { count, registry, recommended, fetchedAt, offline, error }
@@ -91,7 +91,7 @@ export function createMcp(o) {
     },
     allTools: async (d = {}) => ({ tools: await manager.listEnabledTools({ refresh: d.refresh === true }) }),
     /** A tool call from a window or another module; questions go to the windows. */
-    call: (d = {}, x = {}) => manager.callTool(need(d.toolId, 'toolId'), d.args && typeof d.args === 'object' ? d.args : {}, { confirm: x.confirm || ((req) => confirm(req, { signal: x.signal })), signal: x.signal }),
+    call: (d = {}, x = {}) => manager.callTool(need(d.toolId, 'toolId'), d.args && typeof d.args === 'object' ? d.args : {}, { confirm: x.confirm || ((req) => confirm(req, { signal: x.signal })), signal: x.signal, ...(Number(d.timeoutMs) > 0 ? { timeoutMs: Math.min(Number(d.timeoutMs), 600_000) } : {}) }),
     answer: (d = {}) => hub.answer(d.confirmId, d.yes === true),
     pending: () => ({ questions: hub.list() }),
     /** The chat toolset (src/assist shape) over the enabled tools. */

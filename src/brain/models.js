@@ -4,6 +4,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { once } from 'node:events';
 import { diskFree, formatBytes } from './hardware.js';
+import { withFileLock } from '../libs/lock.js';
+import { errorLog } from '../libs/errors.js';
 
 const HF = 'https://huggingface.co';
 
@@ -171,14 +173,15 @@ const sleep = (ms, signal) => new Promise((resolve) => {
   signal?.addEventListener('abort', () => { clearTimeout(t); resolve(); }, { once: true });
 });
 
-/** Downloads in progress, by target file: a second download of the same model waits for the first. */
+/** Downloads in progress, by target file: a second download of the same model waits for the first. Another
+ * process (a second window, the CLI) waits on the cross-process lock `<first part>.lock` instead. */
 const inflight = new Map();
 
 /**
  * Downloads a model into the cache with resume (`.part`) and SHA-256 verification of every file.
  * A split model (catalog picks of the biggest files) downloads its parts one after the other.
  * @param {{ name: string, bytes: number, file?: string, url?: string, sha256?: string | null, files?: { file?: string, path?: string, bytes: number, sha256: string, url: string }[] }} model
- * @param {{ home: string, dir?: string, onProgress?: (p: { received: number, total: number, bps: number, part?: number, parts?: number }) => void, signal?: AbortSignal, fetchImpl?: typeof fetch, freeBytes?: number | null, retryDelayMs?: number }} opts
+ * @param {{ home: string, dir?: string, onProgress?: (p: { received: number, total: number, bps: number, part?: number, parts?: number }) => void, signal?: AbortSignal, fetchImpl?: typeof fetch, freeBytes?: number | null, retryDelayMs?: number, onLockWait?: () => void, lockStaleMs?: number }} opts
  * @returns {Promise<string>} the path to load (the first part)
  */
 export async function downloadModel(model, opts) {
@@ -192,7 +195,14 @@ export async function downloadModel(model, opts) {
   }
   const key = path.resolve(dir, parts[0].file).toLowerCase();
   while (inflight.has(key)) { try { await inflight.get(key); } catch { /* this one tries for itself */ } }
-  const job = downloadParts(model, parts, dir, opts);
+  // Another hivedesk process downloading the same file holds the lock: wait for it, then the finished file is
+  // found complete and nothing is downloaded twice or written by two processes at once.
+  const job = withFileLock(path.join(dir, parts[0].file), () => downloadParts(model, parts, dir, opts), { signal: opts.signal, onWait: opts.onLockWait, stale: opts.lockStaleMs, what: `download ${parts[0].file}` })
+    .catch(async (err) => {
+      const e = opts.signal?.aborted && !(err instanceof DownloadError) ? new DownloadError('aborted', 'The download was stopped.', 'Press Retry to continue where it stopped.') : err;
+      if (e?.code !== 'aborted' && opts.home) await errorLog({ home: opts.home }).record('model download', e, { model: model.name, code: e?.code || null });
+      throw e;
+    });
   inflight.set(key, job);
   try { return await job; } finally { inflight.delete(key); }
 }
