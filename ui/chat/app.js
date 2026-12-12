@@ -35,6 +35,7 @@ const TOOLS = [
     { id: 'citations', icon: 'book', action: 'citations' },
     { id: 'areas', icon: 'book', action: 'areas' },
     { id: 'review', icon: 'check', action: 'studyReview' },
+    { id: 'notes', icon: 'mic', action: 'notes' },
   ] },
   { group: 'write', items: [
     { id: 'formal', icon: 'pen', task: 'formal' },
@@ -58,6 +59,7 @@ const TOOLS = [
     { id: 'learned', icon: 'pin', action: 'learned' },
     { id: 'knowledge', icon: 'book', action: 'knowledge' },
     { id: 'brain', icon: 'search', action: 'brain' },
+    { id: 'captions', icon: 'globe', action: 'captions' },
     { id: 'browser', icon: 'globe', action: 'browser', dev: true },
     { id: 'matrix', icon: 'spark', action: 'matrix', dev: true },
     { id: 'mcp', icon: 'tools', action: 'mcp', dev: true },
