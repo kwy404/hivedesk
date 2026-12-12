@@ -139,7 +139,6 @@ export default async function stage(ctx) {
 
   /* ---------- compare: two answers side by side, pick one ---------- */
   await page.evaluate(() => { const C = window.hivedeskChat.chat; C.newChat(); C.power.cmpEfforts = ['fast', 'balanced']; C.power.mode = 'compare'; C.refreshChips(); });
-  const cmpBefore = (await state()).lastId;
   await type('Em uma frase: por que o céu é azul?');
   const cmp = await waitUntil(() => page.evaluate(() => {
     const m = window.hivedeskChat.chat.current?.messages.at(-1);
@@ -150,7 +149,9 @@ export default async function stage(ctx) {
   await page.locator('.cx-cmp-pick').first().click();
   const picked = await waitUntil(() => page.evaluate(() => { const m = window.hivedeskChat.chat.current.messages.at(-1); return m.picked === 0 && m.content === m.compare[0].text && document.querySelector('.cx-cmp-note') ? m.content.length : null; }), 10000);
   await page.evaluate(() => { const C = window.hivedeskChat.chat; C.power.mode = null; C.refreshChips(); });
-  check('compare', cmpBefore !== null && cmp.cols === 2 && cmp.sides.every((s) => s.chars > 0) && picked,
+  // A new chat has no message yet, so there is no "last id before" to compare with (it was null and failed
+  // this check although both sides answered and the pick was kept).
+  check('compare', cmp.cols === 2 && cmp.sides.every((s) => s.chars > 0) && picked != null,
     { ...cmp, pickedChars: picked }, `columns ${cmp.cols}, sides ${JSON.stringify(cmp.sides)}, picked ${picked}`);
 
   /* ---------- live results: a chart block becomes a sandboxed frame that draws ---------- */
