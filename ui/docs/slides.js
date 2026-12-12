@@ -1,10 +1,14 @@
 // The slide editor: the slides on the left, the slide on a stage you edit directly (text boxes, shapes and
 // pictures you move with the mouse and resize by their handles, text you edit in place with bold, italic,
 // underline, size, color, alignment and bullets), master layouts for new slides and for changing a slide, the
-// themes of src/docs/themes.js, background colors, speaker notes under the slide, and presenting full screen
-// (arrow keys, space or a click to go on, N shows the notes, Esc ends).
-import { h, clear } from '../js/dom.js';
+// themes of src/docs/themes.js, background colors, speaker notes under the slide, tables (cells edited in
+// place, rows and columns added or removed) and charts (data typed in a small grid), slide transitions and
+// entrance animations of the elements, "Redesign this slide" (src/docs/redesign.js through docs.redesign),
+// and presenting full screen (arrow keys, space or a click to go on, N shows the notes, Esc ends).
+import { h, clear, icon } from '../js/dom.js';
 import { t } from '../js/i18n.js';
+import * as net from '../js/net.js';
+import { openDialog } from '../js/dialog.js';
 import { tb, choice, colorWell, sep, pickFile, fileDataUrl, popMenu, clamp } from './common.js';
 import { runsNodes, runsOf } from './doc.js';
 import { chartSvg } from './sheet.js';
@@ -30,6 +34,28 @@ const SHAPES = {
 };
 const PICK_SHAPES = ['rect', 'roundRect', 'ellipse', 'triangle', 'diamond', 'rightArrow', 'star5', 'hexagon', 'chevron', 'line'];
 const LAYOUT_IDS = ['title', 'title-content', 'two-content', 'section', 'title-only', 'blank'];
+const TRANSITIONS = ['none', 'fade', 'push', 'wipe', 'split', 'cover', 'zoom', 'dissolve'];
+const ANIMS = ['none', 'appear', 'fade', 'fly', 'zoom', 'wipe'];
+const CHART_TYPES = ['col', 'bar', 'line', 'area', 'pie'];
+
+/** Chart data as tab separated text: a head row (blank, series names) then one row per category. */
+export function chartToText(e) {
+  const head = ['', ...e.series.map((x) => x.name)].join('\t');
+  return [head, ...e.categories.map((c, i) => [c, ...e.series.map((x) => x.values[i] ?? 0)].join('\t'))].join('\n');
+}
+
+/** Tab, semicolon or comma separated text back into categories and series (numbers with , or . decimals). */
+export function chartFromText(text) {
+  const lines = String(text || '').replace(/\r/g, '').split('\n').filter((l) => l.trim());
+  if (lines.length < 2) return null;
+  const sepOf = (l) => (l.includes('\t') ? '\t' : l.includes(';') ? ';' : ',');
+  const cells = lines.map((l) => l.split(sepOf(l)).map((x) => x.trim()));
+  const names = cells[0].slice(1);
+  if (!names.length) return null;
+  const num = (v) => { const n = Number(String(v).replace(/\s/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+  const rows = cells.slice(1);
+  return { categories: rows.map((r) => r[0] || ''), series: names.map((name, k) => ({ name, values: rows.map((r) => num(r[k + 1] ?? 0)) })) };
+}
 
 /** One slide drawn at its own size (deck pixels); `editable` marks the elements for the editor. */
 export function renderSlide(slide, deck, theme, themes, o = {}) {
@@ -269,6 +295,8 @@ export function mountSlides(host, o) {
   /* editing text in place */
   function startEdit(box) {
     const el = elOf(box.dataset.id);
+    if (el?.type === 'chart') { chartData(el); return; }
+    if (el?.type === 'table') { editTable(box, el); return; }
     if (!el || (el.type !== 'text' && el.type !== 'shape')) return;
     endEdit();
     before();
@@ -306,6 +334,72 @@ export function mountSlides(host, o) {
     return n && n.nodeType === 1 ? n : null;
   }
 
+  /** Table cells become editable in place; Tab goes to the next cell. */
+  function editTable(box, el) {
+    endEdit();
+    before();
+    S.sel = el.id;
+    S.editing = el.id;
+    paintSel();
+    const cells = [...box.querySelectorAll('th, td')];
+    cells.forEach((c, i) => {
+      c.contentEditable = 'true';
+      c.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Escape') { e.preventDefault(); endEdit(); }
+        if (e.key === 'Tab') { e.preventDefault(); cells[clamp(i + (e.shiftKey ? -1 : 1), 0, cells.length - 1)].focus(); }
+      });
+      c.addEventListener('paste', (e) => { const text = e.clipboardData?.getData('text/plain'); if (text == null) return; e.preventDefault(); document.execCommand('insertText', false, text); });
+    });
+    cells[0]?.focus();
+  }
+
+  /** The text of each table cell back into the model (formatting kept when a cell's text did not change). */
+  function tableFrom(box, el) {
+    const trs = [...box.querySelectorAll('tr')];
+    el.rows = el.rows.map((row, ri) => row.map((cell, ci) => {
+      const node = trs[ri]?.children[ci];
+      if (!node) return cell;
+      const text = node.innerText ?? node.textContent ?? '';
+      const clean = text.replace(/\n+$/, '');
+      return clean === lib.model.runsText(cell.runs) ? cell : { ...cell, runs: clean ? [{ text: clean }] : [] };
+    }));
+  }
+
+  function tableOp(op) {
+    const el = elOf(S.sel);
+    if (el?.type !== 'table') return;
+    endEdit();
+    before();
+    const cols = el.rows[0]?.length || 1;
+    if (op === 'row+') el.rows.push(Array.from({ length: cols }, () => ({ runs: [] })));
+    if (op === 'col+') el.rows = el.rows.map((r) => [...r, { runs: [] }]);
+    if (op === 'row-' && el.rows.length > 1) el.rows.pop();
+    if (op === 'col-' && cols > 1) el.rows = el.rows.map((r) => r.slice(0, -1));
+    if (op === 'head') el.header = el.header === false;
+    changed();
+  }
+
+  /** The data of a chart in a small dialog: type, then the numbers as rows (pasted from a sheet works too). */
+  function chartData(el) {
+    endEdit();
+    const area = h('textarea', { class: 'dk-chart-data', rows: '8', spellcheck: false, ta: 'docs.slides.chartData', value: chartToText(el) });
+    const type = choice('docs.sheet.chartType', CHART_TYPES.map((k) => [k, t(`docs.chart.${k}`)]), el.chart, () => {});
+    const err = h('p', { class: 'dk-chart-err', hidden: true, tx: 'docs.slides.chartBad' });
+    const save = h('button', { type: 'button', class: 'dc-btn dc-btn-p', tx: 'docs.slides.chartSave' });
+    const body = h('div', { class: 'dk-chart-dlg' }, h('p', { class: 'dk-chart-help', tx: 'docs.slides.chartHelp' }), type, area, err, h('div', { class: 'dk-chart-acts' }, save));
+    const dlg = openDialog({ titleKey: 'docs.slides.chartData', body });
+    area.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.execCommand('insertText', false, '\t'); } });
+    save.addEventListener('click', () => {
+      const data = chartFromText(area.value);
+      if (!data) { err.hidden = false; return; }
+      before();
+      Object.assign(el, data, { chart: type.value });
+      dlg.close();
+      changed();
+    });
+  }
+
   function endEdit() {
     if (!S.editing) return;
     const id = S.editing;
@@ -313,6 +407,7 @@ export function mountSlides(host, o) {
     const box = stageInner.querySelector(`[data-id="${id}"]`);
     const el = elOf(id);
     const tx = box?.querySelector('.dk-tx');
+    if (el?.type === 'table' && box) tableFrom(box, el);
     if (el && tx) { el.paras = parasFrom(tx); tx.contentEditable = 'false'; }
     paintStage();
     paintList();
@@ -330,6 +425,11 @@ export function mountSlides(host, o) {
     return e;
   }
   const addText = () => add({ type: 'text', x: 200, y: 200, w: 560, h: 80, paras: [{ runs: [{ text: t('docs.slides.newText') }], size: 24 }] });
+  const addTable = (rows, cols) => add({ type: 'table', header: true, x: 80, y: 140, w: 800, h: Math.min(360, 44 * rows), rows: Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) => ({ runs: r === 0 ? [{ text: t('docs.slides.colN', { n: c + 1 }) }] : [] }))) });
+  const addChart = () => {
+    const e = add({ type: 'chart', chart: 'col', x: 160, y: 130, w: 640, h: 360, categories: ['T1', 'T2', 'T3', 'T4'], series: [{ name: t('docs.slides.seriesN', { n: 1 }), values: [12, 19, 15, 24] }] });
+    chartData(e);
+  };
   const addShape = (shape) => add({ type: 'shape', shape, x: 380, y: 170, w: 200, h: shape === 'line' ? 120 : 200, fill: theme().colors.accent, ...(shape === 'line' ? { line: { color: theme().colors.primary, width: 3 } } : {}) });
   async function addImage() {
     const f = await pickFile('image/png,image/jpeg,image/gif,image/webp');
@@ -434,6 +534,44 @@ export function mountSlides(host, o) {
     changed();
   }
 
+  /* transitions, animations and redesign */
+  function setTransition(type) {
+    before();
+    if (type === 'none') delete slide().transition; else slide().transition = { type, dur: 500 };
+    changed();
+  }
+  function setAnim(type) {
+    const el = elOf(S.sel);
+    if (!el) { o.notify?.(t('docs.slides.animHelp')); return; }
+    before();
+    if (type === 'none') delete el.anim;
+    else el.anim = { type, order: el.anim?.order ?? 1 + Math.max(0, ...slide().elements.filter((x) => x.anim).map((x) => x.anim.order || 0)) };
+    changed();
+  }
+  const lastDesign = new Map();
+  async function redesignSlide(btn) {
+    endEdit();
+    const s = slide();
+    btn.disabled = true;
+    btn.classList.add('busy');
+    try {
+      const r = await net.command('docs.redesign', { slide: s, theme: D.theme, after: lastDesign.get(s.id), size: D.size });
+      if (slide() !== s) return;
+      before();
+      const keep = { notes: s.notes, ...(s.transition ? { transition: s.transition } : {}), ...(s.bg ? { bg: s.bg } : {}) };
+      D.slides[S.cur] = { ...r.slide, ...keep, id: s.id };
+      lastDesign.set(s.id, r.design);
+      S.sel = null;
+      changed();
+      o.notify?.(t('docs.slides.redesigned', { name: t(`docs.slides.design.${r.design}`) }));
+    } catch (err) {
+      o.notify?.(err?.message || t('docs.slides.redesignFail'));
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('busy');
+    }
+  }
+
   /* presenting */
   function present(from = S.cur) {
     endEdit();
@@ -444,9 +582,27 @@ export function mountSlides(host, o) {
     const note = h('div', { class: 'dk-pnotes', hidden: true });
     const holder = h('div', { class: 'dk-pslide' });
     view.append(holder, note, count);
-    const paint = () => {
+    // Elements with an entrance animation wait for a click, in their order; then the next slide comes in
+    // with its transition.
+    let steps = [];
+    let shown = 0;
+    let enter = '';
+    const animated = (sl) => [...sl.elements].filter((e) => e.anim && e.anim.type !== 'none').sort((a, b) => (a.anim.order || 0) - (b.anim.order || 0)).map((e) => e.id);
+    const reveal = () => {
+      const id = steps[shown++];
+      const node = holder.querySelector(`[data-id="${id}"]`);
+      const el = D.slides[i].elements.find((e) => e.id === id);
+      if (node) { node.style.visibility = ''; node.classList.add(`dk-an-${el?.anim?.type || 'appear'}`); }
+    };
+    const forward = () => { if (shown < steps.length) reveal(); else if (i < D.slides.length - 1) { i++; enter = D.slides[i].transition?.type || ''; paint(true); } else close(); };
+    const backward = () => { if (i > 0) { i--; enter = ''; paint(true, true); } };
+    const paint = (fresh = false, all = false) => {
+      if (fresh) { steps = animated(D.slides[i]); shown = all ? steps.length : 0; }
       clear(holder);
       const sl = renderSlide(D.slides[i], D, theme(), lib.themes);
+      for (const id of steps.slice(shown)) { const n = sl.querySelector(`[data-id="${id}"]`); if (n) n.style.visibility = 'hidden'; }
+      holder.className = `dk-pslide${enter ? ` dk-tr-${enter}` : ''}`;
+      enter = '';
       const k = Math.min((view.clientWidth || window.innerWidth) / D.size.w, ((view.clientHeight || window.innerHeight) - (showNotes ? 120 : 0)) / D.size.h);
       sl.style.transform = `scale(${k})`;
       holder.style.width = `${D.size.w * k}px`;
@@ -457,31 +613,33 @@ export function mountSlides(host, o) {
       note.textContent = D.slides[i].notes || t('docs.slides.noNotes');
     };
     const onFull = () => { if (!document.fullscreenElement && view.isConnected) paint(); };
+    const onResize = () => paint();
     const close = () => {
       document.removeEventListener('keydown', key, true);
       document.removeEventListener('fullscreenchange', onFull);
-      window.removeEventListener('resize', paint);
+      window.removeEventListener('resize', onResize);
       if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
       view.remove();
       go(i);
     };
     const key = (e) => {
-      if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (i < D.slides.length - 1) { i++; paint(); } else close(); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); if (i > 0) { i--; paint(); } } else if (e.key === 'Home') { e.preventDefault(); i = 0; paint(); } else if (e.key === 'End') { e.preventDefault(); i = D.slides.length - 1; paint(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key.toLowerCase() === 'n') { showNotes = !showNotes; paint(); }
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); forward(); } else if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); e.stopPropagation(); backward(); } else if (e.key === 'Home') { e.preventDefault(); i = 0; paint(true); } else if (e.key === 'End') { e.preventDefault(); i = D.slides.length - 1; paint(true, true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } else if (e.key.toLowerCase() === 'n') { showNotes = !showNotes; paint(); }
     };
-    view.addEventListener('click', (e) => { if (e.clientX < (view.clientWidth || window.innerWidth) / 4) { if (i > 0) { i--; paint(); } } else if (i < D.slides.length - 1) { i++; paint(); } else close(); });
+    view.addEventListener('click', (e) => { if (e.clientX < (view.clientWidth || window.innerWidth) / 4) backward(); else forward(); });
     document.addEventListener('keydown', key, true);
-    window.addEventListener('resize', paint);
+    window.addEventListener('resize', onResize);
     document.addEventListener('fullscreenchange', onFull);
     document.body.append(view);
     try { view.requestFullscreen?.().catch(() => {}); } catch { /* the overlay covers the window anyway */ }
     view.focus();
-    paint();
+    paint(true);
   }
 
   /* toolbar */
   const sizeSel = choice('docs.slides.size', [12, 14, 16, 18, 20, 24, 28, 32, 40, 48, 60, 72].map((n) => [n, String(n)]), 18, (v) => setSize(Number(v)), 'dc-sel-s');
   const themeSel = choice('docs.theme', lib.themes.THEMES.map((x) => [x.id, x.name]), typeof D.theme === 'string' ? D.theme : D.theme?.id, (v) => { endEdit(); before(); D.theme = v; changed(); });
   if (typeof D.theme === 'object' && D.theme?.id) themeSel.prepend(h('option', { value: D.theme.id, text: D.theme.name, selected: true }));
+  const redesignBtn = h('button', { type: 'button', class: 'dc-btn', ta: 'docs.slides.redesignTip', title: t('docs.slides.redesignTip'), on: { click: () => redesignSlide(redesignBtn) } }, icon('sparkle'), h('span', { tx: 'docs.slides.redesign' }));
   bar.append(
     tb('undo', 'docs.undo', () => back(undo, redo)), tb('redo', 'docs.redo', () => back(redo, undo)), sep(),
     tb('plus', 'docs.slides.new', (e) => popMenu(e.currentTarget, LAYOUT_IDS.map((l) => ({ label: t(`docs.layout.${l}`), run: () => newSlide(l) }))), { text: 'docs.slides.newShort' }),
@@ -495,6 +653,21 @@ export function mountSlides(host, o) {
     tb('text', 'docs.slides.textBox', addText),
     tb('shape', 'docs.slides.shape', (e) => popMenu(e.currentTarget, PICK_SHAPES.map((s) => ({ label: t(`docs.shape.${s}`), run: () => addShape(s) })))),
     tb('image', 'docs.image', addImage),
+    tb('table', 'docs.slides.table', (e) => {
+      const el = elOf(S.sel);
+      if (el?.type === 'table') {
+        popMenu(e.currentTarget, [
+          { label: t('docs.slides.rowAdd'), glyph: 'plus', run: () => tableOp('row+') },
+          { label: t('docs.slides.colAdd'), glyph: 'plus', run: () => tableOp('col+') },
+          { label: t('docs.slides.rowDel'), glyph: 'trash', run: () => tableOp('row-') },
+          { label: t('docs.slides.colDel'), glyph: 'trash', run: () => tableOp('col-') },
+          { label: t('docs.slides.headRow'), run: () => tableOp('head') }
+        ]);
+        return;
+      }
+      popMenu(e.currentTarget, [[2, 2], [3, 3], [4, 3], [5, 4], [6, 5]].map(([r, c]) => ({ label: t('docs.slides.tableSize', { rows: r, cols: c }), run: () => addTable(r, c) })));
+    }),
+    tb('chart', 'docs.slides.chart', () => { const el = elOf(S.sel); if (el?.type === 'chart') chartData(el); else addChart(); }),
     tb('trash', 'docs.slides.removeEl', removeSel),
     tb('copy', 'docs.slides.arrange', (e) => popMenu(e.currentTarget, [{ label: t('docs.slides.front'), run: () => arrange('front') }, { label: t('docs.slides.back'), run: () => arrange('back') }])), sep(),
     tb('bold', 'docs.doc.bold', () => mark('bold', 'b')), tb('italic', 'docs.doc.italic', () => mark('italic', 'i')), tb('underline', 'docs.doc.underline', () => mark('underline', 'u')),
@@ -502,6 +675,9 @@ export function mountSlides(host, o) {
     tb('align-left', 'docs.align.left', () => setAlign('left')), tb('align-center', 'docs.align.center', () => setAlign('center')), tb('align-right', 'docs.align.right', () => setAlign('right')),
     tb('list', 'docs.doc.bullets', toggleBullets), sep(),
     colorWell('docs.slides.fill', '#2f6fdb', setFill), themeSel, sep(),
+    tb('film', 'docs.slides.transition', (e) => popMenu(e.currentTarget, TRANSITIONS.map((k) => ({ label: `${(slide().transition?.type || 'none') === k ? '\u2713 ' : ''}${t(`docs.slides.tr.${k}`)}`, run: () => setTransition(k) })))),
+    tb('play', 'docs.slides.anim', (e) => popMenu(e.currentTarget, ANIMS.map((k) => ({ label: `${(elOf(S.sel)?.anim?.type || 'none') === k ? '\u2713 ' : ''}${t(`docs.slides.an.${k}`)}`, run: () => setAnim(k) })))),
+    redesignBtn, sep(),
     h('button', { type: 'button', class: 'dc-btn dc-btn-p', on: { click: () => present() } }, h('span', { tx: 'docs.slides.present' })));
 
   function syncBar() {

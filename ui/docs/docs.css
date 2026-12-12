@@ -177,3 +177,30 @@
 .ds-filter-row { display: flex; align-items: center; gap: 6px; padding: 3px 4px; font-size: var(--fs-12, 12px); color: var(--text); border-radius: var(--r-sm, 4px); overflow-wrap: anywhere; }
 .ds-filter-row:hover { background: var(--hover); }
 .ds-filter-acts { display: flex; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+
+/* slides: chart data, transitions and entrance animations while presenting (scaled by the motion level) */
+.dk-chart-dlg { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.dk-chart-help { margin: 0; font-size: var(--fs-12, 12px); color: var(--muted-t); }
+.dk-chart-data { width: 100%; box-sizing: border-box; min-height: 160px; font-family: var(--font-mono); font-size: var(--fs-12, 12px); padding: 6px 8px; color: var(--text); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-ctl, 6px); tab-size: 12; resize: vertical; }
+.dk-chart-err { margin: 0; font-size: var(--fs-12, 12px); color: var(--bad); }
+.dk-chart-err[hidden] { display: none; }
+.dk-chart-acts { display: flex; justify-content: flex-end; }
+.dc-btn.busy { opacity: 0.6; cursor: progress; }
+.dk-pslide.dk-tr-fade > .dk-slide, .dk-pslide.dk-tr-dissolve > .dk-slide { animation: dk-in-fade calc(var(--t-panel) * 1.6) var(--ease-out) both; }
+.dk-pslide.dk-tr-push > .dk-slide { animation: dk-in-push calc(var(--t-panel) * 1.6) var(--ease-out) both; }
+.dk-pslide.dk-tr-cover > .dk-slide { animation: dk-in-cover calc(var(--t-panel) * 1.6) var(--ease-out) both; }
+.dk-pslide.dk-tr-wipe > .dk-slide { animation: dk-in-wipe calc(var(--t-panel) * 1.6) var(--ease-out) both; }
+.dk-pslide.dk-tr-split > .dk-slide { animation: dk-in-split calc(var(--t-panel) * 1.6) var(--ease-out) both; }
+.dk-pslide.dk-tr-zoom > .dk-slide { animation: dk-in-fade calc(var(--t-panel) * 1.6) var(--ease-out) both; }
+.dk-pslide .dk-an-fade, .dk-pslide .dk-an-zoom { animation: dk-in-fade calc(var(--t-panel) * 1.4) var(--ease-out) both; }
+.dk-pslide .dk-an-fly { animation: dk-in-fly calc(var(--t-panel) * 1.4) var(--ease-out) both; }
+.dk-pslide .dk-an-wipe { animation: dk-in-wipe calc(var(--t-panel) * 1.4) var(--ease-out) both; }
+@keyframes dk-in-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dk-in-push { from { translate: 100% 0; } to { translate: 0 0; } }
+@keyframes dk-in-cover { from { translate: 0 100%; } to { translate: 0 0; } }
+@keyframes dk-in-fly { from { opacity: 0; translate: 0 40px; } to { opacity: 1; translate: 0 0; } }
+@keyframes dk-in-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes dk-in-split { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .dk-pslide > .dk-slide, .dk-pslide .dk-el { animation-duration: 1ms !important; }
+}

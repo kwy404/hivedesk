@@ -8,6 +8,8 @@
 //   docs.list     {}                         -> { documents: [{ id, title, kind, updated, size }] }
 //   docs.open     { id }                     -> { id, model, updated }
 //   docs.remove   { id }                     -> { removed }
+//   docs.redesign { slide, theme, after?, design?, size? } -> { slide, design, designs, rewritten } (src/docs/redesign.js:
+//                 the next designed layout of the slide's content; the local model shortens the words when loaded)
 // The editors in the browser load the same model, formula and theme code the engine runs, from
 // GET /api/docs/lib/<file>.js (src/docs) and /api/docs/files/<file>.js (the parts of src/files it imports).
 import fs from 'node:fs';
@@ -18,6 +20,9 @@ import { importFile, exportModel, kindOfName, SAVES } from './convert.js';
 import { listTemplates, fromTemplate, themes } from './templates.js';
 import { normalize } from './model.js';
 import { columnReader } from '../libs/numbers.js';
+import { redesign } from './redesign.js';
+import { themeById } from './themes.js';
+import { checkContent } from '../policy/content.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DOC_ID = /^d[a-z0-9]{6,40}$/;
@@ -45,9 +50,10 @@ function libFiles(dir, prefix) {
 }
 
 /**
- * @param {{ server: { command: Function, route: Function }, config: { home: string } }} o
+ * @param {{ server: { command: Function, route: Function }, config: { home: string }, turn?: Function }} o
+ *   turn: a model turn ({ messages, options, signal }) -> { text } (src/image/enhance.js schedulerTurn), optional
  */
-export default function docsPlugin({ server, config }) {
+export default function docsPlugin({ server, config, turn = null }) {
   const docsDir = path.join(config.home, 'documents');
   const filesDir = path.join(config.home, 'files');
 
@@ -140,6 +146,16 @@ export default function docsPlugin({ server, config }) {
     const removed = fs.existsSync(file);
     fs.rmSync(file, { force: true });
     return { removed };
+  });
+
+  server.command('docs.redesign', async (d = {}) => {
+    const slide = d.slide;
+    if (!slide || typeof slide !== 'object' || !Array.isArray(slide.elements)) throw bad('bad_request', 'a slide is needed');
+    const theme = themeById(d.theme);
+    const size = d.size && Number(d.size.w) > 0 && Number(d.size.h) > 0 ? { w: Number(d.size.w), h: Number(d.size.h) } : undefined;
+    const r = await redesign({ ...slide, design: typeof d.after === 'string' ? d.after : slide.design }, theme, { turn, design: typeof d.design === 'string' ? d.design : undefined, size, check: (text) => checkContent(text, { kind: 'text' }) });
+    const [clean] = normalize({ kind: 'deck', slides: [r.slide], size }).slides;
+    return { ...r, slide: { ...clean, id: slide.id || clean.id } };
   });
 
   // The shared editor code for the browser (exact paths: the server matches routes one by one).
