@@ -46,7 +46,8 @@ export function clockMatches(c, before, after) {
 
 async function lastChatSystem(cmd) {
   const turns = (await cmd('turn.recent', {})).turns || [];
-  const t = turns.find((x) => x.workerId === 'assistant');
+  // The answer turn: the title, the brief and the check are side turns of the same chat with their own prompt.
+  const t = turns.find((x) => x.workerId === 'assistant' && (!x.purpose || x.purpose === 'answer'));
   if (!t) return null;
   const rec = await cmd('turn.prompt', { turnId: t.turnId });
   return (rec.messages || []).filter((m) => m.role === 'system').map((m) => m.content).join('\n');

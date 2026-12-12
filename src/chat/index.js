@@ -257,6 +257,9 @@ export function createChat(o) {
       try {
         r = await scheduler.turn({
         workerId: CHAT_WORKER,
+        // The answer turn carries the kit, the assistant and the project; the brief, the check and the title
+        // are side turns (turn.recent tells them apart, so a check of the prompt reads the answer turn).
+        purpose: opts.purpose || 'answer',
         messages: msgs,
         noRetry: true,
         signal: opts.signal || turn.ctrl.signal,
@@ -313,7 +316,7 @@ export function createChat(o) {
           // A short or sloppy request becomes a complete brief first (shown collapsed in the chat); a truly
           // ambiguous one gets one short question instead of a guess. Clear requests skip the model turn.
           understood = await understandRequest({
-            turn: (msgs, opts = {}) => modelTurn(msgs, { ...opts, onToken: () => {}, reasoning: false, budget: 0 }),
+            turn: (msgs, opts = {}) => modelTurn(msgs, { ...opts, purpose: 'brief', onToken: () => {}, reasoning: false, budget: 0 }),
             text: last.content, mode, task, strict: true, lang: d.lang, history: messages.slice(0, -1), today: at.toISOString().slice(0, 10), signal: turn.ctrl.signal, brief: d.brief
           }).catch(() => null);
           if (understood?.brief || understood?.question) bus.live('assist.event', { reqId, type: 'brief', phase: understood.question ? 'question' : 'done', brief: understood.brief, fixes: understood.fixes, ...(understood.question ? { question: understood.question } : {}) });
@@ -485,6 +488,7 @@ export function createChat(o) {
     try {
       const r = await scheduler.turn({
         workerId: CHAT_WORKER,
+        purpose: 'title',
         noRetry: true,
         messages: [
           { role: 'system', content: `Give a short title (2 to 6 words) for a conversation that starts with the user message below. Answer with the title only, no quotes, no period, in ${d.lang === 'pt-BR' ? 'Brazilian Portuguese' : 'the language of the message'}.` },
@@ -507,7 +511,7 @@ export function createChat(o) {
     const text = String(d.text || '').slice(0, 4000);
     const st = { brief: true, ...readStyle(o.style) };
     const enabled = st.brief !== false && !!scheduler.hasBrain;
-    const turnFn = (msgs, opts = {}) => scheduler.turn({ workerId: CHAT_WORKER, noRetry: true, messages: msgs, signal: opts.signal, options: { maxTokens: opts.maxTokens || 360, temperature: opts.temperature ?? 0.2, reasoning: false, budget: 0 } });
+    const turnFn = (msgs, opts = {}) => scheduler.turn({ workerId: CHAT_WORKER, purpose: 'brief', noRetry: true, messages: msgs, signal: opts.signal, options: { maxTokens: opts.maxTokens || 360, temperature: opts.temperature ?? 0.2, reasoning: false, budget: 0 } });
     const u = await understandRequest({ turn: turnFn, text, mode: d.mode, lang: d.lang, history: Array.isArray(d.history) ? d.history.slice(-6) : [], today: new Date().toISOString().slice(0, 10), enabled, brief: d.brief, allowQuestion: false }).catch(() => null);
     return { brief: u?.brief || null, fixes: u?.fixes || [], request: u?.brief?.request || u?.normalized || text };
   }

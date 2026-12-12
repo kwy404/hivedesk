@@ -24,7 +24,8 @@ const PJ_MARK = 'PJ-6610';
 /** The system messages of the newest chat turn (the engine keeps the last prompts). */
 async function lastChatSystem(cmd) {
   const turns = (await cmd('turn.recent', {})).turns || [];
-  const t = turns.find((x) => x.workerId === 'assistant');
+  // The answer turn: the title, the brief and the check are side turns of the same chat with their own prompt.
+  const t = turns.find((x) => x.workerId === 'assistant' && (!x.purpose || x.purpose === 'answer'));
   if (!t) return '';
   const rec = await cmd('turn.prompt', { turnId: t.turnId });
   return (rec.messages || []).filter((m) => m.role === 'system').map((m) => m.content).join('\n');

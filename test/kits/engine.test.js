@@ -182,4 +182,22 @@ group('the chat engine with a kit', () => {
     await chat.send({ messages: [{ role: 'user', content: 'oi' }], kit: 'nao-existe' });
     expect(brain.calls.at(-1).messages[0].content).not.toContain('Modo de área');
   });
+
+  it('marks the answer turn apart from the title turn the window asks for after it', async () => {
+    const { EventBus } = await import('../../src/bus.js');
+    const { Scheduler } = await import('../../src/crew/scheduler.js');
+    const { createFakeBrain } = await import('../../src/brain/fake.js');
+    const { createChat } = await import('../../src/chat/index.js');
+    const bus = new EventBus();
+    const scheduler = new Scheduler(bus);
+    scheduler.addBrain(createFakeBrain({ respond: () => 'ok' }));
+    setKitSource(createKitStore({}));
+    const chat = createChat({ bus, scheduler, ctxSize: () => 8192 });
+    await chat.send({ messages: [{ role: 'user', content: 'Como se calcula o IMC?' }], kit: 'medicina' });
+    await chat.title({ text: 'Como se calcula o IMC?', lang: 'pt-BR' });
+    const recent = [...scheduler.prompts.values()].reverse();
+    expect(recent[0].purpose).toBe('title');
+    const answer = recent.find((t) => t.workerId === 'assistant' && t.purpose === 'answer');
+    expect(answer.messages[0].content).toContain('Modo de área: Medicina');
+  });
 });
