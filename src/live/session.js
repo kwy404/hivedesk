@@ -207,6 +207,8 @@ export function createLiveSession(o) {
   async function runLesson(goal) {
     const my = ++lesson;
     const history = [];
+    // steps are numbered across the lesson: after the screen changes the model plans again from its own step 1
+    let shownSteps = 0;
     let note = '';
     const alive = () => my === lesson && state !== 'off';
     for (let round = 0; round < maxRounds; round++) {
@@ -250,7 +252,7 @@ export function createLiveSession(o) {
       if (!answer.steps.length) { finish(); return 'done'; }
       let replan = false;
       for (let i = 0; i < answer.steps.length; i++) {
-        const step = answer.steps[i];
+        const step = { ...answer.steps[i], n: ++shownSteps };
         const last = i === answer.steps.length - 1;
         const { cmds, point } = stepCommands(step, frame);
         go('point', { step: step.n });
