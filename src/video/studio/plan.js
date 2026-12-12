@@ -38,7 +38,7 @@ const W = {
   remove: ['remove', 'tira', 'tirar', 'apaga', 'quita', 'elimina', 'supprime', 'enleve', 'entfern', 'rimuov', 'togli', '消', '除', '제거', '지워', '去掉', '移除', 'убери', 'удали'],
   stabilize: ['estabiliz', 'stabiliz', 'stabilis', 'tremid', 'shaky', 'tembl', 'trembl', 'verwackel', 'stabilisier', 'mosso', '手ぶれ', '安定', '흔들림', '안정', '防抖', '稳定', 'стабилиз', 'дрож'],
   upscale: ['upscal', 'melhora a qualidade', 'aumenta a resolucao', 'mais nitido', 'nitidez', 'sharper', 'higher resolution', 'mejora la calidad', 'mas nitido', 'ameliore la qualite', 'plus net', 'scharfer', 'aufloesung', 'piu nitido', '高画質', 'アップスケール', '화질', '업스케일', '超分', '高清', 'улучши качество', 'резкост', ' 4k ', ' hd '],
-  vertical: ['vertical', 'retrato', 'portrait', '9 16', '9:16', 'reels', 'shorts', 'stories', 'tiktok', 'hochformat', 'verticale', '縦', '세로', '竖', 'вертикал'],
+  vertical: ['vertical', 'vertikal', 'retrato', 'portrait', '9 16', '9:16', 'reels', 'shorts', 'stories', 'tiktok', 'hochformat', 'verticale', '縦', '세로', '竖', 'вертикал'],
   face: ['rosto', 'face', 'cara', 'rostro', 'visage', 'gesicht', 'viso', '顔', '얼굴', '人脸', '脸', 'лиц'],
   broll: ['b roll', 'broll', 'b-roll', 'imagens de apoio', 'imagem de apoio', 'cutaway', 'insert', 'planos de apoyo', 'plans de coupe', 'zwischenschnitt', 'immagini di copertura', 'インサート', '보조 화면', '空镜', 'перебивк'],
   style: ['no estilo', 'estilo do', 'estilo da', 'style of', 'in the style of', 'estilo de', 'al estilo de', 'dans le style de', 'im stil von', 'nello stile di', 'のスタイル', '스타일로', '风格', 'в стиле', 'como o video', 'like the video', 'like this video'],

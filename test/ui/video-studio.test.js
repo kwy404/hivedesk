@@ -11,6 +11,7 @@ import * as model from '../../src/video/studio/model.js';
 import * as presets from '../../src/video/studio/presets.js';
 import * as render from '../../src/video/studio/render.js';
 import * as captions from '../../src/video/studio/captions.js';
+import { planByRules, OPS, LOOKS, MOODS } from '../../src/video/studio/plan.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PARTS = path.join(ROOT, 'i18n', 'parts');
@@ -28,7 +29,15 @@ const handlers = {
   'studio.project.save': (d) => { saved.set(d.project.id, d.project); return { id: d.project.id }; },
   'studio.project.open': (d) => ({ project: saved.get(d.id) }),
   'studio.media.list': () => ({ items: [MEDIA] }),
-  'studio.social': () => ({ posts: { instagram: { title: '', caption: 'Praia linda', hashtags: ['#praia'] } }, source: 'model' })
+  'studio.social': () => ({ posts: { instagram: { title: '', caption: 'Praia linda', hashtags: ['#praia'] } }, source: 'model' }),
+  'studio.edit.prompt': (d) => ({ project: d.project, plan: { ops: [] }, applied: [{ op: 'removeSilences' }, { op: 'keepBest', seconds: 30 }, { op: 'reframe', preset: 'instagram_reels', follow: 'center', reason: 'no_vision_model' }], skipped: [{ op: 'removeFillers', reason: 'no_speech_model' }], source: 'rules', understood: true, seconds: 4.2 }),
+  'studio.analyze': (d) => {
+    const p = structuredClone(d.project);
+    p.markers = [{ t: 1, label: 'shot 2' }, { t: 2, label: 'best 1' }];
+    const c = p.clips.find((x) => x.kind === 'video');
+    return { project: p, clipId: c.id, analysis: { integrated: -14, bpm: 120, notes: ['no_vision_model'], faces: null, words: null }, timeline: { shots: [{ n: 1, s: 0, e: 1 }, { n: 2, s: 1, e: 6 }], silences: [{ s: 3, e: 3.5 }], beats: [0.5, 1, 1.5, 2, 2.5, 3], highlights: [{ s: 2, e: 4, score: 0.5 }], fillers: [], speakers: { voices: 1, pieces: [] } } };
+  },
+  'studio.broll': () => ({ needsInstall: true, what: 'image', message: 'the picture engine is not installed yet' })
 };
 
 vi.mock('../../ui/js/net.js', async (importOriginal) => {
@@ -153,8 +162,65 @@ describe('video editor window', () => {
     // the tools menu lists every tool with its description
     [...document.querySelectorAll('.vs-bar .btn')].find((b) => b.textContent.includes(EN['vs.tools'])).click();
     await tick();
-    expect(document.querySelectorAll('.vs-menu-i').length).toBe(7);
+    expect(document.querySelectorAll('.vs-menu-i').length).toBe(10);
     expect(shown().match(RAW)?.[0] ?? null).toBeNull();
+    expect(errors).toEqual([]);
+  });
+
+  it('edits by prompt, analyses with markers on the ruler, and asks for the picture engine for b-roll', async () => {
+    (await import('../../ui/js/notify.js')).init();
+    const m = await import('../../ui/video-studio/index.js');
+    m.open({ preset: 'youtube' });
+    await until(() => document.querySelector('.vs-ed'));
+    document.querySelector('.vs-media .ibtn').click();
+    await tick();
+    const tool = async (id) => {
+      const before = new Set(document.querySelectorAll('.vs-tool'));
+      [...document.querySelectorAll('.vs-bar .btn')].find((b) => b.textContent.includes(EN['vs.tools'])).click();
+      await tick();
+      [...document.querySelectorAll('.vs-menu-i')].find((b) => b.textContent.includes(EN[`vs.tool.${id}`])).click();
+      return until(() => [...document.querySelectorAll('.vs-tool')].find((x) => !before.has(x)));
+    };
+    // edit by prompt: example chips fill the box, the result lists what was done and what was skipped with why
+    let body = await tool('prompt');
+    const chips = body.querySelectorAll('.vs-chip');
+    expect(chips.length).toBe(7);
+    chips[1].click();
+    expect(body.querySelector('textarea').value).toBe(EN['vs.ex.best']);
+    body.querySelector('.btn-primary').click();
+    await until(() => body.querySelector('.vs-plan-l'));
+    const sent = calls.find(([t]) => t === 'studio.edit.prompt')[1];
+    expect(sent.prompt).toBe(EN['vs.ex.best']);
+    expect(sent.clipId).toMatch(/^clp_/);
+    expect(body.querySelectorAll('.vs-plan-i.ok').length).toBe(3);
+    expect(body.querySelector('.vs-plan-i.skip').textContent).toContain(EN['vs.why.no_speech_model']);
+    expect(body.textContent).toContain(EN['vs.op.keepBest'].replace('{n}', '30'));
+    expect(body.textContent).toContain(EN['vs.why.no_vision_model']);
+    expect(shown().match(RAW)?.[0] ?? null).toBeNull();
+    document.querySelector('.hd-dlg .ibtn')?.click();
+    await tick();
+    // analysis: the findings in words, shots, best moments and beats on the ruler
+    body = await tool('analyze');
+    body.querySelector('.btn-primary').click();
+    await until(() => body.querySelector('.vs-plan-l'));
+    expect(body.textContent).toContain(EN['vs.an.shots'].replace('{n}', '2'));
+    expect(body.textContent).toContain(EN['vs.an.bpm'].replace('{n}', '120'));
+    expect(body.textContent).toContain(EN['vs.an.noVision']);
+    await until(() => document.querySelector('.vs-ruler .vs-mk-shot'));
+    expect(document.querySelector('.vs-ruler .vs-mk-shot').getAttribute('title')).toBe(EN['vs.mk.shot'].replace('{n}', '2'));
+    expect(document.querySelector('.vs-ruler .vs-mk-best')).not.toBeNull();
+    expect(document.querySelectorAll('.vs-ruler .vs-mk-beat').length).toBe(6);
+    expect(document.querySelector('.vs-ruler .vs-mk-hl')).not.toBeNull();
+    expect(shown().match(RAW)?.[0] ?? null).toBeNull();
+    document.querySelector('.hd-dlg .ibtn')?.click();
+    await tick();
+    // b-roll without the picture engine: the window says what to install
+    body = await tool('broll');
+    body.querySelector('textarea').value = 'a forest';
+    body.querySelector('.btn-primary').click();
+    await until(() => calls.some(([t]) => t === 'studio.broll'));
+    await tick(3);
+    expect(document.body.textContent).toContain(EN['vs.needs.image']);
     expect(errors).toEqual([]);
   });
 });
@@ -170,7 +236,12 @@ describe('video editor strings', () => {
       'vs.net': [...new Set(presets.PRESETS.map((p) => p.network))], 'vs.needs': ['ffmpeg', 'voice', 'image']
     };
     for (const [k, list] of Object.entries(fam)) for (const x of list) used.add(`${k}.${x}`);
-    for (const id of ['captions', 'silences', 'transcript', 'reframe', 'voiceover', 'image', 'posts', 'gallery']) { used.add(`vs.tool.${id}`); used.add(`vs.tool.${id}.d`); }
+    for (const id of ['captions', 'silences', 'transcript', 'reframe', 'voiceover', 'image', 'posts', 'gallery', 'prompt', 'analyze', 'broll']) { used.add(`vs.tool.${id}`); used.add(`vs.tool.${id}.d`); }
+    for (const op of [...OPS, 'cut', 'removeFillersN']) used.add(`vs.op.${op}`);
+    for (const x of LOOKS) used.add(`vs.look.${x}`);
+    for (const x of MOODS) used.add(`vs.mood.${x}`);
+    for (const x of ['already', 'no_sound', 'no_transcript', 'no_speech_model', 'no_beat', 'no_plain_background', 'nothing_left', 'no_picture_model', 'needs_install', 'no_prompt', 'refused', 'no_reference', 'no_face_found', 'no_vision_model']) used.add(`vs.why.${x}`);
+    for (const x of ['shot', 'best']) used.add(`vs.mk.${x}`);
     expect([...used].filter((k) => !(k in en))).toEqual([]);
   });
   it('is translated in all ten languages with the same placeholders and no dashes', () => {
@@ -184,6 +255,16 @@ describe('video editor strings', () => {
         expect(DASH.test(p[k]), `${code} ${k}`).toBe(false);
         expect(String(p[k]).trim().length, `${code} ${k}`).toBeGreaterThan(0);
       }
+    }
+  });
+  it('has prompt examples the rules understand in every language', () => {
+    const want = { 'vs.ex.silences': 'removeSilences', 'vs.ex.best': 'keepBest', 'vs.ex.captions': 'captions', 'vs.ex.vertical': 'reframe', 'vs.ex.music': 'music', 'vs.ex.look': 'grade', 'vs.ex.beat': 'beatSync' };
+    for (const code of CODES) {
+      const p = part(code);
+      for (const [k, op] of Object.entries(want)) expect(planByRules(p[k]).ops.map((o) => o.op), `${code} ${k}: ${p[k]}`).toEqual([op]);
+      expect(planByRules(p['vs.ex.best']).ops[0].seconds, code).toBe(30);
+      expect(planByRules(p['vs.ex.captions']).ops[0].style, code).toBe('pop');
+      expect(planByRules(p['vs.ex.vertical']).ops[0].follow, code).toBe('face');
     }
   });
 });

@@ -163,3 +163,18 @@
   .vs-exp, .vs-exp-done { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .vs * { transition: none !important; } }
+/* analysis markers on the ruler, edit by prompt */
+.vs-mk { position: absolute; bottom: 0; width: 2px; height: 8px; margin-left: -1px; background: var(--text-2); }
+.vs-mk-shot { height: 14px; background: var(--accent); }
+.vs-mk-best { height: 14px; background: var(--ok); }
+.vs-mk-beat { width: 1px; height: 5px; margin-left: 0; background: var(--muted-t); pointer-events: none; }
+.vs-mk-hl { position: absolute; bottom: 0; height: 4px; background: var(--ok-a); border-top: 1px solid var(--ok-line); }
+.vs-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.vs-chip { font: inherit; font-size: var(--fs-12, 12px); color: var(--text); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.vs-chip:hover, .vs-chip:focus-visible { border-color: var(--accent-line); background: var(--panel-3); }
+.vs-plan-r { display: flex; flex-direction: column; gap: 6px; }
+.vs-plan-r p { margin: 0; }
+.vs-plan-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.vs-plan-i { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: var(--fs-12, 12px); }
+.vs-plan-i.ok > svg { color: var(--ok); }
+.vs-plan-i.skip > svg { color: var(--warn); }

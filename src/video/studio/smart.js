@@ -259,6 +259,8 @@ export function createSmartTools(k) {
     const r = applyPlan(p, c.id, plan.ops, { ...a, fillers: a.fillers });
     if (needWords && !a.words) r.skipped = r.skipped.map((x) => (x.op === 'removeFillers' ? { ...x, reason: 'no_speech_model' } : x));
     p = r.project;
+    // shot and best moment markers no longer match the cut material
+    if (r.keep) p.markers = (p.markers || []).filter((x) => !Object.values(MARK).includes(String(x.label).split(' ')[0]));
     const applied = [...r.applied], skipped = [...r.skipped];
     const mainClips = () => p.clips.filter((x) => x.media === c.media && x.track === c.track);
     for (const op of r.pending) {

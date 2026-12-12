@@ -33,7 +33,8 @@ export function build(host, ctx, opts = {}) {
   host.classList.add('vs');
   const S = {
     view: 'home', lib: null, status: null, project: null, history: [], future: [], coalesce: null, dirty: false,
-    media: new Map(), sel: new Set(), t: 0, playing: false, rate: 1, pps: 60, safe: true, error: null, saving: null, projects: null
+    media: new Map(), sel: new Set(), t: 0, playing: false, rate: 1, pps: 60, safe: true, error: null, saving: null, projects: null,
+    analysis: null // the last analysis (beats and best moments drawn on the ruler while its clip is unchanged)
   };
   const offs = [];
   let saveTimer = 0;
@@ -381,7 +382,8 @@ export function build(host, ctx, opts = {}) {
   /* ---------- tools (the engine does the work) ---------- */
   function toolsMenu(anchor) {
     const items = [
-      ['captions', 'text'], ['silences', 'volume'], ['transcript', 'notes'], ['reframe', 'film'], ['voiceover', 'mic'], ['image', 'image'], ['posts', 'sparkle']
+      ['prompt', 'wand'], ['analyze', 'chart'], ['captions', 'text'], ['silences', 'volume'], ['transcript', 'notes'], ['reframe', 'film'], ['voiceover', 'mic'], ['image', 'image'],
+      ['broll', 'camera'], ['posts', 'sparkle']
     ];
     const menu = h('div', { class: 'vs-menu', role: 'menu' }, items.map(([id, g]) => h('button', { type: 'button', role: 'menuitem', class: 'vs-menu-i', on: { click: () => { close(); openTool(ctl, id); } } },
       icon(g), h('span', { class: 'vs-menu-t' }, h('b', { tx: `vs.tool.${id}` }), h('span', { class: 'wp-muted', tx: `vs.tool.${id}.d` })))));

@@ -1,7 +1,7 @@
 // The editor's dialogs: the ffmpeg download card, the export (presets per network with their safe zone, format,
 // how to fit another shape, warnings, progress with an honest time left, then download, open the folder, share,
-// a cover picture and the post texts), and the tools (captions, silences, edit by transcript, reframe,
-// voiceover, a picture from the picture engine, gallery pictures and made videos).
+// a cover picture and the post texts), and the tools (edit by prompt, analysis, captions, silences, edit by
+// transcript, reframe, voiceover, a picture from the picture engine, b-roll, gallery pictures and made videos).
 import { h, icon, clear } from '../js/dom.js';
 import { t, locale, fmtBytes } from '../js/i18n.js';
 import * as net from '../js/net.js';
@@ -199,6 +199,56 @@ function postsBox(ctl, network) {
 
 /* ---------- tools ---------- */
 const NEEDS_SOUND = new Set(['captions', 'silences', 'transcript']);
+const EXAMPLES = ['vs.ex.silences', 'vs.ex.best', 'vs.ex.captions', 'vs.ex.vertical', 'vs.ex.music', 'vs.ex.look', 'vs.ex.beat'];
+
+/** The clip a prompt or an analysis works on: the selected video or sound, else the longest video, else the longest sound. */
+export function mainClip(ctl, sel = ctl.selected()) {
+  if (sel && (sel.kind === 'video' || sel.kind === 'audio')) return sel;
+  const len = (c) => ctl.lib.model.clipLength(c);
+  const by = (k) => ctl.project.clips.filter((c) => c.kind === k).sort((a, b) => len(b) - len(a))[0];
+  return by('video') || by('audio') || null;
+}
+
+/** One line per plan step: done (with a note) or skipped with the reason. */
+export function planList(r) {
+  const opText = (o) => {
+    if (o.op === 'keepBest') return t('vs.op.keepBest', { n: o.seconds });
+    if (o.op === 'grade') return t('vs.op.grade', { look: t(`vs.look.${o.look}`) });
+    if (o.op === 'music') return t('vs.op.music', { mood: t(`vs.mood.${o.mood}`) });
+    if (o.op === 'removeFillers' && o.count != null) return t('vs.op.removeFillersN', { n: o.count });
+    return t(`vs.op.${o.op}`);
+  };
+  const line = (o, ok, why) => h('li', { class: ['vs-plan-i', ok ? 'ok' : 'skip'] }, ...[
+    icon(ok ? 'check' : 'x'), h('span', { text: opText(o) }), why ? h('span', { class: 'wp-muted', text: t(`vs.why.${why}`) }) : null
+  ].filter(Boolean));
+  const list = h('ul', { class: 'vs-plan-l' }, ...[
+    ...(r.applied || []).map((o) => line(o, true, o.already ? 'already' : o.reason || null)),
+    ...(r.skipped || []).map((o) => line(o, false, o.reason))
+  ]);
+  return h('div', { class: 'vs-plan-r' }, ...[
+    h('p', { text: t('vs.prompt.done', { s: Number(r.seconds || 0).toFixed(1) }) }),
+    list,
+    r.source === 'model' ? h('p', { class: 'wp-muted', tx: 'vs.prompt.byModel' }) : null
+  ].filter(Boolean));
+}
+
+/** What the analysis found, in words. */
+export function analysisList(r) {
+  const a = r.analysis || {}, tl = r.timeline || {};
+  const notes = new Set(a.notes || []);
+  const silent = (tl.silences || []).reduce((n, x) => n + x.e - x.s, 0);
+  const items = [
+    t('vs.an.shots', { n: (tl.shots || []).length }),
+    t('vs.an.silences', { n: (tl.silences || []).length, s: silent.toFixed(1) }),
+    a.integrated != null ? t('vs.an.loud', { v: a.integrated }) : null,
+    a.bpm ? t('vs.an.bpm', { n: Math.round(a.bpm) }) : t('vs.an.noBeat'),
+    tl.speakers?.voices === 2 ? t('vs.an.voices2') : tl.speakers?.voices === 1 ? t('vs.an.voices1') : null,
+    a.words != null ? t('vs.an.fillers', { n: (tl.fillers || []).length }) : notes.has('no_speech_model') ? t('vs.why.no_speech_model') : null,
+    a.faces ? t('vs.an.faces', { n: a.faces.filter((f) => f.faces?.length).length, all: a.faces.length }) : notes.has('no_vision_model') ? t('vs.an.noVision') : null,
+    t('vs.an.best', { n: (tl.highlights || []).length })
+  ].filter(Boolean);
+  return h('div', { class: 'vs-plan-r' }, h('ul', { class: 'vs-plan-l' }, ...items.map((x) => h('li', { class: 'vs-plan-i', text: x }))), h('p', { class: 'wp-muted', tx: 'vs.an.markers' }));
+}
 
 export function openTool(ctl, id) {
   const S = ctl.S;
@@ -208,7 +258,7 @@ export function openTool(ctl, id) {
     return null;
   }
   const body = h('div', { class: 'wp vs-tool' });
-  const dlg = openDialog({ titleKey: `vs.tool.${id}`, body, wide: id === 'transcript' || id === 'gallery' || id === 'posts' });
+  const dlg = openDialog({ titleKey: `vs.tool.${id}`, body, wide: id === 'transcript' || id === 'gallery' || id === 'posts' || id === 'prompt' });
   const busy = (b) => body.querySelectorAll('button, input, select, textarea').forEach((x) => { x.disabled = b; });
   const run = (fn) => async () => { busy(true); try { await fn(); } finally { busy(false); } };
   const lang = () => locale();
@@ -271,6 +321,45 @@ export function openTool(ctl, id) {
       if (!text.value.trim()) return;
       const r = await ctl.run('studio.image', { prompt: text.value, aspect: shape }, { busyKey: 'vs.busy.image' });
       if (r?.media) { ctl.addMedia(r.media, { start: S.t }); dlg.close(); }
+    }));
+  } else if (id === 'prompt') {
+    const text = h('textarea', { rows: 3, class: 'vs-text', tp: 'vs.prompt.ph', 'aria-label': t('vs.prompt.ph') });
+    const chips = h('div', { class: 'vs-chips', role: 'group', 'aria-label': t('vs.prompt.examples') },
+      ...EXAMPLES.map((k) => h('button', { type: 'button', class: 'vs-chip', tx: k, on: { click: () => { text.value = t(k); text.focus(); } } })));
+    const out = h('div', { class: 'vs-plan', role: 'status', 'aria-live': 'polite' });
+    body.append(text, chips, go('vs.prompt.run', async () => {
+      const prompt = text.value.trim();
+      if (!prompt) return;
+      const target = mainClip(ctl);
+      if (!target) { notify({ title: t('vs.tool.pickVideo'), tone: 'warn' }); return; }
+      const r = await ctl.run('studio.edit.prompt', { clipId: target.id, prompt, lang: lang() }, { busyKey: 'vs.busy.prompt' });
+      clear(out);
+      if (!r) return;
+      if (r.understood === false) { out.append(h('p', { class: 'wp-muted', tx: 'vs.prompt.unclear' })); return; }
+      S.analysis = null;
+      ctl.refresh();
+      out.append(planList(r));
+    }), out);
+  } else if (id === 'analyze') {
+    const words = h('input', { type: 'checkbox' });
+    const out = h('div', { class: 'vs-plan', role: 'status', 'aria-live': 'polite' });
+    body.append(h('label', { class: 'vs-check' }, words, h('span', { tx: 'vs.an.words' })), go('vs.tool.run', async () => {
+      const target = mainClip(ctl);
+      if (!target) { notify({ title: t('vs.tool.pickVideo'), tone: 'warn' }); return; }
+      const r = await ctl.run('studio.analyze', { clipId: target.id, transcript: words.checked, lang: lang() }, { busyKey: 'vs.busy.analyze' });
+      clear(out);
+      if (!r?.timeline) return;
+      const c = r.project.clips.find((x) => x.id === r.clipId);
+      S.analysis = c ? { clip: { id: c.id, start: c.start, in: c.in, out: c.out }, beats: r.timeline.beats || [], highlights: r.timeline.highlights || [] } : null;
+      ctl.refresh();
+      out.append(analysisList(r));
+    }), out);
+  } else if (id === 'broll') {
+    const text = h('textarea', { rows: 3, class: 'vs-text', tp: 'vs.broll.ph', 'aria-label': t('vs.broll.ph') });
+    body.append(text, pick('vs.f.length', [['2', '2 s'], ['3', '3 s'], ['5', '5 s']], '3'), go('vs.tool.run', async () => {
+      if (!text.value.trim()) return;
+      const r = await ctl.run('studio.broll', { prompt: text.value, at: S.t > 0 ? S.t : undefined, seconds: Number(val('vs.f.length')) }, { busyKey: 'vs.busy.image' });
+      if (r?.clipId) { notify({ title: t('vs.broll.done'), tone: 'ok' }); dlg.close(); }
     }));
   } else if (id === 'posts') {
     const nets = ['instagram', 'tiktok', 'youtube', 'x', 'linkedin', 'facebook', 'pinterest', 'kwai', 'whatsapp'];

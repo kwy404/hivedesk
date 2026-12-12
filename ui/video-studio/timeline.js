@@ -1,7 +1,8 @@
 // The timeline: a ruler, one row per track (name, sound, visibility and lock), clips with their thumbnails,
 // waveforms, keyframes and transitions, and the playhead. Drag a clip to move it (it snaps to the edges of the
 // others and to the playhead, and changes track when the kinds fit), drag its edges to trim it, drop files from
-// the media bin on a row, click or drag on the ruler to move the playhead, Ctrl + wheel to zoom.
+// the media bin on a row, click or drag on the ruler to move the playhead, Ctrl + wheel to zoom. The ruler shows
+// the analysis: shot changes, best moments and the music's beats.
 import { h, icon, clear } from '../js/dom.js';
 import { t } from '../js/i18n.js';
 import * as net from '../js/net.js';
@@ -57,6 +58,7 @@ export function createTimeline(host, ctl) {
       const m = Math.floor(x / 60), s = x % 60;
       lane.append(h('span', { class: 'vs-tick', style: `left:${x * S.pps}px`, text: step < 1 ? `${s.toFixed(1)}` : `${m}:${String(Math.floor(s)).padStart(2, '0')}` }));
     }
+    lane.append(...marks());
     lane.addEventListener('pointerdown', (e) => {
       const rect = lane.getBoundingClientRect();
       const seek = (ev) => ctl.seek(x2t(ev.clientX - rect.left));
@@ -69,6 +71,24 @@ export function createTimeline(host, ctl) {
     });
     r.append(lane);
     return r;
+  }
+
+  /** Markers on the ruler: shots and best moments of the analysis (on the project), beats and best ranges while the analysed clip is unchanged. */
+  function marks() {
+    const out = [];
+    for (const m of ctl.project.markers || []) {
+      const [kind, n] = String(m.label).split(' ');
+      const known = kind === 'shot' || kind === 'best';
+      out.push(h('i', { class: ['vs-mk', known && `vs-mk-${kind}`], style: `left:${m.t * S.pps}px`, title: known ? t(`vs.mk.${kind}`, { n }) : m.label }));
+    }
+    const a = S.analysis;
+    const c = a?.clip && ctl.project.clips.find((x) => x.id === a.clip.id);
+    if (!c || c.start !== a.clip.start || c.in !== a.clip.in || c.out !== a.clip.out) return out;
+    for (const r of a.highlights) out.push(h('i', { class: 'vs-mk-hl', style: `left:${r.s * S.pps}px;width:${Math.max(2, (r.e - r.s) * S.pps)}px`, title: t('vs.mk.range') }));
+    // beats only when they are far enough apart to see
+    const gap = a.beats.length > 1 ? (a.beats[a.beats.length - 1] - a.beats[0]) / (a.beats.length - 1) : 0;
+    if (gap * S.pps >= 5) for (const b of a.beats) out.push(h('i', { class: 'vs-mk vs-mk-beat', style: `left:${b * S.pps}px`, 'aria-hidden': 'true' }));
+    return out;
   }
 
   function waveform(c, m, w, hgt) {
