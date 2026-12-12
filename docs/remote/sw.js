@@ -3,7 +3,7 @@
 // the phone talks to its computer over WebRTC, which a service worker never sees).
 // ASSET_VERSION is stamped by scripts/stamp-site.mjs. The page asks for its scripts and styles with
 // ?v=ASSET_VERSION, so the cache name and the precached URLs change with them.
-const ASSET_VERSION = 'ddf4ce09a7';
+const ASSET_VERSION = '8a2bf8095c';
 const VERSION = `hivedesk-remote-1.0.0-${ASSET_VERSION}`;
 const versioned = (path) => (/\.(js|css)$/.test(path) ? `${path}?v=${ASSET_VERSION}` : path);
 const SHELL = [
