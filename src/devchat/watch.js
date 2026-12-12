@@ -74,7 +74,16 @@ export function watchFolder(root, onChanges, o = {}) {
     pending = new Map();
     try { onChanges(list); } catch { /* the listener must not stop the watcher */ }
   };
-  const queue = (c) => { pending.set(c.path, c); if (!timer) { timer = setTimeout(flush, wait); timer.unref?.(); } };
+  // One entry per path and batch. Windows reports a new file as a rename and then a change: the batch keeps
+  // "add"; a file removed and made again in one batch is a "change".
+  const queue = (c) => {
+    const was = pending.get(c.path);
+    let next = c;
+    if (was?.type === 'add' && c.type === 'change') next = was;
+    else if (was?.type === 'remove' && c.type === 'add') next = { ...c, type: 'change' };
+    pending.set(c.path, next);
+    if (!timer) { timer = setTimeout(flush, wait); timer.unref?.(); }
+  };
 
   if (!o.poll && recursiveOk()) {
     try {
