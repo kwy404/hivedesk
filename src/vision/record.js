@@ -99,6 +99,17 @@ export function encodeVideo(o) {
 }
 
 /**
+ * The answer without a vision model: the screen's text lines, the most telling first kept. A menu bar gives many
+ * one word lines (File, Edit, View); the longest 12 lines are kept, in their order on the screen.
+ */
+export function textAnswer(where, text) {
+  const lines = String(text || '').split('\n').map((l) => l.trim()).filter((l) => (l.match(/[\p{L}\p{N}]/gu) || []).length >= 2);
+  if (!lines.length) return where || null;
+  const keep = new Set(lines.map((l, i) => [l.length, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]).slice(0, 12).map(([, i]) => i));
+  return `${where}The screen shows this text: ${lines.filter((_, i) => keep.has(i)).join(' / ').slice(0, 600)}`;
+}
+
+/**
  * What is on one screenshot, in words.
  * @param {{ png: Buffer, ocr?: (png: Buffer) => Promise<string>, ocrKind?: string | null, window?: () => Promise<{ app: string, title: string }>,
  *   vision?: { status?: () => any, ask: Function } | null, question?: string, lang?: string, signal?: AbortSignal }} o
@@ -123,8 +134,7 @@ export async function describeScreen(o) {
     out.via = 'vision';
   } else {
     const where = out.window?.app || out.window?.title ? `${[out.window.app, out.window.title].filter(Boolean).join(': ')}. ` : '';
-    const lines = out.text.split('\n').filter(Boolean);
-    out.answer = lines.length ? `${where}The screen shows this text: ${lines.slice(0, 12).join(' / ').slice(0, 600)}` : (where || null);
+    out.answer = textAnswer(where, out.text);
   }
   return out;
 }
