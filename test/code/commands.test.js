@@ -152,7 +152,7 @@ describe('/watch: a CI-like command fixed in a loop', () => {
   it('runs the command, hands the failure to the agent, runs it again, and commits only once it passes', async () => {
     sampleRepo();
     write('ci.js', "import { sum } from './src/sum.js';\nif (sum(2, 3) !== 5) { console.error('CI: sum(2, 3) gave ' + sum(2, 3)); process.exit(1); }\nconsole.log('CI green');\n");
-    g('init', '-q'); g('-c', 'user.name=t', '-c', 'user.email=t@t', 'add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'start');
+    g('init', '-q'); g('config', 'user.name', 't'); g('config', 'user.email', 't@t'); g('add', '-A'); g('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'start');
     let seen = '';
     const { c, session } = await controller([
       (messages) => { seen = messages[1].content; return { thought: 'fix', tool: 'edit', args: { path: 'src/sum.js', search: 'a - b', replace: 'a + b' } }; },
