@@ -193,7 +193,8 @@ export function createWorld(o = {}) {
    */
   async function forTurn(a) {
     const intents = detectWorld(a.text);
-    if (!intents.length) return { prompt: '', cards: [], used: [], failed: [] };
+    const extra = providers.length ? await providersForTurn(a) : null;
+    if (!intents.length) return extra || { prompt: '', cards: [], used: [], failed: [] };
     const ctrl = new AbortController();
     const stop = () => ctrl.abort();
     a.signal?.addEventListener('abort', stop, { once: true });
@@ -221,7 +222,26 @@ export function createWorld(o = {}) {
       a.signal?.removeEventListener('abort', stop);
     }
     const head = ok.length ? 'Live data the app fetched just now for this question. Use it, name the source and the time of the data in one short phrase, and never invent other current numbers:' : '';
-    return { prompt: [head, ...lines].filter(Boolean).join('\n'), cards, used: ok, failed };
+    return { prompt: [head, ...lines, extra?.prompt].filter(Boolean).join('\n'), cards: [...cards, ...(extra?.cards || [])], used: [...ok, ...(extra?.used || [])], failed: [...failed, ...(extra?.failed || [])] };
+  }
+
+  // Other live sources join the same turn and tool list (src/markets registers here): { name, forTurn?(a), chatToolset?() }.
+  const providers = [];
+  async function providersForTurn(a) {
+    const ctrl = new AbortController();
+    const stop = () => ctrl.abort();
+    a.signal?.addEventListener('abort', stop, { once: true });
+    const timer = setTimeout(stop, a.timeoutMs || 12000);
+    timer.unref?.();
+    try {
+      const all = await Promise.all(providers.map((p) => (settings.live === false || !p.forTurn ? null : Promise.resolve(p.forTurn({ ...a, signal: ctrl.signal })).catch(() => null))));
+      const ok = all.filter((x) => x && (x.prompt || x.cards?.length));
+      if (!ok.length) return null;
+      return { prompt: ok.map((x) => x.prompt).filter(Boolean).join('\n'), cards: ok.flatMap((x) => x.cards || []), used: ok.flatMap((x) => x.used || []), failed: ok.flatMap((x) => x.failed || []) };
+    } finally {
+      clearTimeout(timer);
+      a.signal?.removeEventListener('abort', stop);
+    }
   }
 
   /** The lookups as chat tools (the src/assist toolset shape). */
@@ -235,9 +255,12 @@ export function createWorld(o = {}) {
       { name: 'earthquakes', description: 'Earthquakes of magnitude 4.5 or more in the last day or week (period: day or week).', params: { period: 'string' }, call: (a) => ['quakes', a] },
       { name: 'news_headlines', description: 'Latest news headlines on a topic (or top stories) for a country.', params: { topic: 'string', country: 'string' }, call: (a) => ['news', a] }
     ];
+    const more = () => (settings.live === false ? [] : providers.map((p) => p.chatToolset?.()).filter(Boolean));
     return {
-      list: () => (settings.live === false ? [] : tools.map(({ name, description, params }) => ({ name, description, params }))),
+      list: () => (settings.live === false ? [] : [...tools.map(({ name, description, params }) => ({ name, description, params })), ...more().flatMap((x) => x.list())]),
       async run(call, ctx = {}) {
+        const other = more().find((x) => x.list().some((d) => d.name === call?.tool));
+        if (other) return other.run(call, ctx);
         const t = tools.find((x) => x.name === call?.tool);
         if (!t || settings.live === false) return { error: true, text: `There is no tool called ${call?.tool} here. Answer without it.` };
         const [tool, args] = t.call(call.args || {});
@@ -253,6 +276,10 @@ export function createWorld(o = {}) {
 
   return {
     lookup, forTurn, chatToolset, cache,
+    /** Adds a live source to the chat turn and the tools: { name, forTurn?(a) -> { prompt, cards, used, failed }, chatToolset?() }. */
+    use(provider) { if (provider && !providers.includes(provider)) providers.push(provider); return () => { const i = providers.indexOf(provider); if (i >= 0) providers.splice(i, 1); }; },
+    /** The person's place for "here" (null when location is off): { name, country, countryCode, lat, lon, tz, via }. */
+    here: (signal, lang) => home(signal, lang).catch(() => null),
     settings: () => ({ ...settings }),
     setSettings(patch) { settings = cleanWorldSettings(patch, settings); write('settings.json', settings); return { ...settings }; },
     /** The position the app read with the person's permission (kept on this computer only). */
