@@ -1,0 +1,17 @@
+Citation styles and locales
+
+The files in styles/ and locales/ come unchanged from the open Citation Style Language projects:
+
+  styles:  https://github.com/citation-style-language/styles
+  locales: https://github.com/citation-style-language/locales
+
+They are licensed under the Creative Commons Attribution-ShareAlike 3.0 Unported license
+(https://creativecommons.org/licenses/by-sa/3.0/). Each file keeps its own <info> block with the
+authors, contributors and the license statement. Styles fetched on demand from the repository are
+cached on the user's machine with the same files and the same license.
+
+Bundled styles: APA 7th edition, MLA 9th edition, Chicago 18th edition (author-date and notes),
+Cite Them Right (Harvard), IEEE, NLM/Vancouver, ISO 690 (author-date and numeric), ABNT.
+Bundled locales: en-US, en-GB, pt-BR, pt-PT, es-ES, fr-FR, de-DE, it-IT, ja-JP, ko-KR, zh-CN, ru-RU.
+
+The citation processor itself (engine.js and the other .js files here) is original HiveDesk code.
