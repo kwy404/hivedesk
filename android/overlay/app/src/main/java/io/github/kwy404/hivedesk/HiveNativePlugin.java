@@ -309,7 +309,9 @@ public class HiveNativePlugin extends Plugin {
         try {
             PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
             r.put("saver", pm != null && pm.isPowerSaveMode());
-            r.put("thermal", pm != null && Build.VERSION.SDK_INT >= 29 ? pm.getCurrentThermalStatus() : -1);
+            int thermal = -1;
+            if (pm != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) thermal = pm.getCurrentThermalStatus();
+            r.put("thermal", thermal);
         } catch (Exception ignored) {
             r.put("thermal", -1);
         }
