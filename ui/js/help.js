@@ -34,8 +34,9 @@ export function helpItems() {
 /** The language button for the top bar: a globe and the short code of the current language. */
 export function languageButton() {
   const code = h('span', { class: 'lang-code' });
-  const b = h('button', { type: 'button', class: 'ibtn lang-btn', ta: 'lang.button', tip: 'tip.top.lang', 'aria-haspopup': 'menu', dataset: { tipPos: 'bottom', tour: 'language' } }, icon('globe'), code);
-  const paint = () => { code.textContent = locale().split('-')[0].toUpperCase(); };
+  const b = h('button', { type: 'button', class: 'ibtn lang-btn', tip: 'tip.top.lang', 'aria-haspopup': 'menu', dataset: { tipPos: 'bottom', tour: 'language' } }, icon('globe'), code);
+  // The spoken name holds the code shown on the button ("Language PT"), so voice control users can say what they see.
+  const paint = () => { const c = locale().split('-')[0].toUpperCase(); code.textContent = c; b.setAttribute('aria-label', `${t('lang.button')} ${c}`); };
   paint();
   onLocale(paint);
   b.addEventListener('click', () => openMenuAt(b, languageItems()));

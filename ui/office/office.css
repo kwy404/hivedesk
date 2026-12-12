@@ -25,7 +25,8 @@
   border-radius: var(--r-ctl); border: 1px solid var(--line-2); background: var(--panel);
 }
 .of-seg button {
-  display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 var(--s-2); border: 0; border-radius: var(--r-sm);
+  /* at least 28 px wide when only the icon shows: a target big enough to hit (WCAG 2.5.8) */
+  display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 28px; gap: 6px; height: 26px; padding: 0 var(--s-2); border: 0; border-radius: var(--r-sm);
   background: transparent; color: var(--muted-t); font: var(--fw-medium) var(--fs-12) var(--font-sans); cursor: pointer;
   transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }

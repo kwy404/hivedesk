@@ -55,7 +55,7 @@ button { font: inherit; color: inherit; }
 }
 .brand { display: flex; align-items: center; gap: var(--s-2); font-weight: var(--fw-semi); letter-spacing: -.01em; font-size: var(--fs-14); white-space: nowrap; }
 .brand-mark { width: 22px; height: 22px; }
-.brand small { font-weight: var(--fw-medium); color: var(--faint); font: var(--fw-medium) var(--fs-11) var(--font-mono); margin-left: 2px; }
+.brand small { font-weight: var(--fw-medium); color: var(--muted-t); font: var(--fw-medium) var(--fs-11) var(--font-mono); margin-left: 2px; }
 .demo-tag {
   display: inline-flex; align-items: center; gap: 6px; height: 20px; padding: 0 6px;
   border-radius: var(--r-sm); font-size: var(--fs-11); font-weight: var(--fw-semi); letter-spacing: var(--track-caps); text-transform: uppercase;
