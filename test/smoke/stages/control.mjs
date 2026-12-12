@@ -225,6 +225,10 @@ export default async function stage(ctx) {
     // the stop key and the grab of the mouse, then the confirmation gate
     const env = { screen, runControl, toNormalized, decodePng, inputMod, support, first };
     detail.stop = await stopChecks(env, input, bad);
+    // the stop checks moved the mouse and pressed keys outside the window: on macOS the first click on a window of an
+    // app that is not in front only brings it forward, so the page is brought to the front again, as a person would
+    await page.bringToFront().catch(() => {});
+    await sleep(600);
     detail.gate = await gateChecks(env, input, page, bad);
 
     if (bad.length) fail(`${bad.length} control checks failed: ${bad.join(' | ')}`, detail);
