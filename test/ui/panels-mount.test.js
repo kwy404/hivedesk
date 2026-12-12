@@ -26,6 +26,8 @@ const DATA = {
   'models.hf.jobs': { jobs: [] },
   'models.hf.search': { models: [] },
   'kits.list': { categories: ['saude', 'direito'], kits: [], hasModel: true },
+  'captions.status': { stt: { ready: true, model: 'base' }, translate: true, languages: ['en', 'pt-BR'] },
+  'captions.list': { sessions: [{ id: 'cap_abc123', title: 'Aula de biologia', started: 1, lines: 12, lang: 'pt-BR', to: 'en', preview: 'Bom dia' }] },
 };
 const calls = [];
 
@@ -39,7 +41,7 @@ vi.mock('../../ui/js/net.js', async (importOriginal) => {
 });
 vi.mock('../../ui/js/store.js', () => ({ ui: {}, rev: {}, onLive: () => () => {} }));
 
-const RAW = /(?:wiring|kits|cx)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
+const RAW = /(?:wiring|kits|cx|captions|notes)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 /** Text and the translated attributes of everything on the page. */
@@ -85,6 +87,7 @@ const PANELS = [
   ['agent browser', '../../ui/browser/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['model search', '../../ui/models/hf.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['areas of study', '../../ui/kits/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
+  ['live captions', '../../ui/captions/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
 ];
 
 describe('panels opened in Chat mode with a stub engine', () => {

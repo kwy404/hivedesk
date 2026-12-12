@@ -198,6 +198,15 @@ async function ensureVoice() {
   return voice;
 }
 
+function caption(d) {
+  if (!el.cap) {
+    el.cap = h('div', { class: 'lv-fl-said lv-fl-cap', role: 'log', 'aria-live': 'polite' });
+    el.said.before(el.cap);
+  }
+  el.cap.replaceChildren(h('p', { text: String(d.text || '') }), d.translation ? h('p', { text: String(d.translation), style: 'font-weight:600' }) : '');
+  if (!open) setOpen(true);
+}
+
 net.on('live', (f) => {
   const type = f.type || '';
   const d = f.data || {};
@@ -209,6 +218,9 @@ net.on('live', (f) => {
   if (type === 'live.hush') { voice?.hush(); return; }
   if (type === 'live.listen') { if (visible) ensureVoice().then((v) => { if (v && !v.listening) v.listen(true); }); return; }
   if (type === 'live.transcript' && d.who !== 'user' && d.text) say(String(d.text));
+  // live captions (ui/captions): the last line, and its translation, in the open card over other windows
+  if (type === 'captions.line') { caption(d); return; }
+  if (type === 'captions.state' && !d.running) { el.cap?.remove(); el.cap = null; return; }
   if (type.startsWith('live.') || type.startsWith('control.')) {
     const before = S;
     S = reduceLive(S, type, d);
