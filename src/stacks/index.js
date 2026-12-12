@@ -9,6 +9,8 @@
 //   research.lookup   { packages: [{ ecosystem, name }], docs?: string[] } -> the research result (versions, sources, dates)
 //   research.cache    {}                          -> { packages, docs, history }  what this project's cache holds
 //   research.clear    {}                          -> { cleared: true }
+//   stacks.starters   {}                          -> { starters: [{ id, label, libs, versions }] }  the owner's libraries in use
+//   stacks.starter    { id, root, title? }        -> { id, libs, versions, written, kept, run }  writes a starter project
 // Live frames: stacks.toolchains, stacks.research { phase }, stacks.install.output { id, text }.
 // Settings: settings.research === false keeps the crew offline (cache and bundled list only).
 import path from 'node:path';
@@ -16,6 +18,7 @@ import { RECIPES } from './recipes.js';
 import { detectStack } from './detect.js';
 import { detectToolchains, installGuide, runInstall, TOOLCHAIN_IDS } from './toolchains.js';
 import { stackStep } from './step.js';
+import { starterList, scaffoldStarter } from './starters.js';
 import { research, ResearchCache } from '../research/index.js';
 import { ECOSYSTEMS } from '../research/registries.js';
 
@@ -70,6 +73,13 @@ export default function stacksPlugin(o) {
     });
     server.command('research.cache', () => cache.view());
     server.command('research.clear', () => { cache.clear(); return { cleared: true }; });
+    server.command('stacks.starters', () => ({ starters: starterList() }));
+    // Writes files in a folder the person picked: for the person at this computer only.
+    server.command('stacks.starter', (d = {}, client, c) => {
+      if ((c?.origin?.kind || 'user') !== 'user') throw Object.assign(new Error('stacks.starter is for the person at this computer'), { code: 'forbidden' });
+      if (!d.root) throw bad('root is required');
+      return scaffoldStarter({ id: String(d.id || ''), dir: String(d.root), title: typeof d.title === 'string' ? d.title : '' });
+    }, { local: true });
   }
   return {
     cache,
