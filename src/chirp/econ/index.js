@@ -26,7 +26,18 @@
 //   job.service.list {}  job.service.offer { title, kind, price, description?, days? }  job.service.close { id }
 //   job.service.respond { id, action: 'accept'|'counter'|'decline', price? }  job.service.deliver { id, file?, note? }
 //   job.service.refund { id, accept }
+//   favo.pix.state {}  favo.pix.keys.add { type: phone|email|random }  favo.pix.keys.remove { key }  favo.pix.pin { pin, old? }
+//   favo.pix.review|pay { key? | code? | to?, amount?, pin?, note?, purpose? }  favo.pix.night { limit }
+//   favo.pix.schedule { to|key, amount, date }  favo.pix.schedule.cancel { id }  favo.pix.request { to, amount, reason }
+//   favo.pix.request.answer { id, action: accept|refuse|remind|forgive }  favo.pix.ask.answer { id, action: accept|decline|report }
+//   favo.pix.dispute { receipt }  favo.pix.verify { receipt }  favo.pix.history { id }  favo.pix.copy { text }  favo.pix.parse { text }
+//   favo.pix.card { receipt?, ask?, request? }  favo.pix.share { type: receipt|key|qr|request|statement, receipt?, amount?, reason?, to? | group? }
+//   favo.debt.view {}  favo.debt.pay { id, amount? }  favo.debt.negotiate { id }  favo.debt.accept { id, kind: cash|plan, n? }
+//   favo.debt.card { kind: cash|plan, n? }  favo.debt.bankruptcy { confirm? }  favo.debt.plan { id: health|school, on }
 // Live frames: chirp.money (statement entries, card purchases, orders), chirp.notify (kind 'favo', key, params).
+// World events (chirp.emit and bus.live): chirp.crime { kind: 'scam', by: 'user', victim, amount, attempt? } when a
+// character reports the user, chirp.legal { kind: 'labor_suit', plaintiff, defendant: 'me', amount } when an unpaid
+// employee sues.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';

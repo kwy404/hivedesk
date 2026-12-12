@@ -70,7 +70,7 @@ export function openPay(pre = {}) {
     const step2 = async () => {
       const d = data();
       let rv;
-      try { rv = await cmd('favo.pix.review', d); } catch (err) { oops(err); return; }
+      try { rv = await cmd('favo.pix.review', d); } catch (err) { oops(err); if (!body.childElementCount) step1(); return; }
       const st = await cmd('favo.pix.state', {}).catch(() => ({ hasPin: false }));
       const amt = numInput(rv.amount || '');
       const pin = pinInput(); const pin2 = pinInput();
