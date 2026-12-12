@@ -1,0 +1,12 @@
+{
+  "learnlora.title": "个人模型（微调）",
+  "learnlora.text": "你认可的回答（点赞和你的修改）可以训练聊天模型的一个小型附加组件，称为 LoRA 适配器。训练需要性能足够的显卡和训练程序；HiveDesk 负责准备示例，并开启或关闭适配器。",
+  "learnlora.state.needs_gpu": "这台电脑没有可以训练的显卡。请导出示例，在有显卡的电脑上训练。",
+  "learnlora.state.needs_examples": "请先评价更多回答：已认可示例 {n} / {min}。",
+  "learnlora.state.needs_disk": "请先释放磁盘空间（约 6 GB）。",
+  "learnlora.state.ready": "这台电脑可以训练。请为你的训练程序导出示例。",
+  "learnlora.export": "导出示例 (JSONL)",
+  "learnlora.exported": "已保存 {n} 个示例",
+  "learnlora.rollback": "回到之前的模型",
+  "learnlora.rolledBack": "已回到之前的模型"
+}

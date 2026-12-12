@@ -132,7 +132,29 @@ function build(host, ctx) {
     for (const p of PARTS) row.append(h('button', { type: 'button', class: 'btn btn-xs btn-quiet', tx: `wiring.learn.erase.${p}`, on: { click: () => erase(p) } }));
     row.append(h('button', { type: 'button', class: 'btn btn-xs btn-bad', tx: 'wiring.learn.erase.all', on: { click: () => erase('all') } }));
     er.append(row);
-    body.append(sw, exp, er);
+    body.append(sw, exp, er, loraCard());
+  }
+
+  // The personal model (LoRA): what this computer can do, the approved examples as JSONL for a trainer, and the
+  // way back to the previous model. Filled when learn.lora answers.
+  function loraCard() {
+    const card = h('div', { class: 'wp-card' }, h('h3', { tx: 'learnlora.title' }), h('p', { class: 'wp-muted', tx: 'learnlora.text' }));
+    const status = h('p', { class: 'wp-muted' });
+    const row = h('div', { class: 'wp-row' });
+    card.append(status, row);
+    call('learn.lora', {}, { quiet: true }).then((lo) => {
+      if (!lo) { card.hidden = true; return; }
+      status.textContent = t(`learnlora.state.${lo.state}`, { n: lo.examples || 0, min: lo.minExamples || 50 });
+      const exp = async () => {
+        const r = await call('learn.lora.dataset', {});
+        if (r) notify({ title: t('learnlora.exported', { n: r.counts.train + r.counts.test }), body: r.dir, tone: 'ok' });
+      };
+      row.append(h('button', { type: 'button', class: 'btn btn-sm btn-quiet', disabled: !(lo.examples > 0), on: { click: exp } }, icon('download'), h('span', { tx: 'learnlora.export' })));
+      if ((lo.adapters || []).length) {
+        row.append(h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'learnlora.rollback', on: { click: async () => { if (await call('learn.adapter.rollback', {})) notify({ title: t('learnlora.rolledBack'), tone: 'ok' }); } } }));
+      }
+    });
+    return card;
   }
 
   async function exportAll() {

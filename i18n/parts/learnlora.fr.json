@@ -1,0 +1,12 @@
+{
+  "learnlora.title": "Modèle personnel (ajustement fin)",
+  "learnlora.text": "Les réponses que vous avez approuvées (pouce levé et vos modifications) peuvent entraîner un petit complément du modèle de discussion, appelé adaptateur LoRA. L'entraînement demande une carte graphique capable et un programme d'entraînement ; HiveDesk prépare les exemples et active ou désactive les adaptateurs.",
+  "learnlora.state.needs_gpu": "Cet ordinateur n'a pas de carte graphique capable d'entraîner. Exportez les exemples et entraînez-les sur un ordinateur qui en a une.",
+  "learnlora.state.needs_examples": "Notez d'abord plus de réponses : {n} sur {min} exemples approuvés.",
+  "learnlora.state.needs_disk": "Libérez d'abord de l'espace disque (environ 6 Go).",
+  "learnlora.state.ready": "Cet ordinateur peut entraîner. Exportez les exemples pour votre programme d'entraînement.",
+  "learnlora.export": "Exporter les exemples (JSONL)",
+  "learnlora.exported": "{n} exemples enregistrés",
+  "learnlora.rollback": "Revenir au modèle précédent",
+  "learnlora.rolledBack": "Retour au modèle précédent"
+}

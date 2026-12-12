@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createProfile, STYLE_KEYS } from './profile.js';
 import { createFeedback } from './feedback.js';
 import { createKb, extractFile } from './kb.js';
-import { createAdapters, loraPlan, buildDataset } from './lora.js';
+import { createAdapters, loraPlan, loraState, buildDataset, exportDataset, checkAdapterFile, LORA_REQ } from './lora.js';
 import { createAssistant } from '../assist/assistant.js';
 
 // humanize: the human writing style pass (no em or en dashes, no filler openers); emoji: allow emoji in answers.
@@ -100,11 +100,38 @@ export function createLearn(o = {}) {
     const approved = feedback.approved();
     const plan = loraPlan({ hardware: hw || {}, examples: approved.length });
     const ds = buildDataset(approved);
-    return { ...plan, dataset: ds.counts, adapters: adapters.list() };
+    // No trainer ships with the app: training runs where a capable GPU is (this machine when 'ready', else
+    // another one) from the exported dataset, and the adapter comes back through learn.adapter.add.
+    return { ...plan, state: loraState(plan), minExamples: LORA_REQ.minExamples, trainer: { bundled: false }, dataset: ds.counts, ...(o.dir ? { datasetDir: path.join(o.dir, 'lora') } : {}), adapters: adapters.list() };
+  }
+
+  /** Writes train.jsonl and test.jsonl of the approved examples under <learn>/lora. */
+  function loraDataset() {
+    if (!o.dir) throw fail('unavailable', 'There is no folder to write the dataset to.');
+    const approved = feedback.approved();
+    if (!approved.length) throw fail('bad_request', 'Rate a few answers with a thumbs up (or edit them) first.');
+    return exportDataset(approved, path.join(o.dir, 'lora'));
+  }
+
+  /** Adds an adapter trained elsewhere (a GGUF LoRA file), checked and with its SHA-256. */
+  async function addAdapter(d = {}) {
+    const c = await checkAdapterFile(d.file);
+    const base = String(d.base || c.arch || '').slice(0, 200);
+    if (!base) throw fail('bad_request', 'Which model was the adapter trained on?');
+    const a = adapters.register({ file: c.file, base, sha256: c.sha256, examples: Number(d.examples) || feedback.approved().length, before: d.before ?? null, after: d.after ?? null });
+    return { adapter: a, bytes: c.bytes, alpha: c.alpha };
+  }
+
+  /** One call of a chat tool (calculator, run_js, search_documents, web_search, read_page), as the model would. */
+  async function runTool(d = {}) {
+    const tool = String(d.tool || '');
+    const web = settings.web !== 'off';
+    const r = await assistant.toolset.run({ tool, args: d.args && typeof d.args === 'object' ? d.args : {} }, { plan: { web } });
+    return { tool, ...r };
   }
 
   return {
-    profile, feedback, kb, adapters, assistant, state, exportAll, erase, lora,
+    profile, feedback, kb, adapters, assistant, state, exportAll, erase, lora, loraDataset, addAdapter, runTool,
     settings: () => ({ ...settings }),
     setSettings(patch) { settings = cleanSettings(patch, settings); saveSettings(); return { ...settings }; }
   };
@@ -172,6 +199,12 @@ export default function learnPlugin({ bus, server, config, fetch: f, runJs, extr
   cmd('learn.export', () => learn.exportAll(), false);
   cmd('learn.erase', (d) => learn.erase(d.what || 'all'));
   cmd('learn.lora', () => learn.lora(), false);
+  cmd('learn.lora.dataset', () => learn.loraDataset(), false);
+  cmd('learn.adapter.add', (d) => learn.addAdapter(d));
+  cmd('learn.adapter.remove', (d) => ({ removed: learn.adapters.remove(String(d.id || '')) }));
+  // The chat tools one at a time (the tools page and the smoke test): what the model would get back.
+  cmd('learn.tools', (d) => ({ tools: learn.assistant.toolset.list({ web: d.web !== false }) }), false);
+  cmd('learn.tool.run', (d) => learn.runTool(d), false);
   cmd('learn.adapter.activate', (d) => ({ active: learn.adapters.activate(d.id ?? null) }));
   cmd('learn.adapter.rollback', () => ({ active: learn.adapters.rollback() }));
 
