@@ -276,6 +276,17 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .cx-mobile .cx-status { overflow: hidden; min-width: 0; }
 .cx-mobile .cx-status-t { min-width: 0; }
 .cx-mobile .cx-bar { width: 48px; flex: none; }
+/* A download (a status with a button or a progress bar) takes its own full width row under the header, so
+   its words and its button are readable instead of squeezed into 40% of a phone's header. */
+.cx-mobile .cx-head[data-wide="1"] { height: auto; flex-wrap: wrap; row-gap: 0; }
+.cx-mobile .cx-head[data-wide="1"] .cx-title { flex: 1 1 0; }
+.cx-mobile .cx-status[data-wide="1"] {
+  order: 10; flex: 1 0 100%; max-width: none !important; min-height: 44px; padding: 0 4px 8px 8px; gap: 10px;
+  font-size: 13px; color: var(--text-2);
+}
+.cx-mobile .cx-status[data-wide="1"] .cx-status-t { flex: 1 1 auto; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+.cx-mobile .cx-status[data-wide="1"] .cx-bar { display: block !important; width: 56px; }
+.cx-mobile .cx-status[data-wide="1"] .cx-btn { flex: none; max-width: 50%; }
 @media (max-width: 420px) {
   /* Icon only tools and effort buttons, so the composer row fits 320 px with 44 px targets. */
   .cx-mobile .cx-tool-btn > span, .cx-mobile .cx-eff-l, .cx-mobile .cx-eff > svg:last-child { display: none; }
@@ -283,7 +294,7 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
   .cx-mobile .cx-status { max-width: 40%; }
   .cx-mobile .cx-status .cx-bar { display: none; }
   .cx-mobile .cx-thread { padding-left: 12px; padding-right: 12px; }
-  .cx-mobile .cx-bubble { max-width: 92%; }
+  .cx-mobile .cx-u > .cx-body { max-width: 92%; }
   .ad-sheet-b { padding-left: 16px; padding-right: 16px; }
   .ed-slider { grid-template-columns: 72px minmax(0, 1fr); }
 }

@@ -129,7 +129,11 @@
 /* ---------- messages ---------- */
 .cx-msg { position: relative; margin: 0 0 26px; }
 .cx-u { display: flex; flex-direction: column; align-items: flex-end; }
-.cx-bubble { max-width: 85%; min-width: 0; padding: 10px 14px; border-radius: var(--cx-r-xl) var(--cx-r-xl) 4px var(--cx-r-xl); background: var(--cx-panel-2); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+/* The 85% cap sits on the body, whose width the message row defines. On the bubble it resolved against the
+   body's own shrink-to-fit width (a cyclic percentage), so every bubble was 85% of its text: short messages
+   broke into one word or one letter per line and long ones sat on the left instead of the right. */
+.cx-u > .cx-body { display: flex; flex-direction: column; align-items: flex-end; max-width: 85%; min-width: 0; }
+.cx-bubble { max-width: 100%; min-width: 0; padding: 10px 14px; border-radius: var(--cx-r-xl) var(--cx-r-xl) 4px var(--cx-r-xl); background: var(--cx-panel-2); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
 .cx-a .cx-body { overflow-wrap: anywhere; word-break: break-word; min-width: 0; max-width: 100%; }
 /* Links and inline code break too (a long URL or identifier), set on them so no inline default resets it. */
 .cx-body a, .cx-body code.ic, .cx-bubble a { overflow-wrap: anywhere; word-break: break-word; }

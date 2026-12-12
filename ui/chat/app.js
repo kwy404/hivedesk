@@ -853,10 +853,13 @@ export function mountChat(o) {
   function paintStatus() {
     const s = o.status ? o.status() : null;
     statusEl.replaceChildren();
+    statusEl.dataset.wide = head.dataset.wide = '0';
     if (!s) return;
     // The model chip names the new model once a switch or a first load is done.
     if (statusEl.dataset.ready !== (s.ready ? '1' : '0') && s.ready) modelChip.paint();
     statusEl.dataset.ready = s.ready ? '1' : '0';
+    // A status with a button or progress (a download) gets its own row under the header on phones.
+    statusEl.dataset.wide = head.dataset.wide = s.action || s.progress != null ? '1' : '0';
     statusEl.append(h('span', { class: 'cx-dot' }), h('span', { class: 'cx-status-t', text: s.label }));
     if (s.progress != null) statusEl.append(h('span', { class: 'cx-bar' }, h('i', { style: `width:${Math.round(s.progress * 100)}%` })));
     if (s.action) statusEl.append(h('button', { type: 'button', class: 'cx-btn cx-btn-s', text: s.action.label, on: { click: s.action.run } }));
