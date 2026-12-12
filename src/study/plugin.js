@@ -518,8 +518,14 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
     if (stop) return stop;
     const banca = Q.BANCA_IDS.includes(d.banca) ? d.banca : 'generic';
     const n = Math.min(90, Math.max(1, +d.n || 10));
-    const r = await model()({ messages: Q.quizMessages({ topic, text, n, banca, level: d.level, lang: d.lang, subjects: d.subjects }), schema: Q.quizSchema(banca), maxTokens: Math.min(16000, 500 + n * 450) });
-    const { questions, dropped } = Q.normalizeQuiz(r.json || safeJson(r.text), { banca });
+    // A small model sometimes writes questions that do not hold together (no answer among the options): one more
+    // try before saying so, as a person would press "try again".
+    let questions = [];
+    let dropped = 0;
+    for (let attempt = 0; attempt < 2 && !questions.length; attempt++) {
+      const r = await model()({ messages: Q.quizMessages({ topic, text, n, banca, level: d.level, lang: d.lang, subjects: d.subjects }), schema: Q.quizSchema(banca), maxTokens: Math.min(16000, 500 + n * 450) });
+      ({ questions, dropped } = Q.normalizeQuiz(r.json || safeJson(r.text), { banca }));
+    }
     if (!questions.length) throw Object.assign(new Error('the model did not return usable questions, try again'), { code: 'unavailable' });
     const quizId = `q${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
     store.quizzes.save([...store.quizzes.all(), { id: quizId, at: now(), topic, banca, subject: str(d.subject, 120), questions }]);
