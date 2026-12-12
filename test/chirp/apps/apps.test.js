@@ -153,7 +153,7 @@ describe('Rumo and Panela', () => {
     await apps.call('go.complain', { id: o.id, reason: o.problem || 'cold' });
     expect(apps.ctx.balance('me')).toBeGreaterThan(before);
     await apps.call('go.driver', { on: true, vehicle: 'motorcycle' });
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 14; i++) {
       await run(1, 10 * 60e3);
       const of = (await apps.call('go.state', {})).driver.offers[0];
       if (of) await apps.call('go.offer', { id: of.id, accept: true });
