@@ -131,5 +131,19 @@
   "voice.ui.setVoiceKind": "Mel's voice",
   "voice.ui.setLang": "Language",
   "voice.ui.keys": "Ctrl Space starts or ends a conversation (held in push to talk). Ctrl Shift Space mutes the microphone. Esc ends.",
-  "voice.ui.talkNow": "Talk to Mel"
+  "voice.ui.talkNow": "Talk to Mel",
+  "voice.ui.pickVoice": "Voices on this computer",
+  "voice.ui.kindNatural": "natural",
+  "voice.ui.kindStandard": "standard",
+  "voice.ui.listen": "Listen",
+  "voice.ui.listenFirst": "Download this voice to listen to it",
+  "voice.ui.sampleText": "Hi! This is how I sound. Shall we talk?",
+  "voice.ui.score": "Clarity {clarity}% · {speed}",
+  "voice.ui.scoreNone": "Not measured yet",
+  "voice.ui.speedWord.fast": "quick to answer",
+  "voice.ui.speedWord.ok": "answers in a moment",
+  "voice.ui.speedWord.slow": "slower on a basic computer",
+  "voice.ui.naturalTitle": "A more natural voice",
+  "voice.ui.naturalLead": "This voice sounds closer to a real person and runs on this computer. It is bigger than the standard voice and needs a bit more of the processor. Nothing downloads until you press Download.",
+  "voice.ui.voiceLocal": "Local voice (on this computer)"
 }

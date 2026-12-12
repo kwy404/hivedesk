@@ -131,5 +131,19 @@
   "voice.ui.setVoiceKind": "Голос Mel",
   "voice.ui.setLang": "Язык",
   "voice.ui.keys": "Ctrl Space начинает или заканчивает разговор (в режиме «Нажми и говори» его нужно удерживать). Ctrl Shift Space выключает микрофон. Esc завершает.",
-  "voice.ui.talkNow": "Поговорить с Mel"
+  "voice.ui.talkNow": "Поговорить с Mel",
+  "voice.ui.pickVoice": "Голоса на этом компьютере",
+  "voice.ui.kindNatural": "естественный",
+  "voice.ui.kindStandard": "стандартный",
+  "voice.ui.listen": "Послушать",
+  "voice.ui.listenFirst": "Скачайте этот голос, чтобы послушать",
+  "voice.ui.sampleText": "Привет! Вот так я звучу. Поговорим?",
+  "voice.ui.score": "Разборчивость {clarity}% · {speed}",
+  "voice.ui.scoreNone": "Ещё не измерен",
+  "voice.ui.speedWord.fast": "отвечает быстро",
+  "voice.ui.speedWord.ok": "отвечает через мгновение",
+  "voice.ui.speedWord.slow": "медленнее на простом компьютере",
+  "voice.ui.naturalTitle": "Более естественный голос",
+  "voice.ui.naturalLead": "Этот голос звучит ближе к живому человеку и работает на этом компьютере. Он больше стандартного и немного сильнее нагружает процессор. Ничего не скачивается, пока вы не нажмёте «Скачать».",
+  "voice.ui.voiceLocal": "Локальный голос (на этом компьютере)"
 }

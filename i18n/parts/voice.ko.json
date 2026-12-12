@@ -131,5 +131,19 @@
   "voice.ui.setVoiceKind": "Mel의 목소리",
   "voice.ui.setLang": "언어",
   "voice.ui.keys": "Ctrl Space로 대화를 시작하거나 끝내요(눌러서 말하기에서는 누르고 있기). Ctrl Shift Space로 마이크를 음소거해요. Esc로 끝내요.",
-  "voice.ui.talkNow": "Mel과 말하기"
+  "voice.ui.talkNow": "Mel과 말하기",
+  "voice.ui.pickVoice": "이 컴퓨터의 음성",
+  "voice.ui.kindNatural": "자연스러운",
+  "voice.ui.kindStandard": "기본",
+  "voice.ui.listen": "듣기",
+  "voice.ui.listenFirst": "들으려면 이 음성을 다운로드하세요",
+  "voice.ui.sampleText": "안녕하세요! 제 목소리는 이렇습니다. 얘기해 볼까요?",
+  "voice.ui.score": "명료도 {clarity}% · {speed}",
+  "voice.ui.scoreNone": "아직 측정하지 않았어요",
+  "voice.ui.speedWord.fast": "빠르게 답해요",
+  "voice.ui.speedWord.ok": "잠시 후 답해요",
+  "voice.ui.speedWord.slow": "기본 사양 컴퓨터에서는 느려요",
+  "voice.ui.naturalTitle": "더 자연스러운 음성",
+  "voice.ui.naturalLead": "이 음성은 실제 사람에 더 가깝게 들리고 이 컴퓨터에서 실행됩니다. 기본 음성보다 크고 프로세서를 조금 더 씁니다. 다운로드를 누르기 전에는 아무것도 받지 않아요.",
+  "voice.ui.voiceLocal": "로컬 음성(이 컴퓨터)"
 }

@@ -692,6 +692,84 @@ export async function openPiperConsent() {
       h('button', { type: 'button', class: 'btn btn-quiet', text: vt('voice.ui.later'), on: { click: () => consentDlg?.close() } })));
 }
 
+/* ---------- the local voices of a language: pick, listen, see how they measured ---------- */
+
+let sampleNode = null;
+/** Plays a short sample of one local voice (it must be installed). */
+async function sampleVoice(v) {
+  try { sampleNode?.stop(); } catch {}
+  sampleNode = null;
+  const ctx = audioOut();
+  if (!ctx) return;
+  const r = await fetch('/api/voice/tts', { method: 'POST', headers: authHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ text: vt('voice.ui.sampleText'), lang: v.locale, voice: v.id, rate: prefs.rate }) });
+  if (!r.ok) throw new Error(`tts ${r.status}`);
+  const buf = await ctx.decodeAudioData(await r.arrayBuffer());
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.connect(outAnalyser || ctx.destination);
+  src.start();
+  sampleNode = src;
+}
+
+/** "Clarity 96%" and a speed word from what the voice benchmark measured (docs/dev/voices.md). */
+export function scoreLine(score, tr = vt) {
+  if (!score || score.wer == null) return tr('voice.ui.scoreNone');
+  const clarity = Math.max(0, Math.round((1 - score.wer) * 100));
+  const speed = score.rtf == null ? null : score.rtf < 0.6 ? 'fast' : score.rtf < 1.6 ? 'ok' : 'slow';
+  return tr('voice.ui.score', { clarity, speed: speed ? tr(`voice.ui.speedWord.${speed}`) : '-' });
+}
+
+/** Download a voice (and its program) after the yes, then use it. */
+function openVoiceConsent(v) {
+  if (consentDlg) return;
+  const st = status;
+  const pkgs = [...(st.tts.voices || []), ...(st.tts.runtime ? [st.tts.runtime] : []), ...(st.tts.engine ? [st.tts.engine] : [])];
+  const files = (v.needs || []).map((id) => pkgs.find((p) => p.id === id)).filter(Boolean);
+  const total = files.reduce((n, f) => n + f.bytes, 0);
+  const body = h('div', { class: 'vo-consent' },
+    h('p', { class: 'vo-lead', text: vt(v.engine === 'sherpa' ? 'voice.ui.naturalLead' : 'voice.ui.piperLead') }),
+    h('dl', { class: 'kv vo-kv' },
+      h('dt', { text: vt('voice.ui.voiceName') }), h('dd', { text: v.label || v.name }),
+      h('dt', { text: vt('voice.ui.total') }), h('dd', { text: files.length ? mb(total) : vt('voice.ui.nothing') }),
+      h('dt', { text: vt('voice.ui.source') }), h('dd', { class: 'mono tiny', text: [...new Set(files.map((f) => f.source))].join(', ') || v.source }),
+      h('dt', { text: vt('voice.ui.license') }), h('dd', { text: v.license || '-' })),
+    h('div', { class: 'vo-actions' },
+      h('button', { type: 'button', class: 'btn btn-primary', 'data-autofocus': '', on: { click: async () => {
+        try {
+          for (const f of files) await command('voice.consent', { id: f.id, yes: true });
+          await command('voice.select', { tts: { locale: v.locale, voice: v.id } });
+          prefs.tts = 'piper';
+          savePrefs();
+          consentDlg?.close();
+          refreshStatus();
+        } catch (err) { body.append(h('p', { class: 'small vo-warn', text: err.message })); }
+      } } }, icon('download', 'ico-sm'), files.length ? vt('voice.ui.download', { size: mb(total) }) : vt('voice.ui.use')),
+      h('button', { type: 'button', class: 'btn btn-quiet', text: vt('voice.ui.later'), on: { click: () => consentDlg?.close() } })));
+  consentDlg = openDialog({ title: vt(v.engine === 'sherpa' ? 'voice.ui.naturalTitle' : 'voice.ui.piperTitle'), body, wide: true, onClose: () => { consentDlg = null; } });
+}
+
+/** The local voices of the current language, the natural ones marked, each with Listen and its measured score. */
+function voicePicker(st) {
+  const list = (st?.tts.voices || []).filter((v) => v.locale === locale() && v.available !== false);
+  if (!list.length) return null;
+  const pick = async (v) => {
+    if (!v.ready) { openVoiceConsent(v); return; }
+    await command('voice.select', { tts: { locale: v.locale, voice: v.id } }).catch(() => {});
+    refreshStatus();
+  };
+  return h('fieldset', { class: 'vo-pick vo-voices' }, h('legend', { class: 'tiny muted', text: vt('voice.ui.pickVoice') }),
+    list.map((v) => h('div', { class: `vo-opt${v.selected && v.ready ? ' on' : ''}` },
+      h('input', { type: 'radio', name: 'vo-local-voice', id: `vo-v-${v.id}`, value: v.id, checked: !!(v.selected && v.ready), on: { change: () => pick(v) } }),
+      h('label', { class: 'vo-opt-b', for: `vo-v-${v.id}` },
+        h('span', { class: 'vo-opt-h' }, h('b', { text: v.label || v.name }),
+          h('span', { class: 'hchip', text: vt(v.engine === 'sherpa' ? 'voice.ui.kindNatural' : 'voice.ui.kindStandard') }),
+          v.recommended ? h('span', { class: 'hchip hchip-honey', text: vt('voice.ui.recommended') }) : null,
+          v.ready ? h('span', { class: 'hchip hchip-ok', text: vt('voice.ui.installed') }) : h('span', { class: 'tiny muted', text: v.size })),
+        h('span', { class: 'tiny muted', text: scoreLine(v.score) })),
+      h('button', { type: 'button', class: 'btn btn-xs btn-quiet vo-listen', disabled: !v.ready, title: v.ready ? vt('voice.ui.listen') : vt('voice.ui.listenFirst'), 'aria-label': `${vt('voice.ui.listen')}: ${v.label || v.name}`,
+        on: { click: () => sampleVoice(v).catch(() => {}) } }, icon('play', 'ico-sm'), vt('voice.ui.listen')))));
+}
+
 /* ---------- Settings: the Voice section ---------- */
 
 let settingsRender = null;
@@ -727,7 +805,8 @@ export function voiceSettings() {
         h('input', { type: 'checkbox', id: 'vo-wake', checked: prefs.wake, on: { change: async (e) => { prefs.wake = e.target.checked; savePrefs(); if (prefs.wake && !(await ready())) { prefs.wake = false; savePrefs(); render(); return; } conv.rest(); render(); } } })),
       h('p', { class: 'tiny muted', text: vt('voice.ui.wakeNote') }),
       h('div', { class: 'set-row' }, h('span', { id: 'vo-tts-l', class: 'set-l', text: vt('voice.ui.setVoiceKind') }),
-        seg('vo-tts-l', prefs.tts, [['system', vt('voice.ui.voiceSystem')], ['piper', vt('voice.ui.voicePiper')]], (v) => { if (v === 'piper' && !piperHere) { openPiperConsent(); return; } prefs.tts = v; })),
+        seg('vo-tts-l', prefs.tts, [['system', vt('voice.ui.voiceSystem')], ['piper', vt('voice.ui.voiceLocal')]], (v) => { if (v === 'piper' && !piperHere) { openPiperConsent(); return; } prefs.tts = v; })),
+      prefs.tts === 'piper' ? voicePicker(st) : null,
       prefs.tts === 'system' || !piperHere ? h('div', { class: 'set-row' }, h('label', { class: 'set-l', for: 'vo-voice', text: t('voice.set.voice') }),
         h('select', { class: 'input', id: 'vo-voice', on: { change: (e) => { prefs.voice = e.target.value; savePrefs(); audioOut(); speak(t('voice.sample')); } } },
           h('option', { value: '', text: t('voice.set.auto') }),

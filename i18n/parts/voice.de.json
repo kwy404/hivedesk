@@ -131,5 +131,19 @@
   "voice.ui.setVoiceKind": "Mels Stimme",
   "voice.ui.setLang": "Sprache",
   "voice.ui.keys": "Ctrl Space beginnt oder beendet ein Gespräch (gedrückt halten bei Drücken zum Sprechen). Ctrl Shift Space schaltet das Mikrofon stumm. Esc beendet.",
-  "voice.ui.talkNow": "Mit Mel sprechen"
+  "voice.ui.talkNow": "Mit Mel sprechen",
+  "voice.ui.pickVoice": "Stimmen auf diesem Computer",
+  "voice.ui.kindNatural": "natürlich",
+  "voice.ui.kindStandard": "Standard",
+  "voice.ui.listen": "Anhören",
+  "voice.ui.listenFirst": "Lade diese Stimme herunter, um sie anzuhören",
+  "voice.ui.sampleText": "Hallo! So klinge ich. Wollen wir reden?",
+  "voice.ui.score": "Verständlichkeit {clarity} % · {speed}",
+  "voice.ui.scoreNone": "Noch nicht gemessen",
+  "voice.ui.speedWord.fast": "antwortet schnell",
+  "voice.ui.speedWord.ok": "antwortet nach einem Moment",
+  "voice.ui.speedWord.slow": "langsamer auf einfachen Computern",
+  "voice.ui.naturalTitle": "Eine natürlichere Stimme",
+  "voice.ui.naturalLead": "Diese Stimme klingt eher wie ein echter Mensch und läuft auf diesem Computer. Sie ist größer als die Standardstimme und braucht etwas mehr Prozessorleistung. Es wird nichts geladen, bevor du auf Herunterladen tippst.",
+  "voice.ui.voiceLocal": "Lokale Stimme (auf diesem Computer)"
 }
