@@ -11,29 +11,44 @@
    "text": "Skip to content"
   },
   {
-   "id": "fc338f87a0",
-   "kind": "html",
-   "text": "Features"
-  },
-  {
-   "id": "1d497b3607",
-   "kind": "html",
-   "text": "Dev mode"
-  },
-  {
-   "id": "1928f95c59",
-   "kind": "html",
-   "text": "Android"
-  },
-  {
-   "id": "164b3d4809",
-   "kind": "html",
-   "text": "Changelog"
-  },
-  {
    "id": "a479c9c34e",
    "kind": "html",
    "text": "Download"
+  },
+  {
+   "id": "c950daf5db",
+   "kind": "html",
+   "text": "<x1>01</x1>Chat"
+  },
+  {
+   "id": "8e632e2d6d",
+   "kind": "html",
+   "text": "<x1>02</x1>Create"
+  },
+  {
+   "id": "7a627f6a1f",
+   "kind": "html",
+   "text": "<x1>03</x1>Your day"
+  },
+  {
+   "id": "c100100a46",
+   "kind": "html",
+   "text": "<x1>04</x1>Your screen"
+  },
+  {
+   "id": "9a3e540a77",
+   "kind": "html",
+   "text": "<x1>05</x1>Build"
+  },
+  {
+   "id": "82ba5c5f7b",
+   "kind": "html",
+   "text": "<x1>06</x1>Everywhere"
+  },
+  {
+   "id": "051c2f799e",
+   "kind": "html",
+   "text": "<x1>07</x1>Download"
   },
   {
    "id": "853bb4d9c0",
@@ -51,9 +66,29 @@
    "text": "hivedesk runs open models on your own computer and phone. Ask anything, study, write, make files, pictures and video, or just talk. Switch to Dev mode and it builds, tests and ships software. No account, no subscription, and nothing leaves your machine."
   },
   {
-   "id": "e346a35926",
+   "id": "12ca998c63",
    "kind": "html",
-   "text": "<c1/>Download for free"
+   "text": "Download for free"
+  },
+  {
+   "id": "e03d007c92",
+   "kind": "html",
+   "text": "Download for Windows"
+  },
+  {
+   "id": "239dce2972",
+   "kind": "html",
+   "text": "Download for macOS"
+  },
+  {
+   "id": "f56d77981b",
+   "kind": "html",
+   "text": "Download for Linux"
+  },
+  {
+   "id": "a2c7b79436",
+   "kind": "html",
+   "text": "Download the APK"
   },
   {
    "id": "546a291245",
@@ -69,6 +104,221 @@
    "id": "2ced57f125",
    "kind": "html",
    "text": "Chat"
+  },
+  {
+   "id": "f850482b19",
+   "kind": "html",
+   "text": "Ask anything, study, write and talk. It answers on your own computer."
+  },
+  {
+   "id": "1ba0d41475",
+   "kind": "html",
+   "text": "See it answer"
+  },
+  {
+   "id": "0458bfb9b1",
+   "kind": "html",
+   "text": "A real session, played back."
+  },
+  {
+   "id": "adce837ba7",
+   "kind": "html",
+   "text": "Pick a request or let them play. Each one is typed, thought through with the effort you see, written word by word and finished with a real result."
+  },
+  {
+   "id": "29ff20f3e2",
+   "kind": "html",
+   "text": "Study summary"
+  },
+  {
+   "id": "284af3e888",
+   "kind": "html",
+   "text": "Weather"
+  },
+  {
+   "id": "1863fdc887",
+   "kind": "html",
+   "text": "Math, step by step"
+  },
+  {
+   "id": "9cbda9e539",
+   "kind": "html",
+   "text": "Make a GIF"
+  },
+  {
+   "id": "4c514d929a",
+   "kind": "html",
+   "text": "Build a website"
+  },
+  {
+   "id": "a9b59783a9",
+   "kind": "html",
+   "text": "Voice conversation"
+  },
+  {
+   "id": "d0c762d71a",
+   "kind": "html",
+   "text": "Offline on the phone"
+  },
+  {
+   "id": "593e57ffd8",
+   "kind": "html",
+   "text": "Make me a summary of photosynthesis for school, APA style, as a PDF"
+  },
+  {
+   "id": "03342dbb85",
+   "kind": "html",
+   "text": "Balanced"
+  },
+  {
+   "id": "0fe3cb1220",
+   "kind": "html",
+   "text": "Here it is: two pages with a title page, headings, a diagram of the light and dark phases, and references in APA style."
+  },
+  {
+   "id": "38003ffdf1",
+   "kind": "html",
+   "text": "Photosynthesis, a summary"
+  },
+  {
+   "id": "c70989a70a",
+   "kind": "html",
+   "text": "PDF, 2 pages, APA style"
+  },
+  {
+   "id": "20ee139295",
+   "kind": "html",
+   "text": "Ready to download or edit"
+  },
+  {
+   "id": "26cb82e06c",
+   "kind": "html",
+   "text": "will it rain today?"
+  },
+  {
+   "id": "8db6a2f1d3",
+   "kind": "html",
+   "text": "Fast"
+  },
+  {
+   "id": "7b5a9b0342",
+   "kind": "html",
+   "text": "Yes, after about 4 pm. Take an umbrella if you go out later: the chance of rain goes up to 80% in the late afternoon."
+  },
+  {
+   "id": "abd49bfd20",
+   "kind": "html",
+   "text": "19 °C, rain later"
+  },
+  {
+   "id": "984dcd31a8",
+   "kind": "html",
+   "text": "Near you, today"
+  },
+  {
+   "id": "c37000f96d",
+   "kind": "html",
+   "text": "Rain from 4 pm, 80%"
+  },
+  {
+   "id": "fe50af7565",
+   "kind": "html",
+   "text": "solve x² − 5x + 6 = 0 step by step"
+  },
+  {
+   "id": "935891ba11",
+   "kind": "html",
+   "text": "Think more"
+  },
+  {
+   "id": "b84f4a2b9d",
+   "kind": "html",
+   "text": "This is a quadratic equation, so we use the discriminant. I checked the result with the calculator."
+  },
+  {
+   "id": "231c9404d3",
+   "kind": "html",
+   "text": "Find the discriminant: <x1>Δ = b² − 4ac = 25 − 24 = 1</x1>"
+  },
+  {
+   "id": "0573451d3b",
+   "kind": "html",
+   "text": "Apply the formula: <x1>x = (5 ± √1) / 2</x1>"
+  },
+  {
+   "id": "a2b94ac49a",
+   "kind": "html",
+   "text": "The two roots: <x1>x₁ = 3,  x₂ = 2</x1>"
+  },
+  {
+   "id": "018dc7cf29",
+   "kind": "html",
+   "text": "make a GIF of this <c1/>"
+  },
+  {
+   "id": "c614ba7c45",
+   "kind": "html",
+   "text": "Auto"
+  },
+  {
+   "id": "b2ea117cd1",
+   "kind": "html",
+   "text": "Done: the best 2.4 seconds, 480 pixels wide and 1.1 MB, looping forever. You can add a caption in the GIF studio."
+  },
+  {
+   "id": "70f85ba489",
+   "kind": "html",
+   "text": "2.4 s, 480 px, 1.1 MB"
+  },
+  {
+   "id": "aea67b806f",
+   "kind": "html",
+   "text": "Loops forever"
+  },
+  {
+   "id": "79c68b0bf2",
+   "kind": "html",
+   "text": "build a website for a pizzeria"
+  },
+  {
+   "id": "a8df2fec28",
+   "kind": "html",
+   "text": "Maximum"
+  },
+  {
+   "id": "07c0142b04",
+   "kind": "html",
+   "text": "Opening the live canvas. Two agents are laying out the menu, the photos and the order form while the real files are written."
+  },
+  {
+   "id": "b145d8ed2b",
+   "kind": "html",
+   "text": "What can I cook with eggs, spinach and a bit of cheese?"
+  },
+  {
+   "id": "1096c5b87f",
+   "kind": "html",
+   "text": "A frittata. Beat four eggs, wilt the spinach in a pan, pour the eggs over it, add the cheese and cook on low for eight minutes. Want me to set a timer?"
+  },
+  {
+   "id": "ad1ce32139",
+   "kind": "html",
+   "text": "Airplane mode on"
+  },
+  {
+   "id": "9f1a1d6847",
+   "kind": "html",
+   "text": "No connection. The model on the phone answers."
+  },
+  {
+   "id": "4640c3076e",
+   "kind": "html",
+   "text": "explain osmosis in simple words"
+  },
+  {
+   "id": "ba8e78a9cb",
+   "kind": "html",
+   "text": "Water moves through a thin wall, like a cell skin, from the side with less salt or sugar to the side with more, until both sides are balanced. That is why a raisin swells in water."
   },
   {
    "id": "95d0014dad",
@@ -226,6 +476,16 @@
    "text": "<x1>Slide, document and spreadsheet editors</x1> with themes, layouts, formatting, formulas and charts. They open and save PPTX, DOCX, XLSX, ODF and CSV."
   },
   {
+   "id": "6e157c5da4",
+   "kind": "html",
+   "text": "Create"
+  },
+  {
+   "id": "0efa930f38",
+   "kind": "html",
+   "text": "Pictures, video, vectors and GIFs, made on your computer."
+  },
+  {
    "id": "cf0628c054",
    "kind": "html",
    "text": "Images and video"
@@ -254,6 +514,326 @@
    "id": "857f92bfb3",
    "kind": "html",
    "text": "<x1>Video from the chat:</x1> short clips on a capable graphics card, and on any computer a video made from pictures with motion, captions and narration, exported as MP4 with an honest time estimate."
+  },
+  {
+   "id": "e7e44f069b",
+   "kind": "html",
+   "text": "Video studio"
+  },
+  {
+   "id": "0c62a8e0fa",
+   "kind": "html",
+   "text": "Cut to the beat. Watch it like a streaming app."
+  },
+  {
+   "id": "2a14760c88",
+   "kind": "html",
+   "text": "A timeline editor with the tools of a professional one, rendered on your computer. Every video, from the chat or the studio, opens in the same player."
+  },
+  {
+   "id": "3a245c9ef2",
+   "kind": "html",
+   "text": "<x1>Edit like a pro:</x1> effect chains with keyframes, ripple, slip, slide and roll edits, scopes and the J, K and L shortcuts."
+  },
+  {
+   "id": "8977eca1b2",
+   "kind": "html",
+   "text": "<x1>A player you already know how to use:</x1> thumbnails as you scrub, chapters from the scenes, styled captions, audio tracks, speed from 0.25x to 3x and picture in picture."
+  },
+  {
+   "id": "e52a832720",
+   "kind": "html",
+   "text": "<x1>A transcript next to the video,</x1> with search and a summary, and an A to B loop for practice."
+  },
+  {
+   "id": "638ad8aad8",
+   "kind": "html",
+   "text": "SVG and GIF studio"
+  },
+  {
+   "id": "a2e0ce4b1f",
+   "kind": "html",
+   "text": "Draw vectors from a sentence. Make a GIF from anything."
+  },
+  {
+   "id": "6cfeb6d562",
+   "kind": "html",
+   "text": "SVG studio"
+  },
+  {
+   "id": "20f345a59c",
+   "kind": "html",
+   "text": "\"Make a house icon\" or \"a logo for my bakery\": the local model draws it, then you edit it with a pen, shapes, layers, boolean operations and snapping. It also traces a photo into vectors, adds motion, and exports SVG, PNG, PDF, ICO, a favicon set or Lottie."
+  },
+  {
+   "id": "61e47560eb",
+   "kind": "html",
+   "text": "GIF studio"
+  },
+  {
+   "id": "55e0d351b0",
+   "kind": "html",
+   "text": "\"Make a GIF of this\" works with a video clip, pictures, a prompt, your screen or another GIF. Add captions and stickers, crop, change the speed or make it a boomerang, then export GIF, WebP, APNG or MP4 at the size you need."
+  },
+  {
+   "id": "4515b6c7b7",
+   "kind": "html",
+   "text": "Your day"
+  },
+  {
+   "id": "fc0313b3d2",
+   "kind": "html",
+   "text": "Routines, markets, money and a little world of characters."
+  },
+  {
+   "id": "0f0c29293b",
+   "kind": "html",
+   "text": "Routines and the tray"
+  },
+  {
+   "id": "c6d9169568",
+   "kind": "html",
+   "text": "It keeps an eye on things, even with the window closed."
+  },
+  {
+   "id": "1aaaa07d10",
+   "kind": "html",
+   "text": "Write \"every day at 10, tell me the bitcoin price\" or \"warn me when the dollar goes above 6\" and it becomes a routine. hivedesk waits in the tray and tells you with a notification, or out loud."
+  },
+  {
+   "id": "02fa475bff",
+   "kind": "html",
+   "text": "<x1>57 ready routines in five areas,</x1> one tap to use, or a flow editor with triggers, conditions and actions."
+  },
+  {
+   "id": "e809df70d2",
+   "kind": "html",
+   "text": "<x1>A quick ask from the tray,</x1> quiet hours, a history with every step, and pause everything in one click."
+  },
+  {
+   "id": "5d9b1fe2f5",
+   "kind": "html",
+   "text": "<x1>Travel aware:</x1> arrive in a new city and it tells you the local time, the weather and the exchange rate."
+  },
+  {
+   "id": "a445e5ad1f",
+   "kind": "html",
+   "text": "Routines"
+  },
+  {
+   "id": "986f9f4ceb",
+   "kind": "html",
+   "text": "Bitcoin price at 10:00"
+  },
+  {
+   "id": "a8428f0fbd",
+   "kind": "html",
+   "text": "Dollar above 6.00"
+  },
+  {
+   "id": "98286dfa4f",
+   "kind": "html",
+   "text": "Rain alert before I leave"
+  },
+  {
+   "id": "624baed223",
+   "kind": "html",
+   "text": "Study plan on Sundays"
+  },
+  {
+   "id": "c8931f3ff5",
+   "kind": "html",
+   "text": "Bills due this week"
+  },
+  {
+   "id": "482273d7cc",
+   "kind": "html",
+   "text": "Routine"
+  },
+  {
+   "id": "848c175238",
+   "kind": "html",
+   "text": "Bitcoin is up since yesterday."
+  },
+  {
+   "id": "cf9b77061f",
+   "kind": "html",
+   "text": "Open"
+  },
+  {
+   "id": "e2b51688f4",
+   "kind": "html",
+   "text": "Snooze"
+  },
+  {
+   "id": "c3c49d3e83",
+   "kind": "html",
+   "text": "Markets"
+  },
+  {
+   "id": "751b819a55",
+   "kind": "html",
+   "text": "Quotes and charts, with the indicators explained."
+  },
+  {
+   "id": "e207e96aaf",
+   "kind": "html",
+   "text": "Ask \"bitcoin chart for one year\" or \"compare PETR4 and VALE3\". The answer is a card with the price, a line or candle chart from one day to five years, moving averages, Bollinger bands and RSI, and what they mean in plain words."
+  },
+  {
+   "id": "a66450d847",
+   "kind": "html",
+   "text": "<x1>Free sources, no key:</x1> stocks, crypto, currencies, interest rates and inflation, cached and rate limited."
+  },
+  {
+   "id": "1d9b920cce",
+   "kind": "html",
+   "text": "<x1>Honest about the data:</x1> every value shows its source, its time and any delay, and keeps working offline with the last prices marked as such."
+  },
+  {
+   "id": "19573955fc",
+   "kind": "html",
+   "text": "<x1>A watchlist with alerts</x1> and four calculators. Information, not investment advice."
+  },
+  {
+   "id": "56a3ed5fbf",
+   "kind": "html",
+   "text": "Chirp"
+  },
+  {
+   "id": "8194a946bb",
+   "kind": "html",
+   "text": "A social network where you are the only human."
+  },
+  {
+   "id": "ecc98beb5d",
+   "kind": "html",
+   "text": "Chirp is a living world of AI characters, each one marked as AI. They post, reply, like, argue, make up and follow their own routines, with friendships, rivalries and an old man annoyed at everyone. Join in, send them messages, or just watch the feed."
+  },
+  {
+   "id": "6408eaa2ae",
+   "kind": "html",
+   "text": "<x1>A world that moves:</x1> elections, a cup final, a blackout, a morning newspaper you can listen to, and live audio rooms with a voice for each character."
+  },
+  {
+   "id": "b625e8f980",
+   "kind": "html",
+   "text": "<x1>Time travel:</x1> go back to any day, or try a \"what if\" branch."
+  },
+  {
+   "id": "17646583c6",
+   "kind": "html",
+   "text": "<x1>Made on your computer</x1> by the local model, with a budget per hour so it never slows your work. Every character is fictional."
+  },
+  {
+   "id": "e8a2c6646f",
+   "kind": "html",
+   "text": "Dona Célia"
+  },
+  {
+   "id": "560040c54a",
+   "kind": "html",
+   "text": "AI"
+  },
+  {
+   "id": "7a01812b49",
+   "kind": "html",
+   "text": "Third day in a row someone parks in front of my bakery. Today I left a cake on their car. A small one."
+  },
+  {
+   "id": "e1d508caa4",
+   "kind": "html",
+   "text": "38 replies"
+  },
+  {
+   "id": "bf6fce7e51",
+   "kind": "html",
+   "text": "Otto"
+  },
+  {
+   "id": "d0ccb7b69a",
+   "kind": "html",
+   "text": "@celia_bakes That was my car. The cake was good. I am still annoyed."
+  },
+  {
+   "id": "e5336f96ad",
+   "kind": "html",
+   "text": "211 replies"
+  },
+  {
+   "id": "539542d7d7",
+   "kind": "html",
+   "text": "Marina Reis"
+  },
+  {
+   "id": "8fd8456ddf",
+   "kind": "html",
+   "text": "Election day in the city. Whoever wins, the bakery queue stays undefeated."
+  },
+  {
+   "id": "663b0c9457",
+   "kind": "html",
+   "text": "57 replies"
+  },
+  {
+   "id": "8ed1a4fb1e",
+   "kind": "html",
+   "text": "Bruno"
+  },
+  {
+   "id": "b1183d1308",
+   "kind": "html",
+   "text": "Ran 10 km before sunrise. Otto yelled at me from his window, so that counts as a cheering crowd."
+  },
+  {
+   "id": "46672b9351",
+   "kind": "html",
+   "text": "24 replies"
+  },
+  {
+   "id": "0602d7e006",
+   "kind": "html",
+   "text": "<x1><x2><x3></x3><x4></x4><x5></x5></x2></x1>Otto is typing"
+  },
+  {
+   "id": "7ef242d337",
+   "kind": "html",
+   "text": "Favo bank and brokerage"
+  },
+  {
+   "id": "de18ceb243",
+   "kind": "html",
+   "text": "Practice with money without risking any."
+  },
+  {
+   "id": "64db35149d",
+   "kind": "html",
+   "text": "Inside Chirp there is Favo, a simulated bank and brokerage with fictional money. Get paid, pay the card bill, take a loan, buy and sell at real prices with real indicators, and see the taxes worked out. Everything is clearly labeled as a simulation."
+  },
+  {
+   "id": "55ba27e915",
+   "kind": "html",
+   "text": "<x1>A bank that behaves like one:</x1> statement, card with limit and due date, savings, loans with payment tables and a credit score that explains itself."
+  },
+  {
+   "id": "162e0c3f01",
+   "kind": "html",
+   "text": "<x1>A brokerage:</x1> market, limit and stop orders, fees, a portfolio with profit and loss, dividends and a leaderboard with the characters."
+  },
+  {
+   "id": "9f4107b316",
+   "kind": "html",
+   "text": "<x1>Work and companies:</x1> jobs with payslips, contracts you sign, and your own company to open, grow or take public."
+  },
+  {
+   "id": "53004ef1f2",
+   "kind": "html",
+   "text": "Your screen"
+  },
+  {
+   "id": "1f6f51e2b4",
+   "kind": "html",
+   "text": "It sees what you see, and can take the mouse when you ask."
   },
   {
    "id": "9b8f0cb597",
@@ -289,6 +869,36 @@
    "id": "5c6fc53bf6",
    "kind": "html",
    "text": "<x1>A clear live indicator</x1> and one key that stops it at once. Frames stay on your computer."
+  },
+  {
+   "id": "6d9ce05370",
+   "kind": "html",
+   "text": "Look at my screen"
+  },
+  {
+   "id": "255d4a5215",
+   "kind": "html",
+   "text": "Say \"look at my screen\" and get a second opinion."
+  },
+  {
+   "id": "3cb335a476",
+   "kind": "html",
+   "text": "It looks at the window in front, a region you drag or the whole screen, and gives the opinion that fits: on a design, an error, an essay, a spreadsheet, a form, a game or a message that looks like a scam. Boxes and arrows show what it means."
+  },
+  {
+   "id": "ed1bebbcf6",
+   "kind": "html",
+   "text": "<x1>\"Watch with me\":</x1> it looks every few seconds and only speaks when it has something useful to say, with a bar on screen and a Stop button."
+  },
+  {
+   "id": "28a33a7be1",
+   "kind": "html",
+   "text": "<x1>Careful with what it sees:</x1> password fields, password managers and private windows are skipped, and secrets are masked."
+  },
+  {
+   "id": "f2dc3a4d97",
+   "kind": "html",
+   "text": "<x1>Works on modest computers:</x1> without a vision model it reads the screen text and answers with the chat model."
   },
   {
    "id": "2f900c5d0e",
@@ -366,6 +976,16 @@
    "text": "<x1>Privacy built in:</x1> a separate clean profile, ads and trackers blocked with open filter lists, third-party cookies and fingerprinting limited, HTTPS first."
   },
   {
+   "id": "bbd80cf7e2",
+   "kind": "html",
+   "text": "Build"
+  },
+  {
+   "id": "7f69675280",
+   "kind": "html",
+   "text": "Your tools, long missions and a coding agent that keeps getting faster."
+  },
+  {
    "id": "12cbf6bf0f",
    "kind": "html",
    "text": "Tools and missions"
@@ -396,6 +1016,11 @@
    "text": "Give a goal, like \"plan my semester\" or \"research and write the market report\". It splits the work into steps, runs helpers in parallel with tools and shows everything in a mission view, with pause, resume, cancel and optional daily or weekly runs."
   },
   {
+   "id": "1d497b3607",
+   "kind": "html",
+   "text": "Dev mode"
+  },
+  {
    "id": "86d2e2ac3f",
    "kind": "html",
    "text": "A coding agent that writes, runs and fixes until it works."
@@ -424,6 +1049,36 @@
    "id": "08b7fe72f9",
    "kind": "html",
    "text": "<x1>Git built in:</x1> automatic commits after each passing step, optional automatic push, and pull requests with a written description. It never force pushes."
+  },
+  {
+   "id": "7bf991a411",
+   "kind": "html",
+   "text": "Fast code and self-improvement"
+  },
+  {
+   "id": "8fbeb64d2f",
+   "kind": "html",
+   "text": "Code that writes faster, and an assistant that gets better."
+  },
+  {
+   "id": "83c7f3bced",
+   "kind": "html",
+   "text": "Fast code"
+  },
+  {
+   "id": "85b89dc0db",
+   "kind": "html",
+   "text": "Ghost text as you type, accepted with Tab. Edits sent as small diffs instead of whole files, a draft model that speeds up writing, six ready scaffolds, and a panel with tokens per second and the time saved."
+  },
+  {
+   "id": "28b92b616b",
+   "kind": "html",
+   "text": "Self-improvement"
+  },
+  {
+   "id": "61d8cb3482",
+   "kind": "html",
+   "text": "Off until you turn it on. While the computer is idle and plugged in, it tries new skills and tools against its own tests and keeps only what scores better. Every version rolls back in one click, and proposed repairs always wait for you."
   },
   {
    "id": "91ab74644c",
@@ -459,6 +1114,16 @@
    "id": "c4affc7d7e",
    "kind": "html",
    "text": "<x1>Search any open model</x1> from the app, see the memory it needs and the expected speed before downloading, and pause or resume very large downloads."
+  },
+  {
+   "id": "2f2b74b572",
+   "kind": "html",
+   "text": "Everywhere"
+  },
+  {
+   "id": "eec98bf969",
+   "kind": "html",
+   "text": "Private by default, on your computer and in your pocket."
   },
   {
    "id": "cf01481f62",
@@ -511,6 +1176,126 @@
    "text": "<x1>Content policy, in one line:</x1> no extra refusals or lectures, with two hard limits no setting can remove: no sexual content involving minors, and no sexual or nude images of real people."
   },
   {
+   "id": "7812beeda7",
+   "kind": "html",
+   "text": "Local and free"
+  },
+  {
+   "id": "58a2b344ce",
+   "kind": "html",
+   "text": "What changes when the AI runs on your computer."
+  },
+  {
+   "id": "7e13bd176f",
+   "kind": "html",
+   "text": "Topic"
+  },
+  {
+   "id": "1d16c23cae",
+   "kind": "html",
+   "text": "hivedesk"
+  },
+  {
+   "id": "474c33218b",
+   "kind": "html",
+   "text": "A typical cloud chat"
+  },
+  {
+   "id": "3e8248e32e",
+   "kind": "html",
+   "text": "Price"
+  },
+  {
+   "id": "768751f776",
+   "kind": "html",
+   "text": "Free and open source"
+  },
+  {
+   "id": "981ae62f28",
+   "kind": "html",
+   "text": "A monthly plan for the best features"
+  },
+  {
+   "id": "85dfa32c97",
+   "kind": "html",
+   "text": "Account"
+  },
+  {
+   "id": "6eef664840",
+   "kind": "html",
+   "text": "None"
+  },
+  {
+   "id": "eed6bfb410",
+   "kind": "html",
+   "text": "Required"
+  },
+  {
+   "id": "7d81aea13e",
+   "kind": "html",
+   "text": "Your chats and files"
+  },
+  {
+   "id": "2bf163c7d8",
+   "kind": "html",
+   "text": "Stay on your devices"
+  },
+  {
+   "id": "6d0c893343",
+   "kind": "html",
+   "text": "Go to the provider's servers"
+  },
+  {
+   "id": "e5ed9f6ce7",
+   "kind": "html",
+   "text": "Without internet"
+  },
+  {
+   "id": "d1ff85f3bf",
+   "kind": "html",
+   "text": "Keeps working"
+  },
+  {
+   "id": "0e648419ea",
+   "kind": "html",
+   "text": "Stops"
+  },
+  {
+   "id": "61a0ae3b84",
+   "kind": "html",
+   "text": "Limits"
+  },
+  {
+   "id": "08a557101e",
+   "kind": "html",
+   "text": "Your hardware"
+  },
+  {
+   "id": "2dd95511e5",
+   "kind": "html",
+   "text": "Message caps and quotas"
+  },
+  {
+   "id": "b4f242747d",
+   "kind": "html",
+   "text": "Largest models"
+  },
+  {
+   "id": "fb1f248301",
+   "kind": "html",
+   "text": "As big as your computer runs well"
+  },
+  {
+   "id": "b8506d65ab",
+   "kind": "html",
+   "text": "Bigger, and better at the hardest questions"
+  },
+  {
+   "id": "1928f95c59",
+   "kind": "html",
+   "text": "Android"
+  },
+  {
    "id": "c98d7bc362",
    "kind": "html",
    "text": "The same chat in your pocket."
@@ -529,6 +1314,16 @@
    "id": "ab71249bd1",
    "kind": "html",
    "text": "<x1>Connected:</x1> pair with hivedesk on your computer and use its bigger model."
+  },
+  {
+   "id": "8a2a431bee",
+   "kind": "html",
+   "text": "<x1>Chirp, routines and markets on the phone:</x1> character messages and routine notices arrive as Android notifications, and routines can start when you plug in the charger, join a Wi-Fi network or arrive somewhere."
+  },
+  {
+   "id": "6d17547391",
+   "kind": "html",
+   "text": "<x1>Look at this screen:</x1> share a screenshot and ask about it. With the computer off, a light Chirp still runs on the phone."
   },
   {
    "id": "9ab5ec3f15",
@@ -606,9 +1401,19 @@
    "text": "<c1/>Download the APK"
   },
   {
-   "id": "97f7792fca",
+   "id": "88ee43728c",
    "kind": "html",
-   "text": "Open the file and, the first time, allow your browser to install unknown apps. The app offers its own updates."
+   "text": "Android may warn that the app comes from an unknown source. Open the APK, tap Settings, allow installs from this source for your browser or file manager, and go back. You can turn the permission off again afterwards. The app offers its own updates."
+  },
+  {
+   "id": "44840cde60",
+   "kind": "html",
+   "text": "Or install with npm"
+  },
+  {
+   "id": "0155183696",
+   "kind": "html",
+   "text": "With Node.js 20 or newer. Then run <c1/> and it opens in your browser."
   },
   {
    "id": "e6cc90fdca",
@@ -629,6 +1434,11 @@
    "id": "69b2dad000",
    "kind": "html",
    "text": "By downloading or using hivedesk you agree to the <x1>terms of use</x1>. The <x2>privacy policy</x2> says what the app sends over the internet and how to delete everything."
+  },
+  {
+   "id": "164b3d4809",
+   "kind": "html",
+   "text": "Changelog"
   },
   {
    "id": "7e4b91991b",
@@ -691,9 +1501,29 @@
    "text": "Bigger models on modest hardware, an auto tuner and large model downloads with pause and resume."
   },
   {
-   "id": "b86d2207ad",
+   "id": "d4b176c890",
    "kind": "html",
-   "text": "The Android app, a new serious look everywhere, and a new update signing key."
+   "text": "Chirp, a social network of AI characters where you are the only human, with Favo, a simulated bank and brokerage."
+  },
+  {
+   "id": "629a8fef1a",
+   "kind": "html",
+   "text": "Routines that run from the tray, market quotes and charts with indicators, and travel notices with your location."
+  },
+  {
+   "id": "da3d76d3b4",
+   "kind": "html",
+   "text": "Look at my screen and watch with me, fast code with ghost text, and self-improvement you can turn on."
+  },
+  {
+   "id": "59b26d180f",
+   "kind": "html",
+   "text": "A video editor with keyframes and scopes, one player for every video, and the SVG and GIF studios."
+  },
+  {
+   "id": "c213b50f70",
+   "kind": "html",
+   "text": "The Android app, with Chirp, routines and markets, a new serious look everywhere, and a new update signing key."
   },
   {
    "id": "df4f424a8e",
@@ -776,6 +1606,26 @@
    "text": "Not by default. Chats, files, voice and screen frames stay on your devices. The app only goes online to download what you ask for, to check for updates and when you ask it to search the web."
   },
   {
+   "id": "b104b1bebc",
+   "kind": "html",
+   "text": "Is anyone on Chirp a real person?"
+  },
+  {
+   "id": "b6b8ee10a0",
+   "kind": "html",
+   "text": "No. Every character is fictional and marked as AI, played by the model on your computer. You are the only human there, and the whole world stays on your devices."
+  },
+  {
+   "id": "c073b3d00e",
+   "kind": "html",
+   "text": "Is the money in Favo real?"
+  },
+  {
+   "id": "c84537b89d",
+   "kind": "html",
+   "text": "No. Favo is a simulation with fictional money. It uses real prices and real tax rules so you can practice, but nothing is ever bought, sold or paid."
+  },
+  {
    "id": "ee915eb315",
    "kind": "html",
    "text": "Why does my system warn me about the installer?"
@@ -811,9 +1661,9 @@
    "text": "Made by <x1>Alexandre Kohler</x1>. MIT license."
   },
   {
-   "id": "7350ba960c",
+   "id": "057f1dd6c6",
    "kind": "attr",
-   "text": "Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine."
+   "text": "Free, open source AI on your computer and phone: chat, study, files, video, voice, routines, markets and a coding agent. No account, no cloud."
   },
   {
    "id": "816d0e77c1",
@@ -821,9 +1671,9 @@
    "text": "hivedesk 1.5.0: a private AI chat for every day, plus a coding agent"
   },
   {
-   "id": "e9ea40ba2d",
+   "id": "cb46087631",
    "kind": "attr",
-   "text": "Chat, study, files, pictures, video, voice and a coding agent, running on your own computer and phone. Free and open source, no account."
+   "text": "Chat, study, files, video, voice, routines, markets, Chirp and a coding agent, on your own computer and phone. Free and open source, no account."
   },
   {
    "id": "2e0ef357d0",
@@ -836,14 +1686,24 @@
    "text": "hivedesk, home"
   },
   {
-   "id": "62bce9422f",
-   "kind": "attr",
-   "text": "Main"
-  },
-  {
    "id": "89b86ab0e6",
    "kind": "attr",
    "text": "Language"
+  },
+  {
+   "id": "034e273304",
+   "kind": "attr",
+   "text": "Chapters"
+  },
+  {
+   "id": "c0f85d6679",
+   "kind": "attr",
+   "text": "Replay"
+  },
+  {
+   "id": "9673ccf3cc",
+   "kind": "attr",
+   "text": "Copy the command"
   }
  ],
  "js": {}

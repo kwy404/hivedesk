@@ -1,11 +1,20 @@
-// hivedesk site: marks the download card of the visitor's system, keeps the language choice and closes
-// the language menu on Escape or an outside click. No strings of its own, so nothing to translate.
+// hivedesk site: marks the download card of the visitor's system, keeps the language choice, follows the
+// chapters in the sticky bar, pauses the drawings that are off screen and plays the scripted chat
+// sessions. Every word comes from the page itself (so the i18n build translates it); nothing to translate here.
 const ua = navigator.userAgent || '';
 const os = /Android/i.test(ua) ? 'android' : /Windows/i.test(ua) ? 'win' : /Mac OS X|Macintosh/i.test(ua) && !/iPhone|iPad/i.test(ua) ? 'mac' : /Linux|X11/i.test(ua) ? 'linux' : '';
 const card = os && document.querySelector(`.os[data-os="${os}"]`);
 if (card) {
   card.classList.add('is-you');
   card.parentElement.prepend(card);
+  // the hero button names the system and downloads its file directly
+  const hero = document.querySelector('[data-dl]');
+  const label = hero && hero.querySelector(`[data-os-label="${os}"]`);
+  const file = card.querySelector('.btn.primary');
+  if (label && file) {
+    for (const s of hero.querySelectorAll('[data-os-label]')) s.hidden = s !== label;
+    hero.href = file.href;
+  }
 }
 
 const lang = document.querySelector('.lang');
@@ -18,3 +27,131 @@ if (lang) {
   document.addEventListener('click', (e) => { if (lang.open && !lang.contains(e.target)) lang.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lang.open) { lang.open = false; lang.querySelector('summary').focus(); } });
 }
+
+for (const b of document.querySelectorAll('[data-copy]')) {
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1600); } catch {}
+  });
+}
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const IO = 'IntersectionObserver' in window;
+
+// drawings loop only while their section is on screen
+if (IO) {
+  const io = new IntersectionObserver((list) => { for (const e of list) e.target.classList.toggle('off', !e.isIntersecting); }, { rootMargin: '80px 0px' });
+  for (const s of document.querySelectorAll('.hero, .sec')) io.observe(s);
+}
+
+// the chapter bar marks the chapter on screen and keeps its link in view
+const links = new Map([...document.querySelectorAll('.chapters a')].map((a) => [a.hash.slice(1), a]));
+if (IO && links.size) {
+  let on = null;
+  const spy = new IntersectionObserver((list) => {
+    for (const e of list) {
+      if (!e.isIntersecting) continue;
+      const a = links.get(e.target.dataset.chapter);
+      if (!a || a === on) continue;
+      if (on) on.removeAttribute('aria-current');
+      a.setAttribute('aria-current', 'true');
+      on = a;
+      const bar = a.closest('ol');
+      if (bar && bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: a.offsetLeft - 12, behavior: reduce ? 'auto' : 'smooth' });
+    }
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  for (const s of document.querySelectorAll('[data-chapter]')) spy.observe(s);
+}
+
+// the scripted chat: the visitor's request is typed, the thinking chip shows, the answer streams word
+// by word and the result card appears. Hover pauses, Replay starts over, reduced motion shows the end.
+const CJK = '぀-ヿ㐀-鿿가-힯＀-￯';
+const TOKEN = new RegExp(`[${CJK}]{1,2}|[^\\s${CJK}]+\\s*|\\s+`, 'g');
+function words(el) {
+  const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walk.nextNode()) nodes.push(walk.currentNode);
+  for (const n of nodes) {
+    const frag = document.createDocumentFragment();
+    for (const t of n.textContent.match(TOKEN) || []) {
+      const s = document.createElement('span');
+      s.className = 'w';
+      s.textContent = t;
+      frag.append(s);
+    }
+    n.replaceWith(frag);
+  }
+}
+
+function chat(root) {
+  const tabs = [...root.querySelectorAll('[data-i]')];
+  const scenes = [...root.querySelectorAll('[data-scn]')];
+  const win = root.querySelector('.cd-win');
+  const typed = root.querySelector('.cd-typed');
+  let cur = 0, run = 0, seen = false, hover = false, visible = false;
+  const select = (i) => {
+    cur = i;
+    tabs.forEach((t, k) => t.setAttribute('aria-pressed', String(k === i)));
+    scenes.forEach((s, k) => s.classList.toggle('on', k === i));
+  };
+  for (const t of tabs) t.addEventListener('click', () => (reduce ? select(+t.dataset.i) : play(+t.dataset.i)));
+  if (reduce || !IO) return;
+  root.classList.add('anim');
+  for (const el of root.querySelectorAll('.msg.a, .cap')) words(el);
+  const paused = () => hover || !visible || document.hidden;
+  const sleep = (ms, id) => new Promise((done) => {
+    let left = ms, last = performance.now();
+    const tick = () => {
+      if (id !== run) return done(false);
+      const now = performance.now();
+      if (!paused()) left -= now - last;
+      last = now;
+      if (left <= 0) return done(true);
+      setTimeout(tick, Math.min(left, 120));
+    };
+    setTimeout(tick, Math.min(ms, 120));
+  });
+  async function play(i) {
+    const id = ++run;
+    select(i);
+    const parts = [...scenes[i].children];
+    for (const p of parts) { p.classList.add('hid'); p.classList.remove('pop', 'done'); }
+    for (const w of scenes[i].querySelectorAll('.w')) w.classList.remove('on');
+    typed.textContent = '';
+    for (const p of parts) {
+      if (p.matches('.msg.u')) {
+        for (const ch of p.textContent.trim().match(/[\s\S]/gu) || []) {
+          if (!(await sleep(ch === ' ' ? 90 : 35 + Math.random() * 70, id))) return;
+          typed.textContent += ch;
+        }
+        if (!(await sleep(380, id))) return;
+        typed.textContent = '';
+        p.classList.remove('hid');
+        p.classList.add('pop');
+      } else if (p.matches('.think')) {
+        p.classList.remove('hid');
+        if (!(await sleep(1200, id))) return;
+        p.classList.add('done');
+      } else if (p.matches('.msg.a, .cap')) {
+        p.classList.remove('hid');
+        for (const w of p.querySelectorAll('.w')) {
+          if (!(await sleep(w.textContent.trim() ? 42 : 0, id))) return;
+          w.classList.add('on');
+        }
+      } else {
+        if (!(await sleep(300, id))) return;
+        p.classList.remove('hid');
+        p.classList.add('pop');
+        if (!(await sleep(700, id))) return;
+      }
+    }
+    if (await sleep(4500, id)) play((cur + 1) % scenes.length);
+  }
+  root.querySelector('.cd-replay')?.addEventListener('click', () => play(cur));
+  win.addEventListener('pointerenter', () => { hover = true; });
+  win.addEventListener('pointerleave', () => { hover = false; });
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible && !seen) { seen = true; play(0); }
+  }, { threshold: 0.35 }).observe(win);
+}
+for (const root of document.querySelectorAll('[data-chat]')) chat(root);

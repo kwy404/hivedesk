@@ -2,7 +2,7 @@
 // browser languages, then English. Strings live in docs/remote/i18n/<code>.json (flat keys, ICU style
 // plurals through the shared formatter).
 
-import { LOCALES, CODES, FALLBACK, match, format } from './vendor/i18n/index.js?v=242e7663fd';
+import { LOCALES, CODES, FALLBACK, match, format } from './vendor/i18n/index.js?v=53d0e78805';
 
 const KEY = 'hivedesk.remote.lang';
 let code = FALLBACK;
