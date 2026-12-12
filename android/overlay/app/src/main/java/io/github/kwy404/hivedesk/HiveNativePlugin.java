@@ -3,6 +3,10 @@ package io.github.kwy404.hivedesk;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.os.BatteryManager;
+import android.os.PowerManager;
+import androidx.core.content.ContextCompat;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
@@ -36,6 +40,7 @@ import org.json.JSONObject;
  * What the web app needs from Android that no stock plugin gives: the phone's memory (to pick a model
  * that fits), a resumable, SHA-256 checked model download, the on-device model (llama.cpp through
  * LlamaBridge) with streamed tokens, and opening a link in the browser (the APK update).
+ * Also the battery and the thermal status (power), so the web app writes with fewer threads on a hot phone.
  * Events: "download" { file, received, total }, "token" { id, text }.
  */
 @CapacitorPlugin(name = "HiveNative")
@@ -46,6 +51,8 @@ public class HiveNativePlugin extends Plugin {
     private volatile boolean stopFlag = false;
     private volatile boolean cancelDownload = false;
     private volatile String loaded = null;
+    private volatile int loadedThreads = 0;
+    private volatile int loadedCtx = 0;
     private boolean inited = false;
 
     private File modelsDir() {
@@ -86,10 +93,13 @@ public class HiveNativePlugin extends Plugin {
         File[] files = modelsDir().listFiles();
         if (files != null) {
             for (File f : files) {
-                if (!MODEL_FILE.matcher(f.getName()).matches()) continue;
+                String n = f.getName();
+                boolean part = n.endsWith(".part") && MODEL_FILE.matcher(n.substring(0, n.length() - 5)).matches();
+                if (!part && !MODEL_FILE.matcher(n).matches()) continue;
                 JSObject o = new JSObject();
-                o.put("file", f.getName());
+                o.put("file", n);
                 o.put("size", f.length());
+                if (part) o.put("partial", true);
                 list.put(o);
             }
         }
@@ -103,7 +113,7 @@ public class HiveNativePlugin extends Plugin {
         String file = call.getString("file", "");
         if (!MODEL_FILE.matcher(file).matches()) { call.reject("bad file name", "bad_request"); return; }
         llm.execute(() -> {
-            if (file.equals(loaded)) { LlamaBridge.nativeUnload(); loaded = null; }
+            if (file.equals(loaded)) { LlamaBridge.nativeUnload(); loaded = null; loadedThreads = 0; loadedCtx = 0; }
             new File(modelsDir(), file).delete();
             new File(modelsDir(), file + ".part").delete();
             call.resolve();
@@ -232,13 +242,16 @@ public class HiveNativePlugin extends Plugin {
         return s.toString();
     }
 
-    /** { file, nCtx?, threads? } loads a downloaded model (once; the same file again is a no op). */
+    /**
+     * { file, nCtx?, threads? } loads a downloaded model. The same file with the same threads and context
+     * again is a no op; other threads (the auto-tuner, a hot phone) or another context reload it.
+     */
     @PluginMethod
     public void load(PluginCall call) {
         final String file = call.getString("file", "");
         final int nCtx = call.getInt("nCtx", 4096);
         int cores = Runtime.getRuntime().availableProcessors();
-        final int threads = call.getInt("threads", Math.max(2, Math.min(4, cores - 2)));
+        final int threads = Math.max(1, Math.min(cores, call.getInt("threads", Math.max(2, Math.min(4, cores - 2)))));
         if (!MODEL_FILE.matcher(file).matches()) { call.reject("bad file name", "bad_request"); return; }
         llm.execute(() -> {
             try {
@@ -246,18 +259,61 @@ public class HiveNativePlugin extends Plugin {
                     LlamaBridge.nativeInit(getContext().getApplicationInfo().nativeLibraryDir);
                     inited = true;
                 }
-                if (file.equals(loaded)) { call.resolve(); return; }
+                if (file.equals(loaded) && threads == loadedThreads && nCtx == loadedCtx) { resolveLoaded(call); return; }
                 File f = new File(modelsDir(), file);
                 if (!f.exists()) { call.reject("the model is not downloaded yet", "missing"); return; }
+                if (loaded != null) LlamaBridge.nativeUnload();
                 loaded = null;
                 String err = LlamaBridge.nativeLoad(f.getAbsolutePath(), nCtx, threads);
                 if (err != null && !err.isEmpty()) { call.reject(err, "load_failed"); return; }
                 loaded = file;
-                call.resolve();
+                loadedThreads = threads;
+                loadedCtx = nCtx;
+                resolveLoaded(call);
             } catch (Throwable t) {
                 call.reject("the model could not start: " + t.getMessage(), "load_failed");
             }
         });
+    }
+
+    private void resolveLoaded(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("file", loaded);
+        r.put("threads", loadedThreads);
+        r.put("nCtx", loadedCtx);
+        call.resolve(r);
+    }
+
+    /**
+     * The battery and how hot the phone is: { level (0..1), charging, tempC (battery), thermal (PowerManager
+     * THERMAL_STATUS_*, Android 10 and later, else -1), saver (battery saver on) }.
+     */
+    @PluginMethod
+    public void power(PluginCall call) {
+        Context ctx = getContext();
+        JSObject r = new JSObject();
+        try {
+            Intent b = ContextCompat.registerReceiver(ctx, null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED), ContextCompat.RECEIVER_EXPORTED);
+            if (b != null) {
+                int level = b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+                int scale = b.getIntExtra(BatteryManager.EXTRA_SCALE, -1);
+                int status = b.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+                int temp = b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
+                if (level >= 0 && scale > 0) r.put("level", (double) level / scale);
+                r.put("charging", status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL);
+                if (temp != Integer.MIN_VALUE) r.put("tempC", temp / 10.0);
+            }
+        } catch (Exception ignored) {
+            // no battery information on this device
+        }
+        try {
+            PowerManager pm = (PowerManager) ctx.getSystemService(Context.POWER_SERVICE);
+            r.put("saver", pm != null && pm.isPowerSaveMode());
+            r.put("thermal", pm != null && Build.VERSION.SDK_INT >= 29 ? pm.getCurrentThermalStatus() : -1);
+        } catch (Exception ignored) {
+            r.put("thermal", -1);
+        }
+        call.resolve(r);
     }
 
     @PluginMethod
@@ -266,6 +322,8 @@ public class HiveNativePlugin extends Plugin {
         llm.execute(() -> {
             LlamaBridge.nativeUnload();
             loaded = null;
+            loadedThreads = 0;
+            loadedCtx = 0;
             call.resolve();
         });
     }

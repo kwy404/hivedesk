@@ -22,6 +22,9 @@ import { checkForUpdate } from './update.js';
 import { svgIcon } from './icons.js';
 import { openEditor } from './editor.js';
 import { followViewport } from './viewport.js';
+import { runTune, profileValid, recordSpeed, markBad } from './tuner.js';
+import { createWatch } from './thermal.js';
+import { createDownloads } from './download.js';
 
 const S = {
   version: '', // from android/build.json (package.json at build time), then the installed versionName
@@ -34,6 +37,9 @@ const S = {
   info: null,
   status: { ready: false, label: '' },
   dl: null, // { received, total } while the model downloads
+  dlError: null, // the last download error, shown with a "Try again" button until it works
+  tune: null, // the auto-tuner's profile for this phone (android/web/tuner.js), saved as the pref 'tune'
+  tuning: false,
   linkState: 'off'
 };
 
@@ -46,6 +52,8 @@ let backend;
 let chat;
 let chatUi;
 let link;
+let downloads;
+let heat;
 
 // ---------------------------------------------------------------- start
 
@@ -64,10 +72,18 @@ async function boot() {
   link = new ComputerLink();
   await link.load().catch(() => null);
   const modelId = await N.getPref('modelId', null);
+  S.tune = await N.getPref('tune', null);
+  if (!profileValid(S.tune, S.info)) S.tune = null;
+  downloads = createDownloads({ hive: N.hive, info: N.deviceInfo, url: M.modelUrl });
+  // Fewer threads while the phone is hot or saving battery; the tuned count (or the plugin's default) otherwise.
+  heat = createWatch({ read: N.power, best: () => S.tune?.threads || Math.max(2, Math.min(4, (Number(S.info?.cores) || 4) - 2)), onChange: onHeat });
   backend = createAndroidBackend({
     hive: N.hive, models: M, check: checkContent, info: N.deviceInfo, modelId,
     mode: S.mode === 'computer' ? 'computer' : 'local', remote: link.paired ? link.backend() : null,
-    makeFile: createMakeFile((p) => import(p))
+    makeFile: createMakeFile((p) => import(p)),
+    threads: () => heat.state.threads,
+    download: (m, o) => downloads.get(m, o),
+    onSpeed: noteSpeed
   });
   chat = chatBackend({
     backend,
@@ -100,6 +116,7 @@ async function boot() {
   document.documentElement.classList.add('ready');
 
   if (link.paired && S.mode === 'computer') link.connect().catch(() => {});
+  heat.start();
   await refreshStatus();
   if (!S.mode) firstRun();
   else checkUpdates(false);
@@ -124,7 +141,10 @@ function setStatus(s) {
 function progress(p) {
   if (p?.phase === 'download') {
     S.dl = { received: p.received || 0, total: p.total || 0 };
-    setStatus({ ready: false, label: t('android.status.downloading', { done: fmtBytes(S.dl.received), total: fmtBytes(S.dl.total) }), progress: S.dl.total ? S.dl.received / S.dl.total : null });
+    setStatus({ ready: false, label: t('android.status.downloading', { done: fmtBytes(S.dl.received), total: fmtBytes(S.dl.total) }), progress: S.dl.total ? S.dl.received / S.dl.total : null,
+      action: { label: t('android.dl.pause'), run: () => downloads.cancel() } });
+  } else if (p?.phase === 'retry') {
+    setStatus({ ready: false, label: t('android.dl.retrying', { n: p.attempt, total: 3 }), progress: S.dl?.total ? S.dl.received / S.dl.total : null });
   } else if (p?.phase === 'load') {
     S.dl = null;
     setStatus({ ready: false, label: t('android.status.loading') });
@@ -142,27 +162,113 @@ async function refreshStatus() {
     else setStatus({ ready: false, label: describe({ code: s.detail }) || t('android.status.offline', { host: link.hostName }), action: { label: t('android.retry'), run: () => link.connect().then(refreshStatus, refreshStatus) } });
     return;
   }
-  if (s.detail === 'download') {
+  if (s.detail === 'download' && S.dlError) {
+    showDownloadError(S.dlError);
+  } else if (s.detail === 'download') {
     setStatus({ ready: false, label: t('android.status.needDownload', { model: s.model, size: fmtBytes(s.size || 0) }), action: { label: t('android.dl.start'), run: () => downloadModel() } });
   } else {
-    setStatus({ ready: true, label: t('android.status.local', { model: s.model }), detail: t('android.status.private') });
+    const notice = heat?.state.notice;
+    setStatus({ ready: true, label: t('android.status.local', { model: s.model }), detail: notice ? t(notice) : t('android.status.private') });
   }
 }
 
 async function downloadModel() {
+  if (downloads.busy) return;
+  S.dlError = null;
   N.keepAwake(true);
+  let failed = null;
   try {
     await backend.ensureModel({ onProgress: progress });
     N.haptic('success');
     toast(t('android.dl.done'));
   } catch (err) {
+    failed = err;
     N.haptic('error');
-    toast(describe(err) || err?.message || t('android.err.download'));
+    // A model that does not open on this phone is not recommended again.
+    if (err?.code === 'load_failed' && err.modelId && S.tune) { S.tune = markBad(S.tune, err.modelId); N.setPref('tune', S.tune); }
   } finally {
     S.dl = null;
     N.keepAwake(false);
+  }
+  if (failed) {
+    if (failed.code === 'cancelled') { toast(t('android.dl.paused')); refreshStatus(); } else showDownloadError(failed);
+    return;
+  }
+  await refreshStatus();
+  if (!S.tune) tunePhone(false);
+}
+
+/** The download error in plain words (with the numbers when space is short) and a "Try again" button. */
+function showDownloadError(err) {
+  S.dlError = err;
+  const label = err?.code === 'no_space' && err.need
+    ? t('android.dl.noSpace', { need: fmtBytes(err.need), free: fmtBytes(err.free || 0) })
+    : describe(err) || err?.message || t('android.err.download');
+  setStatus({ ready: false, label, action: { label: t('android.retry'), run: () => downloadModel() } });
+}
+
+// ---------------------------------------------------------------- speed, heat and battery
+
+/** About how many words a second, from tokens a second (a word is about 1.3 tokens). */
+const words = (tps) => Math.max(1, Math.round((Number(tps) || 0) * 0.75));
+
+/**
+ * The first-run speed test (android/web/tuner.js) on the downloaded model: thread counts, then the best
+ * model for this phone, saved per device. Offers the recommended model when it is not the current one.
+ */
+async function tunePhone(manual) {
+  if (S.tuning || backend.mode !== 'local') return;
+  S.tuning = true;
+  N.keepAwake(true);
+  try {
+    const model = await backend.currentModel();
+    const have = new Set(((await N.hive.models().catch(() => null))?.models || []).filter((x) => !x.partial).map((x) => x.file));
+    if (!have.has(model.file)) { if (manual) toast(t('android.tune.needModel')); return; }
+    const info = (await N.deviceInfo().catch(() => null)) || S.info;
+    const profile = await runTune({
+      hive: N.hive, info, model, catalog: M.CATALOG, have,
+      onProgress: (p) => setStatus({ ready: false, label: t('android.tune.running', { n: p.i + 1, total: p.n }) })
+    });
+    S.tune = profile;
+    await N.setPref('tune', profile);
+    toast(t('android.tune.done', { words: words(profile.ref.tps) }));
+    offerPick(profile, model);
+  } catch {
+    toast(t('android.tune.failed'));
+  } finally {
+    backend.reset();
+    S.tuning = false;
+    N.keepAwake(false);
     refreshStatus();
   }
+}
+
+function offerPick(profile, current) {
+  const pick = profile.pick && M.byId(profile.pick.id);
+  if (!pick || pick.id === current.id) return;
+  const better = (pick.quality || 0) > (current.quality || 0);
+  const s = sheet('android.tune.offer.title', [
+    h('p', { class: 'ad-lead', text: t(better ? 'android.tune.offer.better' : 'android.tune.offer.faster', { model: pick.name, size: fmtBytes(pick.size), words: words(profile.pick.tps) }) }),
+    h('button', { type: 'button', class: 'cx-btn cx-btn-q ad-wide', tx: 'android.tune.offer.get', on: { click: async () => {
+      s.close();
+      backend.setModel(pick.id);
+      await N.setPref('modelId', pick.id);
+      downloadModel();
+    } } }),
+    h('button', { type: 'button', class: 'cx-btn ad-wide', tx: 'android.tune.offer.keep', on: { click: () => s.close() } })
+  ]);
+}
+
+/** The speed of a real answer refines the tuner (not while the phone is slowed down on purpose). */
+function noteSpeed(id, tps) {
+  if (!S.tune || heat.state.heat !== 'ok' || heat.state.battery !== 'ok') return;
+  const next = recordSpeed(S.tune, id, tps);
+  if (next !== S.tune) { S.tune = next; N.setPref('tune', next); }
+}
+
+function onHeat(st) {
+  if (st.heat === 'hot' || st.heat === 'critical') toast(t(st.notice));
+  refreshStatus();
 }
 
 // ---------------------------------------------------------------- around the chat
@@ -521,7 +627,8 @@ async function modelList() {
   const current = (await backend.status().catch(() => ({}))).modelId || M.pickModel(S.info).id;
   const ram = (Number(S.info?.totalRam) || 0) / 2 ** 30;
   const box = h('div', { class: 'ad-models' });
-  for (const m of M.MODELS) {
+  const shown = M.MODELS.some((m) => m.id === current) || !M.byId(current) ? M.MODELS : [M.byId(current), ...M.MODELS];
+  for (const m of shown) {
     const fits = m.minRamGB <= ram + 0.5;
     const row = h('div', { class: `ad-model${m.id === current ? ' on' : ''}` },
       h('button', { type: 'button', class: 'ad-model-pick', disabled: !fits, on: { click: async () => { backend.setModel(m.id); await N.setPref('modelId', m.id); N.haptic('select'); box.replaceWith(await modelList()); } } },
@@ -550,7 +657,10 @@ async function settingsSheet() {
     : h('button', { type: 'button', class: 'cx-btn ad-wide', on: { click: () => pairSheet() } }, ic('link'), h('span', { tx: 'android.pair.button' }));
   const s = sheet('android.settings.title', [
     section('android.settings.where', where),
-    section('android.settings.model', h('p', { class: 'ad-note', tx: 'android.model.note' }), await modelList()),
+    section('android.settings.model', h('p', { class: 'ad-note', tx: 'android.model.note' }), await modelList(),
+      h('div', { class: 'ad-row' },
+        h('span', { class: 'ad-grow', text: S.tune ? t('android.tune.speed', { words: words(S.tune.ref?.tps), threads: S.tune.threads }) : t('android.tune.never') }),
+        h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.tune.again', on: { click: () => { s.close(); tunePhone(true); } } }))),
     section('android.settings.computer', computer),
     section('android.settings.focus', choice([
       { id: 'all', title: t('android.focus.all') }, { id: 'everyday', title: t('android.focus.everyday') }, { id: 'study', title: t('android.focus.study') }
