@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { createVad, levelDb } from '../../ui/js/voice/vad.js';
 import { resample, encodeWav, createRecorder } from '../../ui/js/voice/audio.js';
 import { createChunker, sentencesOf, speakable } from '../../ui/js/voice/sentences.js';
-import { readWav, pcmToWav } from '../../src/voice/wav.js';
+import { readWav, pcmToWav, toSttWav } from '../../src/voice/wav.js';
 import { blocks } from './helpers.js';
 
 const feed = (vad, list) => list.map((b) => vad.push(b)).filter(Boolean);
@@ -62,6 +62,20 @@ describe('audio for speech to text', () => {
     const wrongRate = Buffer.from(encodeWav(new Float32Array(100), 44100));
     expect(() => readWav(wrongRate)).toThrow(/16 kHz/);
     expect(readWav(pcmToWav(Buffer.alloc(320), 16000)).dataBytes).toBe(320);
+  });
+
+  it('the engine turns a 22.05 kHz reply or a stereo 44.1 kHz file into 16 kHz mono before speech to text', () => {
+    const piper = pcmToWav(Buffer.from(Int16Array.from({ length: 22050 }, (_, i) => Math.round(8000 * Math.sin(i / 7))).buffer), 22050);
+    const a = readWav(toSttWav(piper));
+    expect(a).toMatchObject({ rate: 16000, channels: 1 });
+    expect(a.seconds).toBeCloseTo(1, 2);
+    const stereo = Buffer.from(encodeWav(new Float32Array(4410), 44100));
+    stereo.writeUInt16LE(2, 22);
+    const b = readWav(toSttWav(stereo));
+    expect(b.seconds).toBeCloseTo(0.05, 2);
+    const same = pcmToWav(Buffer.alloc(640), 16000);
+    expect(toSttWav(same)).toBe(same);
+    expect(() => toSttWav(Buffer.from('hello'))).toThrow(/WAV/);
   });
 
   it('the recorder keeps the pre roll so the first syllable is not cut', () => {

@@ -184,7 +184,7 @@ describe('HTTP endpoints and commands', () => {
     expect((await r.json()).error.code).toBe('needs_download');
     r = await fetch(`${base}/api/voice/stt?lang=en`, { method: 'POST', body: Buffer.from('not audio at all, sorry, not audio at all, sorry') });
     expect(r.status).toBe(400);
-    r = await fetch(`${base}/api/voice/stt`, { method: 'POST', body: Buffer.alloc(16000 * 2 * 31 + 44) });
+    r = await fetch(`${base}/api/voice/stt`, { method: 'POST', body: Buffer.alloc(48000 * 2 * 2 * 31 + 44) });
     expect(r.status).toBe(413);
   });
 

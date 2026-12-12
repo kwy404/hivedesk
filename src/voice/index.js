@@ -27,7 +27,7 @@ import { VoiceStore } from './store.js';
 import { WhisperServer, systemWhisper } from './whisper.js';
 import { piperSpeak, MAX_TTS_CHARS } from './piper.js';
 import { sherpaSpeak, sherpaCanSay } from './sherpa.js';
-import { readWav, MAX_STT_BYTES } from './wav.js';
+import { readWav, toSttWav, MAX_STT_BYTES } from './wav.js';
 import { VoiceReplies } from './reply.js';
 import { normalizeForSpeech } from '../talk/normalize.js';
 import { createTalk, registerTalk } from '../talk/engine.js';
@@ -200,7 +200,9 @@ export function createVoiceEngine(o) {
   }
 
   /** Speech to text of one turn, on this computer. */
-  async function transcribe(wav, lang) {
+  async function transcribe(input, lang) {
+    // a recording at another rate or in stereo (a file, a phone, a spoken reply) is turned into 16 kHz mono first
+    const wav = toSttWav(input);
     const info = readWav(wav);
     if (info.seconds < 0.15) return { text: '', ms: 0, model: null, device: null };
     const rt = sttRuntime();
