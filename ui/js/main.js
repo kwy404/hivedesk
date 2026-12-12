@@ -356,6 +356,19 @@ topbar.init(bar);
 const chatShell = await import('/chat/shell.js');
 chatShell.install({ app, bar });
 dock.init(dockEl, desktopMenu);
+// Features that plug into the chat and the desk: pictures and video (ui/imagine), screen vision, live mode and
+// computer control (ui/live), Matrix missions (ui/matrix) and the live build canvas (ui/canvas). Each loads on
+// its own; one that fails to load never stops the others.
+const feature = (name, url, run) => import(url).then(run).catch((err) => console.error(name, err));
+feature('pictures', '/imagine/index.js', (m) => m.install());
+feature('live mode', '/live/index.js', (m) => m.install());
+feature('matrix', '/matrix/index.js', (m) => {
+  m.install();
+  dock.addDockItem({ id: 'matrix', label: t('matrix.title'), content: h('span', { class: 'dk-hex' }, icon('plan')), onClick: () => m.open() });
+});
+feature('build canvas', '/canvas/canvas.js', (m) => {
+  dock.addDockItem({ id: 'canvas', label: t('canvas.title'), content: h('span', { class: 'dk-hex' }, icon('eye')), onClick: () => m.openCanvas() });
+});
 initOffice({ desk, barRight: bar.querySelector('.bar-right'), addDockItem: dock.addDockItem });
 initCity({ desk, addDockItem: dock.addDockItem, office: { addView, setMode, getMode } });
 menu.provide(desk, (target) => {
