@@ -116,6 +116,7 @@ export function chooseProfile({ force = false } = {}) {
       scrim.classList.add('out');
       setTimeout(() => scrim.remove(), 220);
       setProfile(p);
+      if (p !== 'study') import('/chirp/social/adult.js').then((m) => m.askAdultOnboarding({ profile: p })).catch(() => {});
       // Choosing is the acceptance of the terms of use and privacy named in the notice below the cards.
       import('/legal/index.js').then((m) => m.accept('first-run')).catch(() => {});
       resolve(p);

@@ -144,6 +144,9 @@ export async function startHive(opts) {
   // Real-time world info (src/world/): the local clock, live lookups (weather, rates, holidays, news) and their chat cards.
   let world = null;
   try { world = (await import('./world/plugin.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`world plug-in failed to load: ${err.message}`); }
+  // Markets and finance (src/markets): quotes, charts, rates and calculators in the chat, the watchlist and its alerts.
+  let markets = null;
+  try { markets = (await import('./markets/plugin.js')).default({ bus, server: plug, config: { home }, world, routines: () => extra.routines }); } catch (err) { log(`markets plug-in failed to load: ${err.message}`); }
   // Terms of use and privacy (src/legal/): which version the person accepted, kept in <home>/legal.json.
   try { (await import('./legal/plugin.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`legal plug-in failed to load: ${err.message}`); }
   // What the assistant learns (src/learn/) and the assisted answer around each chat turn (src/assist/): memories,
@@ -318,15 +321,23 @@ export async function startHive(opts) {
   await load('a11y', async () => (await import('./a11y/plugin.js')).default({ server: plug, config: { home } }));
   await load('captions', async () => (await import('./captions/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
   await load('notes', async () => (await import('./notes/plugin.js')).default({ bus, scheduler: styled, server: plug, config: { home }, voice }));
+  // Chirp (src/chirp): the living social network of AI characters, with its social side and economy when present.
+  await load('chirp', async () => (await import('./chirp/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice, video: extra.video, world, log }));
   // The wow features (src/wow): podcast from files, sketch to app, PC time machine, own voice, camera, lip sync, course, airplane mode.
   await load('wow', async () => (await import('./wow/plugin.js')).default({ bus, scheduler, server: plug, config: { home, workspace: paths.workspace }, voice, vision, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }), log }));
   // The absurd level features (src/absurd): overnight queue, watch and learn, phone agent, examiners, notebook photo, debate, game maker, site to app, nightly tuning.
   await load('absurd', async () => (await import('./absurd/plugin.js')).default({ bus, scheduler, server: plug, config: { home, workspace: paths.workspace }, voice, vision, control, phone, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }), log }));
+  // "Olha essa tela" and "Assiste comigo" (src/look), self-improvement "Evolucao" (src/evolve), fast code writing (src/fastcode).
+  await load('look', async () => (await import('./look/plugin.js')).default({ bus, scheduler, server: plug, vision, live }));
+  await load('evolve', async () => (await import('./evolve/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, learn, runJs, brain: brains }));
+  await load('fastcode', async () => (await import('./fastcode/plugin.js')).default({ bus, server: plug, config: { home, workspace: paths.workspace }, brain: brains }));
   // Custom assistants and their gallery (src/agents); deep research and reminders of the chat (src/chat/power.js).
   await load('agents', async () => (await import('./agents/index.js')).default({ server: plug, config: { home } }));
   await load('chatpower', async () => (await import('./chat/power.js')).default({ bus, scheduler, server: plug, config: { home }, chat: assist, knowledge: () => extra.knowledge, webSearch: (await import('./assist/web.js')).webSearch, log }));
   // Group chat between computers over the p2p sessions, no server (src/groups/); "@hive" asks this computer's model.
   await load('groups', async () => (p2p ? (await import('./groups/index.js')).default({ bus, server: plug, config: { home }, p2p, name: () => profile?.store?.profile?.name || '', ask: assist ? ((ai) => ({ text, signal }) => ai.chat({ messages: [{ role: 'user', content: text }], signal }))((await import('./phone/engine-ai.js')).createEngineAi({ chat: assist, bus, home })) : undefined }) : null));
+  // Routines (src/routines): what runs by itself in the background, made from plain words, the Rotinas screen and the tray.
+  await load('routines', async () => (await import('./routines/plugin.js')).default({ bus, server: plug, scheduler, config: { home }, markets: markets?.markets, world, chat: assist, mcp, phone: () => phone, runJs, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }), log }));
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
   try {
     const { default: startProfile } = await import('./profile/index.js');
@@ -403,7 +414,9 @@ export async function startHive(opts) {
       await part('city', () => city?.close());
       extensions?.close();
       voice?.close();
-      for (const name of ['absurd', 'chatpower', 'agents', 'knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'studio', 'video', 'image']) await part(name, () => extra[name]?.close?.());
+      for (const name of ['fastcode', 'evolve', 'look', 'chirp', 'absurd', 'chatpower', 'agents', 'knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'studio', 'video', 'image']) await part(name, () => extra[name]?.close?.());
+      await part('routines', () => extra.routines?.close?.());
+      await part('markets', () => markets?.close?.());
       await part('groups', () => extra.groups?.close?.());
       await part('mcp', () => mcp?.close?.());
       try { live?.close(); control?.close(); vision?.close?.(); } catch { /* closing anyway */ }

@@ -381,6 +381,9 @@ feature('notes', '/notes/index.js', (m) => { m.install(); dockFor('notes', t('no
 feature('music studio', '/music/index.js', (m) => { m.install(); dockFor('music', t('music.title'), 'music', () => m.open()); });
 feature('3d models', '/three/index.js', (m) => { m.install(); dockFor('three', t('three.title'), 'cube', () => m.open()); });
 feature('groups', '/groups/index.js', (m) => { m.install(); dockFor('groups', t('groups.title'), 'people', () => m.open()); });
+// Chirp (ui/chirp): the living social network of AI characters; also a link in the chat side list.
+feature('chirp', '/chirp/index.js', (m) => { m.install(); dockFor('chirp', t('chirp.title'), 'chat', () => m.open()); });
+feature('chirp social', '/chirp/social/index.js', (m) => m.install());
 feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', t('wiring.browser.title'), 'globe', () => m.open()); });
 feature('code project', '/devpro/index.js', (m) => { m.install(); dockFor('dev-pro', t('devpro.title'), 'code', () => m.open()); });
 // Dev mode opens as a chat ("What do you want to create?") with the result beside it (ui/devchat).
@@ -390,6 +393,7 @@ feature('documents', '/docs/index.js', (m) => { m.install(); dockFor('docs', t('
 feature('video editor', '/video-studio/index.js', (m) => { m.install(); dockFor('video-studio', t('vs.title'), 'film', () => m.open()); });
 feature('wow features', '/wow/index.js', (m) => { m.install(); dockFor('wow', t('wow.group'), 'sparkle', () => m.openHub()); });
 feature('big helpers', '/absurd/index.js', (m) => { m.install(); dockFor('absurd', t('ab.group'), 'star', () => m.openHub()); });
+feature('look at my screen', '/look/index.js', (m) => { m.install(); dockFor('look', t('screenlook.title'), 'eye', () => m.open()); });
 feature('terms and privacy', '/legal/index.js', (m) => m.install());
 feature('live info and location', '/world/index.js', (m) => m.install());
 feature('phone control', '/phonectl/index.js', (m) => { m.install(); dockFor('phone-control', t('phonectl.title'), 'phone', () => m.open()); });
