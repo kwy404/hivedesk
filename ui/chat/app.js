@@ -316,24 +316,15 @@ export function mountChat(o) {
     return box;
   }
 
-  /** "Send to the phone" (desktop) or "Send to the computer" (phone) under a file or a picture, when paired (features.sendTo). */
-  function withSend(el, item) {
-    if (!features.sendTo || !(item.blob || item.url || item.dataUrl)) return el;
-    const label = features.sendLabel?.() || '';
-    return h('div', { class: 'cx-sendwrap' }, el,
-      h('button', { type: 'button', class: 'cx-btn cx-btn-s cx-sendto', title: label, on: { click: () => features.sendTo(item) } }, ic('send'), h('span', { text: label })));
-  }
-
   function fileChip(f) {
-    if (features.fileCard) { try { return withSend(features.fileCard(f), { kind: 'file', name: f.name, mime: f.mime, blob: f.blob, url: f.url }); } catch { /* the plain chip below */ } }
+    if (features.fileCard) { try { return features.fileCard(f); } catch { /* the plain chip below */ } }
     const a = h('a', { class: 'cx-file', href: f.url || (f.blob ? URL.createObjectURL(f.blob) : '#'), download: f.name }, ic('file'), h('span', { class: 'cx-file-n', text: f.name }), f.bytes ? h('span', { class: 'cx-file-s', text: fmtBytes(f.bytes) }) : null, ic('download'));
-    return withSend(a, { kind: 'file', name: f.name, mime: f.mime, blob: f.blob, url: f.url });
+    return a;
   }
 
   function imageEl(im) {
-    const item = { kind: 'image', name: im.name || `hivedesk-${Date.now()}.png`, url: im.url, dataUrl: im.dataUrl };
-    if (features.imageCard) { try { return withSend(features.imageCard(im, api), item); } catch { /* the plain image below */ } }
-    return withSend(h('img', { class: 'cx-img', src: im.url || im.dataUrl, alt: im.prompt || '', loading: 'lazy' }), item);
+    if (features.imageCard) { try { return features.imageCard(im, api); } catch { /* the plain image below */ } }
+    return h('img', { class: 'cx-img', src: im.url || im.dataUrl, alt: im.prompt || '', loading: 'lazy' });
   }
 
   /* ---------- scrolling ---------- */
@@ -803,18 +794,10 @@ export function mountChat(o) {
   };
 
   reload().then(() => { paintThread(); paintStatus(); autosize(); });
-  // Chats that changed on the other device (phone or computer, ui/chat/continuity.js): the list, and the open one when idle.
-  const offSync = store.onChange(async (e) => {
-    if (!e?.synced) return;
-    await reload();
-    if (!S.cur || S.busy || !e.ids?.includes(S.cur.id)) return;
-    S.cur = await store.get(S.cur.id);
-    paintThread();
-  });
   paintThread();
   paintChips();
   // Copied with their getters: a spread would freeze `current` and `effort` at their first value (null).
-  return Object.defineProperties({ el, refreshStatus: paintStatus, refresh: () => paintThread(), destroy() { document.removeEventListener('keydown', onKey); offLocale(); offStatus?.(); offSync(); el.remove(); } }, Object.getOwnPropertyDescriptors(api));
+  return Object.defineProperties({ el, refreshStatus: paintStatus, refresh: () => paintThread(), destroy() { document.removeEventListener('keydown', onKey); offLocale(); offStatus?.(); el.remove(); } }, Object.getOwnPropertyDescriptors(api));
 }
 
 function readAs(file, how) {
