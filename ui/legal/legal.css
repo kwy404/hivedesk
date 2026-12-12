@@ -1,0 +1,19 @@
+/* Terms of use and privacy (ui/legal/index.js): the readable screen, the settings row and the chat bar. */
+.hd-dlg.legal-dlg { z-index: 10020; }
+.lg-body { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lg-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line-2); }
+.lg-tab { padding: 6px 12px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--text-2); font: inherit; font-size: 13px; cursor: pointer; }
+.lg-tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent, var(--honey)); }
+.lg-pane { max-height: min(62vh, 640px); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+.lg-text { font-size: 14px; line-height: 1.55; color: var(--text-2); }
+.lg-lead { margin: 0 0 12px; color: var(--text); }
+.lg-sec h3 { margin: 14px 0 4px; font-size: 14px; font-weight: 600; color: var(--text); }
+.lg-sec p { margin: 0; overflow-wrap: anywhere; }
+.lg-full { margin: 16px 0 4px; font-size: 13px; }
+.lg-full a { color: var(--accent, var(--honey)); }
+.lg-ver { margin: 0; font-size: 12px; color: var(--muted-t); }
+.lg-acts { display: flex; justify-content: flex-end; gap: 8px; }
+.lg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px auto 0; padding: 8px 12px; max-width: min(760px, calc(100% - 24px)); border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel-2); color: var(--text-2); font-size: 13px; }
+.lg-bar > span { flex: 1 1 200px; min-width: 0; }
+.ob-legal { margin: 14px 0 0; font-size: 12.5px; color: var(--text-2); }
+.ob-legal .ob-link { padding: 0; border: 0; background: none; color: var(--accent, var(--honey)); font: inherit; text-decoration: underline; cursor: pointer; }
