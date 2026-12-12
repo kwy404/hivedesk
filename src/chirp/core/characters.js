@@ -65,7 +65,7 @@ export function normalizeSheet(s = {}, base = {}) {
       clothes: str(look.clothes, 120), seed: Number.isInteger(look.seed) ? look.seed : hashOf(id) % 2 ** 31
     },
     archetype: str(m.archetype, 40) || 'custom',
-    tz: str(m.tz, 40) || 'America/Sao_Paulo',
+    tz: str(m.tz, 40),
     routine: routineOf(m.routine),
     lang: str(m.lang, 10) || '',
     ai: true,
@@ -82,8 +82,9 @@ export function activityAt(sheet, hour) {
   return 'online';
 }
 
-/** The local hour of a time zone at a moment, 0..23 (UTC when the zone is unknown). */
+/** The local hour of a time zone at a moment, 0..23 (this computer's zone when empty, UTC when unknown). */
 export function hourIn(tz, at) {
+  if (!tz) return new Date(at).getHours();
   try {
     const s = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }).format(new Date(at));
     return Number(s) % 24;

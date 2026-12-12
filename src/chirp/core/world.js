@@ -386,7 +386,7 @@ export function createChirp(o = {}) {
     const fallback = () => templateLine({ character: c, kind, context: d.context || '', lang, feeling: d.toId ? feeling(affection.get(c.id, d.toId)) : 'neutral', rnd, target: d.toId ? person(d.toId) : null });
     const ctx = String(d.context || '').slice(0, 3000);
     if (check(ctx, { kind: 'text' }).blocked) return fallback();
-    if (!canUseModel()) return fallback();
+    if (d.template || !canUseModel()) return fallback();
     const rel = d.toId ? affection.get(c.id, d.toId) : null;
     const target = d.toId ? person(d.toId) : null;
     const relLine = rel && target ? `How you feel about ${target.id === ME ? 'the user (the only human on Chirp)' : `@${target.handle}`}: ${feeling(rel)} (affection ${Math.round(rel.affection)}, trust ${Math.round(rel.trust)}, respect ${Math.round(rel.respect)}, irritation ${Math.round(rel.irritation)} of 100).` : '';
