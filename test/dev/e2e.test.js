@@ -203,6 +203,36 @@ describe('a reply cut by the token limit', () => {
   });
 });
 
+describe('an answer that is not JSON', () => {
+  it('tells the model what was wrong and goes on when the next answer is a valid action', async () => {
+    const seen = { prose: 0, hinted: false };
+    const respond = (messages, options) => {
+      const c = common(messages, options);
+      if (c) return c;
+      if (taskOf(messages) !== 'Build the site') return { tool: 'done', args: { summary: 'ok' } };
+      const last = lastUser(messages);
+      if (!seen.prose) {
+        seen.prose++;
+        // What a model without a grammar often says instead of an action.
+        return 'Sure! I will build a beautiful landing page with Tailwind for the bakery.';
+      }
+      if (/not one valid JSON action/.test(last)) {
+        seen.hinted = true;
+        return { thought: 'write the page', tool: 'write_file', args: { path: 'index.html', content: PAGE } };
+      }
+      return { tool: 'done', args: { summary: 'index.html written' } };
+    };
+    const t = setup(respond);
+    try {
+      const { jobId, done } = t.hive.createJob({ request: 'A landing page for Crumb' });
+      await done;
+      expect(seen.hinted).toBe(true);
+      expect(t.bus.state.jobs.find((j) => j.id === jobId).status).toBe('done');
+      expect(t.ws.read('index.html')).toBe(PAGE);
+    } finally { t.close(); }
+  });
+});
+
 describe('a failed model is said in plain words, never replaced by a skeleton', () => {
   const failing = (messages, options) => {
     const c = common(messages, options);
