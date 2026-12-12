@@ -309,12 +309,16 @@ export async function startHive(opts) {
   await load('canvas', async () => (await import('./canvas/index.js')).default({ bus, hive, toolbox, server: plug }));
   await load('stacks', async () => (await import('./stacks/index.js')).default({ bus, hive, toolbox, server: plug, config: { dir, workspace: paths.workspace, demo: !!opts.demo } }));
   await load('code', async () => (await import('./code/index.js')).default({ bus, scheduler, server: plug, config: { home, dir }, mcp }));
+  // Chat first Dev mode (src/devchat): open folders from the OS and the CLI, clone, watch, file actions, and the Dev tools.
+  await load('devchat', async () => (await import('./devchat/plugin.js')).default({ bus, server: plug, config: { home }, toolbox, log }));
   await load('hf', async () => (await import('./brain/hf/index.js')).default({ bus, server: plug, config: { home } }));
   await load('knowledge', async () => (await import('./knowledge/index.js')).default({ bus, server: plug, config: { home }, onRead: (a) => extra.brain?.recordRead?.(a) }));
   await load('brain', async () => (await import('./learn/second-brain.js')).default({ bus, server: plug, config: { home }, learn }));
   await load('a11y', async () => (await import('./a11y/plugin.js')).default({ server: plug, config: { home } }));
   await load('captions', async () => (await import('./captions/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
   await load('notes', async () => (await import('./notes/plugin.js')).default({ bus, scheduler: styled, server: plug, config: { home }, voice }));
+  // The wow features (src/wow): podcast from files, sketch to app, PC time machine, own voice, camera, lip sync, course, airplane mode.
+  await load('wow', async () => (await import('./wow/plugin.js')).default({ bus, scheduler, server: plug, config: { home, workspace: paths.workspace }, voice, vision, run: (type, data) => server.runCommand(type, data, null, { kind: 'user' }), log }));
   // Custom assistants and their gallery (src/agents); deep research and reminders of the chat (src/chat/power.js).
   await load('agents', async () => (await import('./agents/index.js')).default({ server: plug, config: { home } }));
   await load('chatpower', async () => (await import('./chat/power.js')).default({ bus, scheduler, server: plug, config: { home }, chat: assist, knowledge: () => extra.knowledge, webSearch: (await import('./assist/web.js')).webSearch, log }));

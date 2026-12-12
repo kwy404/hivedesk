@@ -45,6 +45,15 @@ const DATA = {
   'code.changes': { id: 'cs_1', title: 'greeting', applied: null, files: [{ path: 'main.js', kind: 'modified', added: 1, removed: 1, patch: '', hunks: [{ id: 0, oldStart: 1, newStart: 1, before: [], removed: ["console.log('hello');"], added: ["console.log('hi');"], after: [], state: 'pending' }] }] },
   'browser.adblock': { enabled: true, blocked: 3, page: 3, session: 3, rules: 110, builtin: 110, lists: [{ id: 'easylist', name: 'EasyList', license: 'GPL-3.0-or-later / CC BY-SA 3.0', approxBytes: 1900000, installed: false }, { id: 'easyprivacy', name: 'EasyPrivacy', license: 'GPL-3.0-or-later / CC BY-SA 3.0', approxBytes: 1400000, installed: false }] },
   'notes.list': { notes: [{ id: 'nt_abc123', title: 'Aula de biologia', kind: 'class', created: 1, state: 'done', duration: 600, lines: 40, by: 'model', cards: 6 }] },
+  'wow.share': { urls: { local: 'http://127.0.0.1:5000/s/k1/', lan: [] }, lan: [], qr: { text: 'http://127.0.0.1:5000/s/k1/', svg: '<svg viewBox="0 0 10 10"><rect width="10" height="10"/></svg>' }, stats: { viewers: 0 } },
+  // the wow panels (ui/wow)
+  'wow.podcast.list': { podcasts: [{ id: 'pc_1', title: 'Fotossintese', state: 'done', seconds: 182, sources: ['aula.pdf'], mp3: true }], ffmpeg: true },
+  'wow.course.list': { courses: [{ id: 'co_1', title: 'Biologia celular', state: 'done', modules: 3, quiz: 8, flashcards: 12 }] },
+  'vision.status': { ready: true, model: 'smolvlm-256m' },
+  'wow.tm.status': { enabled: true, recording: true, pausedUntil: 0, key: 'file', ocr: 'vision', moments: 2, bytes: 1048576, settings: { enabled: true, intervalSec: 60, retentionDays: 7, maxMB: 2000, excludeApps: ['Banco'], excludePrivate: true, visionOcr: true }, last: {} },
+  'wow.tm.timeline': { moments: [{ id: 'tm_1', t: 1765000000000, app: 'Firefox', title: 'Receita de bolo' }], total: 1 },
+  'wow.voice.status': { profile: { created: 1765000000000, seconds: 7, pitch: 142 }, clone: { supported: true, ready: false, download: 142000000 }, languages: ['en', 'pt-BR'], own: ['en'], mic: { kind: 'pulse', made: false } },
+  'wow.airplane.status': { on: false, blocked: 0, last: { at: 1765000000000, ok: false, blocked: 0, hosts: [], results: [{ id: 'chat', state: 'ok', detail: 'Ola' }, { id: 'wiki', state: 'missing', missing: { what: 'wiki' } }] } },
 };
 const calls = [];
 
@@ -58,7 +67,7 @@ vi.mock('../../ui/js/net.js', async (importOriginal) => {
 });
 vi.mock('../../ui/js/store.js', () => ({ ui: {}, rev: {}, onLive: () => () => {} }));
 
-const RAW = /(?:wiring|kits|cx|kn|captions|notes|groups|devpro)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
+const RAW = /(?:wiring|kits|cx|kn|captions|notes|groups|devpro|devchat|wow)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 /** Text and the translated attributes of everything on the page. */
@@ -128,6 +137,15 @@ const PANELS = [
     expect(shown()).toContain(EN['devpro.resume']);
     return 3;
   }],
+  ['share and publish (Dev mode)', '../../ui/devchat/wow.js', async (m) => {
+    m.open({ tab: 'phone' });
+    await tick(); await tick();
+    // the QR code of the preview and its link, then the other tabs (invite, publish, kit, test users, picture)
+    expect(document.querySelector('.dc-qr svg')).not.toBeNull();
+    expect(shown()).toContain('http://127.0.0.1:5000/s/k1/');
+    expect(calls).toContain('wow.share');
+    return 6;
+  }],
   ['model search', '../../ui/models/hf.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['areas of study', '../../ui/kits/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['offline knowledge', '../../ui/knowledge/index.js', async (m) => { m.open('mine'); await tick(); await tick(); return 2; }],
@@ -154,6 +172,23 @@ const PANELS = [
     expect(shown()).toContain('Pessoa 2');
     return 0;
   }],
+  ['wow: podcast from your files', '../../ui/wow/podcast.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain('Fotossintese'); return 0; }],
+  ['wow: video lesson to course', '../../ui/wow/course.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain('Biologia celular'); return 0; }],
+  ['wow: sketch to app', '../../ui/wow/sketch.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain(EN['wow.sketch.photo']); return 0; }],
+  ['wow: camera that explains', '../../ui/wow/camera.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain(EN['wow.camera.explain']); return 0; }],
+  ['wow: PC time machine', '../../ui/wow/timemachine.js', async (m) => {
+    m.open();
+    await tick(); await tick(); await tick();
+    // on: the status, the search over the timeline and the settings with delete everything
+    expect(shown()).toContain(EN['wow.tm.recording']);
+    expect(shown()).toContain('Receita de bolo');
+    expect(shown()).toContain(EN['wow.tm.erase']);
+    return 0;
+  }],
+  ['wow: your voice in another language', '../../ui/wow/myvoice.js', async (m) => { m.open(); await tick(); await tick(); expect(shown()).toContain(EN['wow.voice.honest']); return 0; }],
+  ['wow: talking face', '../../ui/wow/avatar.js', async (m) => { m.open(); await tick(); expect(document.querySelector('.wow-face')).not.toBeNull(); return 0; }],
+  ['wow: airplane mode', '../../ui/wow/airplane.js', async (m) => { m.open(); await tick(); await tick(); expect(document.querySelectorAll('.wow-check').length).toBe(5); return 0; }],
+  ['wow: the eight in one window', '../../ui/wow/index.js', async (m) => { m.openHub(); await tick(); expect(document.querySelectorAll('.wow-hub-item').length).toBe(8); return 0; }],
 ];
 
 describe('panels opened in Chat mode with a stub engine', () => {

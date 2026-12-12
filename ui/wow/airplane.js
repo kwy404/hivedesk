@@ -71,13 +71,13 @@ function build(host, ctx) {
       out.replaceChildren(h('p', { class: 'wp-muted', text: r.data.started.length ? t('wow.air.prepStarted', { list: r.data.started.join(', ') }) : t('wow.air.prepNothing') }),
         ...r.data.failed.map((f) => h('p', { class: 'wp-err', text: `${f.what}: ${f.message}` })));
     } } }, icon('download'), h('span', { tx: 'wow.air.prepare' }));
-    root.append(h('p', { class: 'wow-lead', tx: 'wow.air.intro' }),
+    root.append(...[h('p', { class: 'wow-lead', tx: 'wow.air.intro' }),
       h('div', { class: 'wp-card' }, toggleRow(st, paint), h('p', { class: 'wp-muted', tx: st.on ? 'wow.air.onNow' : 'wow.air.offNow' }),
         st.on ? null : h('div', { class: 'wp-row' }, prep, h('span', { class: 'wp-muted', tx: 'wow.air.prepareNote' }))),
       h('div', { class: 'wp-row' }, runBtn, last ? h('span', { class: 'wp-muted', text: t(last.ok ? 'wow.air.lastOk' : 'wow.air.lastNot', { when: fmtDateTime(last.at), n: last.blocked }) }) : null),
       list, out,
       last?.hosts?.length ? h('p', { class: 'wp-muted', text: t('wow.air.blockedHosts', { list: last.hosts.join(', ') }) }) : null,
-      h('p', { class: 'wow-honest', tx: 'wow.air.honest' }));
+      h('p', { class: 'wow-honest', tx: 'wow.air.honest' })].filter(Boolean));
   }
   paint();
 }

@@ -12,6 +12,7 @@ import { isSubcommand, loadSubcommand, parseFlags, findEngine, writeEngineFile, 
 const HELP = `hivedesk: a crew of AI workers that build real files on your machine with a local model.
 
 Usage: npx hivedesk [command] [options]
+       hivedesk <folder or file>   open it in Dev mode (hivedesk . opens the current folder)
 
 Commands (no command means start):
   start                 start the engine and open the window
@@ -55,7 +56,8 @@ export function parseArgs(argv) {
   const takes = new Set(['dir', 'port', 'model', 'brain', 'url', 'ctx', 'join', 'demo-dir']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (!a.startsWith('--')) throw new Error(`unexpected argument: ${a}`);
+    // `hivedesk .` or `hivedesk <folder or file>`: open it in Dev mode (several are fine)
+    if (!a.startsWith('--')) { const f = /^file:\/\//i.test(a) ? fileURLToPath(a) : a; if (!fs.existsSync(path.resolve(f))) throw new Error(`unexpected argument: ${a} (not a folder or file)`); (o.paths ||= []).push(path.resolve(f)); continue; }
     let [key, val] = a.slice(2).split(/=(.*)/s);
     if (takes.has(key)) {
       if (val === undefined) {
@@ -207,6 +209,7 @@ export function splitCommand(argv) {
   const first = argv[0];
   if (first !== undefined && !first.startsWith('--')) {
     if (isSubcommand(first)) return { command: first, rest: argv.slice(1) };
+    if (/^file:\/\//i.test(first) || fs.existsSync(path.resolve(first))) return { command: 'start', rest: argv };
     throw Object.assign(new Error(`unknown command: ${first}`), { code: 'usage' });
   }
   if (argv.includes('--doctor')) return { command: 'doctor', rest: argv.filter((a) => a !== '--doctor') };
@@ -232,6 +235,16 @@ async function runStart(argv) {
   const { startHive, VERSION, cacheHome } = await import('./index.js');
   if (args.help) return console.log(HELP);
   if (args.version) return console.log(VERSION);
+  // `hivedesk <folder>` while HiveDesk already runs: the running app opens it in Dev mode.
+  if (args.paths?.length && !args.demo) {
+    const eng = await findEngine(cacheHome()).catch(() => null);
+    if (eng) {
+      for (const p of args.paths) await eng.command('folder.open', { path: p, from: 'cli' });
+      if (args.open) await import('../desktop/index.js').then((d) => d.focusExisting({ home: cacheHome(), args, log: () => {} })).catch(() => {});
+      console.log(`hivedesk: opened ${args.paths.join(', ')} in the running HiveDesk`);
+      return;
+    }
+  }
   // >>> desktop hook (desktop/README.md): a second run focuses the open window; packages pick the folder.
   const desktop = args.open ? await import('../desktop/index.js').catch(() => null) : null;
   if (desktop && await desktop.focusExisting({ home: cacheHome(), args })) return;
@@ -285,6 +298,7 @@ async function runStart(argv) {
   }
   dir = app.dir;
   if (setup) app.hive.setSettings({ approvalMode: setup.approvalMode, crew: setup.crew });
+  for (const p of args.paths || []) { try { app.extra?.devchat?.openFolder(p, 'cli'); } catch (err) { console.error(`hivedesk: ${err.message}`); } }
   // Other subcommands (city, invite, peers, share) find this engine through <home>/engine.json. A demo is not announced.
   if (!args.demo) writeEngineFile(cacheHome(), { port: app.server.port, dir, version: VERSION });
   console.log(`  folder: ${path.join(dir, '.hivedesk')}`);

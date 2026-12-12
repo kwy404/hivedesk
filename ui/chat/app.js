@@ -50,6 +50,8 @@ const TOOLS = [
     { id: 'areas', icon: 'book', action: 'areas' },
     { id: 'review', icon: 'check', action: 'studyReview' },
     { id: 'notes', icon: 'mic', action: 'notes' },
+    { id: 'wowCourse', icon: 'video', action: 'wowCourse' },
+    { id: 'wowPodcast', icon: 'speaker', action: 'wowPodcast' },
   ] },
   { group: 'write', items: [
     { id: 'formal', icon: 'pen', task: 'formal' },
@@ -64,12 +66,15 @@ const TOOLS = [
     { id: 'music', icon: 'music', action: 'music' },
     { id: 'model3d', icon: 'cube', action: 'model3d' },
     { id: 'videostudio', icon: 'video', action: 'videoStudio' },
+    { id: 'wowSketch', icon: 'pen', action: 'wowSketch' },
   ] },
   { group: 'screen', items: [
     { id: 'screenshot', icon: 'screen', action: 'screenshot' },
     { id: 'record', icon: 'video', action: 'record' },
     { id: 'live', icon: 'live', action: 'live' },
     { id: 'control', icon: 'spark', action: 'control' },
+    { id: 'wowCamera', icon: 'image', action: 'wowCamera' },
+    { id: 'wowTimeMachine', icon: 'clock', action: 'wowTimeMachine' },
   ] },
   { group: 'assist', items: [
     { id: 'talk', icon: 'speaker', action: 'talk' },
@@ -81,6 +86,9 @@ const TOOLS = [
     { id: 'browser', icon: 'globe', action: 'browser', dev: true },
     { id: 'matrix', icon: 'spark', action: 'matrix', dev: true },
     { id: 'mcp', icon: 'tools', action: 'mcp', dev: true },
+    { id: 'wowVoice', icon: 'mic', action: 'wowVoice' },
+    { id: 'wowAvatar', icon: 'live', action: 'wowAvatar' },
+    { id: 'wowAirplane', icon: 'gauge', action: 'wowAirplane' },
   ] },
   { group: 'code', items: [{ id: 'code', icon: 'code', task: 'code' }] },
 ];

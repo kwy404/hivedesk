@@ -383,9 +383,12 @@ feature('3d models', '/three/index.js', (m) => { m.install(); dockFor('three', t
 feature('groups', '/groups/index.js', (m) => { m.install(); dockFor('groups', t('groups.title'), 'people', () => m.open()); });
 feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', t('wiring.browser.title'), 'globe', () => m.open()); });
 feature('code project', '/devpro/index.js', (m) => { m.install(); dockFor('dev-pro', t('devpro.title'), 'code', () => m.open()); });
+// Dev mode opens as a chat ("What do you want to create?") with the result beside it (ui/devchat).
+feature('dev chat', '/devchat/index.js', (m) => m.install({ app }));
 feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-models', t('wiring.hf.title'), 'model', () => m.open()); });
 feature('documents', '/docs/index.js', (m) => { m.install(); dockFor('docs', t('docs.title'), 'doc', () => m.open()); });
 feature('video editor', '/video-studio/index.js', (m) => { m.install(); dockFor('video-studio', t('vs.title'), 'film', () => m.open()); });
+feature('wow features', '/wow/index.js', (m) => { m.install(); dockFor('wow', t('wow.group'), 'sparkle', () => m.openHub()); });
 feature('terms and privacy', '/legal/index.js', (m) => m.install());
 feature('live info and location', '/world/index.js', (m) => m.install());
 feature('areas', '/kits/index.js', (m) => { m.install(); dock.addDockItem({ id: 'kits', label: t('kits.title'), content: h('span', { class: 'dk-hex' }, icon('compass')), onClick: () => m.open() }); });

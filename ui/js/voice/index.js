@@ -756,4 +756,4 @@ export function voiceSettings() {
 loadStrings();
 refreshStatus().then(() => { if (prefs.wake && sttChoice().engine) conv.rest(); });
 
-window.hivedeskVoice = { supported, start, stop, toggle, say, attach, speaker, get pending() { return session.pending; }, session, conv, get state() { return conv.state; }, openSttConsent, openPiperConsent };
+window.hivedeskVoice = { supported, start, stop, toggle, say, attach, speaker, get pending() { return session.pending; }, session, conv, get state() { return conv.state; }, get output() { return outAnalyser; }, openSttConsent, openPiperConsent };

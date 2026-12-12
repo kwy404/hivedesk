@@ -142,7 +142,7 @@ function build(host, ctx, opts = {}) {
       } catch (err) { bargeBox.checked = false; answer.prepend(errorView(err)); }
     } } });
     ctx.onDispose?.(() => { watch?.cancel(); rec?.cancel(); audio.pause(); });
-    root.append(
+    root.append(...[
       h('div', { class: 'wow-player' }, audio,
         h('div', { class: 'wp-row' },
           h('a', { class: 'btn btn-sm', href: src(`/api/wow/podcast/audio?id=${id}&download=1`), download: '' }, icon('download'), h('span', { text: 'WAV' })),
@@ -151,7 +151,7 @@ function build(host, ctx, opts = {}) {
       p.hosts?.B?.pitch ? h('p', { class: 'wow-honest' }, icon('volume'), h('span', { tx: 'wow.podcast.oneVoice' })) : null,
       h('form', { class: 'wp-row', on: { submit: (e) => { e.preventDefault(); askText(askIn.value.trim()); } } }, askIn, micBtn),
       h('label', { class: 'wp-row wp-muted' }, bargeBox, h('span', { tx: 'wow.podcast.barge' })), status,
-      answer, lines);
+      answer, lines].filter(Boolean));
   }
   paint();
 }

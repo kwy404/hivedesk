@@ -82,11 +82,11 @@ function build(host, ctx, opts = {}) {
     }
     const labels = { exercises: t('wow.course.exercises'), answer: t('wow.course.answer'), flashcards: t('wow.course.flashcards'), quiz: t('wow.course.quiz') };
     const md = async () => (await call('wow.course.get', { id, format: 'md', labels }))?.text || '';
-    root.append(h('div', { class: 'wp-row' },
+    root.append(...[h('div', { class: 'wp-row' },
       h('button', { type: 'button', class: 'btn btn-sm', on: { click: async () => { const x = await call('study.cards.add', { cards: c.flashcards, subject: c.title }); if (x) notify({ title: t('wow.course.sent'), tone: 'ok' }); } } }, icon('cap'), h('span', { tx: 'wow.course.toStudy' })),
       h('button', { type: 'button', class: 'btn btn-sm', on: { click: async () => saveText(`${(c.title || 'course').replace(/[^\w-]+/g, '-')}.md`, await md(), 'text/markdown') } }, icon('download'), h('span', { tx: 'wow.course.md' })),
       h('button', { type: 'button', class: 'btn btn-sm', on: { click: async () => { const f = await call('files.make', { format: 'docx', name: `${c.title || 'course'}.docx`, title: c.title, content: await md() }, { timeout: 120000 }); if (f) location.assign(net.withToken(f.url)); } } }, icon('doc'), h('span', { tx: 'wow.course.word' }))),
-    c.by?.modules === 'rules' || c.by?.review === 'rules' ? h('p', { class: 'wow-honest' }, icon('book'), h('span', { tx: 'wow.course.rules' })) : null);
+    c.by?.modules === 'rules' || c.by?.review === 'rules' ? h('p', { class: 'wow-honest' }, icon('book'), h('span', { tx: 'wow.course.rules' })) : null].filter(Boolean));
     const tabs = ['modules', 'flashcards', 'quiz'];
     const body = h('div', { class: 'wp-list' });
     const bar = h('div', { class: 'wp-tabs', role: 'tablist' }, tabs.map((k) => h('button', { type: 'button', class: 'wp-tab', role: 'tab', 'aria-selected': String(S.tab === k), tx: `wow.course.${k}`, on: { click: () => { S.tab = k; for (const b of bar.children) b.setAttribute('aria-selected', String(b.dataset.tx === `wow.course.${k}`)); show(); } } })));

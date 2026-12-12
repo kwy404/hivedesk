@@ -95,6 +95,15 @@ export const GLYPHS = {
   cube: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/>',
   loop: '<path d="M17 3.5l3 3-3 3"/><path d="M20 6.5H8a4 4 0 0 0-4 4V12"/><path d="M7 20.5l-3-3 3-3"/><path d="M4 17.5h12a4 4 0 0 0 4-4V12"/>',
   metronome: '<path d="M9 3.5h6l4 17H5z"/><path d="M12 15l5-9"/><path d="M7.5 15.5h9"/>',
+  camera: '<path d="M3.5 8.5a2 2 0 0 1 2-2h2.3l1.6-2h5.2l1.6 2h2.3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6"/>',
+  plane: '<path d="M10.5 3.8c0-.9.7-1.3 1.5-1.3s1.5.4 1.5 1.3v5.7l7 4.2v2l-7-2.1v4.6l2 1.6v1.7L12 20.3l-3.5 1.2v-1.7l2-1.6v-4.6l-7 2.1v-2l7-4.2z"/>',
+  face: '<rect x="4.5" y="3.5" width="15" height="17" rx="6"/><circle cx="9.5" cy="10.5" r="1"/><circle cx="14.5" cy="10.5" r="1"/><path d="M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/>',
+  podcast: '<rect x="9" y="3" width="6" height="10" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4"/><path d="M3 7.5v4M21 7.5v4"/>',
+  qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5M20.5 14v.01M14 20.5h.01M17 18.5v2h3.5v-3.5"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/>',
+  bell: '<path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2h-14z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  mouse: '<rect x="6.5" y="3" width="11" height="18" rx="5.5"/><path d="M12 7v3.5"/>',
+  power: '<path d="M12 3.5v8"/><path d="M7.2 6.6a7 7 0 1 0 9.6 0"/>',
 };
 
 const NS = 'http://www.w3.org/2000/svg';

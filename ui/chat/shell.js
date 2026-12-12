@@ -186,5 +186,9 @@ export function install(o) {
 
 /** Lets other modules add chat features (files, images, screen, live, control) after they load. */
 export function addFeatures(map) {
-  if (feats) Object.assign(feats, map);
+  if (!feats) return;
+  const prev = feats.route;
+  Object.assign(feats, map);
+  // several modules may take a message first (pictures, a pasted git link): each gets its turn
+  if (map.route && prev && prev !== map.route) { const next = map.route; feats.route = async (a) => (await next(a)) || prev(a); }
 }
