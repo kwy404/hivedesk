@@ -2,7 +2,7 @@
 //
 // Commands (PROTOCOL.md style, local user only; a Code together guest never reaches them):
 //   voice.status   {}                          engines, models, voices, what is installed, the recommendation
-//   voice.strings  { lang }                    the voice strings (i18n/parts/voice.<lang>.json over English)
+//   voice.strings  { lang, stream? }           the voice strings (i18n/parts/<voice|talk>.<lang>.json over English)
 //   voice.consent  { id, yes: true }           the yes for one package (size, source, license shown): download it
 //   voice.cancel   { id }                      stop a download (the .part stays for resume)
 //   voice.remove   { id }                      delete a downloaded package and its yes
@@ -36,9 +36,10 @@ export class VoiceError extends Error {
   constructor(code, message) { super(message); this.code = code; }
 }
 
-/** The voice strings for a locale: the part file of the locale over the English one. */
-export function voiceStrings(lang, dir = PARTS) {
-  const read = (code) => { try { return JSON.parse(fs.readFileSync(path.join(dir, `voice.${code}.json`), 'utf8')); } catch { return {}; } };
+/** The strings of a voice stream ('voice' or 'talk') for a locale: the part file of the locale over the English one. */
+export function voiceStrings(lang, dir = PARTS, stream = 'voice') {
+  const name = stream === 'talk' ? 'talk' : 'voice';
+  const read = (code) => { try { return JSON.parse(fs.readFileSync(path.join(dir, `${name}.${code}.json`), 'utf8')); } catch { return {}; } };
   const code = CODES.includes(lang) ? lang : 'en';
   return { ...read('en'), ...(code === 'en' ? {} : read(code)) };
 }
@@ -255,7 +256,7 @@ export function registerVoice({ server, engine, CommandErr = VoiceError }) {
     }
   };
   server.command('voice.status', wrap(() => engine.status()));
-  server.command('voice.strings', wrap((d) => ({ strings: engine.voiceStrings(String(d.lang || 'en')) })));
+  server.command('voice.strings', wrap((d) => ({ strings: engine.voiceStrings(String(d.lang || 'en'), undefined, d.stream) })));
   server.command('voice.consent', wrap((d) => engine.consent(d)));
   server.command('voice.cancel', wrap((d) => ({ cancelled: engine.cancel(d.id) })));
   server.command('voice.remove', wrap((d) => engine.remove(d.id)));
