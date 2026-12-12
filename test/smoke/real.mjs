@@ -18,13 +18,18 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { spawn } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { startEngine, engineClient, freePort, killTree, exited } from './lib/engine.mjs';
 import { checkPng, checkPdf, checkDocx, checkMp4, makePng, languageOf, comparable, firstDiff } from './lib/validate.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..');
-const ALL = ['chat', 'effort', 'files', 'image', 'video', 'live', 'views', 'native'];
+const BUILTIN = ['chat', 'effort', 'files', 'image', 'video', 'live', 'views', 'native'];
+// Stages of newer features live in test/smoke/stages/<name>.mjs (default export async (ctx) => result) and run
+// after the built-in ones, before the native window.
+const STAGES_DIR = path.join(HERE, 'stages');
+const EXTRA = fs.existsSync(STAGES_DIR) ? fs.readdirSync(STAGES_DIR).filter((f) => /^[a-z][\w-]*\.mjs$/.test(f)).map((f) => f.replace(/\.mjs$/, '')).sort() : [];
+const ALL = [...BUILTIN.slice(0, -1), ...EXTRA, 'native'];
 const BROWSER_STAGES = new Set(['chat', 'effort', 'views']);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -44,7 +49,7 @@ function parseArgs(argv) {
     o[k] = Number(o[k]);
     if (!(o[k] > 0)) throw new Error(`--${k} must be a number of seconds`);
   }
-  o.list = String(o.stages).split(',').map((s) => s.trim()).filter(Boolean);
+  o.list = String(o.stages).trim() === 'all' ? [...ALL] : String(o.stages).split(',').map((s) => s.trim()).filter(Boolean);
   const bad = o.list.filter((s) => !ALL.includes(s));
   if (bad.length) throw new Error(`unknown stage: ${bad.join(', ')} (stages: ${ALL.join(', ')})`);
   if (!o.app || !fs.existsSync(path.join(o.app, 'src', 'cli.js'))) throw new Error('--app must be a package app folder with src/cli.js');
@@ -779,6 +784,21 @@ async function stageNative() {
   return { ok: done && code === 0, detail };
 }
 
+/* ---------------- stages from test/smoke/stages ---------------- */
+async function runExtra(name, browserOk) {
+  const mod = await import(pathToFileURL(path.join(STAGES_DIR, `${name}.mjs`)).href);
+  const out = path.join(A.out, 'stages', name);
+  fs.mkdirSync(out, { recursive: true });
+  let page = null;
+  const ctx = {
+    client, log: (l) => log(`${name}: ${l}`), out, fail, app: A.app, node: A.node, home: A.home || null, baseUrl, repo: REPO,
+    // The app page in Chrome, opened on first use (null when the browser did not start).
+    page: async () => { if (!browserOk) return null; page = page || await openChatPage(); return page; }
+  };
+  const r = await mod.default(ctx);
+  return r && typeof r === 'object' ? r : { ok: !!r, detail: r };
+}
+
 /* ---------------- run ---------------- */
 let exitCode = 0;
 try {
@@ -798,6 +818,7 @@ try {
       views: browserOk ? stageViews : blocked('no browser'),
       native: stageNative
     };
+    for (const name of EXTRA) plan[name] = () => runExtra(name, browserOk);
     for (const s of ALL) if (A.list.includes(s)) await stage(s, plan[s]);
   }
 } catch (err) {

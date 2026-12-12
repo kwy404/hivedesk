@@ -15,9 +15,9 @@ on:
   workflow_dispatch:
     inputs:
       stages:
-        description: 'Stages (comma separated): chat,effort,files,image,video,live,views,native'
+        description: 'Stages: all, or a comma separated list (chat,effort,files,image,video,live,views,native and the files in test/smoke/stages)'
         required: false
-        default: 'chat,effort,files,image,video,live,views,native'
+        default: 'all'
       os:
         description: 'Which OS: all, ubuntu, windows or macos'
         required: false
@@ -27,7 +27,7 @@ on:
       stages:
         type: string
         required: false
-        default: 'chat,effort,files,image,video,live,views,native'
+        default: 'all'
       os:
         type: string
         required: false
@@ -184,7 +184,7 @@ jobs:
       - name: Smoke test
         shell: bash
         env:
-          STAGES: ${{ inputs.stages || 'chat,effort,files,image,video,live,views,native' }}
+          STAGES: ${{ inputs.stages || 'all' }}
         run: |
           mkdir -p "$HD_HOME"
           cmd=(node test/smoke/real.mjs --app "$SMOKE_APP" --node "$SMOKE_NODE" --gguf "$GGUF_FILE" --out smoke-out --home "$HD_HOME" --stages "$STAGES")
