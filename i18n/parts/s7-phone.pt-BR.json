@@ -26,6 +26,8 @@
   "phone.grant.phone.control": "Pausar e retomar trabalhadores, cancelar trabalhos",
   "phone.grant.phone.notify": "Notificações no celular enquanto a página dele estiver aberta",
   "phone.grant.phone.remote": "Pedir para ver ou controlar esta tela (você responde a cada pedido)",
+  "phone.grant.phone.input": "Usar este celular como mouse, teclado e controle de apresentação deste computador",
+  "phone.grant.phone.alerts": "Mostrar aqui as notificações deste celular e respondê-las",
   "phone.list.title": "Seus celulares",
   "phone.list.empty": "Nenhum celular pareado ainda.",
   "phone.list.online": "Conectado agora",

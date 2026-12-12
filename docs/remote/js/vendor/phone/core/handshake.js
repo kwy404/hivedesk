@@ -22,11 +22,11 @@
 //         kGH, kHG = HKDF(k, salt = T(m1, m2), "hivedesk phone v1 session g>h" / "h>g")
 // The desktop's session of a known phone stays unconfirmed until a frame from the phone opens.
 
-import { wordsFromBytes } from '../../lend/core/words.js?v=33035e699c';
+import { wordsFromBytes } from '../../lend/core/words.js?v=917adcd9aa';
 import {
   b64u, fromB64u, base32, sha256, T, hkdf, seal, open, ecdhPair, ecdh, signWith, verifyWith, checkPublicKey,
   deviceIdOf, hostPin, isAlg, equalBytes, concatBytes, randomBytes, utf8, PhoneCryptoError
-} from './crypto.js?v=33035e699c';
+} from './crypto.js?v=917adcd9aa';
 
 export const HS_VERSION = 1;
 export const MAX_HS_CHARS = 8 * 1024;

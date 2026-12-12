@@ -93,6 +93,8 @@
   "grant.phone.crew": "与团队交谈",
   "grant.phone.notify": "通知",
   "grant.phone.remote": "远程屏幕",
+  "grant.phone.input": "鼠标和键盘",
+  "grant.phone.alerts": "电脑上的通知",
   "grant.phone.status": "状态",
   "job.awaiting_brief": "待检查简报",
   "job.cancelBtn": "取消任务",

@@ -26,6 +26,8 @@
   "phone.grant.phone.control": "Pause and resume workers, cancel jobs",
   "phone.grant.phone.notify": "Notifications on the phone while its page is open",
   "phone.grant.phone.remote": "Ask to see or control this screen (you answer each request)",
+  "phone.grant.phone.input": "Use this phone as the mouse, keyboard and presentation remote of this computer",
+  "phone.grant.phone.alerts": "Show this phone's notifications here and answer them",
   "phone.list.title": "Your phones",
   "phone.list.empty": "No phone is paired yet.",
   "phone.list.online": "Connected now",

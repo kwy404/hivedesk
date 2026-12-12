@@ -93,6 +93,8 @@
   "grant.phone.crew": "チームと話す",
   "grant.phone.notify": "通知",
   "grant.phone.remote": "リモート画面",
+  "grant.phone.input": "マウスとキーボード",
+  "grant.phone.alerts": "コンピューターでの通知",
   "grant.phone.status": "状況",
   "job.awaiting_brief": "概要の確認待ち",
   "job.cancelBtn": "ジョブを取り消す",

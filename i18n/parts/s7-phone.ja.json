@@ -26,6 +26,8 @@
   "phone.grant.phone.control": "ワーカーの一時停止と再開、ジョブの取り消し",
   "phone.grant.phone.notify": "ページを開いている間のスマートフォンへの通知",
   "phone.grant.phone.remote": "この画面の表示や操作を求める (リクエストごとに応答します)",
+  "phone.grant.phone.input": "このスマホをこのコンピューターのマウス、キーボード、プレゼン用リモコンとして使う",
+  "phone.grant.phone.alerts": "このスマホの通知をここに表示して返信する",
   "phone.list.title": "あなたのスマートフォン",
   "phone.list.empty": "ペアリングされたスマートフォンはまだありません。",
   "phone.list.online": "接続中",

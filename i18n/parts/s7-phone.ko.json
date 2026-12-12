@@ -26,6 +26,8 @@
   "phone.grant.phone.control": "작업자 일시 정지와 다시 시작, 작업 취소",
   "phone.grant.phone.notify": "페이지가 열려 있는 동안 휴대폰 알림",
   "phone.grant.phone.remote": "이 화면 보기 또는 제어 요청 (요청마다 응답합니다)",
+  "phone.grant.phone.input": "이 휴대폰을 이 컴퓨터의 마우스, 키보드, 발표용 리모컨으로 사용",
+  "phone.grant.phone.alerts": "이 휴대폰의 알림을 여기에 표시하고 답장하기",
   "phone.list.title": "내 휴대폰",
   "phone.list.empty": "아직 페어링된 휴대폰이 없습니다.",
   "phone.list.online": "지금 연결됨",

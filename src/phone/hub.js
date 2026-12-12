@@ -101,6 +101,9 @@ export class PhoneHub extends EventEmitter {
     this.ai = createPhoneAi({ ai: o.ai || null });
     // Chats, settings and files shared with this computer (sync.* and file.* commands, src/sync/index.js).
     this.sync = o.sync || null;
+    // The phone as mouse and keyboard (input, src/phone/input.js) and its notifications here (alert.*, src/phone/alerts.js).
+    this.input = o.input || null;
+    this.alerts = o.alerts || null;
   }
 
   async start() {
@@ -364,6 +367,7 @@ export class PhoneHub extends EventEmitter {
       req.reconnect.fill(0);
       this.emit('pair.gone', { requestId: rec.pairRequest });
     }
+    if (rec.accepted && !this.sessionsOf(rec.deviceId).length) this.input?.stop(rec.deviceId);
     if (rec.accepted) {
       this._audit('phone.session.close', { deviceId: rec.deviceId, sessionId: rec.id, reason: String(reason).slice(0, 80) });
       this.emit('session', 'close', rec);
@@ -382,6 +386,13 @@ export class PhoneHub extends EventEmitter {
       if (!this.store?.get(rec.deviceId)?.grants?.[grant]) continue;
       try { rec.session.send(type, body); n += 1; } catch { /* closing */ }
     }
+    return n;
+  }
+
+  /** Sends a session message to every open session of one phone. Returns how many got it. */
+  sendTo(deviceId, type, body = {}) {
+    let n = 0;
+    for (const rec of this.sessionsOf(deviceId)) { try { rec.session.send(type, body); n += 1; } catch { /* closing */ } }
     return n;
   }
 
@@ -481,6 +492,15 @@ export class PhoneHub extends EventEmitter {
       return w.id;
     };
     if (op.startsWith('ai.')) return this.ai.run(op, a, rec);
+    if (op === 'input' || op === 'input.state') {
+      if (!this.input) throw new PhoneError('old_desktop', 'this computer cannot be controlled from the phone yet');
+      if (op === 'input.state') return this.input.status().active.find((x) => x.deviceId === rec.deviceId) || { paused: false };
+      return this.input.apply(rec.deviceId, phone.name, a.events);
+    }
+    if (op === 'alert.post' || op === 'alert.remove') {
+      if (!this.alerts) throw new PhoneError('old_desktop', 'this computer cannot show phone notifications yet');
+      return op === 'alert.post' ? this.alerts.post(rec.deviceId, phone.name, a) : this.alerts.remove(rec.deviceId, a.key);
+    }
     if (op.startsWith('sync.') || op.startsWith('file.')) {
       if (!this.sync) throw new PhoneError('old_desktop', 'this computer cannot share chats and files yet');
       return this.sync.run(op, a, { deviceId: rec.deviceId });
@@ -600,6 +620,8 @@ export class PhoneHub extends EventEmitter {
       if (!next['phone.notify']) rec.notify = false;
     }
     if (before['phone.remote'] && !next['phone.remote']) this.emit('remote.off', p.deviceId);
+    if (!next['phone.input']) this.input?.stop(p.deviceId);
+    if (!next['phone.alerts']) this.alerts?.forget(p.deviceId);
     this._changed();
     return publicRecord(saved, this.sessionsOf(p.deviceId).length > 0);
   }
@@ -611,6 +633,8 @@ export class PhoneHub extends EventEmitter {
     const had = this.store.remove(id);
     if (!had) throw new PhoneError('not_found', 'no such phone');
     this.emit('remote.off', id);
+    this.input?.stop(id);
+    this.alerts?.forget(id);
     for (const rec of [...this.sessions.values()]) if (rec.deviceId === id) rec.session.close('revoked');
     this._audit('phone.revoked', { deviceId: id });
     this._changed();

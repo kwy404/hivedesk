@@ -26,6 +26,8 @@
   "phone.grant.phone.control": "Mettre en pause et reprendre les membres, annuler des tâches",
   "phone.grant.phone.notify": "Notifications sur le téléphone tant que sa page est ouverte",
   "phone.grant.phone.remote": "Demander à voir ou contrôler cet écran (vous répondez à chaque demande)",
+  "phone.grant.phone.input": "Utiliser ce téléphone comme souris, clavier et télécommande de présentation de cet ordinateur",
+  "phone.grant.phone.alerts": "Afficher ici les notifications de ce téléphone et y répondre",
   "phone.list.title": "Vos téléphones",
   "phone.list.empty": "Aucun téléphone n'est encore appairé.",
   "phone.list.online": "Connecté en ce moment",

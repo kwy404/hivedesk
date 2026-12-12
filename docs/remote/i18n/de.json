@@ -93,6 +93,8 @@
   "grant.phone.crew": "mit dem Team sprechen",
   "grant.phone.notify": "Benachrichtigungen",
   "grant.phone.remote": "Fernbildschirm",
+  "grant.phone.input": "Maus und Tastatur",
+  "grant.phone.alerts": "Benachrichtigungen am Computer",
   "grant.phone.status": "Status",
   "job.awaiting_brief": "Briefing prüfen",
   "job.cancelBtn": "Auftrag abbrechen",

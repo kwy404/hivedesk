@@ -9,7 +9,9 @@ export const GRANTS = Object.freeze([
   { name: 'phone.approve', on: false },  // the full approval cards, approve and reject
   { name: 'phone.control', on: false },  // pause and resume workers, cancel jobs
   { name: 'phone.notify', on: false },   // notifications while the page is open: job done, approval needed
-  { name: 'phone.remote', on: false }    // ask for remote desktop; viewing and control are then granted per session (remote.view, remote.control)
+  { name: 'phone.remote', on: false },   // ask for remote desktop; viewing and control are then granted per session (remote.view, remote.control)
+  { name: 'phone.input', on: false },    // use the phone as this computer's mouse, keyboard, air mouse and presentation remote
+  { name: 'phone.alerts', on: false }    // show the phone's notifications on this computer and answer them here
 ]);
 
 export const GRANT_NAMES = Object.freeze(GRANTS.map((g) => g.name));
@@ -46,7 +48,13 @@ export const OPS = Object.freeze({
   'file.end': { grant: 'phone.crew', rate: [30, 60_000] },
   'file.list': { grant: 'phone.crew', rate: [30, 60_000], quiet: true },
   'file.read': { grant: 'phone.crew', rate: [400, 10_000], bulk: true, quiet: true },
-  'file.done': { grant: 'phone.crew', rate: [60, 60_000], quiet: true }
+  'file.done': { grant: 'phone.crew', rate: [60, 60_000], quiet: true },
+  // The phone as mouse, keyboard and presentation remote (src/phone/input.js): small batches, many per second.
+  'input': { grant: 'phone.input', rate: [600, 10_000], bulk: true, quiet: true },
+  'input.state': { grant: 'phone.input', rate: [30, 10_000], quiet: true },
+  // The phone's notifications on the computer (src/phone/alerts.js)
+  'alert.post': { grant: 'phone.alerts', rate: [120, 60_000], quiet: true },
+  'alert.remove': { grant: 'phone.alerts', rate: [120, 60_000], quiet: true }
 });
 
 export const OP_NAMES = Object.freeze(Object.keys(OPS));

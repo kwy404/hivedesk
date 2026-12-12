@@ -93,6 +93,8 @@
   "grant.phone.crew": "talk to the crew",
   "grant.phone.notify": "notifications",
   "grant.phone.remote": "remote screen",
+  "grant.phone.input": "mouse and keyboard",
+  "grant.phone.alerts": "notifications on the computer",
   "grant.phone.status": "status",
   "job.awaiting_brief": "Brief to check",
   "job.cancelBtn": "Cancel job",

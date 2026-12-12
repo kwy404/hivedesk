@@ -26,6 +26,8 @@
   "phone.grant.phone.control": "Pausar y reanudar trabajadores, cancelar trabajos",
   "phone.grant.phone.notify": "Notificaciones en el móvil mientras su página esté abierta",
   "phone.grant.phone.remote": "Pedir ver o controlar esta pantalla (respondes a cada solicitud)",
+  "phone.grant.phone.input": "Usar este teléfono como ratón, teclado y control de presentaciones de este ordenador",
+  "phone.grant.phone.alerts": "Mostrar aquí las notificaciones de este teléfono y responderlas",
   "phone.list.title": "Tus móviles",
   "phone.list.empty": "Aún no hay ningún móvil emparejado.",
   "phone.list.online": "Conectado ahora",

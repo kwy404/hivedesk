@@ -65,6 +65,7 @@ export function windowsBackend(o) {
       const b = BUTTONS[button] ?? 0;
       for (let i = 0; i < (double ? 2 : 1); i++) { h.button(b, true); h.button(b, false); }
     },
+    async button(x, y, button, down) { const h = await w(); h.move(x, y); h.button(BUTTONS[button] ?? 0, !!down); },
     async type(text) {
       const h = await w();
       // One line of the helper carries up to 64 KB: send long text in pieces.
@@ -119,6 +120,15 @@ const JXA_MOUSE = `function run(argv) {
     $.CGEventSetIntegerValueField(u, 1, i);
     $.CGEventPost(0, u);
   }
+  return 'ok';
+}`;
+
+// One mouse button down or up at a point (drag from the phone touchpad).
+const JXA_BUTTON = `function run(argv) {
+  ObjC.import('CoreGraphics');
+  var p = $.CGPointMake(Number(argv[0]), Number(argv[1])), b = Number(argv[2]), down = argv[3] === '1';
+  var types = [[1, 2], [25, 26], [3, 4]], cg = [0, 2, 1][b];
+  $.CGEventPost(0, $.CGEventCreateMouseEvent(null, types[b][down ? 0 : 1], p, cg));
   return 'ok';
 }`;
 
@@ -178,6 +188,7 @@ export function macBackend(o) {
     events,
     async move(x, y) { await ready(); const p = pt(x, y); await jxa(JXA_MOUSE, ['move', p.x, p.y, 0, 0]); },
     async click(x, y, button, double) { await ready(); const p = pt(x, y); await jxa(JXA_MOUSE, ['click', p.x, p.y, BUTTONS[button] ?? 0, double ? 2 : 1]); },
+    async button(x, y, button, down) { await ready(); const p = pt(x, y); await jxa(JXA_BUTTON, [p.x, p.y, BUTTONS[button] ?? 0, down ? 1 : 0]); },
     async type(text) { await ready(); await jxa(JXA_TYPE, [String(text)]); },
     async key(k) {
       await ready();
@@ -273,6 +284,14 @@ export function linuxBackend(o) {
       } else {
         await y(['mousemove', '--absolute', '-x', String(px | 0), '-y', String(py | 0)]);
         await y(['click', ...(double ? ['--repeat', '2'] : []), YBTN[button] || YBTN.left]);
+      }
+    },
+    async button(px, py, button, down) {
+      if (tool === 'xdotool') await x(['mousemove', String(px | 0), String(py | 0), down ? 'mousedown' : 'mouseup', String((BUTTONS[button] ?? 0) + 1)]);
+      else {
+        await y(['mousemove', '--absolute', '-x', String(px | 0), '-y', String(py | 0)]);
+        // ydotool: 0x40 press, 0x80 release, low bits the button
+        await y(['click', `0x${((down ? 0x40 : 0x80) | (BUTTONS[button] ?? 0)).toString(16)}`]);
       }
     },
     async type(text) {
@@ -377,6 +396,14 @@ export function createInput(opts = {}) {
       if (!['left', 'right', 'middle'].includes(button)) throw fail('bad_button', 'unknown mouse button');
       watch.noteMove(x, y);
       await backend.click(Math.round(x), Math.round(y), button, !!double);
+    },
+    /** One button down or up at a point (a drag: down, moves, up). */
+    async button(x, y, { button = 'left', down = true } = {}) {
+      guard(); await arm();
+      if (!['left', 'right', 'middle'].includes(button)) throw fail('bad_button', 'unknown mouse button');
+      if (typeof backend.button !== 'function') throw fail('unsupported', 'this system cannot hold a mouse button down');
+      watch.noteMove(x, y);
+      await backend.button(Math.round(x), Math.round(y), button, !!down);
     },
     async type(text) { guard(); await arm(); const s = String(text ?? ''); if (s) await backend.type(s.slice(0, 20000)); },
     async key(combo) {

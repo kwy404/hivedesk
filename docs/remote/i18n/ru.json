@@ -93,6 +93,8 @@
   "grant.phone.crew": "общение с командой",
   "grant.phone.notify": "уведомления",
   "grant.phone.remote": "удаленный экран",
+  "grant.phone.input": "мышь и клавиатура",
+  "grant.phone.alerts": "уведомления на компьютере",
   "grant.phone.status": "статус",
   "job.awaiting_brief": "Проверьте описание",
   "job.cancelBtn": "Отменить задание",
