@@ -302,7 +302,8 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
   /* Icon only tools and effort buttons, so the composer row fits 320 px with 44 px targets. */
   .cx-mobile .cx-tool-btn > span, .cx-mobile .cx-eff-l, .cx-mobile .cx-eff > svg:last-child { display: none; }
   .cx-mobile .cx-tool-btn, .cx-mobile .cx-eff { justify-content: center; min-width: var(--ad-touch); padding: 0 10px; }
-  .cx-mobile .cx-status { max-width: 40%; }
+  /* the conversation title keeps more room than the model name next to it */
+  .cx-mobile .cx-status { max-width: 34%; }
   .cx-mobile .cx-status .cx-bar { display: none; }
   .cx-mobile .cx-thread { padding-left: 12px; padding-right: 12px; }
   .cx-mobile .cx-u > .cx-body { max-width: 92%; }

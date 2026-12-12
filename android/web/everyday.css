@@ -11,6 +11,12 @@
 
 /* ---------- the desktop panels on a phone: the whole screen, safe areas, finger sized controls ---------- */
 .mxs { width: 100vw; height: 100vh; height: 100dvh; max-width: 100vw; border-radius: 0; border: 0; padding-top: var(--safe-t, 0px); padding-bottom: var(--safe-b, 0px); box-sizing: border-box; }
+/* Pinned to the four edges instead of 100dvh (doubled class: sheet.css and chirp.css load after this file). A
+   viewport unit can stay at an older height after the screen
+   changes size (seen on the emulator), and then Chirp's bottom bar and post button sat below the screen. */
+.mxs.mxs, .mxs.mxs.on { inset: 0; width: auto; height: auto; max-width: none; max-height: none; transform: none; }
+/* its own rule: a WebView without :has() drops only this one */
+.mxs.mxs.mxs:has(.chp) { height: auto; }
 .mxs-h { min-height: 48px; padding: var(--s-2, 8px) var(--s-3, 12px); }
 .mxs-h .ibtn { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--r-ctl, 8px); background: transparent; color: var(--text-2); }
 .mxs-b { max-width: 100vw; overflow-x: hidden; }

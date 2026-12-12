@@ -127,6 +127,12 @@ function wideScan() {
     const bg = getComputedStyle(b).backgroundColor;
     if (/^(transparent|rgba\(0, 0, 0, 0\))$/.test(bg)) out.wide.push(`${where(b)} "${b.textContent.trim().slice(0, 20)}" has no fill`);
   }
+  // panels and bars that must end on the screen (Chirp's bottom bar sat under it at a 100dvh from an older size)
+  for (const el of document.querySelectorAll('.mxs, .fv-overlay, .ad-sheet, .chp-nav, .cx-foot')) {
+    if (!el.getClientRects().length || el.closest('[hidden]')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.bottom > innerHeight + 2) out.wide.push(`${where(el)} ends ${Math.round(r.bottom - innerHeight)} px below the screen`);
+  }
   out.wide = [...new Set(out.wide)].slice(0, 15);
   return out;
 }
