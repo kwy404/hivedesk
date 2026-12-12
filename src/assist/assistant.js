@@ -8,6 +8,7 @@
 // The chat engine (src/chat/index.js) calls answer() for each turn when the learn plug-in is loaded.
 import { runAssisted } from './run.js';
 import { createToolset } from './tools.js';
+import { combineToolsets } from '../mcp/chat-tools.js';
 import { detectMemory, styleSignals } from '../learn/profile.js';
 import { expandRequest, briefToPrompt } from '../learn/brief.js';
 import { styleRule, humanizeStream, humanizeText } from '../style/humanize.js';
@@ -24,7 +25,9 @@ import { styleRule, humanizeStream, humanizeText } from '../style/humanize.js';
 export function createAssistant(o) {
   const settings = () => ({ memory: true, learnStyle: true, learnFeedback: true, kbSearch: true, brief: true, web: 'auto', humanize: true, emoji: false, ...(o.settings?.() || {}) });
   const kbFor = () => (settings().kbSearch !== false ? o.kb : null);
-  const toolset = o.toolset || createToolset({ settings, kb: { search: (q, so) => kbFor()?.search(q, so) || [], get size() { return kbFor()?.size || 0; } }, fetch: o.fetch, runJs: o.runJs });
+  const base = () => createToolset({ settings, kb: { search: (q, so) => kbFor()?.search(q, so) || [], get size() { return kbFor()?.size || 0; } }, fetch: o.fetch, runJs: o.runJs });
+  // extra: more tools beside the built in ones (the MCP servers the person added), read when the answer starts
+  const toolset = o.toolset || (o.extra ? combineToolsets(base(), lazyToolset(o.extra)) : base());
 
   /**
    * One answer.
@@ -110,4 +113,13 @@ export function createAssistant(o) {
   }
 
   return { answer, toolset };
+}
+
+/** A toolset made on first use (the MCP plug-in may load after the assistant). */
+function lazyToolset(get) {
+  const cur = () => { try { return get() || null; } catch { return null; } };
+  return {
+    list: (plan) => cur()?.list(plan) || [],
+    run: (call, ctx) => cur()?.run(call, ctx) ?? Promise.resolve({ error: true, text: 'This tool is not available now.' })
+  };
 }

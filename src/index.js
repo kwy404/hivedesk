@@ -137,13 +137,27 @@ export async function startHive(opts) {
     }
   }
 
+  // MCP servers the person added and the store (src/mcp/): their tools in the chat, Matrix, voice and code.
+  const plug = { route: server.route, command: server.command };
+  let mcp = null;
+  try { mcp = (await import('./mcp/index.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`mcp plug-in failed to load: ${err.message}`); }
+  // What the assistant learns (src/learn/) and the assisted answer around each chat turn (src/assist/): memories,
+  // the brief of a sloppy request, documents, calculator, JavaScript, web search with sources, self-check, style.
+  let learn = null;
+  let runJs = null;
+  try {
+    runJs = (await import('./assist/sandbox.js')).runSandboxed;
+    learn = (await import('./learn/index.js')).default({ bus, server: plug, config: { home }, runJs, extraTools: () => mcp?.chatToolset?.() || null });
+  } catch (err) { log(`learn plug-in failed to load: ${err.message}`); }
   // The everyday chat (src/chat/, Chat mode): one assistant answer at a time through the scheduler.
   let assist = null;
   try {
     assist = (await import('./chat/index.js')).default({
-      bus, scheduler, server: { route: server.route, command: server.command },
+      bus, scheduler, server: plug,
       ctxSize: () => brains?.brain?.info?.()?.contextSize || 4096,
-      brainInfo: () => { const i = brains?.brain?.info?.() || {}; return { model: i.model || null }; }
+      brainInfo: () => { const i = brains?.brain?.info?.() || {}; return { model: i.model || null }; },
+      assisted: learn ? (a) => learn.assistant.answer(a) : undefined,
+      runJs: runJs || undefined
     });
   } catch (err) { log(`chat plug-in failed to load: ${err.message}`); }
   try { await (await import('./github/index.js')).default({ bus, hive, scheduler, toolbox, server: { route: server.route, command: server.command }, config: { dir, home, workspace: paths.workspace, demo: !!opts.demo, version: VERSION, github: opts.github } }); } catch (err) { log(`github plug-in failed to load: ${err.message}`); }
@@ -248,6 +262,19 @@ export async function startHive(opts) {
   try { vision = (await import('./vision/plugin.js')).default({ bus, server: { route: server.route, command: server.command }, config: { home }, log }); } catch (err) { log(`vision plug-in failed to load: ${err.message}`); }
   try { control = (await import('./control/plugin.js')).default({ bus, server: { route: server.route, command: server.command }, config: { home }, vision }); } catch (err) { log(`control plug-in failed to load: ${err.message}`); }
   try { live = (await import('./live/plugin.js')).default({ bus, server: { route: server.route, command: server.command }, config: { home }, vision }); } catch (err) { log(`live plug-in failed to load: ${err.message}`); }
+  // Pictures and the image editor (src/image), video (src/video), the study toolkit (src/study), the agent browser
+  // (src/browser), Matrix missions (src/matrix), the live build canvas (src/canvas), stack recipes with current
+  // versions (src/stacks) and the coding agent on any folder (src/code). Each is optional: the engine runs without it.
+  const extra = {};
+  const load = async (name, fn) => { try { extra[name] = await fn(); } catch (err) { log(`${name} plug-in failed to load: ${err.message}`); } };
+  await load('image', async () => (await import('./image/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
+  await load('video', async () => (extra.image ? (await import('./video/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice }) : null));
+  await load('study', async () => (await import('./study/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
+  await load('browser', async () => (await import('./browser/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
+  await load('matrix', async () => (await import('./matrix/index.js')).default({ bus, scheduler, server: plug, config: { home }, mcp, control }));
+  await load('canvas', async () => (await import('./canvas/index.js')).default({ bus, hive, toolbox, server: plug }));
+  await load('stacks', async () => (await import('./stacks/index.js')).default({ bus, hive, toolbox, server: plug, config: { dir, workspace: paths.workspace, demo: !!opts.demo } }));
+  await load('code', async () => (await import('./code/index.js')).default({ bus, scheduler, server: plug, config: { home, dir }, mcp }));
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
   try {
     const { default: startProfile } = await import('./profile/index.js');
@@ -298,7 +325,7 @@ export async function startHive(opts) {
   }
 
   return {
-    bus, hive, scheduler, approvals, playbooks, toolbox, server, brains, paths, home, memory, city, tasks, router, dir, compute, p2p, remote, workbench, phone, live,
+    bus, hive, scheduler, approvals, playbooks, toolbox, server, brains, paths, home, memory, city, tasks, router, dir, compute, p2p, remote, workbench, phone, live, mcp, learn, extra,
     url: server.url,
     async close() {
       if (demoTimer) clearInterval(demoTimer);
@@ -315,6 +342,10 @@ export async function startHive(opts) {
       await city?.close();
       extensions?.close();
       voice?.close();
+      for (const name of ['code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'video', 'image']) {
+        try { await extra[name]?.close?.(); } catch { /* closing anyway */ }
+      }
+      try { await mcp?.close?.(); } catch { /* closing anyway */ }
       try { live?.close(); control?.close(); vision?.close?.(); } catch { /* closing anyway */ }
       dev?.close();
       await hive.close();

@@ -51,7 +51,7 @@ export function createLearn(o = {}) {
     fs.mkdirSync(o.dir, { recursive: true });
     fs.writeFileSync(f('settings.json'), JSON.stringify(settings, null, 1));
   };
-  const assistant = createAssistant({ profile, feedback, kb, settings: () => settings, fetch: o.fetch, runJs: o.runJs });
+  const assistant = createAssistant({ profile, feedback, kb, settings: () => settings, fetch: o.fetch, runJs: o.runJs, extra: o.extraTools });
 
   /** The whole page state (no chunk texts, they can be large). */
   function state() {
@@ -133,10 +133,10 @@ function sendJson(res, status, body) {
  * The plug-in. Returns the learn object; pass `learn.assistant` to the chat plug-in as `assist`.
  * @param {{ bus: any, server: { route: Function, command: Function }, config: { home: string }, fetch?: typeof fetch }} o
  */
-export default function learnPlugin({ bus, server, config, fetch: f }) {
+export default function learnPlugin({ bus, server, config, fetch: f, runJs, extraTools }) {
   const dir = config?.home ? path.join(config.home, 'learn') : null;
   const learn = createLearn({
-    dir, fetch: f,
+    dir, fetch: f, runJs, extraTools,
     hardware: async () => (await import('../brain/hardware.js')).detectHardware({ home: config?.home, dir: config?.home })
   });
   const changed = () => { try { bus?.live?.('learn.changed', {}); } catch { /* fine */ } };
