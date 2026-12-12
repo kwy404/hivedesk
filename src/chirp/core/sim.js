@@ -297,6 +297,8 @@ export function createSim(o) {
     await runDue();
     if (!dt || !chirp.settings.running) return;
     chirp.updatePresence();
+    // a blackout: the network is dark, only the agenda runs
+    if ((chirp.store.get('blackoutUntil', 0) || 0) > at) { for (const m of chirp.moduleList()) { try { await m.tick?.(chirp, at); } catch { /* skip */ } } return; }
     const jobs = [];
     const hours = dt / HOUR;
     for (const c of cast()) {
@@ -325,7 +327,7 @@ export function createSim(o) {
   const offPost = chirp.on('post', (p) => { if (p.authorId === ME) onUserPost(p); });
 
   return {
-    tick: safeTick, stats, agenda: () => agenda.length, mood, moods: () => ({ ...moods }), shiftMood,
+    tick: safeTick, stats, realNow, agenda: () => agenda.length, mood, moods: () => ({ ...moods }), shiftMood,
     doPost, doReply, doLike, doRepost, doQuote, doFollow, later, sentiment,
     start() { if (!timer) timer = setTimer(safeTick, o.tickMs || TICK_MS); return true; },
     stop() { if (timer) clearTimer(timer); timer = null; },
