@@ -74,6 +74,8 @@ button { font: inherit; color: inherit; }
 .ask:focus-within { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-a); background: var(--panel-2); }
 .ask .ico { color: var(--muted-t); }
 .ask:focus-within .ico { color: var(--honey); }
+/* the arrow inside the send button takes the button's ink, not the field's muted icon color */
+.ask .ask-send .ico { color: inherit; }
 .ask input {
   flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: var(--text);
   font-size: var(--fs-13);
@@ -154,6 +156,8 @@ button { font: inherit; color: inherit; }
 /* bee avatars */
 .bee-av { position: relative; display: inline-grid; place-items: center; width: var(--av); height: var(--av); flex: none; }
 .bee-av svg { width: 100%; height: 100%; position: relative; z-index: 1; overflow: visible; }
+/* the agent mark: the worker's color pulled toward the text color, so it keeps 3:1 on light and dark themes */
+.agent-av svg.agent { color: color-mix(in srgb, var(--wc) 55%, var(--text)); }
 .bee-av-ring::before {
   content: ""; position: absolute; inset: 1px;
   border-radius: 50%;

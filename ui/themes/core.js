@@ -221,7 +221,7 @@ export const BASE = {
   author: 'hivedesk', scheme: 'dark',
   colors: {
     bg: '#0B0C0E', bg2: '#0F1013', panel: '#141518', panel2: '#191A1E', panel3: '#202126', panel4: '#292A30', line: '#E8E9ED',
-    text: '#ECEDEF', text2: '#B9BCC3', muted: '#8F939B', faint: '#6C7078',
+    text: '#ECEDEF', text2: '#B9BCC3', muted: '#8F939B', faint: '#80848B',
     accent: '#7C8CFF', accent2: '#A9B2FF', accentInk: '#0A0C1A',
     ok: '#5DB38A', warn: '#D4A64A', bad: '#E8716A', info: '#74A7E6'
   },

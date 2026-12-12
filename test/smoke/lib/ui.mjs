@@ -126,7 +126,8 @@ export const MEASURE = `(() => {
       if (!shown(svg) || svg.closest('.cx-body, iframe, canvas, .orb, [data-art]')) continue;
       const r = svg.getBoundingClientRect();
       if (r.width > 64 || r.height > 64) continue; // a picture or a chart, not an icon
-      const shapes = [...svg.querySelectorAll('path, circle, rect, line, polyline, polygon, ellipse')];
+      // text counts too: a monogram avatar is its initials (the letters are the mark, the tile is a frame)
+      const shapes = [...svg.querySelectorAll('path, circle, rect, line, polyline, polygon, ellipse, text')];
       if (!shapes.length) continue;
       const bg = bgOf(svg.parentElement || svg);
       if (!bg) continue;
