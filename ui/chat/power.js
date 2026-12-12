@@ -521,6 +521,8 @@ export function mountPower(X) {
     load() { projects.load(); agents?.load(); },
     // for the smoke test and other features
     canvas, quick, research, compare, exportChat, voiceNote, reminderFired, projects, agents, shareDialog, remindersDialog,
+    /** Opens a project or an assistant ({ project } or { agent }), or the whole list ({}). */
+    setScope: (s) => X.setScope(s),
     destroy() { document.removeEventListener('keydown', onKey); offLive?.(); quick.destroy(); }
   });
 
