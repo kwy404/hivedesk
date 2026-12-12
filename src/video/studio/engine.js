@@ -20,7 +20,8 @@ import { createFfmpegProgress } from '../graph.js';
 import { checkContent as policyCheck, refusalKey } from '../../policy/content.js';
 import { normalizeProject, createProject, keepRanges, clipLength, mediaUsed, trackFor, addClip, newId as modelId, MEDIA_RE, ID_RE, VISUAL, addTrack } from './model.js';
 import { PRESETS, FORMATS, presetById, describePreset, checkExport, estimateBytes, aspectOf } from './presets.js';
-import { buildRenderArgs } from './render.js';
+import { buildRenderArgs, stabKey, filterPath } from './render.js';
+import { listedGpuEncoders, encoderTestArgs, pickEncoder, GPU_ENCODERS } from './effects.js';
 import { parseProbe, parseSilences, keepFromSilences, peaksOf } from './probe.js';
 import { speechPieces, spreadWords, cuesFromWords, toSrt } from './captions.js';
 import { parseCube } from './cube.js';
@@ -110,9 +111,30 @@ export function createStudioEngine(o) {
     capsCache = {
       h264, vp9: has('libvpx-vp9') ? 'libvpx-vp9' : null, opus: has('libopus', 'A') ? 'libopus' : null,
       drawtext: filt('drawtext'), lut3d: filt('lut3d'), colortemperature: filt('colortemperature'), silencedetect: filt('silencedetect'),
-      scdet: filt('scdet'), ebur128: filt('ebur128'), deshake: filt('deshake'), colorkey: filt('colorkey')
+      scdet: filt('scdet'), ebur128: filt('ebur128'), deshake: filt('deshake'), colorkey: filt('colorkey'),
+      vidstab: filt('vidstabdetect') && filt('vidstabtransform'), chromakey: filt('chromakey'), loudnorm: filt('loudnorm'),
+      gpu: listedGpuEncoders(enc, process.platform)
     };
     return capsCache;
+  }
+
+  /** The GPU encoders that really work here (each listed one encodes four tiny frames once; the answer is kept). */
+  let gpuCache = null;
+  async function gpuWorking({ fresh = false } = {}) {
+    if (o.gpuWorking) return o.gpuWorking;
+    if (gpuCache && !fresh) return gpuCache;
+    const c = await caps();
+    const ok = [];
+    for (const id of c.gpu || []) {
+      try { await run(encoderTestArgs(id)); ok.push(id); } catch { /* listed but no device or driver */ }
+    }
+    gpuCache = ok;
+    return ok;
+  }
+  async function gpu(d = {}) {
+    const c = await caps();
+    const working = await gpuWorking({ fresh: !!d.fresh });
+    return { listed: c.gpu || [], working, encoders: GPU_ENCODERS.filter((g) => working.includes(g.id)).map((g) => ({ id: g.id, vendor: g.vendor, codec: g.h264 })) };
   }
 
   async function probeFile(file) {
@@ -135,10 +157,11 @@ export function createStudioEngine(o) {
   function mediaFile(id, variant = 'orig') {
     const m = mediaMeta(id);
     if (!m) return null;
-    const f = variant === 'proxy' ? (m.proxy ? path.join(dirs.media, m.proxy) : null) : variant === 'thumb' ? (m.thumb ? path.join(dirs.media, m.thumb) : null) : path.join(dirs.media, m.file);
+    const f = variant === 'proxy' ? (m.proxy ? path.join(dirs.media, m.proxy) : null) : variant === 'thumb' ? (m.thumb ? path.join(dirs.media, m.thumb) : null)
+      : variant === 'strip' ? (m.strip ? path.join(dirs.media, m.strip.file) : null) : path.join(dirs.media, m.file);
     return f && fs.existsSync(f) ? f : null;
   }
-  const publicMedia = (m) => m && ({ ...m, url: `/api/studio/media?id=${m.id}`, proxyUrl: m.proxy ? `/api/studio/media?id=${m.id}&v=proxy` : null, thumbUrl: m.thumb ? `/api/studio/media?id=${m.id}&v=thumb` : null });
+  const publicMedia = (m) => m && ({ ...m, url: `/api/studio/media?id=${m.id}`, proxyUrl: m.proxy ? `/api/studio/media?id=${m.id}&v=proxy` : null, thumbUrl: m.thumb ? `/api/studio/media?id=${m.id}&v=thumb` : null, stripUrl: m.strip ? `/api/studio/media?id=${m.id}&v=strip` : null });
 
   /**
    * Takes a file already written to the media folder under a temporary name and makes it a media item:
@@ -291,6 +314,15 @@ export function createStudioEngine(o) {
       const at = m.kind === 'video' ? Math.min(1, (m.duration || 0) / 2) : 0;
       await run(['-hide_banner', '-nostdin', '-y', ...(at ? ['-ss', String(at)] : []), '-i', src, '-frames:v', '1', '-vf', 'scale=320:-2', '-q:v', '4', path.join(dirs.media, thumb)], { job });
       m.thumb = thumb;
+    }
+    if (m.kind === 'video' && m.duration > 0.2) {
+      // a film strip for the timeline: 24 frames side by side, small
+      const n = Math.max(2, Math.min(24, Math.round(m.duration * 2)));
+      const strip = `${m.id}.strip.jpg`;
+      try {
+        await run(['-hide_banner', '-nostdin', '-y', '-i', src, '-vf', `fps=${(n / m.duration).toFixed(5)},scale=128:72:force_original_aspect_ratio=increase,crop=128:72,tile=${n}x1`, '-frames:v', '1', '-q:v', '5', path.join(dirs.media, strip)], { job });
+        m.strip = { file: strip, n, w: 128, h: 72 };
+      } catch { /* the single thumbnail stays */ }
     }
     if (m.kind === 'image' && Math.max(m.width || 0, m.height || 0) > 1600) {
       const proxy = `${m.id}.proxy.jpg`;
@@ -451,9 +483,52 @@ export function createStudioEngine(o) {
     const warnings = checkExport(preset, { seconds, width: p.width, height: p.height, estimatedBytes: preset ? estimateBytes(preset, seconds) : 0 });
     const layers = new Set(p.clips.filter((x) => VISUAL.has(x.kind) || x.kind === 'text').map((x) => x.track)).size;
     const estimate = estimateRender(seconds, W, H, layers, !!preset?.draft);
-    const job = enqueue({ kind: 'export', project: p, preset, format, reframe: d.reframe, range: d.range, name: safeName(d.name || p.name), estimate, seconds, layers, focusX: d.focusX });
+    if (d.loudness !== undefined) p.loudness = d.loudness === null ? undefined : d.loudness;
+    const job = enqueue({ kind: 'export', project: normalizeProject(p), preset, format, reframe: d.reframe, range: d.range, name: safeName(d.name || p.name), estimate, seconds, layers, focusX: d.focusX, encoder: d.encoder || p.encoder || 'cpu' });
     bus.live('studio.progress', { jobId: job.id, kind: 'export', fraction: 0, eta: estimate.seconds, stage: 'waiting' });
     return { jobId: job.id, estimate, warnings, width: W, height: H, seconds: Math.round(seconds * 100) / 100, format, preset: preset?.id || null, promise: job.promise };
+  }
+
+  /**
+   * The motion files of the clips to stabilize (vidstab, two passes: this is the first), kept per source range so
+   * the next export reuses them. Without vidstab in this ffmpeg the render falls back to deshake.
+   */
+  async function stabilizeAll(p, media, job) {
+    const c = await caps();
+    const out = {};
+    if (!c.vidstab) return out;
+    const all = [p, ...Object.values(p.nested || {})].flatMap((x) => x.clips || []);
+    for (const clip of all) {
+      if (clip.kind !== 'video' || !clip.fx?.stabilize || !media[clip.media]) continue;
+      const key = stabKey(clip);
+      const abs = path.join(dirs.tmp, 'stab', `${key}.trf`);
+      if (!fs.existsSync(abs)) {
+        mk(path.dirname(abs));
+        bus.live('studio.progress', { jobId: job.id, kind: 'export', fraction: 0, stage: 'stabilizing' });
+        await run(['-hide_banner', '-nostdin', '-y', '-ss', String(clip.in), '-t', String(Math.max(0.1, clip.out - clip.in)), '-i', media[clip.media].file,
+          '-vf', `vidstabdetect=shakiness=6:accuracy=12:fileformat=ascii:result=${filterPath(abs)}`, '-f', 'null', '-'], { job });
+      }
+      out[key] = abs;
+    }
+    return out;
+  }
+
+  /** Renders each nested sequence the project shows to a file first (inner ones before outer ones). */
+  async function renderNested(p, media, job, { fontFile, c, depth, stab = {} }) {
+    if (depth > 4) return;
+    for (const [id, seq] of Object.entries(p.nested || {})) {
+      if (media[id]) continue;
+      const sub = normalizeProject({ ...seq, id: modelId('prj'), width: p.width, height: p.height, fps: p.fps, background: p.background, nested: { ...(p.nested || {}), ...(seq.nested || {}) } });
+      await renderNested(sub, media, job, { fontFile, c, depth: depth + 1, stab });
+      const dur = sub.clips.reduce((m, x) => Math.max(m, x.start + clipLength(x)), 0);
+      if (dur <= 0.04) continue;
+      const file = path.join(job.tmp, `${id}.mp4`);
+      bus.live('studio.progress', { jobId: job.id, kind: 'export', fraction: 0, stage: 'nested' });
+      const r = buildRenderArgs(sub, { media, output: file, format: 'mp4', encoders: { h264: c.h264 }, fontFile, textDir: job.tmp, draft: false, stab });
+      for (const f of r.files) fs.writeFileSync(f.path, f.content);
+      await run(r.args.filter((a, i, arr) => !(a === '-progress' || arr[i - 1] === '-progress')), { job });
+      media[id] = { file, kind: 'video', duration: r.total, width: r.width, height: r.height, hasAudio: true };
+    }
   }
 
   async function doExport(job) {
@@ -467,14 +542,31 @@ export function createStudioEngine(o) {
     const out = path.join(job.tmp, `out.${fmt.ext}`);
     const texts = p.clips.filter((x) => x.kind === 'text').map((x) => `${x.text.value} ${(x.text.words || []).map((w) => w.w).join(' ')}`).join(' ');
     const fontFile = texts.trim() && c.drawtext ? (o.fontFile !== undefined ? o.fontFile : pickFont(texts)) : null;
-    const r = buildRenderArgs(p, {
-      media: mediaMap(p, { proxies: !!job.preset?.draft }), output: out, format: job.format, preset: job.preset,
-      encoders: { h264: c.h264, vp9: c.vp9, opus: c.opus }, fontFile, textDir: job.tmp, range: job.range, reframe: job.reframe, focusX: job.focusX, draft: !!job.preset?.draft
+    const media = mediaMap(p, { proxies: !!job.preset?.draft });
+    bus.live('studio.progress', { jobId: job.id, kind: 'export', fraction: 0, stage: 'preparing' });
+    const stab = await stabilizeAll(p, media, job);
+    await renderNested(p, media, job, { fontFile, c, depth: 0, stab });
+    let pick = { id: 'cpu', codec: c.h264, gpu: false };
+    if (job.format !== 'webm' && job.encoder && job.encoder !== 'cpu') pick = pickEncoder({ want: job.encoder, working: await gpuWorking(), cpu: c.h264 });
+    const build = (enc) => buildRenderArgs(p, {
+      media, output: out, format: job.format, preset: job.preset, stab,
+      encoders: { h264: enc.codec, gpu: enc.gpu, vp9: c.vp9, opus: c.opus }, fontFile, textDir: job.tmp, range: job.range, reframe: job.reframe, focusX: job.focusX, draft: !!job.preset?.draft
     });
+    let r = build(pick);
     for (const f of r.files) fs.writeFileSync(f.path, f.content);
     if (texts.trim() && !fontFile) r.warnings.push('text_unavailable');
+    if (pick.fallback) r.warnings.push('gpu_unavailable');
     const t0 = Date.now();
-    await run(r.args, { job, onStdout: progressOf(job, r.total) });
+    try {
+      await run(r.args, { job, onStdout: progressOf(job, r.total) });
+    } catch (err) {
+      // a GPU encoder can fail mid way (driver, memory): the same render again on the CPU
+      if (!pick.gpu || job.cancelled) throw err;
+      pick = { id: 'cpu', codec: c.h264, gpu: false };
+      r = build(pick);
+      r.warnings.push('gpu_failed');
+      await run(r.args, { job, onStdout: progressOf(job, r.total) });
+    }
     if (!fs.existsSync(out) || !fs.statSync(out).size) throw new StudioError('failed', 'the video tool finished without a file');
     const file = `${id}.${fmt.ext}`;
     fs.renameSync(out, path.join(dirs.exports, file));
@@ -483,7 +575,7 @@ export function createStudioEngine(o) {
     const meta = {
       id, kind: 'video', file, name: job.name || '', format: job.format, mime: fmt.mime, preset: job.preset?.id || null, network: job.preset?.network || null,
       width: r.width, height: r.height, fps: r.fps, seconds: r.total, bytes: fs.statSync(path.join(dirs.exports, file)).size, ms,
-      estimate: job.estimate, warnings: r.warnings, reframe: r.reframe, project: p.id, createdAt: new Date().toISOString()
+      estimate: job.estimate, warnings: r.warnings, reframe: r.reframe, project: p.id, encoder: pick.id, createdAt: new Date().toISOString()
     };
     writeJson(path.join(dirs.exports, `${id}.json`), meta);
     return publicExport(meta);
@@ -778,7 +870,7 @@ export function createStudioEngine(o) {
     try { vs = o.video ? await o.video.status() : null; } catch { vs = null; }
     return {
       ffmpeg: { installed: !!bin, available: vs ? !!vs.ffmpeg?.available : !!bin, size: vs?.ffmpeg?.size || null, downloading: vs?.ffmpeg?.downloading || null, license: vs?.ffmpeg?.license || null },
-      caps: c, formats: Object.keys(FORMATS).filter((f) => f !== 'webm' || c?.vp9),
+      caps: c, formats: Object.keys(FORMATS).filter((f) => f !== 'webm' || c?.vp9), gpu: gpuCache,
       presets: PRESETS.map(describePreset),
       tools: { captions: !!o.voice?.transcribe, voiceover: !!o.voice?.speak, image: !!img?.ready, imageInstalled: !!img, writer: !!o.turn, vision: !!o.vision },
       queue: { running: running && running.kind !== 'prepare' ? { jobId: running.id, kind: running.kind, fraction: running.fraction } : null, waiting: jobs.filter((j) => !j.low).length, preparing: (running?.kind === 'prepare' ? 1 : 0) + jobs.filter((j) => j.low).length }
@@ -798,7 +890,7 @@ export function createStudioEngine(o) {
 
   return {
     analyze: smart.analyze, editByPrompt: smart.editByPrompt, styleRef: smart.styleRef, broll: smart.broll,
-    status, install, caps, probeFile, upload, mediaAdd, mediaList, mediaRemove, mediaFile, mediaMeta: (id) => publicMedia(mediaMeta(id)),
+    status, install, caps, gpu, probeFile, upload, mediaAdd, mediaList, mediaRemove, mediaFile, mediaMeta: (id) => publicMedia(mediaMeta(id)),
     projectNew, projectSave, projectOpen, projectList, projectRemove,
     exportStart, exportList, exportRemove, exportFile, exportProbe, cancel,
     removeSilences, autoCaptions, transcript, cutTo, reframe, voiceover, generateImage, cover, social, reveal, detectSilences,

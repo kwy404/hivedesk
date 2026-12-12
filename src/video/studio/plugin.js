@@ -20,8 +20,10 @@
 //   studio.edit.prompt { project | id, clipId?, prompt, lang? } -> { project, plan, applied, skipped: [{ op, reason }], source }
 //   studio.broll { project | id, prompt, at?, seconds? } -> { project, media, clipId } | { needsInstall, what: 'image' }
 //   studio.style { mediaId } -> { pacing, bpm, color } (a reference read for its style only)
-// Routes: GET /api/studio/media?id=&v=proxy|thumb (Range), GET /api/studio/export?id=[&download=1] (Range),
-//         POST /api/studio/upload?name= (raw body), GET /api/studio/lib/model.js, presets.js, render.js and captions.js (shared with the window)
+//   studio.gpu { fresh? } -> { listed, working, encoders } (GPU encoders listed by ffmpeg and those that really encode here)
+//   studio.export also takes encoder: cpu|auto|nvenc|qsv|amf|videotoolbox|vaapi (CPU fallback) and loudness: a platform or LUFS
+// Routes: GET /api/studio/media?id=&v=proxy|thumb|strip (Range), GET /api/studio/export?id=[&download=1] (Range),
+//         POST /api/studio/upload?name= (raw body), GET /api/studio/lib/model.js, presets.js, render.js, captions.js, effects.js, edits.js, scopes.js, shortcuts.js (shared with the window)
 // Live frames: studio.progress, studio.done, studio.error, studio.media
 import fs from 'node:fs';
 import path from 'node:path';
@@ -97,11 +99,12 @@ export function registerStudio({ server, engine, CommandErr = StudioError }) {
   c('studio.edit.prompt', (d) => engine.editByPrompt(d));
   c('studio.broll', (d) => engine.broll(d));
   c('studio.style', (d) => engine.styleRef(d));
+  c('studio.gpu', (d) => engine.gpu(d));
 
   const fail = (res, st, code, message = code) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify({ error: { code, message } })); };
   server.route('GET', '/api/studio/media', (req, res, url) => {
     const v = url.searchParams.get('v');
-    const f = engine.mediaFile(url.searchParams.get('id') || '', v === 'proxy' || v === 'thumb' ? v : 'orig');
+    const f = engine.mediaFile(url.searchParams.get('id') || '', v === 'proxy' || v === 'thumb' || v === 'strip' ? v : 'orig');
     if (!f) return fail(res, 404, 'not_found');
     return sendFile(req, res, f);
   });
@@ -121,7 +124,7 @@ export function registerStudio({ server, engine, CommandErr = StudioError }) {
       fail(res, err.code === 'bad_request' ? 400 : 500, err.code === 'bad_request' ? 'bad_request' : 'internal', String(err.message || err));
     }
   });
-  for (const name of ['model', 'presets', 'render', 'captions']) {
+  for (const name of ['model', 'presets', 'render', 'captions', 'effects', 'edits', 'scopes', 'shortcuts']) {
     server.route('GET', `/api/studio/lib/${name}.js`, (req, res) => {
       res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' });
       res.end(fs.readFileSync(path.join(HERE, `${name}.js`)));
