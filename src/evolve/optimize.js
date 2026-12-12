@@ -102,7 +102,7 @@ export async function optimizeType(o) {
   }
   for (const t of tried) {
     if (t === best && best.score > before + MARGIN) continue;
-    o.store.reject({ change: t.change, scores: { [o.type]: { before, after: t.score } }, why: t.score > before + MARGIN ? `another candidate scored higher (${best.score})` : `scored ${t.score}, not better than ${before} by ${MARGIN}` });
+    o.store.reject({ change: t.change, scores: { [o.type]: { before, after: t.score } }, why: t.score > before + MARGIN ? `another candidate scored higher (${best.score})` : `scored ${t.score} against ${before} now; a change must gain at least ${MARGIN}` });
   }
   if (best && best.score > before + MARGIN) {
     const id = o.store.promote({ setup: best.setup, change: best.change, scores: { [o.type]: { before, after: best.score } }, note: `${o.type}: ${before} to ${best.score}` });
