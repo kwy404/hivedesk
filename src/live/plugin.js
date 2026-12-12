@@ -10,6 +10,8 @@
 //   live.voice    { on }                       the user started or stopped talking (the tutor goes quiet)
 //   live.spoken   { id }                       the UI finished saying live.say frame id
 //   live.settings { hotkeys?, handsFree?, wake?, autostart? }
+//   live.action   { id }                       the floating assistant asks the main window to do something
+//                                              ('screenshot', 'talk', 'stop', 'open'): sent on as live.hotkey
 // Live frames (bus.live): live.state, live.transcript, live.step, live.say { id, text, lang }, live.hush,
 //   live.listen { for }, live.annotate { image, width, height, display, cmds, mascot }, live.confirm,
 //   live.control, live.hotkey { id }, live.refused, live.error.
@@ -21,12 +23,14 @@ import { createLiveSession, pace } from './session.js';
 import { createVoiceControl, classifyIntent } from './voicecontrol.js';
 import { DEFAULT_HOTKEYS, parseHotkey } from './protocol.js';
 import { setAutostart, autostartOn } from './autostart.js';
-import { LANGS } from './strings.js';
+import { LANGS, sayer } from './strings.js';
 
 export class LiveError extends Error {
   constructor(code, message) { super(message); this.code = code; }
 }
 
+/** What the floating assistant may ask the main window to do (live.action). */
+export const WIDGET_ACTIONS = Object.freeze(['screenshot', 'talk', 'stop', 'open']);
 const DEFAULT_SETTINGS = Object.freeze({ hotkeys: DEFAULT_HOTKEYS, handsFree: true, wake: false, autostart: false });
 
 /** Loads the control and vision modules of the other helpers when they are there. */
@@ -38,7 +42,7 @@ async function loadDeps(given = {}) {
   const loop = given.runControl ? {} : await tryImport('../control/loop.js');
   const decide = given.decideWithVision ? {} : await tryImport('../control/decide.js');
   const vision = given.createVision ? {} : await tryImport('../vision/index.js');
-  const control = given.tools ? {} : await tryImport('../control/index.js');
+  const files = given.tools ? {} : await tryImport('../control/organize.js');
   return {
     captureScreen: given.captureScreen || screen.captureScreen,
     listDisplays: given.listDisplays || screen.listDisplays,
@@ -47,7 +51,8 @@ async function loadDeps(given = {}) {
     runControl: given.runControl || loop.runControl,
     decideWithVision: given.decideWithVision || decide.decideWithVision,
     createVision: given.createVision || vision.createVision,
-    tools: given.tools || (control.runAgent ? { runAgent: control.runAgent, callTool: control.callTool } : null)
+    tools: given.tools || null,
+    createFileTools: files.createFileTools || null
   };
 }
 
@@ -132,6 +137,7 @@ export function createLiveEngine(o) {
   async function ensureVision() {
     if (vision) return vision;
     const d = await deps();
+    if (o.vision) { vision = o.vision; return vision; }
     if (!d.createVision) throw new LiveError('no_vision', 'the vision model is not available in this build');
     vision = d.createVision({ home: o.home, bus: o.bus, log });
     return vision;
@@ -147,8 +153,16 @@ export function createLiveEngine(o) {
       emit: live, timers: o.timers, log
     });
     await session.start();
-    if (settings.hotkeys) overlay.setHotkeys?.(settings.hotkeys).catch?.(() => {});
+    if (settings.hotkeys) overlay.setHotkeys?.(settings.hotkeys)?.catch?.(() => {});
+    badge();
     return status();
+  }
+
+  /** The pill at the top of the screen: "controlling the PC" while control runs, "Live" while live mode is on. */
+  function badge() {
+    const s = sayer(lang);
+    const on = !!control?.running || (session && session.state !== 'off');
+    Promise.resolve(overlay.badge?.(on, control?.running ? s('live.ctl.bar') : s('live.ui.badge'))).catch(() => {});
   }
 
   function stop() {
@@ -158,7 +172,7 @@ export function createLiveEngine(o) {
     if (listener) listener.resolve('');
     overlay.clear();
     overlay.mascot({ hide: true });
-    overlay.badge?.(false);
+    Promise.resolve(overlay.badge?.(false)).catch(() => {});
     live('live.state', { state: 'off' });
     return status();
   }
@@ -168,9 +182,14 @@ export function createLiveEngine(o) {
     const d = await deps();
     const v = await ensureVision();
     if (!input && d.createInput) { try { input = d.createInput(); input.onStop?.(() => stop()); } catch (err) { log(`live input: ${err.message}`); } }
+    const tools = d.tools || (d.createFileTools ? d.createFileTools({ home: o.userHome, liveHome: o.home, lang: () => lang }) : null);
+    const emit = (type, data) => {
+      live(type, data);
+      if (type === 'live.control' && (data.phase === 'start' || data.phase === 'end')) setTimeout(badge, 0);
+    };
     control = createVoiceControl({
       runControl: d.runControl, decide: d.decideWithVision ? d.decideWithVision(v) : null, input, capture,
-      tools: d.tools, classifyAction: d.classifyAction, speak, listen, overlay, emit: live, lang, log
+      tools, classifyAction: d.classifyAction, speak, listen, overlay, emit, lang, log
     });
     return control;
   }
@@ -240,7 +259,15 @@ export function createLiveEngine(o) {
     spoken: (d = {}) => { speaking.get(Number(d.id))?.(); return {}; },
     voice: (d = {}) => { session?.voice(!!d.on); return {}; },
     autostartOn: () => autostartOn(),
-    close() { stop(); overlay.close(); vision?.close?.(); input?.close?.(); }
+    /** A quick action of the floating assistant for the main window, sent on like a hotkey. */
+    action: (d = {}) => {
+      const id = String(d.id || '');
+      if (!WIDGET_ACTIONS.includes(id)) throw new LiveError('bad_request', `unknown action: ${id}`);
+      if (id === 'stop') stop();
+      live('live.hotkey', { id });
+      return {};
+    },
+    close() { stop(); overlay.close(); if (vision !== o.vision) vision?.close?.(); input?.close?.(); }
   };
 }
 
@@ -259,16 +286,17 @@ export function registerLive({ server, engine, CommandErr = LiveError }) {
   server.command('live.start', wrap((d) => engine.start(d)));
   server.command('live.stop', wrap(() => engine.stop()));
   server.command('live.say', wrap((d) => engine.heard(d)));
-  server.command('live.status', wrap(() => engine.status()));
+  server.command('live.status', wrap(async () => { try { await engine.overlay?.available?.(); } catch { /* unknown stays null */ } return engine.status(); }));
   server.command('live.voice', wrap((d) => engine.voice(d)));
   server.command('live.spoken', wrap((d) => engine.spoken(d)));
   server.command('live.settings', wrap((d) => engine.setSettings(d)));
+  server.command('live.action', wrap((d) => engine.action(d)));
 }
 
 /** The plug-in entry: same shape as src/voice/index.js. */
-export default function livePlugin({ bus, server, config = {} }) {
+export default function livePlugin({ bus, server, config = {}, vision = null }) {
   if (!config.home) return null;
-  const engine = createLiveEngine({ home: path.join(config.home, 'live'), bus });
+  const engine = createLiveEngine({ home: path.join(config.home, 'live'), bus, vision });
   registerLive({ server, engine });
   // the desktop app registers the global hotkeys at once (the widget hotkey works before live mode)
   if (process.env.HIVEDESK_DESKTOP === '1') engine.hotkeys().catch(() => {});

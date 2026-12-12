@@ -16,6 +16,7 @@ import { desktopStrings, pickLocale } from './strings.js';
 import { detectInstall } from './update/layout.js';
 import { UpdateService } from './update/service.js';
 import { GALLERY, readProfile, writeProfile } from './profile/index.js';
+import { createWidget } from './widget.js';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const sleep = (ms) => new Promise((r) => { const t = setTimeout(r, ms); t.unref?.(); });
@@ -97,6 +98,8 @@ export async function openDesktop(o) {
   const key = platformKey();
   // HIVEDESK_DESKTOP_HIDDEN=1: tests of a whole package, invisible (hidden window, no tray, no browser).
   const hidden = !!o.hidden || env.HIVEDESK_DESKTOP_HIDDEN === '1';
+  // --minimized (start with the computer): the window starts hidden, with the tray and the floating assistant.
+  const startMinimized = !hidden && !!o.args?.minimized;
   let settings = store.settings();
   // The frame of this run (a change in the menu applies at the next start, like the native style).
   const frame = settings.frame;
@@ -118,6 +121,9 @@ export async function openDesktop(o) {
   let focused = true;
   let quitting = false;
   let trayHinted = false;
+  let mainHidden = startMinimized;
+  let widget = null;
+  let runtimePath = null;
   let readyResolve;
   const ready = new Promise((r) => { readyResolve = r; });
   const readyInfo = {};
@@ -213,9 +219,11 @@ export async function openDesktop(o) {
   async function show() {
     if (mode === 'browser') { openAppWindow(o.url, { home: o.home }); return; }
     if (!native || native.closed) return;
+    mainHidden = false;
     for (const m of ['window.show', 'window.unminimize', 'window.focus']) {
       try { await native.call(m); } catch { /* best effort */ }
     }
+    if (widget?.visible && !widget.pinned) widget.hide().catch(() => {});
   }
 
   async function quit() {
@@ -227,6 +235,7 @@ export async function openDesktop(o) {
     store.flush();
     if (!hidden) releaseLock(lock);
     displaySource?.close();
+    await widget?.close();
     if (native) await native.exit();
     if (o.quit) o.quit();
   }
@@ -238,11 +247,15 @@ export async function openDesktop(o) {
 
   // While a remote screen share is active (src/remote/), the tray turns red and offers Stop first.
   const remoteSharing = () => { try { return (o.app.remote?.desk?.snapshot?.().shares || []).length > 0; } catch { return false; } };
+  let liveOn = false;
+  const liveFlags = { session: false, control: false, voice: false };
   const trayIcon = () => (remoteSharing() ? '/resources/icons/trayIconRemote.png' : '/resources/icons/trayIcon.png');
   function trayMenu() {
     return [
       ...(remoteSharing() ? [{ id: 'remoteStop', text: S.t('cli.desktop.tray.remoteStop') }, { id: 'sep0', text: '-' }] : []),
       { id: 'open', text: S.t('cli.desktop.tray.open') },
+      ...(widget ? [{ id: 'widget', text: S.t(widget.visible ? 'cli.desktop.tray.widgetHide' : 'cli.desktop.tray.widgetShow') }] : []),
+      ...(liveOn ? [{ id: 'liveStop', text: S.t('cli.desktop.tray.liveStop') }] : []),
       { id: 'pause', text: S.t(crewPaused() ? 'cli.desktop.tray.resume' : 'cli.desktop.tray.pause') },
       { id: 'sep1', text: '-' },
       { id: 'folder', text: S.t('cli.desktop.tray.folder') },
@@ -441,10 +454,35 @@ export async function openDesktop(o) {
     }
   });
 
+  // The floating assistant page (ui/live/widget.html) moves and sizes its own window through this route.
+  server.route('POST', '/api/desktop/widget', async (req, res) => {
+    const b = await readBody(req);
+    if (!widget) return json(res, 409, { error: 'no floating assistant in this run' });
+    try {
+      switch (b.op) {
+        case 'state': break;
+        case 'report': widget.report({ screen: b.screen, ratio: b.ratio }); break;
+        case 'dragStart': await widget.dragStart(); break;
+        case 'dragTo': await widget.dragTo(Number(b.dx), Number(b.dy)); break;
+        case 'dragEnd': await widget.dragEnd(); break;
+        case 'expand': await widget.expand(!!b.on); break;
+        case 'hide': await widget.hide(); updateTray(); break;
+        case 'enabled': widget.setEnabled(!!b.on); break;
+        case 'openMain': await widget.expand(false); await show(); break;
+        default: return json(res, 400, { error: 'unknown op' });
+      }
+      json(res, 200, { visible: widget.visible, open: widget.open, pinned: widget.pinned, enabled: widget.settings().enabled, platform });
+    } catch (err) {
+      json(res, 500, { error: err.message });
+    }
+  });
+
   async function onClose() {
     if (settings.closeToTray && trayOk && !hidden) {
       await saveState();
       try { await native.call('window.hide'); } catch { /* hidden already */ }
+      mainHidden = true;
+      widget?.show().catch((err) => log(`widget: ${err.message}`));
       if (!trayHinted) {
         trayHinted = true;
         notify(S.t('cli.desktop.notify.tray'), S.t('cli.desktop.notify.trayBody'));
@@ -468,6 +506,16 @@ export async function openDesktop(o) {
   });
   // The remote screen state changes are live frames (remote.changed): the tray follows them.
   let remoteWas = false;
+  const offLive = bus.onLive?.((type, data) => {
+    if (type === 'live.hotkey' && data?.id === 'widget') widget?.toggle().catch((err) => log(`widget: ${err.message}`));
+    else if (type === 'live.state' || type === 'live.control' || type === 'control.state') {
+      if (type === 'live.state') liveFlags.session = data?.state !== 'off';
+      else if (type === 'control.state') liveFlags.control = !!data?.running;
+      else if (data?.phase === 'start' || data?.phase === 'end') liveFlags.voice = data.phase === 'start';
+      const on = liveFlags.session || liveFlags.control || liveFlags.voice;
+      if (on !== liveOn) { liveOn = on; updateTray(); }
+    }
+  });
   const offRemote = bus.onLive?.((type) => {
     if (type !== 'remote.changed' && type !== 'remote.ended') return;
     const now = remoteSharing();
@@ -507,9 +555,10 @@ export async function openDesktop(o) {
           }
         }
       }
+      runtimePath = rt.path;
       native = await launchNative({
         binary: rt.path, appDir: path.join(o.home, 'desktop', 'app'),
-        config: runtimeConfig({ url: shellUrl, state: open, frame, hidden, version: o.version })
+        config: runtimeConfig({ url: shellUrl, state: open, frame, hidden: hidden || startMinimized, version: o.version })
       });
       mode = 'native';
       if (workArea) {
@@ -527,17 +576,33 @@ export async function openDesktop(o) {
         const id = item?.id;
         if (id === 'remoteStop') { try { o.app.remote?.stopAll?.('tray'); } catch { /* nothing shared */ } updateTray(); }
         else if (id === 'open') show();
+        else if (id === 'widget') { widget?.toggle().then(() => updateTray()).catch((err) => log(`widget: ${err.message}`)); }
+        else if (id === 'liveStop') { Promise.allSettled([server.runCommand('live.stop', {}, null), server.runCommand('control.stop', {}, null)]).then(() => updateTray()); }
         else if (id === 'pause') setCrewPaused(!crewPaused());
         else if (id === 'folder') revealFolder(o.dir);
         else if (id === 'quit') quit();
       });
       native.on('exit', () => { if (!quitting) { quitting = true; if (!hidden) releaseLock(lock); o.quit?.(); } });
-      const timer = new Promise((r) => setTimeout(() => r(null), Number(env.HIVEDESK_READY_MS) || 30000));
-      const ok = await Promise.race([ready, timer]);
+      const readyMs = Number(env.HIVEDESK_READY_MS) || 30000;
+      const timer = new Promise((r) => setTimeout(() => r(null), readyMs));
+      let ok = await Promise.race([ready, timer]);
+      if (!ok && startMinimized) {
+        // a hidden page may not load on every system: show the window and wait once more
+        mainHidden = false;
+        try { await native.call('window.show'); } catch { /* best effort */ }
+        ok = await Promise.race([ready, new Promise((r) => setTimeout(() => r(null), readyMs))]);
+      }
       if (!ok) throw Object.assign(new Error('not ready'), { code: 'not_ready' });
       try { await placeAfterReady(state); } catch (err) { log(`window: ${err.message}`); }
       if (!hidden) {
+        widget = createWidget({
+          home: o.home, binary: () => runtimePath, platform: o.platform || process.platform, version: o.version, log,
+          url: `http://127.0.0.1:${server.port}/live/widget.html?t=${token}`,
+          displays: workArea ? displays : null,
+          onVisible: (v) => { try { bus.live('desktop.widget', { visible: v }); } catch { /* no viewers */ } updateTray(); }
+        });
         try { await native.call('os.setTray', { icon: trayIcon(), menuItems: trayMenu() }); trayOk = true; } catch (err) { log(`tray: ${err.message}`); }
+        if (mainHidden) widget.show().catch((err) => log(`widget: ${err.message}`));
       }
       log(S.t('cli.desktop.opened'));
     } catch (err) {
@@ -567,8 +632,22 @@ export async function openDesktop(o) {
   // Keep the window state fresh while it is shown (the runtime sends no move events).
   const poll = setInterval(() => { if (focused) saveState().catch(() => {}); }, 5000);
   poll.unref?.();
+  // The floating assistant follows the main window: shown while it is minimized or in the tray, hidden
+  // when it comes back (unless the person showed it with the hotkey or the tray).
+  let minWas = false;
+  const widgetPoll = setInterval(async () => {
+    if (!widget || !native || native.closed || quitting) return;
+    let min = false;
+    try { min = !!(await native.call('window.isMinimized', {}, 3000)); } catch { return; }
+    if (min && !minWas && !widget.visible) widget.show().catch(() => {});
+    else if (!min && minWas && !mainHidden && widget.visible && !widget.pinned) widget.hide().catch(() => {});
+    minWas = min;
+  }, 1500);
+  widgetPoll.unref?.();
   const onExit = () => {
     clearInterval(poll);
+    clearInterval(widgetPoll);
+    widget?.close();
     store.flush();
     if (!hidden) releaseLock(lock);
     displaySource?.close();
@@ -579,13 +658,18 @@ export async function openDesktop(o) {
   return {
     mode, decision, readyInfo, ready,
     get native() { return native; },
+    get widget() { return widget; },
     show, quit,
     updates,
     async close() {
       offBus();
       offRemote?.();
+      offLive?.();
       updates?.stop();
       clearInterval(poll);
+      clearInterval(widgetPoll);
+      await widget?.close();
+      widget = null;
       process.removeListener('exit', onExit);
       store.flush();
       if (!hidden) releaseLock(lock);

@@ -115,7 +115,7 @@ export function createVoiceControl(o) {
         const r = Math.round(22 * (lastFrame?.scale || 1));
         await o.overlay.draw([{ t: 'circle', x: p.x, y: p.y, r }]);
         await o.overlay.mascot({ x: p.x, y: p.y, state: 'pointing' });
-      } else if (ev.phase === 'plan' && ev.action?.say) {
+      } else if ((ev.phase === 'plan' || (ev.phase === 'check' && ev.action?.type === 'organize')) && ev.action?.say) {
         await say(ev.action.say);
       } else if (ev.phase === 'act' && o.overlay) {
         await o.overlay.clear();
@@ -140,16 +140,22 @@ export function createVoiceControl(o) {
     ctrl = new AbortController();
     const mine = ctrl;
     running = true;
-    const via = routeGoal(g) === 'tools' && o.tools?.runAgent ? 'tools' : 'screen';
+    let via = routeGoal(g) === 'tools' && o.tools?.runAgent ? 'tools' : 'screen';
     emit('live.control', { phase: 'start', goal: g, via });
     await say(s('live.say.onIt'));
     let result;
     try {
       if (via === 'tools') {
         result = await o.tools.runAgent({ goal: g, confirm, onStep, signal: mine.signal });
+        // the file tool did not recognize the goal: do it on the screen instead
+        if (result?.reason === 'not_a_file_goal' && o.runControl && o.decide && o.input && !mine.signal.aborted) {
+          via = 'screen';
+          result = await o.runControl({ goal: g, look, decide: o.decide, input: o.input, confirm, onStep, signal: mine.signal, maxSteps: o.maxSteps ?? 30 });
+        }
       } else {
         if (!o.runControl || !o.decide || !o.input) {
           await say(s('live.say.noControl'));
+          emit('live.control', { phase: 'end', done: false, stoppedBy: 'error' });
           return { done: false, stoppedBy: 'error', via };
         }
         result = await o.runControl({ goal: g, look, decide: o.decide, input: o.input, confirm, onStep, signal: mine.signal, maxSteps: o.maxSteps ?? 30 });

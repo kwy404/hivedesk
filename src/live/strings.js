@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { format } from '../../i18n/index.js';
 
 const PARTS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'i18n', 'parts');
 export const LANGS = Object.freeze(['en', 'pt-BR', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh-CN', 'ru']);
@@ -19,8 +20,12 @@ export function liveStrings(lang, dir = PARTS) {
   return table;
 }
 
-/** A translate function for one locale: s('live.say.reminder', { label }). */
+/** A translate function for one locale: s('live.say.reminder', { label }); ICU plurals like the UI. */
 export function sayer(lang, dir) {
   const table = liveStrings(lang, dir);
-  return (key, params = {}) => String(table[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (params[k] != null ? String(params[k]) : m));
+  const code = LANGS.includes(lang) ? lang : 'en';
+  return (key, params = {}) => {
+    const msg = String(table[key] ?? key);
+    try { return format(code, msg, params); } catch { return msg.replace(/\{(\w+)\}/g, (m, k) => (params[k] != null ? String(params[k]) : m)); }
+  };
 }
