@@ -68,7 +68,8 @@ const EN = /\b(the|and|what|how|please|write|make|about|with|for|this|that|is|ar
 const PT = /\b(o|a|os|as|um|uma|de|do|da|que|para|pra|com|sobre|faz|faça|fazer|me|meu|minha|e|é|nao|não|vc|você)\b/gi;
 function looksEnglish(s) { return (s.match(EN) || []).length > (s.match(PT) || []).length; }
 
-const TASK = /\b(faz|faça|fazer|faze|cria|crie|criar|escreve|escreva|gera|gere|gerar|monta|monte|resum|explic|traduz|corrig|make|write|create|draw|desenh|img|imagem|image|foto|photo|v[ií]deo|video|trab|trabalho|reda[cç][aã]o|slide|apresenta|planilha|tabela|lista|plano|roteiro|c[oó]digo|code|site|app|script|landing|logo|post|email|e-mail|carta|curr[ií]culo|resume|cv|abre|abrir|open|instala|configura)/i;
+// Verb stems match any ending (resum-o, explic-a); short nouns need a word end, so "fotossintese" is not "foto".
+const TASK = /\b(?:faz|faça|fazer|faze|cria|crie|criar|escreve|escreva|gera|gere|gerar|monta|monte|resum|explic|traduz|corrig|make|write|create|draw|desenh|apresenta|configura|instala)|\b(?:img|imagem|image|fotos?|photos?|v[ií]deos?|trab|trabalho|reda[cç][aã]o|slides?|planilha|tabela|lista|plano|roteiro|c[oó]digo|code|site|app|script|landing|logo|post|email|e-mail|carta|curr[ií]culo|resume|cv|abre|abrir|open)\b/i;
 
 /**
  * Whether a request deserves the brief pass: short or sloppy task requests. Greetings, questions with a clear

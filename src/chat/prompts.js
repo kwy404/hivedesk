@@ -87,11 +87,27 @@ export function systemPrompt(o = {}) {
   if (o.brief) lines.splice(5, 3);
   lines.push(`Always answer in ${langName(o.lang)}, unless the user writes in another language or asks for another one: then use that.`);
   if (o.profile === 'study') lines.push('The user is a student: favor didactic explanations, examples and exercises.');
-  const now = o.now || new Date();
-  lines.push(`Today is ${now.toISOString().slice(0, 10)}.`);
+  // The local date, weekday and time zone (src/world/clock.js writes the engine's line; this fallback keeps
+  // the Android copy of this file self-contained).
+  lines.push(o.clock || localClockLine(o.now || new Date(), o.tz));
   lines.push(...TASKS[task].lines);
   if (o.extra) lines.push(String(o.extra));
   return lines.join('\n');
+}
+
+/** "Today is Saturday, 2026-12-12 (the user's local date) ... time zone America/Sao_Paulo (UTC-03:00)", offline. */
+export function localClockLine(now = new Date(), tz) {
+  try {
+    const zone = tz || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+    const p = {};
+    for (const x of new Intl.DateTimeFormat('en-US', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', weekday: 'long' }).formatToParts(now)) p[x.type] = x.value;
+    const off = Math.round((Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(now.getTime() / 60000) * 60000) / 60000);
+    const a = Math.abs(off);
+    const offset = `UTC${off < 0 ? '-' : '+'}${String(Math.floor(a / 60)).padStart(2, '0')}:${String(a % 60).padStart(2, '0')}`;
+    return `Today is ${p.weekday}, ${p.year}-${p.month}-${p.day} (the user's local date). The user's time zone is ${zone} (${offset}). Use these for "today", "tomorrow", weekdays, ages and countdowns; never guess another date.`;
+  } catch {
+    return `Today is ${now.toISOString().slice(0, 10)} (UTC).`;
+  }
 }
 
 /** A short chat title from the first user message (used until the model suggests a better one). */

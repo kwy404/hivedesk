@@ -52,6 +52,17 @@ export function clockPrompt(now = new Date(), tz) {
   return `Today is ${c.weekday}, ${c.date} (the user's local date). The user's time zone is ${c.tz} (${c.offset}). Use these for "today", "tomorrow", weekdays, ages and countdowns; never guess another date.`;
 }
 
+/**
+ * The line with the time of day for the system prompt: to the minute when the question needs it (a time
+ * question, a live lookup), else the hour only, so the cached start of a conversation stays valid for an hour.
+ */
+export function timeLine(now = new Date(), tz, exact = false) {
+  const c = clockInfo(now, tz);
+  if (exact) return `The local time now is ${c.time} (${c.weekday}).`;
+  const next = (c.hour + 1) % 24;
+  return `The local time now is between ${pad(c.hour)}:00 and ${pad(next)}:00.`;
+}
+
 /** The short note with the current local time, appended to the last user message of a turn. */
 export function timeNote(now = new Date(), tz) {
   const c = clockInfo(now, tz);
