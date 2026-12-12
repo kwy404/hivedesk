@@ -140,7 +140,9 @@ describe('browser-pipe between two engines', () => {
     const types = host.bus.events.map((e) => e.type);
     expect(types).toEqual(expect.arrayContaining(['p2p.join', 'p2p.peer', 'p2p.grant', 'p2p.revoke']));
     const log = JSON.stringify(host.bus.events) + JSON.stringify(guest.bus.events);
-    for (const w of invite.words) expect(log).not.toContain(`"${w}"`);
+    // A word alone can be an ordinary key or value ("type"), so the invite is looked for as words in a row.
+    expect(log).not.toContain(invite.words.join(' '));
+    expect(log).not.toContain(JSON.stringify(invite.words));
     expect(log).not.toContain(request.sas.join(' '));
 
     // The guest's window closes: its pipe and session end there, and the host's window sees its
