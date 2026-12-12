@@ -1,5 +1,25 @@
 # Changelog
 
+## 1.5.1 (2026-12-12)
+
+Fixes for the Android app reported on real phones, and smaller fixes found by the end to end tests of 1.5.0.
+
+### Android
+* Model, voice and picture downloads failed on every phone: the native side read the file size as zero and refused the download before it began. Downloads now start, keep retrying while they make progress on slow networks, resume after a pause, restart a stale resume, and show the exact reason (host, HTTP status, server message) with Try again.
+* Chat bubbles squeezed short messages to a word or a letter per line and put your messages on the left. Bubbles now size to the message body, your messages sit on the right and long text and links wrap inside the bubble.
+* The model download status no longer squeezes into the header: it gets its own row. Sheets no longer stick out of the screen, filled buttons keep their color, and the Chirp, Favo, Routines and Markets screens fit from 320 px wide to tablets and with a larger system font.
+* The phone answers weather, exchange rates and crypto prices and searches the web by itself, with sources, without a paired PC, and says plainly when there is no internet. Web requests and the update check go through the app's native network path and keep the exact reason when they fail.
+* The emulator test in CI now downloads a real model through the app with the network on, checks a web request and a web search, and runs every main screen at 320, 360, 393 and 412 px, a tablet and a 130% font, with screenshots.
+
+### Computer
+* The dock, tooltips and other labels follow a language switch without a reload; model names, paths and code stay as written.
+* Video titles and captions get their font on Linux again, and video chapters catch cuts between shots of the same brightness.
+* A Chirp message sent while the character is still writing is answered, and characters never post their instructions.
+* In screen reader mode the finished answer is read whole. In Windows high contrast the quick ask send arrow stays visible.
+
+### Website
+* A new landing page with every area of 1.5.0, a flat design, a thin line icon set, original illustrations and live demos of the chat, the Chirp feed, a Pix, a routine and the video timeline.
+
 ## 1.5.0 (2026-12-12)
 
 hivedesk becomes an everyday assistant for everyone: a simple chat is the default, everything runs on your own computer and phone, works offline after its one time downloads, and needs no account or API key. The programming crew lives on in Dev mode. Apps installed before 1.5.0 carry the old update key and must download 1.5.0 once by hand; updates are automatic again after that (desktop/RELEASE.md).
