@@ -21,6 +21,9 @@ export function remember(p) {
   if (p?.id) {
     if (!Array.isArray(p.likes)) p.likes = [];
     if (!Array.isArray(p.reposts)) p.reposts = [];
+    // the crowd's numbers and the For You reasons (src/chirp/people) stay when a frame without them arrives
+    const old = posts.get(p.id);
+    if (old && old !== p) { if (old.crowd && !p.crowd) p.crowd = old.crowd; if (old.why && !p.why) p.why = old.why; }
     posts.set(p.id, p);
   }
   return p;
@@ -90,11 +93,28 @@ function quoteBox(id) {
     h('div', { class: 'chp-text', text: q.deleted ? t('chirp.deleted') : q.text.slice(0, 280) }));
 }
 
+/** Counts with the crowd of procedural people added (likes, reposts and comments they leave in aggregate). */
+const crowdN = (p, kind, n) => n + (p.crowd ? (kind === 'like' ? p.crowd.likes : kind === 'repost' ? p.crowd.reposts : kind === 'reply' ? p.crowd.comments : 0) || 0 : 0);
+
+/** The crowd's comments and why this post was recommended, opened under the card on demand. */
+function crowdAct(p, el) {
+  if (!p.crowd && !p.why) return null;
+  const box = h('div', { class: 'ppl-crowd' });
+  const b = h('button', { type: 'button', class: 'chp-act chp-act-why', ta: 'people.crowdOpen', title: t('people.crowdOpen') }, icon('people'), h('span', { class: 'chp-count', text: p.crowd?.views ? num(p.crowd.views) : '' }));
+  b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (box.childElementCount) { box.replaceChildren(); return; }
+    globalThis.hivedeskChirp?.people?.crowdBox?.(box, p);
+  });
+  el._crowdBox = box;
+  return b;
+}
+
 function action(kind, p) {
   const likes = p.likes || [];
   const reposts = p.reposts || [];
   const on = kind === 'like' ? likes.includes(ME) : kind === 'repost' ? reposts.includes(ME) : false;
-  const count = kind === 'like' ? likes.length : kind === 'repost' ? reposts.length : kind === 'reply' ? p.replies || 0 : p.quotes || 0;
+  const count = crowdN(p, kind, kind === 'like' ? likes.length : kind === 'repost' ? reposts.length : kind === 'reply' ? p.replies || 0 : p.quotes || 0);
   const b = h('button', { type: 'button', class: `chp-act chp-act-${kind} ${on ? 'on' : ''}`, ta: `chirp.act.${kind}`, title: t(`chirp.act.${kind}`) }, svgIcon(kind), h('span', { class: 'chp-count', text: count ? num(count) : '' }));
   b.dataset.kind = kind;
   b.addEventListener('click', async (e) => {
@@ -135,9 +155,10 @@ function fill(el, p, o) {
     p.meta?.realWorld ? h('div', { class: 'chp-rw' }, icon('globe'), h('span', { text: p.meta.realWorld.title }), h('span', { class: 'chp-muted', text: p.meta.realWorld.source || '' })) : null,
     media(p), poll(p),
     p.quoteOf ? quoteBox(p.quoteOf) : null,
-    p.deleted ? null : h('div', { class: 'chp-acts' }, action('reply', p), action('repost', p), action('quote', p), action('like', p),
+    p.deleted ? null : h('div', { class: 'chp-acts' }, action('reply', p), action('repost', p), action('quote', p), action('like', p), crowdAct(p, el),
       p.authorId === ME && !p.deleted ? h('button', { type: 'button', class: 'chp-act chp-act-del', ta: 'chirp.act.delete', title: t('chirp.act.delete'), on: { click: async (e) => { e.stopPropagation(); const r = await run('chirp.delete', { id: p.id }); if (r) update({ ...p, deleted: true, text: '' }); } } }, icon('trash')) : null));
   el.append(avatar(p.authorId, 'md'), body);
+  if (el._crowdBox) { body.append(el._crowdBox); el._crowdBox = null; }
 }
 
 /** A chirp changed (picture ready, poll vote, deletion): every card of it is drawn again. */
@@ -167,7 +188,7 @@ export function counts(f) {
     for (const kind of ['like', 'repost', 'reply', 'quote']) {
       const b = el.querySelector(`.chp-act-${kind}`);
       if (!b || !p) continue;
-      const n = kind === 'like' ? p.likes.length : kind === 'repost' ? p.reposts.length : kind === 'reply' ? p.replies : p.quotes;
+      const n = crowdN(p, kind, kind === 'like' ? p.likes.length : kind === 'repost' ? p.reposts.length : kind === 'reply' ? p.replies : p.quotes);
       const c = b.querySelector('.chp-count');
       const text = n ? num(n) : '';
       if (c.textContent !== text) { c.textContent = text; c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick'); }

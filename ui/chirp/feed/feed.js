@@ -7,6 +7,9 @@ import { S, ME, nav, run, avatar, onLive, person } from './kit.js';
 import { card, remember } from './card.js';
 import { skeleton } from '../skeleton.js';
 
+// the population of the world (people search, the Algoritmo screen, crowd numbers under cards), from its own folder
+import('../people/index.js').then((m) => m.install?.()).catch(() => {});
+
 /** The composer: text, a poll, and quote or reply context. Calls onSent(post). */
 export function composer({ replyTo = null, quoteOf = null, community = null, onSent, autofocus = false, compact = false } = {}) {
   const max = 1000;
