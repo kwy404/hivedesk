@@ -81,6 +81,15 @@ html.rd-shared body::after { content: ''; position: fixed; inset: 0; border: 3px
 .rd-bar { height: 4px; border-radius: 2px; background: var(--panel-4); overflow: hidden; margin-top: 3px; }
 .rd-bar > div { height: 100%; background: var(--honey); }
 
+/* extras: the scam warning, Record, Wake-on-LAN (ui/remote/extras.js) */
+.rd-scam { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--warn); background: var(--warn-a); color: var(--text); }
+.rd-scam p { margin: 4px 0 0; }
+.rd-scam-i { color: var(--warn); flex: none; display: inline-flex; }
+.rd-rec[aria-pressed="true"] { color: var(--bad); }
+.rd-rec-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: currentColor; vertical-align: middle; }
+.rd-wol-list { display: grid; gap: 6px; margin: 8px 0; }
+.rd-wol-item b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rd-wol input { min-width: 0; flex: 1 1 120px; }
 @media (max-width: 760px) {
   .rd-drawer { position: absolute; inset: 0 0 0 auto; width: min(320px, 92vw); z-index: 2; }
   .rd-banner { font-size: 12px; }

@@ -10,6 +10,7 @@ import { syncRequests, syncShares, renderBar, stopShare, pullSignals, onChat } f
 import { viewers, askRemote, writeBrowserClipboard } from './viewer.js';
 import './home.js';
 import { syncListening, onDialPipe } from './pipes.js';
+import { installExtras } from './extras.js';
 
 export { askRemote };
 
@@ -102,6 +103,7 @@ export function install() {
     }
   });
   net.on('connection', (c) => { if (c.state === 'open') refresh(); });
+  installExtras();
   refresh();
   window.hivedeskRemote = { askRemote, openHome: () => wm.open('remote-home'), stopAll: () => net.command('remote.stopAll', { from: 'banner' }) };
 }
