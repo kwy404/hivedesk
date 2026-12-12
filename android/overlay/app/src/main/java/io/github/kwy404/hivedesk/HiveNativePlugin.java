@@ -35,8 +35,15 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.net.ConnectException;
 import java.net.HttpURLConnection;
+import java.net.SocketTimeoutException;
 import java.net.URL;
+import java.net.UnknownHostException;
+import java.util.Iterator;
+import javax.net.ssl.SSLException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Locale;
@@ -77,8 +84,12 @@ public class HiveNativePlugin extends Plugin {
     private volatile String loadedDraft = "";
     private final ExecutorService llm = Executors.newSingleThreadExecutor();
     private final ExecutorService net = Executors.newSingleThreadExecutor();
+    // Small requests to outside sites (request): their own threads, so a long download never holds them up.
+    private final ExecutorService web = Executors.newCachedThreadPool();
     private volatile boolean stopFlag = false;
     private volatile boolean cancelDownload = false;
+    // The connection of the running download, closed by cancelDownload so a stalled read stops at once.
+    private volatile HttpURLConnection activeDownload = null;
     private volatile String loaded = null;
     private volatile int loadedThreads = 0;
     private volatile int loadedCtx = 0;
@@ -162,6 +173,10 @@ public class HiveNativePlugin extends Plugin {
     @PluginMethod
     public void cancelDownload(PluginCall call) {
         cancelDownload = true;
+        HttpURLConnection c = activeDownload;
+        if (c != null) {
+            try { c.disconnect(); } catch (Exception ignored) { /* already closed */ }
+        }
         call.resolve();
     }
 
@@ -176,8 +191,10 @@ public class HiveNativePlugin extends Plugin {
             call.reject("bad download request", "bad_request");
             return;
         }
-        cancelDownload = false;
-        net.execute(() -> fetchInto(call, url, modelsDir(), file, size, sha, null, null));
+        net.execute(() -> {
+            cancelDownload = false;
+            fetchInto(call, url, modelsDir(), file, size, sha, null, null);
+        });
     }
 
     private File assetDir(String dir) {
@@ -212,8 +229,8 @@ public class HiveNativePlugin extends Plugin {
             call.reject("bad download request", "bad_request");
             return;
         }
-        cancelDownload = false;
         net.execute(() -> {
+            cancelDownload = false;
             File base = assetDir(dir);
             if (!extract.isEmpty()) {
                 File out = new File(base, file.substring(0, file.length() - ".tar.bz2".length()));
@@ -349,17 +366,31 @@ public class HiveNativePlugin extends Plugin {
                 }
             }
             if (have < size) {
-                HttpURLConnection c = open(url, have);
+                HttpURLConnection c = open(url, have, 0);
                 int code = c.getResponseCode();
+                if (have > 0 && code == 416) {
+                    // The server has nothing past what is saved (a changed file or a full part): start over once.
+                    c.disconnect();
+                    part.delete();
+                    have = 0;
+                    md.reset();
+                    c = open(url, 0, 0);
+                    code = c.getResponseCode();
+                }
                 if (have > 0 && code == 200) {
                     // The server ignored the range: start over.
                     have = 0;
                     md.reset();
                 } else if (code != 200 && code != 206) {
-                    call.reject("the download failed (HTTP " + code + ")", "http");
+                    String why = httpError(c, code);
+                    c.disconnect();
+                    JSObject d = new JSObject();
+                    d.put("status", code);
+                    call.reject(why, "http", d);
                     return;
                 }
                 long last = 0;
+                activeDownload = c;
                 try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(part, have > 0)) {
                     int n;
                     long got = have;
@@ -379,15 +410,27 @@ public class HiveNativePlugin extends Plugin {
                         }
                         if (got > size) break;
                     }
+                    JSObject p = new JSObject();
+                    p.put("file", file);
+                    p.put("received", got);
+                    p.put("total", size);
+                    notifyListeners("download", p);
+                } catch (Exception e) {
+                    if (cancelDownload) { call.reject("cancelled", "cancelled"); return; }
+                    throw e;
                 } finally {
+                    activeDownload = null;
                     c.disconnect();
                 }
             }
-            if (part.length() != size) { call.reject("the download is incomplete, try again", "incomplete"); return; }
+            if (part.length() != size) {
+                call.reject("the download stopped at " + part.length() + " of " + size + " bytes (the connection closed early), try again", "incomplete");
+                return;
+            }
             String hex = toHex(md.digest());
             if (!hex.equals(sha)) {
                 part.delete();
-                call.reject("the downloaded file does not match its SHA-256 checksum", "bad_checksum");
+                call.reject("the downloaded file does not match its SHA-256 checksum (got " + hex.substring(0, 12) + ", expected " + sha.substring(0, 12) + ")", "bad_checksum");
                 return;
             }
             if (extract != null) {
@@ -405,37 +448,214 @@ public class HiveNativePlugin extends Plugin {
                 call.resolve(r);
                 return;
             }
-            if (!part.renameTo(done)) { call.reject("could not save the file", "io"); return; }
+            if (!part.renameTo(done)) { call.reject("could not save the file " + done.getAbsolutePath(), "io"); return; }
             JSObject r = new JSObject();
             r.put("path", done.getAbsolutePath());
             call.resolve(r);
         } catch (Exception e) {
-            call.reject("the download failed: " + e.getMessage(), "network");
+            if (cancelDownload) { call.reject("cancelled", "cancelled"); return; }
+            call.reject("the download failed: " + netMessage(e), "network");
         }
     }
 
-    private static HttpURLConnection open(String url, long from) throws Exception {
+    /** A network failure in plain words with the exact cause (the host, the exception and its text). */
+    static String netMessage(Throwable e) {
+        Throwable t = e;
+        String host = "";
+        if (e instanceof NetException) {
+            host = ((NetException) e).host;
+            if (e.getCause() == null) return (host.isEmpty() ? "" : host + ": ") + e.getMessage();
+            t = e.getCause();
+        }
+        String at = host.isEmpty() ? "the server" : host;
+        String text = t.getMessage() == null ? "" : t.getMessage();
+        String why = t.getClass().getSimpleName() + (text.isEmpty() ? "" : ": " + text);
+        if (t instanceof UnknownHostException) return "cannot find " + at + " (no internet, or the name could not be looked up; " + why + ")";
+        if (t instanceof SocketTimeoutException) return "no answer from " + at + " in time (" + why + ")";
+        if (t instanceof SSLException) return "the secure connection to " + at + " failed (" + why + ")";
+        if (t instanceof ConnectException) return "could not connect to " + at + " (" + why + ")";
+        return at + ": " + why;
+    }
+
+    /** An I/O error with the host it happened at. */
+    static final class NetException extends IOException {
+        final String host;
+        NetException(String host, Throwable cause) {
+            super(cause.getMessage(), cause);
+            this.host = host;
+        }
+        NetException(String host, String message) {
+            super(message);
+            this.host = host;
+        }
+    }
+
+    /** "HTTP 403 from host: the server's own reason" (Hugging Face says why in X-Error-Message or the body). */
+    private static String httpError(HttpURLConnection c, int code) {
+        String host = c.getURL().getHost();
+        String why = c.getHeaderField("X-Error-Message");
+        if (why == null || why.isEmpty()) {
+            try (InputStream es = c.getErrorStream()) {
+                if (es != null) {
+                    byte[] b = readUpTo(es, 400);
+                    why = new String(b, StandardCharsets.UTF_8).replaceAll("<[^>]*>", " ").replaceAll("\\s+", " ").trim();
+                }
+            } catch (Exception ignored) {
+                why = null;
+            }
+        }
+        String msg = "the download failed: HTTP " + code + " from " + host;
+        return why == null || why.isEmpty() ? msg : msg + ": " + (why.length() > 200 ? why.substring(0, 200) : why);
+    }
+
+    private static byte[] readUpTo(InputStream in, int max) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        int n;
+        while (o.size() < max && (n = in.read(b, 0, Math.min(b.length, max - o.size()))) > 0) o.write(b, 0, n);
+        return o.toByteArray();
+    }
+
+    /**
+     * Opens a https URL and follows its redirects by hand (Hugging Face: huggingface.co, then a signed link on
+     * its CDN with a long query; GitHub: release-assets): relative Location headers are resolved against the
+     * current URL, http is refused, at most 10 hops. The body is not compressed, so byte ranges stay exact.
+     * timeoutMs 0 = 20 s to connect and 60 s between reads.
+     */
+    private static HttpURLConnection open(String url, long from, int timeoutMs) throws IOException {
         String u = url;
-        for (int i = 0; i < 6; i++) {
-            HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection();
-            c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(20000);
-            c.setReadTimeout(60000);
-            c.setRequestProperty("User-Agent", "hivedesk-android");
-            if (from > 0) c.setRequestProperty("Range", "bytes=" + from + "-");
-            int code = c.getResponseCode();
-            if (code >= 300 && code < 400) {
+        for (int i = 0; i < 10; i++) {
+            URL at;
+            try {
+                at = new URL(u);
+            } catch (Exception e) {
+                throw new NetException("", "bad link: " + u);
+            }
+            String host = at.getHost();
+            HttpURLConnection c;
+            int code;
+            try {
+                c = (HttpURLConnection) at.openConnection();
+                c.setInstanceFollowRedirects(false);
+                c.setConnectTimeout(timeoutMs > 0 ? timeoutMs : 20000);
+                c.setReadTimeout(timeoutMs > 0 ? timeoutMs : 60000);
+                c.setRequestProperty("User-Agent", "hivedesk-android");
+                c.setRequestProperty("Accept-Encoding", "identity");
+                if (from > 0) c.setRequestProperty("Range", "bytes=" + from + "-");
+                code = c.getResponseCode();
+            } catch (IOException e) {
+                throw new NetException(host, e);
+            }
+            if (code >= 300 && code < 400 && code != 304) {
                 String loc = c.getHeaderField("Location");
                 c.disconnect();
-                if (loc == null) throw new Exception("redirect without location");
-                URL next = new URL(new URL(u), loc);
-                if (!"https".equals(next.getProtocol())) throw new Exception("redirect away from https");
+                if (loc == null || loc.isEmpty()) throw new NetException(host, "HTTP " + code + " redirect without a Location header");
+                URL next;
+                try {
+                    next = new URL(at, loc);
+                } catch (Exception e) {
+                    throw new NetException(host, "bad redirect: " + loc);
+                }
+                if (!"https".equals(next.getProtocol())) throw new NetException(host, "redirect away from https: " + next.getProtocol());
                 u = next.toString();
                 continue;
             }
             return c;
         }
-        throw new Exception("too many redirects");
+        throw new NetException(new URL(url).getHost(), "too many redirects");
+    }
+
+    /**
+     * A small request to an outside site from the app's own (native) network path, so a site that does not
+     * allow the app's web page (CORS) still answers: { url (https), method?: GET|POST|HEAD, headers?: {},
+     * body?: string, timeout?: ms (20000), maxBytes?: (8 MB), as?: 'text'|'base64' } ->
+     * { status, url (after redirects), headers (lower case names), text | base64, ms }. Any HTTP status
+     * resolves (the caller decides); a network failure rejects with code "network" and the exact cause.
+     */
+    @PluginMethod
+    public void request(PluginCall call) {
+        final String url = call.getString("url", "");
+        final String method = call.getString("method", "GET").toUpperCase(Locale.ROOT);
+        final JSObject headers = call.getObject("headers", new JSObject());
+        final String body = call.getString("body", null);
+        final int timeout = Math.max(1000, Math.min(120000, call.getInt("timeout", 20000)));
+        final int maxBytes = Math.max(1, Math.min(32 << 20, call.getInt("maxBytes", 8 << 20)));
+        final boolean base64 = "base64".equals(call.getString("as", "text"));
+        if (!url.startsWith("https://") || !(method.equals("GET") || method.equals("POST") || method.equals("HEAD"))) {
+            call.reject("bad request: only https GET, POST or HEAD", "bad_request");
+            return;
+        }
+        web.execute(() -> {
+            long t0 = System.currentTimeMillis();
+            String u = url;
+            String m = method;
+            String b = body;
+            String host = "";
+            try {
+                for (int hop = 0; ; hop++) {
+                    if (hop >= 10) throw new NetException(host, "too many redirects");
+                    URL at = new URL(u);
+                    host = at.getHost();
+                    HttpURLConnection c;
+                    int code;
+                    try {
+                        c = (HttpURLConnection) at.openConnection();
+                        c.setInstanceFollowRedirects(false);
+                        c.setConnectTimeout(timeout);
+                        c.setReadTimeout(timeout);
+                        c.setRequestMethod(m);
+                        c.setRequestProperty("User-Agent", "hivedesk-android");
+                        Iterator<String> keys = headers.keys();
+                        while (keys.hasNext()) {
+                            String k = keys.next();
+                            c.setRequestProperty(k, String.valueOf(headers.opt(k)));
+                        }
+                        if (b != null && m.equals("POST")) {
+                            byte[] out = b.getBytes(StandardCharsets.UTF_8);
+                            c.setDoOutput(true);
+                            c.setFixedLengthStreamingMode(out.length);
+                            try (OutputStream os = c.getOutputStream()) { os.write(out); }
+                        }
+                        code = c.getResponseCode();
+                    } catch (IOException e) {
+                        throw new NetException(host, e);
+                    }
+                    if (code >= 300 && code < 400 && code != 304 && c.getHeaderField("Location") != null) {
+                        URL next = new URL(at, c.getHeaderField("Location"));
+                        c.disconnect();
+                        if (!"https".equals(next.getProtocol())) throw new NetException(host, "redirect away from https: " + next.getProtocol());
+                        if (code == 301 || code == 302 || code == 303) { if (!m.equals("HEAD")) m = "GET"; b = null; }
+                        u = next.toString();
+                        continue;
+                    }
+                    JSObject h = new JSObject();
+                    for (java.util.Map.Entry<String, List<String>> e : c.getHeaderFields().entrySet()) {
+                        if (e.getKey() != null && e.getValue() != null && !e.getValue().isEmpty()) h.put(e.getKey().toLowerCase(Locale.ROOT), e.getValue().get(0));
+                    }
+                    byte[] data;
+                    try {
+                        InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                        data = in == null || m.equals("HEAD") ? new byte[0] : readUpTo(in, maxBytes);
+                        if (in != null) in.close();
+                    } catch (IOException e) {
+                        throw new NetException(host, e);
+                    } finally {
+                        c.disconnect();
+                    }
+                    JSObject r = new JSObject();
+                    r.put("status", code);
+                    r.put("url", u);
+                    r.put("headers", h);
+                    if (base64) r.put("base64", Base64.encodeToString(data, Base64.NO_WRAP));
+                    else r.put("text", new String(data, StandardCharsets.UTF_8));
+                    r.put("ms", System.currentTimeMillis() - t0);
+                    call.resolve(r);
+                    return;
+                }
+            } catch (Exception e) {
+                call.reject(netMessage(e instanceof NetException ? e : new NetException(host, e)), "network");
+            }
+        });
     }
 
     private static String toHex(byte[] b) {
