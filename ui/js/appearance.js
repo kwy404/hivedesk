@@ -85,6 +85,7 @@ export async function openAppearance() {
   const offs = [];
   const sec = section({ onDispose: (fn) => offs.push(fn) });
   const all = h('div', { class: 'row set-look-foot' },
+    globalThis.hivedeskA11y ? h('button', { type: 'button', class: 'btn btn-sm btn-quiet', text: t('a11y.title'), on: { click: () => { dlg.close(); globalThis.hivedeskA11y.open(); } } }) : null,
     h('button', { type: 'button', class: 'btn btn-sm btn-quiet', text: t('look.allSettings'), on: { click: async () => {
       dlg.close();
       chatApi()?.setMode?.('dev');

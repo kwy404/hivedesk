@@ -1,0 +1,52 @@
+{
+  "format": "hivedesk-theme",
+  "version": 1,
+  "id": "alto-contraste-claro",
+  "name": "Alto contraste claro",
+  "description": "Pure white, black text and dark blue focus. Passes WCAG AAA for text.",
+  "author": "hivedesk",
+  "scheme": "light",
+  "contrast": "high",
+  "colors": {
+    "bg": "#FFFFFF",
+    "bg2": "#FFFFFF",
+    "panel": "#FFFFFF",
+    "panel2": "#F5F5F5",
+    "panel3": "#EBEBEB",
+    "panel4": "#E0E0E0",
+    "line": "#000000",
+    "text": "#000000",
+    "text2": "#111111",
+    "muted": "#2B2B2B",
+    "faint": "#3D3D3D",
+    "accent": "#0030A8",
+    "accent2": "#00207A",
+    "accentInk": "#FFFFFF",
+    "ok": "#00561B",
+    "warn": "#5C3B00",
+    "bad": "#8A0000",
+    "info": "#003A8C"
+  },
+  "radius": {
+    "window": 10,
+    "control": 8,
+    "small": 4
+  },
+  "fonts": {
+    "sans": "system",
+    "mono": "system"
+  },
+  "shadow": {
+    "style": "flat",
+    "strength": 1
+  },
+  "pattern": {
+    "kind": "none",
+    "color": "#000000",
+    "opacity": 0,
+    "size": 56
+  },
+  "lines": 3,
+  "motion": 0.5,
+  "sound": "chime"
+}
