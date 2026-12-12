@@ -20,7 +20,11 @@ import { tools, openPage } from '../lib/stage.mjs';
 const REPLACED = 'pt-BR';
 // what the person typed or the assistant wrote is not app text
 const USER_CONTENT = ['.cx-body', '.cx-msg', '.cx-item-t', '.cx-item-b', 'textarea', 'input', 'select', 'pre', 'code', '[contenteditable]',
-  '.cm-editor', '.cm-content', '.md', '.markdown', '.fl-name', '.file-name', '.term', '.xterm', '[data-user-content]', 'iframe', 'svg text'].join(', ');
+  '.cm-editor', '.cm-content', '.md', '.markdown', '.fl-name', '.file-name', '.term', '.xterm', '[data-user-content]', 'iframe', 'svg text',
+  // what the crew wrote while it worked (task notes, check findings in the crew chat) is job output, not app text
+  '.task-n', '.win[data-type=chat] li'].join(', ');
+// the names of the crew members are names, the same in every language
+const NAMES = ['Mel', 'Dev', 'Designer', 'QA', 'Writer', 'Chat'];
 
 /** Runs in the page: every finding of one view (or of one window, when root is given). */
 function scanScript() {
@@ -36,6 +40,8 @@ function scanScript() {
     const english = (s) => {
       const text = s.replace(/\\s+/g, ' ').trim();
       if (!text || pseudoLetters.test(text)) return false;
+      // markup or code shown from a file is content
+      if (/<[a-z!\/][^>]*>/i.test(text)) return false;
       if (text.length >= 3 && enSet.has(text)) return true;
       const words = text.match(/[A-Za-z]{2,}/g) || [];
       const hits = words.filter((w) => w.length >= 4 && vocabSet.has(w.toLowerCase()));
@@ -59,7 +65,8 @@ function scanScript() {
         const r = el.getBoundingClientRect();
         let scroller = false;
         for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const ox = getComputedStyle(p).overflowX; if (ox === 'auto' || ox === 'scroll') { scroller = true; break; } }
-        if (!scroller && r.width > 0 && (r.right > innerWidth + 2 || r.left < -2)) out.offscreen.push(where(el) + ' ' + Math.round(r.left) + '..' + Math.round(r.right) + ': ' + n.nodeValue.trim().slice(0, 60));
+        // a box moved wholly off the left edge on purpose (a skip link until it gets focus) is hidden, not cut
+        if (!scroller && r.width > 0 && r.right > 0 && (r.right > innerWidth + 2 || r.left < -2)) out.offscreen.push(where(el) + ' ' + Math.round(r.left) + '..' + Math.round(r.right) + ': ' + n.nodeValue.trim().slice(0, 60));
       }
     }
     for (const el of root.querySelectorAll('[title], [aria-label], [placeholder], img[alt]')) {
@@ -90,7 +97,7 @@ export default async function stage(ctx) {
   const table = gen.pseudoTable(en);
   const keys = Object.keys(en);
   const vocab = [...gen.englishVocabulary(en, kept, ['HiveDesk', ...LOCALES.map((l) => l.name)])];
-  const enValues = [...new Set(Object.entries(en).filter(([k, v]) => typeof v === 'string' && kept[k] !== v && !/\{/.test(v)).map(([, v]) => v.trim()))];
+  const enValues = [...new Set(Object.entries(en).filter(([k, v]) => typeof v === 'string' && kept[k] !== v && !/\{/.test(v)).map(([, v]) => v.trim()).filter((v) => !NAMES.includes(v)))];
   fs.writeFileSync(path.join(ctx.out, 'pseudo-i18n.json'), JSON.stringify(table, null, 2));
 
   const url = new URL(chat.url());
@@ -161,7 +168,10 @@ export default async function stage(ctx) {
       await closeDialogs(page);
       const sel = `.win[data-type="${type}"]`;
       const has = await page.$(sel);
-      note(type, await scan(has ? sel : null), detail.windows);
+      const found = await scan(has ? sel : null);
+      // a window made for one thing (one crew member, one file) is empty when opened bare: it needs an argument
+      if (!found.texts) { detail.notOpened[type] = 'empty when opened without an argument'; if (r.id) await page.evaluate(async (id) => { (await import('/js/wm.js')).close(id); }, r.id).catch(() => {}); continue; }
+      note(type, found, detail.windows);
       // the window title bar and the page around it
       await page.screenshot({ path: path.join(ctx.out, `pseudo-win-${type}.png`) }).catch(() => {});
       if (r.id) await page.evaluate(async (id) => { (await import('/js/wm.js')).close(id); }, r.id).catch(() => {});

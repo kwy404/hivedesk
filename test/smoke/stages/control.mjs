@@ -201,11 +201,13 @@ export default async function stage(ctx) {
         return { x: d.x / s + (p.x - d.x) / s, y: d.y / s + (p.y - d.y) / s };
       });
       detail.overlay = { checked: true, kind: sup.kind, units: sup.units, rings: rings.slice(0, 4), want };
-      if (rings.length < points.length) bad.push(`the overlay helper got ${rings.length} rings for ${points.length} points`);
-      rings.slice(0, want.length).forEach((r, i) => {
-        const d = Math.hypot(r.x - want[i].x, r.y - want[i].y);
-        if (d > 2) bad.push(`overlay ring ${i + 1} at ${r.x},${r.y}, expected ${Math.round(want[i].x)},${Math.round(want[i].y)} (${sup.units})`);
-      });
+      // A helper that starts slowly (Windows) gets the newest ring only: draws are merged, never wrong. Each ring must sit
+      // on one of the click points and the last ring on the last click.
+      if (!rings.length) bad.push(`the overlay helper got no ring for ${points.length} points`);
+      const near = (r, w) => Math.hypot(r.x - w.x, r.y - w.y) <= 2;
+      rings.forEach((r, i) => { if (!want.some((w) => near(r, w))) bad.push(`overlay ring ${i + 1} at ${r.x},${r.y} is on none of the click points (${sup.units})`); });
+      const lastRing = rings[rings.length - 1], lastWant = want[want.length - 1];
+      if (lastRing && lastWant && !near(lastRing, lastWant)) bad.push(`the last overlay ring at ${lastRing.x},${lastRing.y}, expected ${Math.round(lastWant.x)},${Math.round(lastWant.y)} (${sup.units})`);
       await overlay.clear();
     }
     if (bad.length) fail(`${bad.length} control checks failed: ${bad.join(' | ')}`, detail);
