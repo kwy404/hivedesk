@@ -88,3 +88,18 @@ arXiv sources (all checked with the arXiv API, https://export.arxiv.org/api/quer
 2402.02057, 2402.02750, 2401.18079, 2402.04396, 2401.06118, 2306.00978, 2402.07033, 2404.16710, 2312.12456,
 2310.17157, 2612.02987, 2610.33404, 2612.16389, 2612.03029, 2612.14420, 2611.34402, 2610.07606, 2609.37062,
 2610.01763, 2610.02598.
+
+## Status after the v1.5.0 wiring (December 2026)
+
+- Auto-tuner: wired (src/brain/tune/service.js). It measures the in-process runtime: GPU or CPU, GPU layers, threads,
+  KV cache q8_0, flash attention and memory mapping, with a 55 s budget (30 s for the automatic run after a download),
+  cancel, and a profile saved per model file and hardware that every later load applies. Settings shows "this computer
+  writes about N words per second with the model X" and warns when the model sits on a hard disk.
+- MoE expert offload: not in the shipped runtime. node-llama-cpp 3.22.1 has no tensor override option
+  (https://unpkg.com/node-llama-cpp@3.22.1/dist/evaluator/LlamaModel/LlamaModel.d.ts lists gpuLayers, useMmap, useDirectIo,
+  KV cache types, but no override). llama-server can (`-ncmoe`, `-ot`), and src/brain/runtime-server.js builds those
+  arguments, but the chat does not run on llama-server yet: later.
+- Bigger models: the Models window lists MoE and IQ2/IQ3/IQ4 models larger than the one in use, with a speed predicted
+  from the planner scaled by this computer's speed test (measured over estimated), or marked as an estimate before a test.
+- Test-time compute ("Think more", "Maximum"): a time budget (45 s and 90 s) after the first answer, so a slow computer
+  stops sampling early and says it is thinking longer.
