@@ -3,6 +3,7 @@
 
 import { t, fmtBytes as iBytes, fmtTime as iTime, fmtDuration as iDuration, fmtAgo } from './i18n.js';
 import { mdToHtml } from './md.js';
+import { glyph } from './icons.js';
 
 /**
  * Creates an element. `props` keys: class, text, html (trusted strings only), style,
@@ -56,16 +57,9 @@ export function append(el, children) {
   return el;
 }
 
-/** Icon from the shared sprite in /assets/icons/sprite.svg (inlined at boot). */
+/** A line icon drawn inline in the text color (ui/js/icons.js); no sprite request, never an empty box. */
 export function icon(name, cls = '') {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', `ico ${cls}`.trim());
-  svg.setAttribute('aria-hidden', 'true');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-  use.setAttribute('href', `#i-${name}`);
-  svg.append(use);
-  return svg;
+  return glyph(name, cls);
 }
 
 export function esc(s) {
