@@ -50,7 +50,8 @@ describe('Chirp apps in the page', () => {
     expect(host.querySelector('.ap-hero')).toBeTruthy();
     (await import('../../../ui/chirp/apps/web.js')).renderWeb(host, {});
     await wait(120);
-    expect(host.querySelector('iframe.ap-frame').getAttribute('sandbox')).toBe('allow-scripts allow-forms');
+    expect(host.querySelector('iframe')).toBeNull();
+    expect(host.querySelectorAll('.ap-start .ap-chip').length).toBeGreaterThan(0);
     await allTabs(host);
     const { renderGo } = await import('../../../ui/chirp/apps/go.js');
     renderGo(host, { mode: 'panela' });

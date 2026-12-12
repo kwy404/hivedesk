@@ -81,13 +81,13 @@ export function renderGo(host, o = {}) {
       if (!items.length) { clear(sum).append(empty('apps.go.cartEmpty')); return; }
       let q;
       try { q = await cmd('go.quote', { restaurantId: r.id, items, code: code.value.trim(), tip: Number(tip.value) || 0 }); } catch { return; }
-      clear(sum).append(
+      clear(sum).append(...[
         row({ title: t('apps.go.subtotal'), value: money(q.subtotal) }),
         row({ title: t('apps.go.fee'), sub: q.surge.mult > 1 ? t('apps.go.surge', { x: q.surge.mult }) : null, value: money(q.fee) }),
         q.discount ? row({ title: t('apps.go.discount', { code: q.code }), value: `-${money(q.discount)}` }) : null,
         q.tip ? row({ title: t('apps.go.tip'), value: money(q.tip) }) : null,
         row({ title: h('b', { tx: 'apps.go.total' }), value: h('b', { text: money(q.total) }) }),
-        btn('apps.go.place', async () => { const o = await run('go.order', { restaurantId: r.id, items, code: code.value.trim(), tip: Number(tip.value) || 0 }); if (o) { toast(t('apps.go.placed')); show('track', o.id); } }, { kind: 'primary', ic: 'check' }));
+        btn('apps.go.place', async () => { const o = await run('go.order', { restaurantId: r.id, items, code: code.value.trim(), tip: Number(tip.value) || 0 }); if (o) { toast(t('apps.go.placed')); show('track', o.id); } }, { kind: 'primary', ic: 'check' })].filter(Boolean));
     };
     code.addEventListener('change', paintCart); tip.addEventListener('change', paintCart);
     const item = (x) => {
@@ -180,10 +180,10 @@ export function renderGo(host, o = {}) {
       if (from.value === to.value) { clear(q).append(note('apps.rumo.same')); return; }
       let r;
       try { r = await cmd('go.ride.quote', { from: from.value, to: to.value, kind: kind.value, code: code.value.trim() }); } catch { return; }
-      clear(q).append(row({ title: t('apps.rumo.dist', { km: r.km, mins: r.mins }), sub: r.surge.mult > 1 ? t('apps.go.surge', { x: r.surge.mult }) : null, value: money(r.price) }),
+      clear(q).append(...[row({ title: t('apps.rumo.dist', { km: r.km, mins: r.mins }), sub: r.surge.mult > 1 ? t('apps.go.surge', { x: r.surge.mult }) : null, value: money(r.price) }),
         r.discount ? row({ title: t('apps.go.discount', { code: code.value.trim().toUpperCase() }), value: `-${money(r.discount)}` }) : null,
         row({ title: h('b', { tx: 'apps.go.total' }), value: h('b', { text: money(r.total) }) }),
-        btn('apps.rumo.request', async () => { const o = await run('go.ride', { from: from.value, to: to.value, kind: kind.value, code: code.value.trim() }); if (o) { toast(t('apps.rumo.requested', { name: o.courier?.name || '' })); show('track', o.id); } }, { kind: 'primary', ic: 'check' }));
+        btn('apps.rumo.request', async () => { const o = await run('go.ride', { from: from.value, to: to.value, kind: kind.value, code: code.value.trim() }); if (o) { toast(t('apps.rumo.requested', { name: o.courier?.name || '' })); show('track', o.id); } }, { kind: 'primary', ic: 'check' })].filter(Boolean));
     };
     for (const el of [from, to, kind]) el.addEventListener('change', paint);
     code.addEventListener('change', paint);
