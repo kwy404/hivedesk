@@ -117,5 +117,6 @@ export function parseHotkey(combo) {
   return { mods: mods | 0x4000, vk };
 }
 
-/** The default global hotkeys: talk (push to talk / start), stop live mode at once, show or hide the widget. */
-export const DEFAULT_HOTKEYS = Object.freeze({ talk: 'ctrl+shift+space', stop: 'ctrl+shift+x', widget: 'ctrl+alt+h', ask: 'ctrl+alt+space' });
+/** The default global hotkeys: talk (push to talk / start), stop live mode at once, show or hide the widget, quick ask, and
+ * look ("Olha essa tela": an opinion about the window in front, src/look). */
+export const DEFAULT_HOTKEYS = Object.freeze({ talk: 'ctrl+shift+space', stop: 'ctrl+shift+x', widget: 'ctrl+alt+h', ask: 'ctrl+alt+space', look: 'ctrl+alt+o' });
