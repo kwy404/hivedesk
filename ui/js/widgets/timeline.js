@@ -45,7 +45,7 @@ function taskRow(task, i, tasks) {
   const row = h('div', { class: `task${prevDeps ? ' dep' : ''}`, tabindex: '0', role: 'listitem', tip: 'tip.timeline.task', kb: 'Enter', dataset: { s: task.status, task: task.id }, style: `--depth:${Math.min(task.depth || 0, 2)}`, 'aria-label': t('timeline.task.aria', { title: task.title, status, name: w.name }) },
     h('div', { class: 'task-hex' }, taskIcon[task.status] ? icon(taskIcon[task.status]) : null),
     h('div', { class: 'task-t' },
-      h('div', { class: 'ellipsis', text: task.title }),
+      h('div', { class: 'ellipsis', 'data-user-content': '', text: task.title }), // a task title is the plan's own words
       h('div', { class: 'task-n ellipsis' },
         [task.kind && !['build', 'qa'].includes(task.kind) ? task.kind.toUpperCase() : null, task.attempts > 1 ? t('timeline.task.attempt', { count: task.attempts }) : null, dur || null, task.note || qaNote(qa)].filter(Boolean).join(' · ') || (task.dependsOn?.length ? t('timeline.task.after', { count: task.dependsOn.length }) : TASK_LABEL[task.status]))),
     h('div', { class: 'task-r' },

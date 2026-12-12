@@ -92,7 +92,7 @@ register('memory', {
         h('div', { class: 'row' },
           h('label', { class: 'row grow small' }, h('input', { type: 'checkbox', checked: enabled, disabled: !!ui.replay, on: { change: (e) => send('settings.set', { memory: e.target.checked }, t('mem.err.switch')) } }), ` ${t('mem.use')}`)),
         h('p', { class: 'tiny muted', text: t('mem.privacy') }));
-      if (job?.memories?.length) pane.append(h('h4', { text: t('mem.usedLast', { job: job.id }) }), h('ul', { class: 'rep-list' }, ...job.memories.map((m) => h('li', { class: 'small', text: m.text }))));
+      if (job?.memories?.length) pane.append(h('h4', { text: t('mem.usedLast', { job: job.id }) }), h('ul', { class: 'rep-list' }, ...job.memories.map((m) => h('li', { class: 'small', text: PREFS[m.text] ? t(PREFS[m.text]) : m.text }))));
       pane.append(h('h4', { text: t('mem.memories') }));
       const entries = list?.entries || [];
       ctx.setSub(t('mem.entries', { n: entries.length }));

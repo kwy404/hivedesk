@@ -159,7 +159,7 @@ register('files', {
         if (last) view.append(diffView(last.diff, last.op === 'create' && !last.diff ? f.content : null));
         else view.append(stateBox({ icon: 'replay', title: t('files.noDiff.title'), text: t('files.noDiff.text') }));
       } else {
-        const holder = h('div', { class: 'code' }, h('div', { class: 'skel', style: 'margin:10px 14px;width:60%' }));
+        const holder = h('div', { class: 'code', translate: false }, h('div', { class: 'skel', style: 'margin:10px 14px;width:60%' }));
         view.append(holder);
         try {
           const content = await act.readFile(path);
@@ -210,7 +210,7 @@ register('code', {
       try {
         const content = await act.readFile(path);
         const top = pane.scrollTop;
-        clear(pane).append(h('div', { class: 'code', html: codeHtml(content, path) }));
+        clear(pane).append(h('div', { class: 'code', translate: false, html: codeHtml(content, path) }));
         pane.scrollTop = top;
       } catch (err) {
         clear(pane).append(h('div', { class: 'honest bad' }, icon('x'), h('div', { text: t('files.readError', { error: explain(err, t).text }) })));
