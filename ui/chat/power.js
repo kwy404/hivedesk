@@ -11,7 +11,7 @@ import * as store from './store.js';
 import { forkAt, branchInfo, switchBranch } from './branches.js';
 import { chatMarkdown, chatHtml } from './share.js';
 import { enhanceLive, LIVE_HINT } from './live-results.js';
-import { createCanvas, canvasWorthy } from './canvas.js';
+import { createCanvas, canvasWorthy, autoOpenWorthy } from './canvas.js';
 import { readAloud, stopReading } from './readaloud.js';
 import { recordVoiceNote, transcribeWav, HOLD_MS } from './voicenote.js';
 import { createProjects, projectContext } from './projects.js';
@@ -518,6 +518,11 @@ export function mountPower(X) {
     after(msg, r) {
       if (r?.cites?.length) msg.cites = r.cites.map(({ n, file, quote }) => ({ n, file, quote }));
       if (r?.agent?.name) msg.agent = r.agent.name;
+      // a long document or long code opens by itself in the side editor once the answer is done
+      if (!r?.blocked && !r?.stopped && !msg.compare && !msg.cvOffered && autoOpenWorthy(msg.content) && !canvas.isOpen) {
+        msg.cvOffered = true;
+        setTimeout(() => { if (X.S.cur?.messages?.includes(msg)) canvas.open({ text: msg.content, title: X.S.cur?.title, msg, focus: false }); }, 0);
+      }
     },
     load() { projects.load(); agents?.load(); },
     // for the smoke test and other features
