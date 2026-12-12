@@ -25,7 +25,7 @@ export const COMMANDS = ['phone.status', 'phone.invite.create', 'phone.invite.ca
  */
 async function phoneInputLayer(ctx) {
   const mode = String(ctx.inputRecord ?? process.env.HIVEDESK_INPUT_RECORD ?? '').toLowerCase();
-  const recordOn = mode === '1' || mode === 'true' || mode === 'tee';
+  const recordOn = mode === '1' || mode === 'true' || mode.startsWith('tee');
   const control = await import('../control/input.js');
   const screen = await import('../control/screen.js');
   let rec = null;
@@ -33,13 +33,13 @@ async function phoneInputLayer(ctx) {
     const text = 'A phone is controlling this computer. Esc stops it.';
     if (!recordOn) return control.createInput({ indicatorText: text });
     let real = null;
-    if (mode === 'tee') {
+    if (mode.startsWith('tee')) {
       try {
         const platform = process.platform;
         real = platform === 'win32' ? control.windowsBackend({}) : platform === 'darwin' ? control.macBackend({}) : control.linuxBackend({});
       } catch { real = null; }
     }
-    rec = recordingBackend({ real });
+    rec = recordingBackend({ real, only: mode === 'tee-move' ? ['move', 'cursor'] : null });
     return control.createInput({ backend: rec, indicatorText: text });
   });
   const run = (cmd, args) => new Promise((resolve, reject) => {
@@ -51,7 +51,7 @@ async function phoneInputLayer(ctx) {
     if (!c) throw Object.assign(new Error('media keys are not available here'), { code: 'unsupported' });
     await run(c.cmd, c.args);
   };
-  return { makeInput, media, displays: () => (recordOn && mode !== 'tee' ? Promise.resolve([{ x: 0, y: 0, width: 1920, height: 1080, primary: true }]) : screen.listDisplays()), recorded: recordOn ? () => rec?.log || [] : null, record: () => rec };
+  return { makeInput, media, displays: () => (recordOn && !mode.startsWith('tee') ? Promise.resolve([{ x: 0, y: 0, width: 1920, height: 1080, primary: true }]) : screen.listDisplays()), recorded: recordOn ? () => rec?.log || [] : null, record: () => rec };
 }
 
 /**

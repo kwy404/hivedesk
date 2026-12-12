@@ -105,12 +105,13 @@ export function mediaCommand(m, { platform = process.platform, wayland = false }
  * uses it when HIVEDESK_INPUT_RECORD is set (the smoke test checks what reached the input layer); 'tee' passes
  * each call on to the real backend too.
  */
-export function recordingBackend({ real = null, keep = 500, width = 1920, height = 1080 } = {}) {
+export function recordingBackend({ real = null, only = null, keep = 500, width = 1920, height = 1080 } = {}) {
   const events = new EventEmitter();
   const log = [];
   let pos = { x: Math.round(width / 2), y: Math.round(height / 2) };
   const note = (e) => { log.push({ ...e, at: Date.now() }); if (log.length > keep) log.shift(); };
-  const pass = async (name, ...args) => { if (real && typeof real[name] === 'function') await real[name](...args); };
+  // only: the calls passed on to the real backend ('tee-move' passes pointer moves only, so a test never clicks or types for real)
+  const pass = async (name, ...args) => { if (real && typeof real[name] === 'function' && (!only || only.includes(name))) await real[name](...args); };
   real?.events?.on?.('stop', (r) => events.emit('stop', r));
   return {
     kind: real ? `recorded+${real.kind}` : 'recorded',
