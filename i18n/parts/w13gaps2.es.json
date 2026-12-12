@@ -1,0 +1,9 @@
+{
+  "gaps2.e2e.badKey": "No se pudo abrir la página: la clave no coincide o se dejó de compartir. Pide un enlace nuevo.",
+  "gaps2.e2e.badge": "Cifrado de extremo a extremo: la clave está en el enlace después de #k= y nunca llega a ningún servidor.",
+  "gaps2.e2e.e2e": "Cifrado de extremo a extremo",
+  "gaps2.e2e.name": "Tu nombre",
+  "gaps2.e2e.noKey": "A este enlace le falta su clave secreta. Vuelve a escanear el código QR o abre el enlace completo.",
+  "gaps2.e2e.note": "El enlace solo funciona en tu red. Las páginas, los cursores y los nombres viajan sellados con AES-256-GCM; quien tenga el enlace completo puede abrir la página, así que envíalo solo a personas de confianza y deja de compartir al terminar.",
+  "gaps2.e2e.opening": "Abriendo la página cifrada..."
+}

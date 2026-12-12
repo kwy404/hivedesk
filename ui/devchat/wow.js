@@ -37,10 +37,12 @@ function build(host, ctx, opts = {}) {
 
   async function phone(invite) {
     pane.append(h('p', { class: 'wp-muted', tx: invite ? 'devchat.wow.inviteHint' : 'devchat.wow.phoneHint' }));
-    const r = await call('wow.share', scope());
+    const labels = Object.fromEntries(['opening', 'noKey', 'badKey', 'e2e', 'name'].map((k) => [k, t(`gaps2.e2e.${k}`)]));
+    const r = await call('wow.share', { ...scope(), labels });
     if (!r) return;
     pane.append(h('div', { class: 'dcw-share' }, qrBox(r.qr?.svg, t('devchat.wow.qrLabel')), h('div', { class: 'dcw-share-t' },
       linkRow(r.qr?.text || r.urls?.local || ''),
+      r.sealed && r.lan?.length ? h('p', { class: 'dcw-e2e' }, icon('lock'), h('span', { tx: 'gaps2.e2e.badge' })) : null,
       r.lan?.length ? null : h('p', { class: 'wp-muted', tx: 'devchat.wow.noLan' }),
       h('p', { class: 'wp-muted', text: t('devchat.wow.viewers', { n: r.stats?.viewers || 0 }) }),
       h('button', { type: 'button', class: 'btn btn-sm btn-quiet', on: { click: async () => { await call('wow.share.stop'); paint(); } } }, icon('stop'), h('span', { tx: 'devchat.wow.stop' })))));
@@ -49,7 +51,7 @@ function build(host, ctx, opts = {}) {
       const draw = () => { clear(list); for (const c of S.cursors.values()) list.append(h('li', {}, h('span', { class: 'dcw-dot', style: `background:${c.color}` }), h('span', { text: c.name }))); if (!S.cursors.size) list.append(h('li', { class: 'wp-muted', tx: 'devchat.wow.nobody' })); };
       S.drawPeople = draw;
       draw();
-      pane.append(h('h4', { tx: 'devchat.wow.onPage' }), list, h('p', { class: 'wp-muted', tx: 'devchat.wow.lanNote' }));
+      pane.append(h('h4', { tx: 'devchat.wow.onPage' }), list, h('p', { class: 'wp-muted', tx: 'gaps2.e2e.note' }));
     }
   }
 

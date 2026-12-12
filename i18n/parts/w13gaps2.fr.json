@@ -1,0 +1,9 @@
+{
+  "gaps2.e2e.badKey": "Impossible d'ouvrir la page : la clé ne correspond pas ou le partage s'est arrêté. Demandez un nouveau lien.",
+  "gaps2.e2e.badge": "Chiffré de bout en bout : la clé est dans le lien après #k= et n'atteint jamais aucun serveur.",
+  "gaps2.e2e.e2e": "Chiffré de bout en bout",
+  "gaps2.e2e.name": "Votre nom",
+  "gaps2.e2e.noKey": "Il manque la clé secrète à ce lien. Scannez à nouveau le code QR ou ouvrez le lien complet.",
+  "gaps2.e2e.note": "Le lien ne fonctionne que sur votre réseau. Pages, curseurs et noms circulent scellés avec AES-256-GCM ; toute personne ayant le lien complet peut ouvrir la page, envoyez-le donc seulement à des personnes de confiance et arrêtez le partage quand vous avez fini.",
+  "gaps2.e2e.opening": "Ouverture de la page chiffrée..."
+}

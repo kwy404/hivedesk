@@ -18,7 +18,8 @@
 //   devchat.scan { root? } -> { kind, files, endpoints, tables, outputs }
 //   devchat.try { url, method?, body?, headers? } -> { status, headers, body, ms } (127.0.0.1 and localhost only)
 // Wow:
-//   wow.share { root?, page? } -> { local, lan, qr: { text, svg, size }, key, port }  (phone QR and multiplayer link)
+//   wow.share { root?, page?, labels? } -> { local, lan, sealed, qr: { text, svg, size }, key, port }  (phone QR and
+//                 multiplayer link; the LAN links are end to end encrypted, their key rides in the #k= fragment)
 //   wow.share.stop {} ; wow.cursor { x, y, page, name? } (this computer's cursor to the guests); live wow.cursor, wow.left
 //   wow.edit { root?, page?, file?, at: { path, tag, text }, change } -> { file, did }
 //   wow.publish { root?, target: 'folder'|'github'|'netlify'|'cloudflare', baseUrl? } -> { dir, files, url?, command? }
@@ -282,6 +283,7 @@ export default function devchatPlugin({ bus, server, config, toolbox, log = () =
   cmd('wow.share', async (d) => {
     const root = rootOf(d);
     const s = await ensureShare(root);
+    if (d.labels) s.setLabels(d.labels);
     const urls = s.urls(String(d.page || ''));
     const text = urls.lan[0] || urls.local;
     const qr = encodeQR(text, { ecl: 'M' });

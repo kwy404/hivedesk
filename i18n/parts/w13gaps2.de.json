@@ -1,0 +1,9 @@
+{
+  "gaps2.e2e.badKey": "Die Seite konnte nicht geöffnet werden: Der Schlüssel passt nicht oder die Freigabe wurde beendet. Bitten Sie um einen neuen Link.",
+  "gaps2.e2e.badge": "Ende-zu-Ende-verschlüsselt: Der Schlüssel steht im Link nach #k= und erreicht nie einen Server.",
+  "gaps2.e2e.e2e": "Ende-zu-Ende-verschlüsselt",
+  "gaps2.e2e.name": "Ihr Name",
+  "gaps2.e2e.noKey": "Diesem Link fehlt der geheime Schlüssel. Scannen Sie den QR-Code erneut oder öffnen Sie den ganzen Link.",
+  "gaps2.e2e.note": "Der Link funktioniert nur in Ihrem Netzwerk. Seiten, Zeiger und Namen werden mit AES-256-GCM versiegelt übertragen; wer den ganzen Link hat, kann die Seite öffnen. Senden Sie ihn nur an Personen, denen Sie vertrauen, und beenden Sie die Freigabe, wenn Sie fertig sind.",
+  "gaps2.e2e.opening": "Die verschlüsselte Seite wird geöffnet..."
+}

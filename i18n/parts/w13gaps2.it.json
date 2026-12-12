@@ -1,0 +1,9 @@
+{
+  "gaps2.e2e.badKey": "Impossibile aprire la pagina: la chiave non corrisponde o la condivisione è terminata. Chiedi un nuovo link.",
+  "gaps2.e2e.badge": "Cifrato end-to-end: la chiave è nel link dopo #k= e non raggiunge mai nessun server.",
+  "gaps2.e2e.e2e": "Cifrato end-to-end",
+  "gaps2.e2e.name": "Il tuo nome",
+  "gaps2.e2e.noKey": "A questo link manca la chiave segreta. Scansiona di nuovo il codice QR o apri il link completo.",
+  "gaps2.e2e.note": "Il link funziona solo sulla tua rete. Pagine, cursori e nomi viaggiano sigillati con AES-256-GCM; chi ha il link completo può aprire la pagina, quindi invialo solo a persone di fiducia e interrompi la condivisione quando hai finito.",
+  "gaps2.e2e.opening": "Apertura della pagina cifrata..."
+}

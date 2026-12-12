@@ -1,0 +1,9 @@
+{
+  "gaps2.e2e.badKey": "This page could not be opened: the key does not match or sharing has stopped. Ask for a new link.",
+  "gaps2.e2e.badge": "End-to-end encrypted: the key is in the link after #k= and never reaches any server.",
+  "gaps2.e2e.e2e": "End-to-end encrypted",
+  "gaps2.e2e.name": "Your name",
+  "gaps2.e2e.noKey": "This link is missing its secret key. Scan the QR code again or open the whole link.",
+  "gaps2.e2e.note": "The link works only on your network. Pages, cursors and names travel sealed with AES-256-GCM; whoever has the whole link can open the page, so send it only to people you trust and stop sharing when you are done.",
+  "gaps2.e2e.opening": "Opening the encrypted page..."
+}

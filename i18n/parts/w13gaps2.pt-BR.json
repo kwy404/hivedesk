@@ -1,0 +1,9 @@
+{
+  "gaps2.e2e.badKey": "Não foi possível abrir a página: a chave não confere ou o compartilhamento parou. Peça um link novo.",
+  "gaps2.e2e.badge": "Criptografado de ponta a ponta: a chave fica no link depois de #k= e nunca chega a nenhum servidor.",
+  "gaps2.e2e.e2e": "Criptografado de ponta a ponta",
+  "gaps2.e2e.name": "Seu nome",
+  "gaps2.e2e.noKey": "Falta a chave secreta neste link. Leia o QR code de novo ou abra o link inteiro.",
+  "gaps2.e2e.note": "O link funciona só na sua rede. Páginas, cursores e nomes viajam selados com AES-256-GCM; quem tiver o link inteiro abre a página, então envie só para quem você confia e pare de compartilhar quando terminar.",
+  "gaps2.e2e.opening": "Abrindo a página criptografada..."
+}
