@@ -26,6 +26,9 @@ export function h(tag, props, ...children) {
     const a = props.txArgs;
     if (a) el.setAttribute('data-tx-args', JSON.stringify(a));
     for (const [k, v] of Object.entries(props)) {
+      // translate: false marks a name, path or code that stays as it is (translate="no"); it must not be skipped
+      // as an absent false value, or the language checks and page translators treat it as app text
+      if (k === 'translate' && v != null) { el.setAttribute('translate', v === false || v === 'no' ? 'no' : 'yes'); continue; }
       if (v == null || v === false) continue;
       if (k === 'txArgs') continue;
       if (k === 'tx') { el.dataset.tx = v; el.textContent = t(v, a); continue; }

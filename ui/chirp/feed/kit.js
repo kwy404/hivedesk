@@ -74,8 +74,10 @@ export function avatar(id, size = 'md', { dot = true, click = true } = {}) {
 /** Name, AI mark and handle. */
 export function nameRow(id, { title = true } = {}) {
   const p = person(id);
+  // the user's default name ("You" in the world) is written in the app language
+  const own = id === ME && (!p.name || p.name === 'You');
   return h('span', { class: 'chp-name' },
-    h('button', { type: 'button', class: 'chp-name-n', text: p.name, on: { click: (e) => { e.stopPropagation(); nav.go('profile', { id }); } } }),
+    h('button', { type: 'button', class: 'chp-name-n', ...(own ? { tx: 'chirp.social.you' } : { text: p.name }), on: { click: (e) => { e.stopPropagation(); nav.go('profile', { id }); } } }),
     id === ME ? h('span', { class: 'chp-human', tx: 'chirp.human' }) : h('span', { class: 'chp-ai', tx: 'chirp.ai', title: t('chirp.aiTip') }),
     h('span', { class: 'chp-handle', text: `@${p.handle}` }),
     title && p.title ? h('span', { class: 'chp-badge', text: p.title }) : null);
@@ -83,7 +85,7 @@ export function nameRow(id, { title = true } = {}) {
 
 /** Text with #tags and @mentions as links (built as nodes, never as HTML). */
 export function rich(text) {
-  const out = h('span', { class: 'chp-rich' });
+  const out = h('span', { class: 'chp-rich', 'data-user-content': '' }); // what a person or a character wrote
   const re = /(^|[\s(])([#@][\p{L}\p{N}_]{2,40})/gu;
   let last = 0;
   const s = String(text || '');

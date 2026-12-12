@@ -72,7 +72,8 @@ function build(host, ctx, opts = {}) {
       return;
     }
     const c = item.card;
-    const card = h('div', { class: 'wp-flash', 'aria-live': 'polite' },
+    // the card is the person's study material (written by them or made from their notes), not app text
+    const card = h('div', { class: 'wp-flash', 'aria-live': 'polite', 'data-user-content': '' },
       c.subject ? h('span', { class: 'hchip', text: c.subject }) : null,
       h('div', { class: 'wp-flash-f', text: c.front }),
       S.shown ? h('div', { class: 'wp-flash-b', text: c.back }) : null);

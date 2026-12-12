@@ -15,6 +15,12 @@ import { initConfirm } from '../mcp/confirm.js';
 import { definePanel, openPanel, call } from '../js/panel.js';
 
 /** Page coordinates of a point in the picture (the picture keeps the page's aspect ratio). */
+/** The step kinds of the agent (src/browser/agent.js stepOf), each with its words in i18n wiring.browser.step.<kind>. */
+export const STEP_KINDS = ['open', 'search', 'click', 'type', 'fill', 'select', 'press', 'scroll', 'scroll_up', 'read', 'extract', 'download', 'tab_new', 'tab_switch', 'tab_close', 'back', 'wait',
+  'needs_you', 'resumed', 'think', 'done', 'ask', 'confirm', 'refused', 'error'];
+/** The words for a step kind in the app language (an unknown kind is "Step"). */
+export const stepName = (kind) => t(STEP_KINDS.includes(kind) ? `wiring.browser.step.${kind}` : 'wiring.browser.step.other');
+
 export function toPage(px, py, shown, page) {
   if (!shown.w || !shown.h) return { x: 0, y: 0 };
   return { x: Math.round((px / shown.w) * page.w), y: Math.round((py / shown.h) * page.h) };
@@ -94,7 +100,11 @@ function build(host, ctx, opts = {}) {
   function paintSteps() {
     clear(steps);
     if (!S.steps.length) { steps.append(h('div', { class: 'wp-muted', tx: 'wiring.browser.noSteps' })); return; }
-    for (const s of S.steps.slice(-80)) steps.append(h('div', {}, h('i', { text: String(s.n) }), h('span', { text: s.label || s.text || s.kind })));
+    // the kind of step in the app language, then what it touched on the page (a link name, an address, a query)
+    for (const s of S.steps.slice(-80)) {
+      const what = s.label || s.text || '';
+      steps.append(h('div', {}, h('i', { text: String(s.n) }), h('span', {}, h('b', { text: stepName(s.kind) }), what ? ' ' : null, what ? h('span', { 'data-user-content': '', translate: false, text: what }) : null)));
+    }
     steps.scrollTop = steps.scrollHeight;
   }
 

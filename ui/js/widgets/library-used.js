@@ -71,7 +71,7 @@ function picksList(jobId, taskId, picks, canSwap) {
   if (!picks.length) ul.append(h('li', { class: 'small muted', text: tr('library.none') }));
   for (const p of picks) {
     const li = h('li', { class: 'small' },
-      h('button', { type: 'button', class: 'linkish', text: p.title, on: { click: () => openEntry(p.id) }, title: tr('library.open') }), ' ',
+      h('button', { type: 'button', class: 'linkish', 'data-user-content': '', text: p.title, on: { click: () => openEntry(p.id) }, title: tr('library.open') }), ' ',
       h('span', { class: 'tiny faint', text: p.swapped || p.pinned ? `(${tr('library.swapped')})` : tr('library.why', { score: p.score, terms: (p.terms || []).join(', ') }) }), ' ');
     if (canSwap) li.append(btn(tr('library.swap'), () => li.replaceChildren(picker(jobId, taskId, p, () => usedBox.v++)), 'btn btn-xs btn-quiet'));
     ul.append(li);
@@ -101,7 +101,7 @@ export function usedView(jobId) {
   for (const t of tasks) {
     const picks = e.tasks.get(t.id);
     if (!picks) continue;
-    box.append(h('div', { class: 'small lib-task' }, h('span', { class: `hchip ${t.status === 'done' ? 'hchip-ok' : ''}`, text: t.assignee }), ' ', h('span', { text: t.title })),
+    box.append(h('div', { class: 'small lib-task' }, h('span', { class: `hchip ${t.status === 'done' ? 'hchip-ok' : ''}`, text: t.assignee }), ' ', h('span', { 'data-user-content': '', text: t.title })), // the plan's own words
       picksList(jobId, t.id, picks, !replay && t.status === 'pending'));
   }
   return box.childElementCount > 1 ? box : null;
