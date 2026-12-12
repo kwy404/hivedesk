@@ -13,6 +13,7 @@ import { contentFor, formatsFor } from './export.js';
 import { createEffortPicker, defaultEffort, isCycleKey, thinkView, statsLine, debugOn } from './effort-picker.js';
 import { createStreamRenderer } from './stream-render.js';
 import { normalizeEffort } from './effort.js';
+import { mountPower } from './power.js';
 
 const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|xml|html?|css|js|mjs|ts|tsx|jsx|py|java|c|cc|cpp|h|cs|go|rs|rb|php|sh|ps1|sql|yml|yaml|toml|ini|log|srt|vtt|tex)$/i;
 const DOC_EXT = /\.(pdf|docx|pptx|xlsx|odt|odp|ods|epub|rtf)$/i;
@@ -22,6 +23,17 @@ const MAX_ATTACH = 60 * 1024 * 1024;
 /** Tools of the composer menu. `task` sets the assistant's focus; `action` calls a feature of the shell; `dev` tools
  * show only for the profiles that program (like the code group). */
 const TOOLS = [
+  // the chat's power features (ui/chat/power.js)
+  { group: 'power', items: [
+    { id: 'research', icon: 'search', action: 'research' },
+    { id: 'compare', icon: 'compare', action: 'compare' },
+    { id: 'interactive', icon: 'chart', action: 'interactive' },
+    { id: 'canvas', icon: 'canvas', action: 'canvasOpen' },
+    { id: 'reminders', icon: 'clock', action: 'reminders' },
+    { id: 'agents', icon: 'people', action: 'agents' },
+    { id: 'shareChat', icon: 'share', action: 'shareChat' },
+    { id: 'quickAsk', icon: 'spark', action: 'quickAsk' },
+  ] },
   { group: 'study', items: [
     { id: 'explain', icon: 'book', task: 'explain' },
     { id: 'summarize', icon: 'file', task: 'summarize' },
@@ -139,6 +151,10 @@ export function mountChat(o) {
   const el = h('div', { class: `cx cx-${o.mode || 'desktop'}` }, side, main, h('div', { class: 'cx-scrim', on: { click: () => toggleSide(false) } }));
   o.root.append(el);
   el.dataset.side = S.sideOpen ? 'open' : 'closed';
+  // Projects, assistants, branches, canvas, live results, research, reminders, compare, quick ask, share, read
+  // aloud and voice notes (ui/chat/power.js) through a few hooks below.
+  const P = mountPower({ el, side, input, micBtn, backend: o.backend, features, mode: o.mode, S, toast, menu, popup, closeMenu, confirmBox, paintList, paintThread, paintChips, reload, send, save, ensureConv, newChat, openConv, answerWith, setBusy, autosize, toBottom, api: () => api, history: () => historyOf(S.cur) });
+  list.before(P.sideEl);
 
   /* ---------- side list ---------- */
   function toggleSide(force) {
@@ -148,8 +164,10 @@ export function mountChat(o) {
   }
 
   function paintList() {
-    const items = store.search(S.convs, S.query);
+    const items = store.search(P.filter(S.convs), S.query);
     list.replaceChildren();
+    const scopeHead = P.scopeHead();
+    if (scopeHead) list.append(scopeHead);
     if (!items.length) {
       list.append(h('p', { class: 'cx-list-empty', tx: S.query ? 'cx.side.noMatch' : 'cx.side.empty' }));
       return;
@@ -161,6 +179,7 @@ export function mountChat(o) {
       const row = h('div', { class: `cx-item${S.cur?.id === c.id ? ' on' : ''}` },
         h('button', { type: 'button', class: 'cx-item-b', text: c.title || t('cx.untitled'), title: c.title || '', on: { click: () => openConv(c.id) } }),
         h('button', { type: 'button', class: 'cx-ib cx-item-m', ta: 'cx.item.menu', 'aria-haspopup': 'menu', on: { click: (e) => itemMenu(e.currentTarget, c) } }, ic('more')));
+      P.row(row, c);
       list.append(row);
     }
   }
@@ -169,7 +188,7 @@ export function mountChat(o) {
     menu(anchor, [
       { label: t('cx.item.rename'), icon: 'edit', run: () => rename(c) },
       { label: t(c.pinned ? 'cx.item.unpin' : 'cx.item.pin'), icon: 'pin', run: async () => { c.pinned = !c.pinned; await store.put(c); await reload(); } },
-      { label: t('cx.item.export'), icon: 'download', run: () => exportConv(c) },
+      ...P.itemMenu(c),
       // opt this chat in (or out) of the personal knowledge base and the second brain (ui/brain)
       features.rememberChat ? { label: t(c.remember ? 'kn.brain.forget' : 'kn.brain.remember'), icon: 'book', run: async () => { c.remember = !c.remember; await store.put(c); await features.rememberChat(c); await reload(); } } : null,
       { label: t('cx.item.delete'), icon: 'trash', danger: true, run: () => del(c) },
@@ -194,11 +213,6 @@ export function mountChat(o) {
     if (S.cur?.id === c.id) S.cur = null;
     await reload();
     paintThread();
-  }
-
-  function exportConv(c) {
-    const md = (c.messages || []).map((m) => `### ${m.role === 'user' ? t('cx.you') : 'hivedesk'}\n\n${m.content}`).join('\n\n');
-    saveFile('md', `# ${c.title || t('cx.untitled')}\n\n${md}`, c.title);
   }
 
   async function reload() {
@@ -240,6 +254,7 @@ export function mountChat(o) {
     const now = Date.now();
     S.cur = { id: store.newId(), title: '', titled: false, task: S.task || 'chat', effort: normalizeEffort(S.effort), created: now, updated: now, messages: [] };
     S.cur.title = firstText.replace(/\s+/g, ' ').slice(0, 60);
+    P.onNewConv(S.cur);
     return S.cur;
   }
 
@@ -258,6 +273,8 @@ export function mountChat(o) {
   }
 
   function emptyState() {
+    const own = P.empty();
+    if (own) return own;
     const p = profile();
     // Without developer features (the Android app, Chat mode only) the coding starters give way to everyday ones.
     const keys = (STARTERS[p] || STARTERS.all).map((k) => (o.devFeatures === false && STARTERS.dev.includes(k) ? 'explain' : k));
@@ -291,24 +308,28 @@ export function mountChat(o) {
     const node = h('article', { class: `cx-msg ${isUser ? 'cx-u' : 'cx-a'}${m.error ? ' cx-err' : ''}`, dataset: { i: String(i) } }, extras.childNodes.length && isUser ? extras : null, think, body, !isUser && extras.childNodes.length ? extras : null);
     if (m.error) node.append(errorBox(m.error));
     if (!isUser && m.stats && debugOn()) node.append(h('div', { class: 'cx-stats', text: statsLine(m.stats) }));
+    P.decorate(node, m, i, body);
     if (m.streaming) node.append(h('div', { class: 'cx-typing', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')));
-    else node.append(actions(m, i));
+    else node.append(actions(m, i, body));
     return node;
   }
 
-  function actions(m, i) {
+  function actions(m, i, body) {
     const last = i === S.cur.messages.length - 1;
     const row = h('div', { class: 'cx-acts' });
     const btn = (icon, key, run) => h('button', { type: 'button', class: 'cx-ib cx-act', ta: key, title: t(key), on: { click: run } }, ic(icon));
     if (m.role === 'user') {
       row.append(btn('copy', 'cx.copy', () => copyText(m.content)));
-      if (!S.busy && i === lastUserIndex()) row.append(btn('edit', 'cx.edit', () => editLast()));
+      // editing any question makes a new version; the arrows go back to the old one (ui/chat/branches.js)
+      if (!S.busy) row.append(btn('edit', 'cx.edit', () => P.edit(i)));
+      P.actions(row, m, i, body);
       return row;
     }
     if (!m.content) return row;
     row.append(btn('copy', 'cx.copy', () => copyText(m.content)));
     if (last && !S.busy) row.append(btn('retry', 'cx.regenerate', () => regenerate()));
-    if (o.speak) row.append(btn('speaker', 'cx.speak', () => o.speak(plainText(m.content))));
+    // read aloud with highlighted words, open in the side canvas
+    P.actions(row, m, i, body);
     row.append(h('button', { type: 'button', class: 'cx-ib cx-act cx-export', 'aria-haspopup': 'menu', title: t('cx.export'), on: { click: (e) => exportMenu(e.currentTarget, m) } }, ic('download'), h('span', { tx: 'cx.export' })));
     if (m.stopped) row.append(h('span', { class: 'cx-flag', tx: 'cx.stopped' }));
     if (m.truncated) row.append(h('button', { type: 'button', class: 'cx-flag cx-flag-b', tx: 'cx.continue', on: { click: () => { input.value = t('cx.continuePrompt'); send(); } } }));
@@ -395,7 +416,7 @@ export function mountChat(o) {
   el.addEventListener('drop', (e) => { el.classList.remove('cx-drop'); if (e.dataTransfer?.files?.length) { e.preventDefault(); addFiles([...e.dataTransfer.files]); } });
 
   function paintChips() {
-    chips.replaceChildren();
+    chips.replaceChildren(...P.chips());
     const kit = features.kitChip?.();
     if (kit) {
       chips.append(h('span', { class: 'cx-chip cx-chip-task' }, ic('book'), h('button', { type: 'button', class: 'cx-chip-n', text: kit.label, on: { click: () => kit.open() } }),
@@ -503,6 +524,8 @@ export function mountChat(o) {
         return;
       }
     }
+    // Research and compare modes, and "remind me ..." sentences.
+    if (text && await P.intercept(text, ready)) { if (ready.length) { S.attach = []; paintChips(); } return; }
     // Requests that go to a feature instead of a text answer.
     if (!ready.length) {
       const mus = detectMusic(text);
@@ -531,7 +554,7 @@ export function mountChat(o) {
     const task = S.task || detectTask(text) || null;
     conv.task = task || conv.task || 'chat';
     const want = detectFile(text);
-    conv.messages.push({ id: store.newId('m'), role: 'user', content: text, ts: Date.now(), attachments: ready.map((a) => ({ name: a.name, text: a.text, pages: a.pages })) });
+    P.pushUser(conv, { id: store.newId('m'), role: 'user', content: text, ts: Date.now(), attachments: ready.map((a) => ({ name: a.name, text: a.text, pages: a.pages })) });
     S.attach = [];
     paintChips();
     await save();
@@ -546,12 +569,18 @@ export function mountChat(o) {
     save().then(() => { paintThread(); toBottom(true); });
   }
 
+  /** The conversation as the model reads it. */
+  function historyOf(conv) {
+    return (conv?.messages || []).filter((m) => !m.error && (m.role === 'user' || m.content)).map((m) => ({ role: m.role, content: m.role === 'user' ? modelContent(m) : m.content }));
+  }
+
   async function answer({ task, want } = {}) {
     const conv = S.cur;
-    const history = conv.messages.filter((m) => !m.error && (m.role === 'user' || m.content)).map((m) => ({ role: m.role, content: m.role === 'user' ? modelContent(m) : m.content }));
+    const history = historyOf(conv);
+    const lastText = [...conv.messages].reverse().find((m) => m.role === 'user')?.content || '';
     const result = await answerWith((onToken, signal, hooks) => o.backend.chat({
       messages: history, task: task || (conv.task !== 'chat' ? conv.task : undefined), lang: locale(), profile: profile(), kit: features.kit?.() || undefined,
-      effort: normalizeEffort(conv.effort || S.effort), convId: conv.id, onToken, signal, ...hooks
+      effort: normalizeEffort(conv.effort || S.effort), convId: conv.id, ...P.chatExtra(conv, lastText), onToken, signal, ...hooks
     }));
     if (result && want && !result.error && result.text) await makeFileFor(result.msg, want);
     if (result && !conv.titled && conv.messages.length <= 2 && o.backend.title) {
@@ -613,6 +642,7 @@ export function mountChat(o) {
       if (r?.thoughtMs) msg.thinkMs = r.thoughtMs;
       if (r?.answeredNow) msg.answeredNow = true;
       if (r?.stats) msg.stats = { ...r.stats, plan: r.plan ? `${t(`effort.${r.plan.effort}`)}${r.plan.requested === 'auto' ? ` (${t('effort.auto')})` : ''}` : undefined, model: r.model || undefined };
+      P.after(msg, r);
       out = { msg, text: msg.content };
     } catch (err) {
       if (S.ctrl?.signal.aborted) { msg.stopped = true; out = { msg, text: msg.content }; }
@@ -657,16 +687,7 @@ export function mountChat(o) {
   function editLast() {
     if (S.busy || !S.cur) return;
     const i = lastUserIndex();
-    if (i < 0) return;
-    const m = S.cur.messages[i];
-    S.cur.messages.splice(i);
-    input.value = m.content;
-    S.attach = (m.attachments || []).filter((a) => a.text).map((a) => ({ name: a.name, text: a.text, pages: a.pages, kind: 'doc', size: a.text.length }));
-    paintChips();
-    paintThread();
-    autosize();
-    input.focus();
-    input.setSelectionRange(input.value.length, input.value.length);
+    if (i >= 0) P.edit(i);
   }
 
   async function save() {
@@ -818,6 +839,8 @@ export function mountChat(o) {
     newChat,
     openConv,
     get current() { return S.cur; },
+    /** The power features (projects, assistants, canvas, research, compare, share, voice notes). */
+    get power() { return P; },
   };
 
   reload().then(() => { paintThread(); paintStatus(); autosize(); });
@@ -832,7 +855,7 @@ export function mountChat(o) {
   paintThread();
   paintChips();
   // Copied with their getters: a spread would freeze `current` and `effort` at their first value (null).
-  return Object.defineProperties({ el, refreshStatus: paintStatus, refresh: () => paintThread(), destroy() { document.removeEventListener('keydown', onKey); offLocale(); offStatus?.(); offSync(); el.remove(); } }, Object.getOwnPropertyDescriptors(api));
+  return Object.defineProperties({ el, refreshStatus: paintStatus, refresh: () => paintThread(), destroy() { document.removeEventListener('keydown', onKey); P.destroy(); offLocale(); offStatus?.(); offSync(); el.remove(); } }, Object.getOwnPropertyDescriptors(api));
 }
 
 function readAs(file, how) {

@@ -10,8 +10,11 @@ import { stamp, convKey } from './sync.js';
 const DB = 'hivedesk-chat';
 const STORE = 'conversations';
 const TOMBS = 'tombs';
+// Projects (ui/chat/projects.js): folders of chats with shared instructions and files, on this device.
+const PROJECTS = 'projects';
 let dbp = null;
 const mem = new Map();
+const memProjects = new Map();
 const memTombs = new Map();
 const listeners = new Set();
 const changed = (e) => { for (const fn of listeners) { try { fn(e); } catch { /* a listener */ } } };
@@ -24,11 +27,12 @@ function open() {
   dbp = new Promise((resolve) => {
     try {
       if (!globalThis.indexedDB) return resolve(null);
-      const req = indexedDB.open(DB, 2);
+      const req = indexedDB.open(DB, 3);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
         if (!db.objectStoreNames.contains(TOMBS)) db.createObjectStore(TOMBS);
+        if (!db.objectStoreNames.contains(PROJECTS)) db.createObjectStore(PROJECTS, { keyPath: 'id' });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => resolve(null);
@@ -151,6 +155,32 @@ export async function putSynced(conv) {
 export async function removeSynced(id) {
   await drop(id);
   changed({ ids: [id], synced: true });
+}
+
+/* ---------- projects ---------- */
+
+/** Every project, newest first. */
+export async function listProjects() {
+  const db = await open();
+  let all = null;
+  if (db) { try { all = await tx(db, 'readonly', (s) => wrap(s.getAll()), PROJECTS); } catch { all = null; } }
+  return (all || [...memProjects.values()]).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+}
+
+export async function putProject(p) {
+  const rec = JSON.parse(JSON.stringify({ ...p, updated: Date.now() }));
+  const db = await open();
+  if (db) { try { await tx(db, 'readwrite', (s) => wrap(s.put(rec)), PROJECTS); changed({ ids: [], projects: true, synced: false }); return rec; } catch { /* memory below */ } }
+  memProjects.set(rec.id, rec);
+  changed({ ids: [], projects: true, synced: false });
+  return rec;
+}
+
+export async function removeProject(id) {
+  const db = await open();
+  if (db) { try { await tx(db, 'readwrite', (s) => wrap(s.delete(id)), PROJECTS); } catch { /* gone */ } }
+  memProjects.delete(id);
+  changed({ ids: [], projects: true, synced: false });
 }
 
 /** Groups for the side list: today, yesterday, the last 7 days, the last 30 days, older. */

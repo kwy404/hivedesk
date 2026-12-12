@@ -1,5 +1,6 @@
 /* Chat mode. Calm and neutral, one accent, generous spacing, readable type. Reads the app tokens when they
    exist (desktop) and has its own defaults (Android loads only the chat). Light and dark. */
+@import url("./power.css");
 
 .cx {
   --cx-bg: var(--bg, #0d0e10);

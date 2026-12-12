@@ -9,7 +9,7 @@
 // message) that beats any copy written before it and loses to a copy written after it.
 
 /** Conversation fields that travel (the rest of a record is local, such as the open state). */
-export const META = Object.freeze(['title', 'titled', 'pinned', 'task', 'effort', 'created']);
+export const META = Object.freeze(['title', 'titled', 'pinned', 'task', 'effort', 'created', 'projectId', 'agentId']);
 /** Size limits for what travels: a picture larger than this stays on the device it was made on. */
 // messages: the newest ones of a conversation that travel (the phone session takes lists of up to 512 items).
 export const LIMITS = Object.freeze({ content: 200_000, attachText: 100_000, image: 1_500_000, messages: 500 });
