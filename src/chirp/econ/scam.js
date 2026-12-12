@@ -82,7 +82,8 @@ export function decideCharge({ traits, sheet = {}, affection = 50, trust = 50, b
  */
 export function decideScam({ traits, affection = 50, trust = 50, amount = 0, balance = 0, signs = [], rep = {}, asked = 0 }, r = Math.random()) {
   const known = (rep.uncovered || 0) + (rep.distrust || 0) * 0.5;
-  if (known >= 1 && traits.literacy + traits.suspicion > 0.7 - Math.min(0.4, known * 0.1)) return { action: 'check_history' };
+  // after a few uncovered stories everyone has heard of them, even the most trusting people check first
+  if (known >= 3 || (known >= 1 && traits.literacy + traits.suspicion > 0.7 - Math.min(0.4, known * 0.1))) return { action: 'check_history' };
   const lure = signs.includes('prize') || signs.includes('easy_money') ? traits.greed * 0.3 : 0;
   const heart = signs.includes('emergency') || signs.includes('new_number') ? traits.loneliness * 0.2 + affection / 100 * 0.15 : traits.loneliness * 0.1;
   const fall = traits.gullibility * 0.4 + lure + heart + trust / 100 * 0.25 - traits.literacy * 0.35 - traits.suspicion * 0.3 - Math.min(0.3, known * 0.08)

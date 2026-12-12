@@ -5,6 +5,9 @@
 import { h, icon, clear } from '../../js/dom.js';
 import { t } from '../../js/i18n.js';
 import { cmd, run, money, day, date, remember, section, stat, btn, empty, note, pill, simLine, sheet, row, load, bar, toast } from './kit.js';
+
+/** Empties an element and puts in the children that exist (null, undefined and false are skipped). */
+const fill = (el, ...kids) => clear(el).append(...kids.flat().filter((k) => k != null && k !== false));
 import { requestSheet } from './pix.js';
 import { billName } from './bank.js';
 
@@ -23,7 +26,7 @@ function negotiateSheet(id, after) {
   sheet('favo.debt.negotiate', async (body, close) => {
     const n = await run('favo.debt.negotiate', { id });
     if (!n) { close(); return; }
-    clear(body).append(
+    fill(body, 
       n.campaign ? note('favo.debt.campaignNote') : null,
       n.amnesty ? note('favo.debt.amnestyNote') : null,
       row({ lead: h('span', { class: 'fv-cat' }, icon('check')), title: t('favo.debt.cashOffer', { amount: money(n.cash.offer) }), sub: n.cash.discount > 0 ? t('favo.debt.discount', { pct: n.cash.discount }) : t('favo.debt.noDiscount'),
@@ -36,7 +39,7 @@ function negotiateSheet(id, after) {
 function bankruptcySheet(v, after) {
   sheet('favo.debt.bankruptcy', (body, close) => {
     const b = v.bankruptcy;
-    clear(body).append(
+    fill(body, 
       note('favo.debt.bankruptcyWhat'),
       h('ul', { class: 'fv-lesson-list' }, ['cut', 'plan', 'assets', 'home', 'list', 'card'].map((k) => h('li', { tx: `favo.debt.bk.${k}` }))),
       b.allowed ? null : note('favo.debt.bankruptcyNo', { amount: money(b.total), income: money(b.income) }),

@@ -7,6 +7,9 @@ import { h, icon, clear } from '../../js/dom.js';
 import { t } from '../../js/i18n.js';
 import { cmd, run, money, day, date, nameOf, avatar, remember, people, section, btn, empty, note, pill, simLine, field, numInput, textInput, select, sheet, row, load, toast, oops } from './kit.js';
 
+/** Empties an element and puts in the children that exist (null, undefined and false are skipped). */
+const fill = (el, ...kids) => clear(el).append(...kids.flat().filter((k) => k != null && k !== false));
+
 const RE_CODE = /000201[0-9A-Za-z.@*:+ \-_]{20,}?6304[0-9A-Fa-f]{4}/g;
 const RE_KEY = /[a-z0-9._]+@favo\.chirp|\b[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\b|\+55 00 9\d{4}-\d{4}/gi;
 /** Pix keys and copy and paste codes inside a chat text. */
@@ -55,7 +58,7 @@ export function openPay(pre = {}) {
       if (text) keyIn.value = text; else toast('favo.pix.clipEmpty');
     }, { ic: 'copy' });
     const step1 = () => {
-      clear(body).append(
+      fill(body, 
         pre.to ? h('div', { class: 'fv-pay-to' }, avatar(pre.to, 36), h('b', { text: nameOf(pre.to) })) : h('div', { class: 'fv-row-gap' }, field('favo.pix.keyOrCode', keyIn), paste),
         field('favo.pix.amount', amount, 'favo.pix.amountHint'),
         field('favo.pix.note', noteIn),
@@ -84,7 +87,7 @@ export function openPay(pre = {}) {
         const r = await run('favo.pix.pay', { ...d, amount: Number(amt.value) || rv.amount, pin: pin.value, note: noteIn.value });
         if (r) step3(r.receipt, rv.owner);
       };
-      clear(body).append(
+      fill(body, 
         rv.owner ? h('div', { class: 'fv-pay-to' }, avatar(rv.owner, 40), h('div', {}, h('span', { class: 'fv-field-l', tx: 'favo.pix.payingTo' }), h('b', { class: 'fv-pay-name', text: rv.name }))) : null,
         rv.shownName && rv.shownName !== rv.name ? note('favo.pix.codeName', { name: rv.shownName }) : null,
         rv.key ? h('small', { class: 'fv-mono', text: rv.key }) : null,
@@ -95,7 +98,7 @@ export function openPay(pre = {}) {
         rv.warnings.length ? lessonBlock() : null);
     };
     const step3 = (r, owner) => {
-      clear(body).append(
+      fill(body, 
         h('div', { class: 'fv-success' }, icon('check'), h('b', { tx: 'favo.pix.sent' })),
         receiptCard(r),
         h('div', { class: 'fv-sheet-actions' },
@@ -127,7 +130,7 @@ export async function shareSheet(card) {
       if (card.type === 'request') { d.amount = Number(amount.value); d.reason = reason.value; if (!(d.amount > 0)) { toast('favo.err.bad_amount'); return; } }
       if (await run('favo.pix.share', d)) { toast('favo.pix.shared'); close(); }
     };
-    clear(body).append(
+    fill(body, 
       card.type === 'request' ? h('div', {}, field('favo.pix.amount', amount), field('favo.pix.reason', reason, 'favo.pix.reasonHint')) : null,
       h('h4', { class: 'fv-h', tx: 'favo.pix.toChat' }),
       h('div', { class: 'fv-list' }, (s.people || []).map((p) => row({ lead: avatar(p.id, 30), title: p.name, on: () => send({ to: p.id }) }))),
@@ -144,7 +147,7 @@ export async function requestSheet(to = null, after = null) {
     const who = select((s.people || []).map((p) => ({ value: p.id, key: 'favo.plain', args: { text: p.name } })), to || s.people?.[0]?.id);
     const amount = numInput('');
     const reason = h('textarea', { class: 'input', rows: 3, maxLength: 400, tp: 'favo.pix.reasonPh' });
-    clear(body).append(field('favo.pix.who', who), field('favo.pix.amount', amount), field('favo.pix.reason', reason, 'favo.pix.reasonHint'),
+    fill(body, field('favo.pix.who', who), field('favo.pix.amount', amount), field('favo.pix.reason', reason, 'favo.pix.reasonHint'),
       h('div', { class: 'fv-sheet-actions' }, btn('favo.pix.sendCharge', async () => {
         const r = await run('favo.pix.request', { to: who.value, amount: Number(amount.value), reason: reason.value });
         if (r) { toast('favo.pix.chargeSent'); close(); after?.(); }
@@ -158,7 +161,7 @@ async function scheduleSheet(after) {
     const who = select((s.people || []).map((p) => ({ value: p.id, key: 'favo.plain', args: { text: p.name } })), s.people?.[0]?.id);
     const amount = numInput('');
     const when = h('input', { class: 'input', type: 'date' });
-    clear(body).append(field('favo.pix.who', who), field('favo.pix.amount', amount), field('favo.pix.date', when),
+    fill(body, field('favo.pix.who', who), field('favo.pix.amount', amount), field('favo.pix.date', when),
       h('div', { class: 'fv-sheet-actions' }, btn('favo.pix.schedule', async () => {
         const d = when.value ? new Date(`${when.value}T10:00:00`).getTime() : 0;
         const r = await run('favo.pix.schedule', { to: who.value, amount: Number(amount.value), date: d });
@@ -184,7 +187,7 @@ async function keysSheet(after) {
   sheet('favo.pix.keys', async (body) => {
     const paint = async () => {
       const s = await cmd('favo.pix.state', {});
-      clear(body).append(
+      fill(body, 
         h('div', { class: 'fv-qr-box' }, qrArt(s.qr), h('small', { class: 'fv-mono fv-code', text: s.qr })),
         h('div', { class: 'fv-sheet-actions' }, btn('favo.pix.copyCode', () => copyText(s.qr), { ic: 'copy' }), btn('favo.pix.shareQr', () => shareSheet({ type: 'qr' }), { ic: 'share' })),
         h('div', { class: 'fv-list' }, s.keys.map((k) => row({ lead: h('span', { class: 'fv-cat' }, icon(k.type === 'phone' ? 'phone' : k.type === 'email' ? 'link' : 'key')), title: t(`favo.pix.keyType.${k.type}`), sub: k.key,
@@ -207,11 +210,11 @@ function nightForm(s, after) {
 export function receiptSheet(r, after) {
   sheet('favo.pix.receipt', (body) => {
     const out = h('div', { class: 'fv-verify', role: 'status' });
-    clear(body).append(receiptCard(r), out,
+    fill(body, receiptCard(r), out,
       h('div', { class: 'fv-sheet-actions' },
         btn('favo.pix.verify', async () => {
           const v = await run('favo.pix.verify', { receipt: r.id });
-          if (v) clear(out).append(h('p', { class: ['fv-note', v.landed ? 'fv-ok' : 'fv-bad'], tx: v.landed ? 'favo.pix.verifyOk' : v.status === 'scheduled' ? 'favo.pix.verifyPending' : 'favo.pix.verifyNo', txArgs: { date: v.scheduledFor ? ddmm(v.scheduledFor) : '' } }));
+          if (v) fill(out, h('p', { class: ['fv-note', v.landed ? 'fv-ok' : 'fv-bad'], tx: v.landed ? 'favo.pix.verifyOk' : v.status === 'scheduled' ? 'favo.pix.verifyPending' : 'favo.pix.verifyNo', txArgs: { date: v.scheduledFor ? ddmm(v.scheduledFor) : '' } }));
         }, { ic: 'search' }),
         btn('favo.pix.share', () => shareSheet({ type: 'receipt', receipt: r.id }), { ic: 'share' }),
         r.from === 'me' && r.status === 'done' ? btn('favo.pix.dispute', async () => { if (await run('favo.pix.dispute', { receipt: r.id })) { toast('favo.pix.disputeOpened'); after?.(); } }, { ic: 'approval' }) : null,
@@ -225,7 +228,7 @@ export async function historySheet(id) {
   if (!hs) return;
   if (hs.person) remember([hs.person]);
   sheet('favo.pix.historyTitle', (body) => {
-    clear(body).append(
+    fill(body, 
       hs.owed > 0 ? note('favo.pix.owesYou', { name: hs.name, amount: money(hs.owed) }) : null,
       hs.items.length ? h('div', { class: 'fv-list' }, hs.items.map((x) => x.type === 'receipt'
         ? row({ lead: h('span', { class: 'fv-cat' }, icon('arrow')), title: t(x.item.from === 'me' ? 'favo.pix.sentTo' : 'favo.pix.gotFrom', { name: hs.name }), sub: `${day(x.at)} . ${t(`favo.pix.status.${x.item.status}`)}`, value: money(x.item.from === 'me' ? -x.item.amount : x.item.amount, { sign: true }), on: () => receiptSheet(x.item) })
@@ -266,7 +269,7 @@ export function pixView(host, go) {
 }
 function shareMenu() {
   sheet('favo.pix.shareTitle', (body, close) => {
-    clear(body).append(h('div', { class: 'fv-list' },
+    fill(body, h('div', { class: 'fv-list' },
       row({ lead: h('span', { class: 'fv-cat' }, icon('key')), title: t('favo.pix.shareKey'), on: () => { close(); shareSheet({ type: 'key' }); } }),
       row({ lead: h('span', { class: 'fv-cat' }, icon('qr')), title: t('favo.pix.shareQr'), on: () => { close(); shareSheet({ type: 'qr' }); } }),
       row({ lead: h('span', { class: 'fv-cat' }, icon('bell')), title: t('favo.pix.shareRequest'), on: () => { close(); shareSheet({ type: 'request' }); } }),
@@ -359,7 +362,7 @@ function dmCard(m) {
 export function dmTool({ id }) {
   return h('button', { type: 'button', class: 'cs-ib fv-dm-pixbtn', title: t('favo.pix.title'), 'aria-label': t('favo.pix.title'), on: { click: () => {
     sheet('favo.pix.title', (body, close) => {
-      clear(body).append(h('div', { class: 'fv-list' },
+      fill(body, h('div', { class: 'fv-list' },
         row({ lead: h('span', { class: 'fv-cat' }, icon('arrow')), title: t('favo.pix.sendTo', { name: nameOf(id) }), on: () => { close(); openPay({ to: id }); } }),
         row({ lead: h('span', { class: 'fv-cat' }, icon('bell')), title: t('favo.pix.chargeTo', { name: nameOf(id) }), on: () => { close(); requestSheet(id); } }),
         row({ lead: h('span', { class: 'fv-cat' }, icon('key')), title: t('favo.pix.shareKey'), on: async () => { close(); if (await run('favo.pix.share', { type: 'key', to: id })) toast('favo.pix.shared'); } }),
