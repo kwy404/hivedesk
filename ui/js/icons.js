@@ -3,6 +3,10 @@
 // icon was an empty box, and a name missing from the sprite ("eye", "link") stayed empty for good. The bodies
 // are the sprite's symbols (test/ui/icons-contrast.test.js keeps the two in step) plus the names the sprite lacks.
 export const GLYPHS = {
+  branch: '<circle cx="6.5" cy="5.5" r="2"/><circle cx="6.5" cy="18.5" r="2"/><circle cx="17.5" cy="8.5" r="2"/><path d="M6.5 7.5v9M17.5 10.5c0 4-11 2.5-11 6"/>',
+  compare: '<rect x="3.5" y="4.5" width="7" height="15" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.5"/>',
+  canvas: '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M13.5 4.5v15M16 9h2M16 12h2"/>',
+  chevronL: '<path d="m15 6-6 6 6 6"/>',
   hive: '<path d="M12 3l7.8 4.5v9L12 21l-7.8-4.5v-9z"/><path d="M4.2 10.2h15.6M4.2 13.8h15.6"/>',
   plan: '<path d="M10 6.5h9.5M10 12h9.5M10 17.5h6"/><path d="M3.8 6.4l1.4 1.4 2.6-2.8M3.8 11.9l1.4 1.4 2.6-2.8"/><circle cx="5.6" cy="17.5" r="1.6"/>',
   code: '<path d="M8.5 7l-5 5 5 5M15.5 7l5 5-5 5M13.4 4.6l-2.8 14.8"/>',
