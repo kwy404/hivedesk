@@ -69,7 +69,7 @@ The first time the window opens, before anything else, it asks one question with
 * The **Chat | Dev switch** stays in the top bar in every profile (one click, or Ctrl+Shift+M). Each side keeps its own state: the Dev windows stay where they were while the chat is open, and the chat keeps its conversations. In the Everyday and Studies profiles the chat's code tools are tucked away; the Dev side is still one click away.
 * **Change it later:** Settings, Appearance and use ("What you use hivedesk for", or "Show the choice again"). In Chat mode the same panel opens from the sliders button in the top bar, and from Ctrl K.
 * **The guided tour** of the Dev desk waits for this choice and for the profile and City card, and runs only when Dev mode is open (in Chat mode it starts the first time you switch to Dev).
-* The same panel has the animation quality (Automatic measures the frame rate and the device and steps down when the machine slows; Full, Light or Minimal pin it) and the optional Matrix look (off by default).
+* The same panel has the animation quality (Automatic measures the frame rate and the device and steps down when the machine slows; Full, Light or Minimal pin it).
 
 ## 4. Second run
 
