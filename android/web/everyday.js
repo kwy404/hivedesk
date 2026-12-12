@@ -49,6 +49,7 @@ export const notifId = (tag) => { let x = 7; for (const ch of String(tag)) x = (
 export function installEveryday(ctx) {
   const { link, N, ic } = ctx;
   document.documentElement.dataset.appMode ||= 'chat'; // desktop panels open as panels over the chat (ui/js/panel.js)
+  ensureReactive();
   if (!document.querySelector(`link[href="${CSS}"]`)) document.head.append(h('link', { rel: 'stylesheet', href: CSS }));
   const message = (code) => { const k = `android.ev.err.${code}`; const s = t(k); return s === k ? t('android.ev.err.failed') : s; };
   const pn = createPhoneNet({ link, message, onLive });
@@ -238,6 +239,16 @@ export function installEveryday(ctx) {
   const button = () => h('button', { type: 'button', class: 'ad-x cx-ib ev-btn', ta: 'android.ev.open', on: { click: () => openHub() } }, ic('menu'));
 
   return { open, openHub, button, net: pn, events, light, refreshRoutines };
+}
+
+/**
+ * The desktop modules import ui/js/store.js, which builds its state with the desktop's reactive library
+ * (window.V, loaded by the desktop page). The phone has no desk to re-render: plain objects are enough.
+ */
+export function ensureReactive(g = globalThis) {
+  if (g.V?.reactive) return g.V;
+  g.V = { reactive: (o) => o, effect: (fn) => { try { fn(); } catch { /* fine */ } return () => {}; }, effectScope: () => ({ run: (fn) => fn(), stop: () => {} }), computed: (fn) => ({ get value() { return fn(); } }) };
+  return g.V;
 }
 
 function safeStorage() {
