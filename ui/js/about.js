@@ -12,6 +12,7 @@ const LINKEDIN = 'https://www.linkedin.com/in/alexandre-silva-173687256/';
 const REPO = 'https://github.com/kwy404/hivedesk';
 const MONSOON = 'https://kwy404.github.io/monsoon/';
 const VOODOO = 'https://kwy404.github.io/Voodoo.js/';
+const GLYPHFOX = 'https://kwy404.github.io/glyphfox/';
 
 const ext = (href, props, ...kids) => h('a', { href, target: '_blank', rel: 'noopener', ...props }, ...kids);
 
@@ -34,7 +35,8 @@ export function openAbout() {
       h('dt', { tx: 'about.license' }), h('dd', {}, ext(`${REPO}/blob/main/LICENSE`, { tip: 'tip.about.license' }, h('span', { tx: 'about.mit' }))),
       h('dt', { tx: 'about.credits' }), h('dd', {},
         h('div', {}, ext(MONSOON, { tx: 'about.monsoon', tip: 'tip.about.monsoon' })),
-        h('div', {}, ext(VOODOO, { tx: 'about.voodoo', tip: 'tip.about.voodoo' })))),
+        h('div', {}, ext(VOODOO, { tx: 'about.voodoo', tip: 'tip.about.voodoo' })),
+        h('div', {}, ext(GLYPHFOX, { tx: 'about.glyphfox', tip: 'tip.about.glyphfox' })))),
     h('p', { class: 'about-note tiny muted', tx: 'about.local' }));
   return openDialog({ titleKey: 'about.title', body, cls: 'about-dlg' });
 }

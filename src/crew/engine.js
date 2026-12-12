@@ -14,6 +14,7 @@ import { INTENT_SCHEMA, keywordIntent, decideIntent, intentMessages, replyMessag
 import { looksLikeGitIntent, parseRules } from '../github/intent.js';
 import { validate, extractJson } from '../brain/schema.js';
 import { startDomain, jobCrew } from './domains/flow.js';
+import { webStarter, starterFilesFor } from './domains/webstarter.js';
 import { tagLegacyChat } from './legacy.js';
 import { permissionMode, PERMISSION_MODES } from '../tools/approvals.js';
 import { devText } from './dev/text.js';
@@ -798,18 +799,26 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
         if (!report.passed && st.fixRounds < MAX_FIX_ROUNDS && this.crewById().has('dev')) {
           st.fixRounds++;
           const fix = graph.add({
-            id: `t_${jobNum}_${st.nextIdx++}`, jobId, title: `Fix the QA issues (round ${st.fixRounds})`,
+            id: `t_${jobNum}_${st.nextIdx++}`, jobId, title: devText(job.lang, 'dev.task.fixQa', { round: st.fixRounds }, `Fix the QA issues (round ${st.fixRounds})`),
             detail: `QA found these problems. Read the files and fix each one:\n- ${report.issues.join('\n- ')}${linkHints(report.issues, this.toolbox.ws.list().map((f) => f.path))}`,
             assignee: 'dev', dependsOn: [task.id], status: 'pending', attempts: 0, kind: 'fix'
           });
           this.bus.emit('task.added', { task: { ...fix } }, ev);
           const recheck = graph.add({
-            id: `t_${jobNum}_${st.nextIdx++}`, jobId, title: 'Check the fixes', detail: `Check that these problems are fixed:\n- ${report.issues.join('\n- ')}`,
+            id: `t_${jobNum}_${st.nextIdx++}`, jobId, title: devText(job.lang, 'dev.task.checkFixes', {}, 'Check the fixes'), detail: `Check that these problems are fixed:\n- ${report.issues.join('\n- ')}`,
             assignee: 'qa', dependsOn: [fix.id], status: 'pending', attempts: 0, kind: 'qa'
           });
           this.bus.emit('task.added', { task: { ...recheck } }, ev);
         }
       } else {
+        let res = out.res;
+        // A web task whose model could not write its file in its turns gets the starter page with the person's
+        // words, so they never end with nothing; the task and the chat say plainly that the template was used.
+        // A task that said done without writing anything while the folder still has no page counts the same.
+        const noPage = () => !this.toolbox.ws.list().some((f) => /\.html?$/i.test(f.path));
+        if ((res.status === 'failed' || noPage()) && !res.wrote?.length && task.kind !== 'fix' && (!run.domain || run.domain === 'web')) {
+          res = (await this._starterFallback(job, task, worker, st, res).catch(() => null)) || res;
+        }
         graph.setStatus(task.id, res.status);
         if (res.status === 'failed') (st.failNotes ||= []).push(`${task.title}: ${String(res.summary || 'no reason given').slice(0, 200)}`);
         this.bus.emit('task.status', { taskId: task.id, status: res.status, note: res.summary }, ev);
@@ -840,7 +849,7 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
       const reason = st.modelErrors?.length ? st.modelErrors[st.modelErrors.length - 1] : null;
       // The reason of the first failed task, so the person (and a log) reads why, not only how many.
       const why = st.failNotes?.[0] ? ` (${st.failNotes[0]})` : '';
-      this.bus.emit('job.failed', { error: reason ? `the model failed: ${reason}` : `${failed.length} tasks failed${why}` }, ev);
+      this.bus.emit('job.failed', { error: reason ? `the model failed: ${reason}` : `${devText(job.lang, 'dev.job.tasksFailed', { count: failed.length }, `${failed.length} tasks failed`)}${why}` }, ev);
       if (st.quiet) return;
       if (st.dev) this._sayFailure(job, st, reason);
       else this._jobSay(job, 'mel', 'crew.say.jobFailed');
@@ -898,6 +907,27 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
         template ? 'This job did not work: the crew did not change the starting template, so the files in the folder are not what you asked for. Try again or pick a bigger model in Settings.'
           : 'This job did not work: the crew finished without writing any file. Try again or pick a bigger model in Settings.');
     }
+  }
+
+  /**
+   * Writes the starter page files a failed web task was about (only the ones not in the folder yet), through
+   * the tools like any write (live canvas, checks, approvals), and returns the task's new result, or null.
+   */
+  async _starterFallback(job, task, worker, st, res) {
+    const files = webStarter({ request: job.request, lang: job.lang });
+    const want = starterFilesFor(task).filter((f) => !this.toolbox.ws.exists(f));
+    if (!want.length) return null;
+    const wrote = [];
+    for (const f of want) {
+      const out = await this.toolbox.execute('write_file', { path: f, content: files[f] }, { jobId: job.id, taskId: task.id, workerId: worker.id, preexisting: st.preexisting, approval: job.approval });
+      if (out.ok) wrote.push(f);
+    }
+    if (!wrote.length) return null;
+    (st.starterUsed ||= []).push(...wrote);
+    const why = res.modelError || res.summary || '';
+    this._devSay(job, worker.id, 'dev.say.starterUsed', { title: task.title, files: wrote.join(', '), reason: why },
+      `The model could not write "${task.title}" in time (${why}). So you do not end with nothing, I wrote ${wrote.join(', ')} from the starter page, with your words. A bigger model in Settings makes a page fully shaped for your request.`, undefined, task.id);
+    return { status: 'done', summary: devText(job.lang, 'dev.task.starterUsed', { files: wrote.join(', ') }, `wrote ${wrote.join(', ')} from the starter page (the model did not finish in time)`), wrote, template: true };
   }
 
   /** Did the crew build anything in this job: a new file, or a seeded skeleton file that changed? */

@@ -1,9 +1,12 @@
 // Smoke stage "devchat": Dev mode opens chat first, in the packaged app in Chrome (ui/devchat). It checks:
 //   1. Dev mode opens on the chat start: the question "What do you want to create?", the box to type and the
 //      Open folder button; the old desk (windows, dock) waits behind it;
-//   2. a request starts a build: job.create is sent with the words typed, the screen splits into the chat (with
-//      the request) and the result pane, whose Preview tab holds the live canvas (canvas.step frames of the job);
-//      the job is then stopped from the chat;
+//   2. a request starts a build: job.create is sent with the words typed, the screen splits into the chat (with the
+//      request) and the result pane, whose Preview tab holds the live canvas (canvas.step frames of the job);
+//      the job runs to its end (never stopped early), and the preview in the canvas shows a styled page: the
+//      page's computed styles differ from the browser defaults and a stylesheet with rules is applied. With the
+//      tiny CI model a task the model cannot finish gets the starter page with the request's words (and the chat
+//      says so), so a styled page comes either way;
 //   3. the Advanced menu holds the old tools (team timeline, terminal, git, diffs, checkpoints, automatic commit
 //      and push, pull requests, the City, lend), closed until clicked; one of them opens the desk and "Back to
 //      chat" returns;
@@ -14,6 +17,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { tools, openPage, collect, waitUntil } from '../lib/stage.mjs';
+
+// The whole build with the tiny CI model (planner, a few workers, QA, starter page fallback) stays well under this.
+const JOB_MINUTES = 15;
 
 export default async function stage(ctx) {
   const { client, log } = ctx;
@@ -72,8 +78,34 @@ export default async function stage(ctx) {
     const jobFrame = await waitUntil(() => frames.list.find((f) => f.jobId === jobId), 30000);
     detail.split.firstStep = jobFrame?.kind || null;
     if (!jobFrame) fail('no canvas.step frame came for the job started from the chat');
-    await page.click('.dc-compose .btn-bad');
-    await waitUntil(async () => !(await page.evaluate(() => window.hivedeskDevChat.state().working)), 15000);
+    const t0 = Date.now();
+    const ended = await waitUntil(async () => {
+      const st0 = await client.getJson('/api/state').catch(() => null);
+      const j = st0?.jobs?.find((x) => x.id === jobId);
+      for (const a of st0?.approvals || []) if (a?.id) await cmd('approval.resolve', { approvalId: a.id, approved: true, note: 'smoke' }).catch(() => {});
+      if (j?.status === 'awaiting_brief') await cmd('brief.approve', { jobId, use: 'refined' }).catch(() => {});
+      return j && ['done', 'failed', 'cancelled'].includes(j.status) ? j : null;
+    }, JOB_MINUTES * 60000, 3000);
+    detail.job = { status: ended?.status || 'running', seconds: Math.round((Date.now() - t0) / 1000), summary: String(ended?.summary || ended?.error || '').slice(0, 300) };
+    if (!ended) fail(`the build did not end in ${JOB_MINUTES} minutes`, detail.job);
+    if (ended.status !== 'done') fail(`the build ended ${ended.status}: ${detail.job.summary}`, detail.job);
+    const { origin } = await cmd('canvas.info', {});
+    const look = await waitUntil(async () => {
+      const f = page.frames().find((x) => origin && x.url().startsWith(origin) && /\.html?($|\?)|\/$/.test(new URL(x.url()).pathname));
+      if (!f) return null;
+      return f.evaluate(() => {
+        if (!document.body || !document.body.children.length) return null;
+        const b = getComputedStyle(document.body);
+        const h = document.querySelector('h1, h2');
+        const rules = [...document.styleSheets].reduce((n, sh) => { try { return n + sh.cssRules.length; } catch { return n; } }, 0);
+        return { url: location.pathname, rules, font: b.fontFamily, margin: b.margin, bg: b.backgroundColor, heading: h ? { text: h.textContent.trim().slice(0, 60), font: getComputedStyle(h).fontFamily, color: getComputedStyle(h).color } : null };
+      }).catch(() => null);
+    }, 90000, 1000);
+    detail.preview = look;
+    if (!look) fail('the preview in the canvas did not show the page the build wrote', detail.job);
+    const defaults = look.margin === '8px' && /Times New Roman|^serif$/i.test(look.font) && /rgba\(0, 0, 0, 0\)/.test(look.bg);
+    if (!look.rules || defaults) fail('the preview shows the page without its styles (browser defaults)', look);
+    await waitUntil(async () => !(await page.evaluate(() => window.hivedeskDevChat.state().working)), 30000);
 
     // 3. the Advanced menu
     await page.click('.dc-adv');
@@ -104,7 +136,7 @@ export default async function stage(ctx) {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.waitForFunction(() => window.hivedeskDevChat.state().layout === 'side', null, { timeout: 10000 });
 
-    log(`devchat: start ok, job ${jobId} in a split (${detail.split.firstStep}), ${items.length} advanced items, 768 px stacked, api pane ${apiTabs.join('/')}`);
+    log(`devchat: start ok, job ${jobId} in a split (${detail.split.firstStep}), done in ${detail.job.seconds} s, styled preview (${detail.preview.rules} css rules, ${detail.preview.font}), ${items.length} advanced items, 768 px stacked, api pane ${apiTabs.join('/')}`);
     return { ok: true, detail };
   } finally {
     frames.off();

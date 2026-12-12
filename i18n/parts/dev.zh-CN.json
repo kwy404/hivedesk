@@ -29,5 +29,11 @@
   "tip.preview.devServer.help": "开发服务器正在运行。可在它和文件夹中的文件之间切换。",
   "tip.preview.devServer.title": "开发服务器或文件",
   "tip.preview.devStop.help": "停止团队启动的服务器。你的文件保持不变。",
-  "tip.preview.devStop.title": "停止开发服务器"
+  "tip.preview.devStop.title": "停止开发服务器",
+  "dev.say.starterUsed": "模型没能按时写出“{title}”（{reason}）。为了不让你一无所获，我用你的话从起始页面写出了 {files}。在设置中选择更大的模型，可以做出完全按你要求定制的页面。",
+  "dev.task.starterUsed": "从起始页面写出了 {files}（模型没有按时完成）",
+  "dev.task.fixQa": "修复 QA 问题（第 {round} 轮）",
+  "dev.task.checkFixes": "检查修复",
+  "dev.job.tasksFailed": "{count} 个任务失败",
+  "dev.task.noResult": "{turns} 轮后没有结果"
 }

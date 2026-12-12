@@ -4,7 +4,8 @@
 // WebSocket and HTTP routes. Then, in Chat mode and in Dev mode:
 //   - nothing logs console.error and nothing throws while the shell, the chat and each window mount,
 //   - every window registered through wm.register() opens, and at 1920x1080, 1366x768, 1280x720 and 1280x720
-//     at 125 % and 150 % display scaling (1024x576 and 853x480 CSS px) no element is wider than its window,
+//     at 125 % and 150 % display scaling (1024x576 and 853x480 CSS px), a tablet upright (768x1024) and a
+//     phone (320x640) no element is wider than its window,
 //   - the shell (top bar, dock, chat) is never wider than the screen, text is never cut without an ellipsis,
 //   - dialogs, sheets and menus (the first run choice, Ctrl K, About, shortcuts, a dialog with a long text,
 //     the models consent, a toast, a context menu) fit the screen or scroll inside.

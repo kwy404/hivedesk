@@ -1,4 +1,5 @@
 // One worker doing one task: a loop of model turns, each producing exactly one JSON action.
+import { devText } from './dev/text.js';
 import { TOOLS, actionSchema, toolsOf } from '../tools/index.js';
 import { checkWorkspace } from '../tools/check.js';
 import { assembleTaskPrompt, estimateTokens, FAMILY, replyTokensFor } from './prompts/index.js';
@@ -500,5 +501,5 @@ export async function runTask(ctx) {
     memory.add(worker.id, `${task.title}: wrote ${[...wrote].join(', ')}`);
     return { status: 'done', summary: `wrote ${[...wrote].join(', ')} (stopped after ${maxTurns} turns)`, wrote: [...wrote] };
   }
-  return { status: 'failed', summary: `no result after ${maxTurns} turns`, wrote: [...wrote] };
+  return { status: 'failed', summary: devText(job.lang, 'dev.task.noResult', { turns: maxTurns }, `no result after ${maxTurns} turns`), wrote: [...wrote] };
 }

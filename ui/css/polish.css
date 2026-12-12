@@ -17,6 +17,9 @@
 .btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .ask-send { white-space: nowrap; }
 .seg button { white-space: nowrap; }
+/* A row of tabs wider than its window (a 320 px screen, a long language) scrolls inside itself. */
+.seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.seg button { flex: none; }
 .tb { flex-wrap: wrap; row-gap: 6px; }
 .set-row { flex-wrap: wrap; }
 .set-row select.input { max-width: 100%; min-width: 0; }
@@ -260,6 +263,28 @@
   .vo { bottom: calc(var(--dock-h) + 8px); }
   .tour-spot { border-radius: var(--r-win); }
   .tour-text { font-size: var(--fs-13); }
+  /* Chat mode has no build box: the phone bar is one 48 px row (brand, Chat | Dev, the buttons), not the two
+     row Dev bar with an empty second row, and its buttons may shrink instead of pushing the bar past the edge. */
+  :root[data-app-mode=chat] { --bar-h: 48px; }
+  /* html raises these over the Chat mode bar of chat/shell.css, which loads later */
+  html .app[data-mode=chat] .topbar { grid-template-columns: auto auto minmax(0, 1fr); grid-template-rows: 48px; column-gap: 6px; }
+  html .app[data-mode=chat] .topbar > .row { grid-column: 1; }
+  html .app[data-mode=chat] .topbar > .mode-switch { grid-column: 2; }
+  html .app[data-mode=chat] .topbar > .bar-right { grid-column: 3; grid-row: 1; justify-self: end; min-width: 0; }
+}
+/* 761 to 900 px (a tablet upright, a small window): the Dev bar keeps the build box. The name, the model's
+   words and the buttons that have a key or a Settings place (help, sound, Ctrl K) step back, as on phones;
+   before, the bar needed 839 px at 768. */
+@media (max-width: 900px) and (min-width: 761px) {
+  .topbar .brand > span + span { display: none; }
+  .bar-right .help-btn, .bar-right .ibtn[data-ta="top.sound"], .bar-right .ibtn[data-ta="top.palette"] { display: none; }
+  .pill.model .pill-txt, .pill.model .sep, .pill.model .num { display: none; }
+  .pill.model { padding: 0 9px; gap: 6px; }
+}
+/* 320 to 420 px: the logo alone stands for the name, so the switch and the buttons keep their room. */
+@media (max-width: 420px) {
+  .topbar .brand > span + span { display: none; }
+  .topbar { padding: 0 6px; }
 }
 
 /* ---------- reduced motion ---------- */

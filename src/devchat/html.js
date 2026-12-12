@@ -140,7 +140,7 @@ export function setAttr(openTag, name, value) {
   return openTag.replace(/\s*(\/?)>$/, (m, sl) => `${attr}${sl ? ' /' : ''}>`);
 }
 
-const getAttr = (openTag, name) => {
+export const getAttr = (openTag, name) => {
   const m = new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i').exec(openTag);
   return m ? decode(m[2] ?? m[3] ?? m[4] ?? '') : null;
 };
@@ -151,7 +151,8 @@ const SAFE_STYLE = /^(color|background|background-color|font-size|font-weight|fo
  * Applies one change to the element and returns the new file text.
  * @param {string} src
  * @param {{ path?: number[], tag?: string, text?: string }} at
- * @param {{ text?: string, style?: Record<string, string|null>, attr?: Record<string, string|null>, move?: 'up'|'down', remove?: boolean }} change
+ * @param {{ text?: string, style?: Record<string, string|null>, attr?: Record<string, string|null>, move?: 'up'|'down'|{ to: object, where?: 'before'|'after'|'inside' }, size?: { width?: number|string, height?: number|string }, remove?: boolean }} change
+ *   move.to names another element like `at` does (a drag on the preview); size is a resize handle's new box.
  * @returns {{ html: string, tag: string, did: string }}
  */
 export function applyEdit(src, at, change = {}) {
@@ -184,6 +185,17 @@ export function applyEdit(src, at, change = {}) {
     }
     return { html: s.slice(0, node.start) + next + s.slice(node.openEnd), tag: node.tag, did: 'attr' };
   }
+  if (change.size && typeof change.size === 'object') {
+    const st = parseStyle(getAttr(open, 'style'));
+    const val = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? `${Math.round(v)}px` : /^\d+(\.\d+)?(px|%|rem|em|vw|vh)$/.test(String(v ?? '').trim()) ? String(v).trim() : null);
+    let did = false;
+    for (const k of ['width', 'height']) { const v = val(change.size[k]); if (v) { st.set(k, v); did = true; } }
+    if (!did) throw Object.assign(new Error('the new size is not a size'), { code: 'bad_request' });
+    if (st.has('width')) st.set('max-width', '100%');
+    const next = setAttr(open, 'style', styleText(st));
+    return { html: s.slice(0, node.start) + next + s.slice(node.openEnd), tag: node.tag, did: 'resize' };
+  }
+  if (change.move && typeof change.move === 'object') return moveTo(s, node, change.move);
   if (change.remove) {
     let a = node.start;
     while (a > 0 && /[ \t]/.test(s[a - 1])) a--;
@@ -202,4 +214,43 @@ export function applyEdit(src, at, change = {}) {
     return { html: s.slice(0, first.start) + s.slice(second.start, second.end) + between + s.slice(first.start, first.end) + s.slice(second.end), tag: node.tag, did: `move ${change.move}` };
   }
   throw Object.assign(new Error('nothing to change'), { code: 'bad_request' });
+}
+
+/** The indentation of the line where an offset is. */
+function indentAt(s, at) {
+  const ls = s.lastIndexOf('\n', at - 1) + 1;
+  return /^[ \t]*/.exec(s.slice(ls, at))[0];
+}
+
+/**
+ * Drag and drop on the preview: the element moves before, after or inside another one anywhere in the page, the
+ * rest of the file untouched.
+ */
+function moveTo(s, node, move) {
+  const where = ['before', 'after', 'inside'].includes(move.where) ? move.where : 'before';
+  const target = locate(s, move.to || {});
+  if (!target || target.start === undefined) throw Object.assign(new Error('the place to move it to was not found in the file'), { code: 'not_found' });
+  if (target === node) return { html: s, tag: node.tag, did: 'none' };
+  if (target.start >= node.start && target.end <= node.end) throw Object.assign(new Error('a part cannot move inside itself'), { code: 'bad_request' });
+  if (where === 'inside' && (VOID.has(target.tag) || RAW.has(target.tag))) throw Object.assign(new Error('nothing can go inside that part'), { code: 'bad_request' });
+  // the element with its own line: the indentation before it and the line break after it go with it
+  let a = node.start;
+  while (a > 0 && /[ \t]/.test(s[a - 1])) a--;
+  let b = node.end;
+  if (s[b] === '\r') b++;
+  if (s[b] === '\n') b++;
+  const piece = s.slice(node.start, node.end);
+  const without = s.slice(0, a) + s.slice(b);
+  const shift = (pos) => (pos >= b ? pos - (b - a) : pos);
+  const ind = indentAt(s, target.start);
+  let pos;
+  let insert;
+  if (where === 'before') { pos = shift(target.start); insert = `${piece}\n${ind}`; }
+  else if (where === 'after') { pos = shift(target.end); insert = `\n${ind}${piece}`; }
+  else {
+    pos = shift(target.closeStart);
+    const inner = s.slice(target.openEnd, target.closeStart);
+    insert = /\n[ \t]*$/.test(inner) ? `  ${piece}\n${ind}` : piece;
+  }
+  return { html: without.slice(0, pos) + insert + without.slice(pos), tag: node.tag, did: `move ${where}` };
 }

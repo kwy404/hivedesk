@@ -29,5 +29,11 @@
   "tip.preview.devServer.help": "Ein Dev-Server läuft. Wechseln Sie zwischen ihm und den Dateien im Ordner.",
   "tip.preview.devServer.title": "Dev-Server oder Dateien",
   "tip.preview.devStop.help": "Stoppt den Server, den das Team gestartet hat. Ihre Dateien bleiben unverändert.",
-  "tip.preview.devStop.title": "Dev-Server stoppen"
+  "tip.preview.devStop.title": "Dev-Server stoppen",
+  "dev.say.starterUsed": "Das Modell konnte „{title}“ nicht rechtzeitig schreiben ({reason}). Damit du nicht mit leeren Händen dastehst, habe ich {files} aus der Startseite mit deinen Worten geschrieben. Ein größeres Modell in den Einstellungen macht eine Seite ganz nach deinem Wunsch.",
+  "dev.task.starterUsed": "hat {files} aus der Startseite geschrieben (das Modell wurde nicht rechtzeitig fertig)",
+  "dev.task.fixQa": "Die QA-Probleme beheben (Runde {round})",
+  "dev.task.checkFixes": "Die Korrekturen prüfen",
+  "dev.job.tasksFailed": "{count} Aufgaben sind fehlgeschlagen",
+  "dev.task.noResult": "kein Ergebnis nach {turns} Runden"
 }

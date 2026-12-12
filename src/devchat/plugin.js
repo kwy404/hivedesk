@@ -23,7 +23,10 @@
 //   wow.edit { root?, page?, file?, at: { path, tag, text }, change } -> { file, did }
 //   wow.publish { root?, target: 'folder'|'github'|'netlify'|'cloudflare', baseUrl? } -> { dir, files, url?, command? }
 //   wow.kit { root?, business, words } -> { written, page, pix }
-//   wow.personas { root?, fix? } -> { pages, personas, fixed, replay, total }
+//   wow.personas { root?, fix?, live? } -> { pages, personas, fixed, replay, total }  (live: in a real headless
+//                                              browser with speed and accessibility checks, src/devchat/personas-live.js)
+//   wow.say { root?, page?, file?, at, text } -> { file, did, understood, ask? }  a typed or spoken change of a clicked
+//                                              part (src/devchat/say.js); ask: true when the words need the crew
 //   wow.sketch { image (PNG data URL or base64), brand, words, root?, file? } -> { bands, html, file? }
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,10 +37,12 @@ import { clone, describeProject, credentialStatus, saveCredential, defaultParent
 import { findRepoUrls, kindOf } from '../../ui/devchat/logic.js';
 import { integration } from './osopen.js';
 import { createShareServer } from './lan.js';
-import { applyEdit } from './html.js';
+import { applyEdit, locate, getAttr } from './html.js';
+import { understand } from './say.js';
 import { buildSite, pushPages, originOf, hostCommands, pagesUrl } from './publish.js';
 import { applyKit } from './kit.js';
 import { runPersonas } from './personas.js';
+import { runPersonasLive } from './personas-live.js';
 import { decodePng, findBands, layoutHtml } from './sketch.js';
 import { previewRoot } from '../tools/preview.js';
 import { encodeQR, qrSvg } from '../../ui/lend/core/qr.js';
@@ -280,7 +285,8 @@ export default function devchatPlugin({ bus, server, config, toolbox, log = () =
   });
   cmd('wow.share.stop', async () => { shareWatch?.close(); shareWatch = null; await share?.close(); share = null; shareRoot = null; return { stopped: true }; });
   cmd('wow.cursor', (d) => { if (!share) throw fail('conflict', 'nothing is shared now'); return share.cursor({ id: 'host', name: d.name || 'HiveDesk', x: d.x, y: d.y, page: d.page }, 'host'); });
-  cmd('wow.edit', (d) => {
+  /** The page file a click on the preview is about, checked to be an HTML file of the project. */
+  function pageFile(d) {
     const root = rootOf(d);
     const pr = previewRoot(root);
     let rel = String(d.file || '').replace(/\\/g, '/').replace(/^\/+/, '');
@@ -291,17 +297,47 @@ export default function devchatPlugin({ bus, server, config, toolbox, log = () =
     const abs = path.resolve(root, rel);
     const back = path.relative(root, abs);
     if (back.startsWith('..') || path.isAbsolute(back) || !/\.html?$/i.test(abs)) throw fail('bad_request', 'only the pages of the project can be edited here');
-    if (typeof d.change?.text === 'string') { const c = checkContent(d.change.text, { kind: 'text' }); if (c.blocked) throw Object.assign(fail('refused', c.message), { rule: c.rule }); }
+    return { root, abs, rel: back.split(path.sep).join('/') };
+  }
+
+  /** Applies changes to a page in order, with one backup of the file as it was. */
+  function editPage(d, changes, at) {
+    const { root, abs, rel } = pageFile(d);
+    for (const ch of changes) if (typeof ch?.text === 'string') { const c = checkContent(ch.text, { kind: 'text' }); if (c.blocked) throw Object.assign(fail('refused', c.message), { rule: c.rule }); }
     const before = fs.readFileSync(abs, 'utf8');
-    const r = applyEdit(before, d.at || {}, d.change || {});
-    if (r.html !== before) {
+    let html = before;
+    const did = [];
+    for (const ch of changes) { const r = applyEdit(html, at || {}, ch || {}); html = r.html; did.push(r.did); }
+    if (html !== before) {
       const bak = path.join(root, '.hivedesk', 'edits');
       fs.mkdirSync(bak, { recursive: true });
       fs.writeFileSync(path.join(bak, `${Date.now()}-${path.basename(abs)}`), before);
-      fs.writeFileSync(abs, r.html);
+      fs.writeFileSync(abs, html);
     }
-    live('wow.edited', { root, file: back.split(path.sep).join('/'), did: r.did });
-    return { file: back.split(path.sep).join('/'), did: r.did, changed: r.html !== before };
+    live('wow.edited', { root, file: rel, did: did.join(', ') });
+    return { file: rel, did: did.join(', '), changed: html !== before };
+  }
+  cmd('wow.edit', (d) => editPage(d, [d.change || {}], d.at));
+  cmd('wow.say', (d) => {
+    const text = String(d.text || '').trim();
+    if (!text) throw fail('bad_request', 'say what should change');
+    const c = checkContent(text, { kind: 'text' });
+    if (c.blocked) throw Object.assign(fail('refused', c.message), { rule: c.rule });
+    const { abs } = pageFile(d);
+    const src = fs.readFileSync(abs, 'utf8');
+    const node = locate(src, d.at || {});
+    if (!node) throw fail('not_found', 'that part of the page was not found in the file');
+    const { changes, understood } = understand(text, { tag: node.tag, style: getAttr(src.slice(node.start, node.openEnd), 'style') || '' });
+    if (!changes.length) return { file: null, did: '', understood: [], ask: true, text };
+    let at = d.at;
+    const out = [];
+    // a move changes the element's place: later changes find it by its tag and text
+    for (const ch of changes) {
+      const r = editPage(d, [ch], at);
+      out.push(r.did);
+      if (ch.move) at = { tag: node.tag, text: at?.text };
+    }
+    return { file: pageFile(d).rel, did: out.join(', '), understood, ask: false, text };
   });
   cmd('wow.publish', async (d) => {
     const root = rootOf(d);
@@ -323,7 +359,7 @@ export default function devchatPlugin({ bus, server, config, toolbox, log = () =
     if (c.blocked) throw Object.assign(fail('refused', c.message), { rule: c.rule });
     return applyKit(root, b, d.words && typeof d.words === 'object' ? d.words : {});
   });
-  cmd('wow.personas', (d) => runPersonas(rootOf(d), { fix: !!d.fix }));
+  cmd('wow.personas', (d) => (d.live ? runPersonasLive(rootOf(d), { home, fix: !!d.fix }) : runPersonas(rootOf(d), { fix: !!d.fix })));
   cmd('wow.sketch', (d) => {
     const raw = String(d.image || '').replace(/^data:image\/png;base64,/, '');
     if (!raw) throw fail('bad_request', 'add a picture of the page');

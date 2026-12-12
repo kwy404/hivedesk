@@ -29,5 +29,11 @@
   "tip.preview.devServer.help": "개발 서버가 실행 중입니다. 서버와 폴더의 파일 사이를 전환하세요.",
   "tip.preview.devServer.title": "개발 서버 또는 파일",
   "tip.preview.devStop.help": "팀이 시작한 서버를 멈춥니다. 파일은 그대로 남습니다.",
-  "tip.preview.devStop.title": "개발 서버 중지"
+  "tip.preview.devStop.title": "개발 서버 중지",
+  "dev.say.starterUsed": "모델이 \"{title}\"을(를) 제때 작성하지 못했습니다({reason}). 아무것도 남지 않는 일이 없도록, 당신의 말로 시작 페이지에서 {files}을(를) 작성했습니다. 설정에서 더 큰 모델을 고르면 요청에 꼭 맞춘 페이지를 만듭니다.",
+  "dev.task.starterUsed": "시작 페이지에서 {files}을(를) 작성함(모델이 제때 끝내지 못함)",
+  "dev.task.fixQa": "QA 문제 수정({round}차)",
+  "dev.task.checkFixes": "수정 사항 확인",
+  "dev.job.tasksFailed": "작업 {count}개 실패",
+  "dev.task.noResult": "{turns}턴 후에도 결과 없음"
 }

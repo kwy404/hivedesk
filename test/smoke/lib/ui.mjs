@@ -87,7 +87,8 @@ export const CONTENT = '.cx-body, pre, code, textarea, input, select, [contented
  *   bgOf(el)             the first opaque background under an element, composited
  *   icons(root)          every visible svg icon: its paint (stroke or fill as computed), the background, the ratio
  *   texts(root)          every visible text run: its color, background, ratio and whether it is large
- *   overflow(root)       elements wider than the viewport that no scrolling box holds, and page side scroll
+ *   overflow(root)       boxes past the screen edge that no scrolling box holds (wide), text cut off by a
+ *                        clipping box (cut), and page side scroll
  *   clipped(root)        buttons, tabs and labels whose text is cut without an ellipsis
  *   bars()               fixed and sticky bars that overlap each other
  */
@@ -166,25 +167,39 @@ export const MEASURE = `(() => {
     }
     return out;
   };
-  const scroller = (el) => { for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) { const ox = getComputedStyle(p).overflowX; if (ox === 'auto' || ox === 'scroll' || ox === 'hidden' || ox === 'clip') { const r = p.getBoundingClientRect(); if (r.right <= innerWidth + 1 && r.left >= -1) return true; } } return false; };
+  // The nearest box that clips this one sideways: "scroll" (the person can scroll to it), "clip" (cut off).
+  const clipper = (el) => {
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const ox = getComputedStyle(p).overflowX;
+      if (ox === 'visible') continue;
+      const r = p.getBoundingClientRect();
+      if (p !== document.documentElement && (r.right > innerWidth + 1 || r.left < -1)) continue; // itself too wide: look further out
+      return ox === 'auto' || ox === 'scroll' ? 'scroll' : 'clip';
+    }
+    return null;
+  };
+  const ownText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
   const overflow = (root = document.body) => {
     const wide = [];
+    const cut = [];
     const hit = new Set();
     for (const el of root.querySelectorAll('*')) {
-      if (el.closest('script, style, svg, .a11y-skip, [aria-hidden=true]')) continue;
-      if (el.parentElement && [...hit].some((h) => h.contains(el))) continue;
+      if (el.closest('script, style, svg, .a11y-skip, [aria-hidden=true], ${CONTENT.replace(/'/g, "\\'")}')) continue;
+      if ([...hit].some((h) => h.contains(el))) continue;
       const r = el.getBoundingClientRect();
-      if (!r.width || r.right <= innerWidth + 1 && r.left >= -1) continue;
-      if (!shown(el) && !(r.width > innerWidth)) continue;
+      if (!r.width || (r.right <= innerWidth + 1 && r.left >= -1)) continue;
       // off screen on purpose (a closed drawer moved out by transform, a skip link) is hidden, not cut
       if (r.right <= 0 || r.left >= innerWidth) continue;
-      if (getComputedStyle(el).position === 'fixed' && (r.right <= 1 || r.left >= innerWidth - 1)) continue;
-      if (scroller(el)) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+      const by = clipper(el);
+      if (by === 'scroll') continue;
+      if (by === 'clip') { if (ownText(el) && shown(el)) { hit.add(el); cut.push(where(el) + ' ' + Math.round(r.left) + '..' + Math.round(r.right) + ': ' + el.textContent.trim().slice(0, 40)); } continue; }
       hit.add(el);
       wide.push(where(el) + ' ' + Math.round(r.left) + '..' + Math.round(r.right));
     }
     // the outermost box only: a child of a reported box is the same problem
-    return { sideways: document.documentElement.scrollWidth > innerWidth + 1, wide: wide.slice(0, 40), widthPx: innerWidth, scrollWidth: document.documentElement.scrollWidth };
+    return { sideways: document.documentElement.scrollWidth > innerWidth + 1, wide: wide.slice(0, 40), cut: cut.slice(0, 40), widthPx: innerWidth, scrollWidth: document.documentElement.scrollWidth };
   };
   const clipped = (root = document.body) => {
     const out = [];

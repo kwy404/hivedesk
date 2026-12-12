@@ -29,5 +29,11 @@
   "tip.preview.devServer.help": "開発サーバーが動いています。サーバーとフォルダ内のファイルを切り替えられます。",
   "tip.preview.devServer.title": "開発サーバーかファイルか",
   "tip.preview.devStop.help": "チームが起動したサーバーを止めます。ファイルはそのまま残ります。",
-  "tip.preview.devStop.title": "開発サーバーを停止"
+  "tip.preview.devStop.title": "開発サーバーを停止",
+  "dev.say.starterUsed": "モデルが「{title}」を時間内に書けませんでした（{reason}）。何も残らないことがないよう、あなたの言葉でスターターページから {files} を書きました。設定でより大きなモデルを選ぶと、ご依頼に合わせたページを作れます。",
+  "dev.task.starterUsed": "スターターページから {files} を書きました（モデルが時間内に終わりませんでした）",
+  "dev.task.fixQa": "QA の問題を修正（{round} 回目）",
+  "dev.task.checkFixes": "修正を確認",
+  "dev.job.tasksFailed": "{count} 件のタスクが失敗しました",
+  "dev.task.noResult": "{turns} ターン後も結果なし"
 }

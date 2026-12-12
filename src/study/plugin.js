@@ -301,7 +301,10 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
     if (!style || !(paper.references || []).length) return paper;
     try {
       const r = await citeTexts(cite, paper.sections.map((x) => x.markdown), paper.references, { style, lang });
-      paper = { ...paper, sections: paper.sections.map((x, i) => ({ ...x, markdown: r.texts[i] })), referenceLines: r.referenceLines };
+      // note styles (Chicago notes) mark notes as Markdown footnotes [^n]; the paper writers have no superscript,
+      // so the mark is printed as (n) and the notes follow as a numbered section
+      const mark = (t) => (r.notes.length ? String(t).replace(/\[\^(\d+)\]/g, '($1)') : t);
+      paper = { ...paper, sections: paper.sections.map((x, i) => ({ ...x, markdown: mark(r.texts[i]) })), referenceLines: r.referenceLines };
       if (r.notes.length) paper.sections.push({ title: /^pt/.test(lang || 'pt') ? 'Notas' : 'Notes', level: 1, markdown: r.notes.map((n, i) => `${i + 1}. ${n}`).join('\n\n') });
     } catch { /* the paper's own style */ }
     return paper;

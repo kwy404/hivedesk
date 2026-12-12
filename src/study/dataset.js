@@ -145,7 +145,7 @@ export function tableStats(text, o = {}) {
   return {
     rows: t.rows, decimalComma: t.decimalComma,
     columns: t.columns.map((c) => ({ name: c.name, numeric: c.numeric })),
-    describe: described.map((d) => ({ column: d.column, n: d.result.n, mean: round(d.result.mean), sd: round(d.result.sd), median: round(d.result.median), min: d.result.min, max: d.result.max, markdown: d.markdown, text: d.text })),
+    describe: described.map((d) => ({ column: d.column, n: d.result.n, mean: Number(round(d.result.mean)), sd: Number(round(d.result.sd)), median: Number(round(d.result.median)), min: d.result.min, max: d.result.max, markdown: d.markdown, text: d.text })),
     tests: tests.map((x) => ({ test: x.test, title: x.title, p: x.result.p, result: x.result, markdown: x.markdown, text: x.text })),
     markdown: md
   };

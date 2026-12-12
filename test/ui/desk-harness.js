@@ -20,6 +20,10 @@ export const DESK_SIZES = [
   { name: '1280x720', width: 1280, height: 720 },
   { name: '1280x720 at 125%', width: 1024, height: 576 },
   { name: '1280x720 at 150%', width: 853, height: 480 },
+  // a tablet upright and a phone, in the browser or the remote page (the Dev bar needed 839 px at 768 and the
+  // Chat bar 420 px at 320 before ui/css/polish.css gave them their own rows)
+  { name: '768x1024', width: 768, height: 1024 },
+  { name: '320x640', width: 320, height: 640 },
 ];
 
 // Every folder of ui/ (new panels included) plus i18n: a module path in a string ('/study/index.js') points there.

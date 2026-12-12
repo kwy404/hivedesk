@@ -168,6 +168,7 @@ export async function startHive(opts) {
       ctxSize: () => brains?.brain?.info?.()?.contextSize || 4096,
       brainInfo: () => { const i = brains?.brain?.info?.() || {}; return { model: i.model || null }; },
       assisted: learn ? (a) => learn.assistant.answer(a) : undefined,
+      learned: learn ? (text) => learn.assistant.context(text) : undefined,
       runJs: runJs || undefined,
       // live data and the clock of each turn; the human writing style and brief settings for the fast answers
       world: world || undefined,
