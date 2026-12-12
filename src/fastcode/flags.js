@@ -31,7 +31,7 @@ export function archOf(entry) {
  * The draft model for a model: an installed tiny model of the same tokenizer family, at most a quarter of its
  * size; a coder draft for a coder model when there is one.
  * @param {{ id: string, params?: number, family?: string, arch?: { type?: string } }} model
- * @param {Array<{ id: string, path?: string, params?: number }>} installed catalog ids on disk (with their file)
+ * @param {Array<{ id: string, path?: string, params?: number, vocab?: number }>} installed catalog ids on disk (with their file and vocabulary size)
  * @returns {{ id: string, path: string | null } | null}
  */
 export function draftFor(model, installed = []) {
@@ -49,6 +49,11 @@ export function draftFor(model, installed = []) {
     const small = Number(m.params) || Number(/(\d+(?:\.\d+)?)b\b/i.exec(id)?.[1]) || 1;
     const big = Number(model.params) || Number(/(\d+(?:\.\d+)?)b\b/i.exec(model.id)?.[1]) || 0;
     if (big && small * 4 > big) continue;
+    // the same arch is not always the same tokenizer (DeepSeek Coder is a llama arch with its own 32k vocabulary):
+    // llama-server takes a draft only when the vocabularies differ by at most 128 tokens
+    const vb = Number(model.arch?.vocab) || 0;
+    const vd = Number(m.vocab) || 0;
+    if (vb && vd && Math.abs(vb - vd) > 128) continue;
     return { id, path: m.path || null };
   }
   return null;

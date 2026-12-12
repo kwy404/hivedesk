@@ -51,7 +51,7 @@ export function createFastCode(o) {
     const list = picks();
     const cur = o.current ? o.current() : null;
     const model = cur ? list.find((p) => p.id === cur || p.path === cur || p.file === cur) || null : null;
-    const code = model ? speedConfig({ task: 'edit', model: { id: model.modelId || model.id, params: model.params, family: model.family, arch: model.arch }, installed: list.map((p) => ({ id: p.modelId, path: p.path, params: p.params })), freeRam: o.freeRam ? o.freeRam() : os.freemem(), draftBytes: 6e8 }) : null;
+    const code = model ? speedConfig({ task: 'edit', model: { id: model.modelId || model.id, params: model.params, family: model.family, arch: model.arch }, installed: list.map((p) => ({ id: p.modelId, path: p.path, params: p.params, vocab: p.arch?.vocab })), freeRam: o.freeRam ? o.freeRam() : os.freemem(), draftBytes: 6e8 }) : null;
     return {
       model: model ? model.id : null,
       code,

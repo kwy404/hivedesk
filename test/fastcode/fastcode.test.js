@@ -149,6 +149,10 @@ describe('speculative decoding and KV reuse flags', () => {
     // a 1.5B model gains nothing from a 0.5B draft
     expect(draftFor({ id: 'qwen2.5-1.5b', params: 1.5, arch: { type: 'qwen2' } }, installed)).toBe(null);
     expect(draftFor({ id: 'qwen3-8b', params: 8, arch: { type: 'qwen3' } }, installed)).toBe(null);
+    // a llama arch with another tokenizer never gets the Llama 3 draft
+    const llama = [{ id: 'llama-3.2-1b', path: '/m/llama-3.2-1b.gguf', params: 1, vocab: 128256 }];
+    expect(draftFor({ id: 'deepseek-coder-6.7b', params: 6.7, arch: { type: 'llama', vocab: 32256 } }, llama)).toBe(null);
+    expect(draftFor({ id: 'llama-3.1-8b', params: 8, arch: { type: 'llama', vocab: 128256 } }, llama)).toEqual({ id: 'llama-3.2-1b', path: '/m/llama-3.2-1b.gguf' });
   });
 
   it('uses the draft model when there is one, n-gram lookup for edits otherwise', () => {

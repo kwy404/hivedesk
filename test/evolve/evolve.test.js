@@ -220,6 +220,9 @@ describe('the active version in the chat', () => {
     expect(seen[0].options.temperature).toBe(0.1);
     expect(seen[1].messages.length).toBe(1);
     expect(seen[2].messages.length).toBe(1);
+    // the chat's own worker id (src/chat CHAT_WORKER) gets the version too
+    await scheduler.turn({ workerId: 'assistant', messages: [{ role: 'user', content: 'quanto e 15% de 80?' }] });
+    expect(seen[3].messages[0].content).toContain('Answer: <number>');
     off();
     expect(taskTypeOf('write a python function')).toBe('code');
     expect(taskTypeOf('escreva um email para o chefe')).toBe('writing');

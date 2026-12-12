@@ -54,7 +54,8 @@ export function withEvolve(scheduler, o) {
   const orig = scheduler.turn;
   scheduler.turn = function evolveTurn(req) {
     try {
-      if (req && req.workerId === 'chat' && (req.purpose || 'answer') === 'answer' && o.enabled()) {
+      // the chat's answer turns run as worker 'assistant' (src/chat/index.js CHAT_WORKER); 'chat' is the older name
+      if (req && (req.workerId === 'assistant' || req.workerId === 'chat') && (req.purpose || 'answer') === 'answer' && o.enabled()) {
         const setup = o.active();
         if (setup && Object.keys(setup.tasks || {}).length) {
           const lastUser = [...(req.messages || [])].reverse().find((m) => m.role === 'user');
