@@ -81,7 +81,7 @@ export function modelFacts(m) {
  * Plans one file on this machine.
  * @param {{ name?: string, bytes: number, params?: number, activeParams?: number, shape?: any }} model
  * @param {any} hw detectHardware()
- * @param {{ ctx?: number, disk?: 'ssd'|'hdd'|'unknown', measuredTps?: number|null, kv?: 'f16'|'q8_0'|'q4_0'|null, useGpu?: boolean }} [o]
+ * @param {{ ctx?: number, disk?: 'ssd'|'hdd'|'unknown', measuredTps?: number|null, kv?: 'f16'|'q8_0'|'q4_0'|null, useGpu?: boolean, noMoeSplit?: boolean }} [o]
  */
 export function planModel(model, hw, o = {}) {
   const ctx = o.ctx || 8192;
@@ -102,7 +102,8 @@ export function planModel(model, hw, o = {}) {
     const overhead = kvBytes + COMPUTE + RUNTIME_RESERVE;
     if (b.gpu && !b.unified && b.vram > overhead + 0.3e9) {
       const room = b.vram - overhead;
-      if (f.moe && room >= shared) {
+      // noMoeSplit: the in-process runtime cannot keep experts in RAM apart from the layers (no tensor overrides).
+      if (f.moe && room >= shared && !o.noMoeSplit) {
         // Shared layers on the GPU, then as many layers' experts as fit; the rest of the experts in RAM.
         const gpuExpertShare = Math.min(1, (room - shared) / Math.max(1, experts));
         const cpuBytes = experts * (1 - gpuExpertShare);

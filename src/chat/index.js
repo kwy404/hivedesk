@@ -9,7 +9,7 @@ import { systemPrompt, TASK_IDS, quickTitle } from './prompts.js';
 import { fitContext } from './context.js';
 import { planTurn, describePlan, normalizeEffort } from './effort.js';
 import { createThinkSplitter } from '../../ui/chat/think.js';
-import { chooseStrategy, runStrategy } from './ttc.js';
+import { chooseStrategy, runStrategy, ttcBudgetMs } from './ttc.js';
 import { checkContent } from '../policy/content.js';
 import { kitFor } from '../kits/prompt.js';
 
@@ -265,7 +265,7 @@ export function createChat(o) {
     const runTtc = async (msgs, onAnswer = onText) => {
       turn.ttcAnswer = onAnswer;
       const res = await runStrategy({
-        strategy, messages: msgs, temperature, maxTokens: reply, signal: turn.ctrl.signal, runJs: o.runJs,
+        strategy, messages: msgs, temperature, maxTokens: reply, signal: turn.ctrl.signal, runJs: o.runJs, budgetMs: d.ttcBudgetMs ?? ttcBudgetMs(p.effort),
         turn: (m, opts = {}) => modelTurn(m, { ...opts, onToken: () => {}, budget: p.reasoning ? Math.max(256, Math.floor(p.budget / 2)) : 0 }),
         onDraft: (t) => { turn.ttcDraft = t; },
         onStep: (st) => {
@@ -463,16 +463,16 @@ const TIMEOUT_TEXT = {
 const PASS_CODES = new Set(['no_memory', 'model_offline', 'stream_closed', 'loading', 'model_error', 'empty_answer', 'no_model', 'rate_limited', 'auth']);
 
 const TTC_WORDS = {
-  en: { sample: 'attempt', judge: 'comparing the answers', vote: 'answers that agree', plan: 'planning the steps', solve: 'solving', draft: 'first draft', critique: 'reviewing', revise: 'fixing', debate: 'debating' },
-  'pt-BR': { sample: 'tentativa', judge: 'comparando as respostas', vote: 'respostas que concordam', plan: 'planejando os passos', solve: 'resolvendo', draft: 'primeiro rascunho', critique: 'revisando', revise: 'corrigindo', debate: 'debatendo' },
-  es: { sample: 'intento', judge: 'comparando las respuestas', vote: 'respuestas que coinciden', plan: 'planeando los pasos', solve: 'resolviendo', draft: 'primer borrador', critique: 'revisando', revise: 'corrigiendo', debate: 'debatiendo' },
-  fr: { sample: 'essai', judge: 'comparaison des reponses', vote: 'reponses concordantes', plan: 'plan des etapes', solve: 'resolution', draft: 'premier jet', critique: 'relecture', revise: 'correction', debate: 'debat' },
-  de: { sample: 'Versuch', judge: 'Antworten vergleichen', vote: 'gleiche Antworten', plan: 'Schritte planen', solve: 'loesen', draft: 'erster Entwurf', critique: 'pruefen', revise: 'korrigieren', debate: 'abwaegen' },
-  it: { sample: 'tentativo', judge: 'confronto delle risposte', vote: 'risposte concordi', plan: 'pianificazione dei passi', solve: 'risoluzione', draft: 'prima bozza', critique: 'revisione', revise: 'correzione', debate: 'dibattito' },
-  ja: { sample: '試行', judge: '回答を比較中', vote: '一致した回答', plan: '手順を計画中', solve: '解いています', draft: '最初の下書き', critique: '見直し中', revise: '修正中', debate: '検討中' },
-  ko: { sample: '시도', judge: '답변 비교 중', vote: '일치하는 답변', plan: '단계 계획 중', solve: '푸는 중', draft: '첫 초안', critique: '검토 중', revise: '수정 중', debate: '토론 중' },
-  zh: { sample: '尝试', judge: '比较答案', vote: '一致的答案', plan: '规划步骤', solve: '求解', draft: '初稿', critique: '审查', revise: '修正', debate: '辩论' },
-  ru: { sample: 'попытка', judge: 'сравнение ответов', vote: 'совпавшие ответы', plan: 'план шагов', solve: 'решение', draft: 'первый черновик', critique: 'проверка', revise: 'исправление', debate: 'обсуждение' }
+  en: { sample: 'attempt', judge: 'comparing the answers', vote: 'answers that agree', plan: 'planning the steps', solve: 'solving', draft: 'first draft', critique: 'reviewing', revise: 'fixing', debate: 'debating', longer: 'this computer is slow: thinking longer, up to', cut: 'time is up: keeping the best answer so far' },
+  'pt-BR': { sample: 'tentativa', judge: 'comparando as respostas', vote: 'respostas que concordam', plan: 'planejando os passos', solve: 'resolvendo', draft: 'primeiro rascunho', critique: 'revisando', revise: 'corrigindo', debate: 'debatendo', longer: 'este computador \u00e9 lento: pensando mais, at\u00e9', cut: 'tempo esgotado: fico com a melhor resposta at\u00e9 agora' },
+  es: { sample: 'intento', judge: 'comparando las respuestas', vote: 'respuestas que coinciden', plan: 'planeando los pasos', solve: 'resolviendo', draft: 'primer borrador', critique: 'revisando', revise: 'corrigiendo', debate: 'debatiendo', longer: 'este equipo es lento: pensando m\u00e1s, hasta', cut: 'se acab\u00f3 el tiempo: me quedo con la mejor respuesta' },
+  fr: { sample: 'essai', judge: 'comparaison des reponses', vote: 'reponses concordantes', plan: 'plan des etapes', solve: 'resolution', draft: 'premier jet', critique: 'relecture', revise: 'correction', debate: 'debat', longer: 'cet ordinateur est lent : reflexion plus longue, au plus', cut: 'temps ecoule : je garde la meilleure reponse' },
+  de: { sample: 'Versuch', judge: 'Antworten vergleichen', vote: 'gleiche Antworten', plan: 'Schritte planen', solve: 'loesen', draft: 'erster Entwurf', critique: 'pruefen', revise: 'korrigieren', debate: 'abwaegen', longer: 'dieser Computer ist langsam: denkt laenger, bis zu', cut: 'Zeit um: die beste Antwort bisher bleibt' },
+  it: { sample: 'tentativo', judge: 'confronto delle risposte', vote: 'risposte concordi', plan: 'pianificazione dei passi', solve: 'risoluzione', draft: 'prima bozza', critique: 'revisione', revise: 'correzione', debate: 'dibattito', longer: 'questo computer e lento: penso piu a lungo, fino a', cut: 'tempo scaduto: tengo la risposta migliore finora' },
+  ja: { sample: '試行', judge: '回答を比較中', vote: '一致した回答', plan: '手順を計画中', solve: '解いています', draft: '最初の下書き', critique: '見直し中', revise: '修正中', debate: '検討中', longer: '\u3053\u306e\u30b3\u30f3\u30d4\u30e5\u30fc\u30bf\u30fc\u306f\u9045\u3044\u306e\u3067\u9577\u3081\u306b\u8003\u3048\u307e\u3059\u3002\u6700\u5927', cut: '\u6642\u9593\u5207\u308c\uff1a\u3053\u308c\u307e\u3067\u3067\u6700\u826f\u306e\u56de\u7b54\u3092\u4f7f\u3044\u307e\u3059' },
+  ko: { sample: '시도', judge: '답변 비교 중', vote: '일치하는 답변', plan: '단계 계획 중', solve: '푸는 중', draft: '첫 초안', critique: '검토 중', revise: '수정 중', debate: '토론 중', longer: '\uc774 \ucef4\ud4e8\ud130\ub294 \ub290\ub824\uc11c \ub354 \uc624\ub798 \uc0dd\uac01\ud569\ub2c8\ub2e4. \ucd5c\ub300', cut: '\uc2dc\uac04 \ucd08\uacfc: \uc9c0\uae08\uae4c\uc9c0 \uac00\uc7a5 \uc88b\uc740 \ub2f5\ubcc0\uc744 \uc501\ub2c8\ub2e4' },
+  zh: { sample: '尝试', judge: '比较答案', vote: '一致的答案', plan: '规划步骤', solve: '求解', draft: '初稿', critique: '审查', revise: '修正', debate: '辩论', longer: '\u8fd9\u53f0\u7535\u8111\u8f83\u6162\uff1a\u4f1a\u601d\u8003\u66f4\u4e45\uff0c\u6700\u591a', cut: '\u65f6\u95f4\u5230\uff1a\u4fdd\u7559\u76ee\u524d\u6700\u597d\u7684\u7b54\u6848' },
+  ru: { sample: 'попытка', judge: 'сравнение ответов', vote: 'совпавшие ответы', plan: 'план шагов', solve: 'решение', draft: 'первый черновик', critique: 'проверка', revise: 'исправление', debate: 'обсуждение', longer: '\u044d\u0442\u043e\u0442 \u043a\u043e\u043c\u043f\u044c\u044e\u0442\u0435\u0440 \u043c\u0435\u0434\u043b\u0435\u043d\u043d\u044b\u0439: \u0434\u0443\u043c\u0430\u044e \u0434\u043e\u043b\u044c\u0448\u0435, \u0434\u043e', cut: '\u0432\u0440\u0435\u043c\u044f \u0432\u044b\u0448\u043b\u043e: \u043e\u0441\u0442\u0430\u0432\u043b\u044f\u044e \u043b\u0443\u0447\u0448\u0438\u0439 \u043e\u0442\u0432\u0435\u0442' }
 };
 
 /** The reasoning line of a test-time compute step: "[attempt 2/3]", "[tentativa 2/3]". */

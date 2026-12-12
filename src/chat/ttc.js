@@ -13,9 +13,18 @@ import { looseJson } from '../assist/protocol.js';
 
 /** How much each effort spends. Other efforts spend nothing extra. */
 export const TTC_TABLE = Object.freeze({
-  think: { samples: 3, rounds: 1, debate: false },
-  max: { samples: 5, rounds: 2, debate: true }
+  think: { samples: 3, rounds: 1, debate: false, budgetMs: 45_000 },
+  max: { samples: 5, rounds: 2, debate: true, budgetMs: 90_000 }
 });
+
+/**
+ * The time the extra passes of an effort may take (the first answer always finishes). On a slow computer
+ * (a CPU only laptop, a virtual machine) five samples and two rounds used to take many minutes; past the budget
+ * the strategy stops sampling and keeps the best answer it has.
+ */
+export function ttcBudgetMs(effort) {
+  return TTC_TABLE[effort]?.budgetMs || 0;
+}
 
 export const STRATEGIES = ['none', 'self_consistency', 'best_of_n', 'plan_solve', 'critic', 'debate'];
 
@@ -160,6 +169,9 @@ const clip = (s, n) => (String(s || '').length > n ? `${String(s).slice(0, n)}\n
  *   runJs?: (code: string) => Promise<{ ok: boolean, error?: string }>,
  *   onStep?: (s: { step: string, i?: number, n?: number, note?: string }) => void,
  *   onDraft?: (text: string) => void   every finished candidate answer (the caller keeps the latest for "answer now")
+ *   budgetMs?: number   time for the whole strategy: no new pass starts when it would end past it (step 'longer' says the
+ *                       computer is slow once, step 'cut' says the passes stopped early); the first answer always runs
+ *   now?: () => number
  * }} o
  * @returns {Promise<{ text: string, strategy: string, calls: number, detail: object }>}
  */
@@ -167,12 +179,31 @@ export async function runStrategy(o) {
   const s = o.strategy || { name: 'none', n: 1, rounds: 0, verify: null };
   const step = (x) => { try { o.onStep?.(x); } catch { /* the UI is optional */ } };
   let calls = 0;
+  const now = o.now || Date.now;
+  const t0 = now();
+  const budget = Number(o.budgetMs) > 0 ? Number(o.budgetMs) : 0;
+  let callMs = 0;
+  let warned = false;
+  let cut = false;
+  /** One more pass, as long as the average one so far, would end past the budget. */
+  const late = () => {
+    if (!budget || !calls) return false;
+    const over = now() - t0 + callMs / calls > budget;
+    if (over && !cut) { cut = true; step({ step: 'cut' }); }
+    return over;
+  };
   const call = async (msgs, opts = {}) => {
     if (o.signal?.aborted) throw Object.assign(new Error('stopped'), { code: 'aborted' });
     calls++;
+    const started = now();
     const r = await o.turn(msgs, { temperature: o.temperature, maxTokens: o.maxTokens, ...opts });
+    callMs += now() - started;
+    // The first pass alone took a good part of the budget: say once that this computer thinks longer.
+    if (budget && !warned && calls === 1 && callMs > budget / 4) { warned = true; step({ step: 'longer', note: `~${Math.max(1, Math.round(budget / 60_000))} min` }); }
     return String(r?.text ?? '');
   };
+  /** Extra candidates are kept near the length of the first one (a sample that loops stops early). */
+  const capFrom = (first) => (budget && first ? Math.min(o.maxTokens || Infinity, Math.max(256, Math.ceil((String(first).length / 3) * 1.5))) : undefined);
   /** A candidate answer (not a plan, critique or verdict). */
   const draft = async (msgs, opts) => {
     const text = await call(msgs, opts);
@@ -188,8 +219,10 @@ export async function runStrategy(o) {
       const note = 'Solve it step by step. End with one last line exactly like: "Final answer: <answer>".';
       const texts = [];
       for (let i = 0; i < s.n; i++) {
+        if (i > 0 && late()) break;
         step({ step: 'sample', i: i + 1, n: s.n });
-        texts.push(await draft(withNote(o.messages, note), { temperature: i === 0 ? T : sample(i) }));
+        const cap = i > 0 ? capFrom(texts[0]) : undefined;
+        texts.push(await draft(withNote(o.messages, note), { temperature: i === 0 ? T : sample(i), ...(cap ? { maxTokens: cap } : {}) }));
         // Stop early when the first answers already agree (saves time on easy questions).
         if (i >= 1 && i + 1 < s.n) {
           const v = vote(texts.map(extractAnswer));
@@ -204,7 +237,7 @@ export async function runStrategy(o) {
       const valid = answers.map((a, i) => (checks[i].wrong.length ? '' : a));
       const vv = vote(valid);
       if (vv.count && (vv.answer !== v.answer || v.tie)) { v = { ...vv, tie: vv.tie }; }
-      if (v.tie) {
+      if (v.tie && texts.length > 1 && !late()) {
         step({ step: 'judge' });
         pick = await judge(call, o.messages, texts, 'correctness of the final answer');
       }
@@ -216,9 +249,12 @@ export async function runStrategy(o) {
     case 'best_of_n': {
       const texts = [];
       for (let i = 0; i < s.n; i++) {
+        if (i > 0 && late()) break;
         step({ step: 'sample', i: i + 1, n: s.n });
-        texts.push(await draft(o.messages, { temperature: i === 0 ? T : sample(i) }));
+        const cap = i > 0 ? capFrom(texts[0]) : undefined;
+        texts.push(await draft(o.messages, { temperature: i === 0 ? T : sample(i), ...(cap ? { maxTokens: cap } : {}) }));
       }
+      if (texts.length < 2 || late()) return done(texts[0], { picked: 0, of: texts.length, cut });
       step({ step: 'judge' });
       const pick = await judge(call, o.messages, texts, 'accuracy, completeness and clarity');
       return done(texts[Math.max(0, pick)], { picked: Math.max(0, pick), of: texts.length });
@@ -235,6 +271,7 @@ export async function runStrategy(o) {
       let text = await draft(o.messages);
       const history = [];
       for (let r = 0; r < Math.max(1, s.rounds); r++) {
+        if (late()) break;
         const tool = s.verify === 'code' ? await verifyCode(text, o.runJs) : s.verify === 'math' ? verifyMath(text) : null;
         const toolNotes = tool ? [...(tool.errors || []).map((e) => `Running the code failed: ${e}`), ...(tool.wrong || []).map((w) => `${w.expr} is ${w.real}, not ${w.said}`)] : [];
         step({ step: 'critique', i: r + 1, n: s.rounds });
@@ -245,7 +282,7 @@ export async function runStrategy(o) {
         const j = looseJson(String(verdictText).replace(/^[\s\S]*?(\{)/, '$1')) || {};
         const problems = [...toolNotes, ...(Array.isArray(j.problems) ? j.problems.map((p) => String(p).slice(0, 400)) : [])].slice(0, 8);
         history.push({ ok: !problems.length, problems });
-        if (!problems.length) break;
+        if (!problems.length || late()) break;
         step({ step: 'revise', i: r + 1, n: s.rounds });
         text = await draft([...o.messages, { role: 'assistant', content: clip(text, 8000) }, { role: 'user', content: `Fix these problems and write the whole corrected answer (only the answer, no comments about the fixes):\n- ${problems.join('\n- ')}` }]);
       }
@@ -255,18 +292,22 @@ export async function runStrategy(o) {
       const views = ['', 'Consider the strongest alternative view before you settle.'];
       const first = [];
       for (let i = 0; i < 2; i++) {
+        if (i > 0 && late()) return done(first[0], { rounds: 0, cut });
         step({ step: 'sample', i: i + 1, n: 2 });
         first.push(await draft(views[i] ? withNote(o.messages, views[i]) : o.messages, { temperature: i === 0 ? T : sample(1) }));
       }
       let cur = first;
       for (let r = 0; r < Math.max(1, s.rounds); r++) {
+        if (late()) break;
         const next = [];
         for (let i = 0; i < 2; i++) {
+          if (late()) break;
           step({ step: 'debate', i: i + 1, n: 2 });
           next.push(await draft(withNote(o.messages, `Another expert answered:\n"""\n${clip(cur[1 - i], 5000)}\n"""\nYour earlier answer:\n"""\n${clip(cur[i], 5000)}\n"""\nPoint out where they are right or wrong, then write your improved full answer.`)));
         }
-        cur = next;
+        if (next.length === 2) cur = next;
       }
+      if (late()) return done(cur[0], { rounds: s.rounds, cut });
       step({ step: 'judge' });
       const text = await draft(withNote(o.messages, `Two experts answered after debating:\nA:\n"""\n${clip(cur[0], 5000)}\n"""\nB:\n"""\n${clip(cur[1], 5000)}\n"""\nWrite the single best final answer for the person, keeping what is right in each. Do not mention the experts.`), { temperature: 0.3 });
       return done(text, { rounds: s.rounds });

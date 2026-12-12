@@ -4,7 +4,10 @@ import path from 'node:path';
 import { detectHardware, formatBytes, diskFree } from './hardware.js';
 import { MODELS, modelById, isCached, modelPath, modelParts, downloadModel, DownloadError, modelsDir } from './models.js';
 import { loadRuntime, findRuntime, RUNTIME_PACKAGE } from './runtime.js';
-import { createLocalBrain } from './local.js';
+import { createLocalBrain, fileSize } from './local.js';
+import { createTuneService } from './tune/service.js';
+import { localOptions } from './tune/tuner.js';
+import { planModel } from './tune/plan.js';
 import { createCloudBrain, PROVIDERS, listModels, testConnection } from './cloud.js';
 import { KeyStore } from './keys.js';
 import { createOllamaBrain, createOpenAIBrain, probeOllama, probeLmStudio, pickServerModel, OLLAMA_URL, LMSTUDIO_URL } from './http.js';
@@ -99,6 +102,24 @@ export class BrainManager {
     /** Automatic rotation (on by default): pins per role, overrides per task, how many models stay loaded. */
     this.router = opts.routerSettings || new RouterSettings(opts.home);
     this.pool = null;
+    /** The local model in use, for the speed test: { runtime, file, name, gpu, model }. */
+    this.loaded = null;
+    /** Model files downloaded in this run: their first load is followed by an automatic speed test. */
+    this.fresh = new Set();
+    this.autoTune = (opts.env || process.env).HIVEDESK_TUNE !== '0';
+    this.tuner = createTuneService({
+      home: this.home,
+      target: async () => this._tuneTarget(),
+      suspend: (why) => this._suspendForTune(why),
+      resume: () => this._resumeAfterTune(),
+      load: (o) => this._loadForTune(o),
+      live: (type, data) => this.bus.live(type, data),
+      log: (line) => this.log(line)
+    });
+    // The automatic test after a download gives way as soon as the person asks something.
+    this.bus.onLive?.((type) => {
+      if (type === 'assist.status' && this.tuner.running && this.tuner.reason === 'first') this.tuner.cancel();
+    });
   }
 
   status(state, data = {}) {
@@ -215,7 +236,7 @@ export class BrainManager {
     }
     const runtime = await this._runtime();
     if (!runtime) return;
-    await this._load(runtime, p, path.basename(p), this.flags.gpu !== false, null);
+    await this._load(runtime, p, path.basename(p), this.flags.gpu !== false && !(await this._virtualGpu()), null);
   }
 
   /**
@@ -247,7 +268,7 @@ export class BrainManager {
     if (!out) return;
     const runtime = await this._runtime();
     if (!runtime) return;
-    await this._load(runtime, out, pick.name, this.flags.gpu !== false && !!(await this.hw()).gpu, null);
+    await this._load(runtime, out, pick.name, this.flags.gpu !== false && !!(await this.hw()).gpu && !(await this._virtualGpu()), null);
   }
 
   /** The catalog picks already in the cache. */
@@ -261,7 +282,18 @@ export class BrainManager {
     const installed = this.installedPicks().map((p) => p.id);
     const ctx = Number(opts.ctx) || this.flags.ctx || contextFor(hw, null, !!hw.gpu && this.flags.gpu !== false);
     const r = recommend(hw, { ctx, task: opts.task || 'coding', installed, current: this.currentPick?.id || null, gpu: this.flags.gpu });
-    return { ...r, installed, selected: this.consent.data.selected || null, current: r.current, firstLaunch: this.consent.firstLaunch, pending: this.pending ? pickInfo(this.pending) : null, brain: { state: this.bus.state.brain?.state || 'none', backend: this.bus.state.brain?.backend || null }, queue: this.queueState(), disk: this.disk() };
+    const calibration = this.speedCalibration();
+    let bigger = [];
+    try { bigger = this.biggerModels(hw, { ctx, calibration, installed, disk: this.tuner.store.all()[this.loaded ? this._profileKey(this.loaded.file) : '']?.disk }); } catch (err) { this.log(`bigger models: ${err.message}`); }
+    if (calibration) {
+      // Each option also gets the speed predicted from this computer's own measurement.
+      const byId = new Map(allPicks().map((p) => [p.id, p]));
+      for (const o of r.options || []) {
+        const p = byId.get(o.id);
+        if (p && !o.measured) { try { o.predictedTps = this.predictSpeed(p, hw, { ctx, calibration }).tps; } catch { /* estimate only */ } }
+      }
+    }
+    return { ...r, installed, calibration, bigger, selected: this.consent.data.selected || null, current: r.current, firstLaunch: this.consent.firstLaunch, pending: this.pending ? pickInfo(this.pending) : null, brain: { state: this.bus.state.brain?.state || 'none', backend: this.bus.state.brain?.backend || null }, queue: this.queueState(), disk: this.disk() };
   }
 
   /** Auto pick by hardware (or the forced pick), download only with consent, load. */
@@ -369,6 +401,7 @@ export class BrainManager {
       });
       this.progress(null);
       this.bus.emit('brain.download.finished', { model: model.name, id: model.id, path: out, bytes: model.bytes, ms: Date.now() - started });
+      this.fresh.add(out);
       return out;
     } catch (err) {
       this.progress(null);
@@ -393,13 +426,18 @@ export class BrainManager {
     // The context size and the model pool read the hardware: a model given by path (--model, the smoke test)
     // reached here before it was measured and the pool failed on a null. Measure first, never wait forever.
     if (!this.hardware) await Promise.race([this.hw().catch(() => null), new Promise((r) => setTimeout(r, 20000).unref?.())]);
+    // The speed profile the speed test saved for this file on this hardware (none: the defaults).
+    const profile = this._tuning || this.flags.gpuLayers ? null : this._profile(file);
+    const tuned = profile ? localOptions(profile.best) : {};
+    const onGpu = tuned.gpu === false ? false : gpu;
     try {
       this.currentPick = known;
       let lastPct = -1;
       const brain = await this.createLocal({
-        mod: runtime.mod, modelPath: file, gpu, name, contextSize: this.flags.ctx || contextFor(this.hardware, file, gpu), id: 'local',
-        unified: !!(gpu && this.hardware?.gpu?.unified),
+        mod: runtime.mod, modelPath: file, name, contextSize: this.flags.ctx || contextFor(this.hardware, file, onGpu), id: 'local',
+        unified: !!(onGpu && this.hardware?.gpu?.unified),
         ...(this.flags.gpuLayers ? { gpuLayers: this.flags.gpuLayers } : {}),
+        ...tuned, gpu: onGpu, ...(profile ? { tuned: true } : {}),
         // The load of a big model takes a while on a slow disk: the chat shows "carregando o modelo 40%".
         onLoadProgress: (p) => {
           const pct = Math.max(0, Math.min(100, Math.round(Number(p) * 100)));
@@ -409,13 +447,30 @@ export class BrainManager {
         }
       });
       const info = brain.info?.() || {};
-      const onGpu = info.gpu && info.gpu !== 'cpu' && info.gpu !== false;
+      const usesGpu = info.gpu && info.gpu !== 'cpu' && info.gpu !== false;
       const layers = info.totalLayers ? `${info.gpuLayers} of ${info.totalLayers}` : `${info.gpuLayers}`;
       this.runtimeMod = runtime.mod;
-      this.attach(this._rotating(brain, gpu, info.contextSize), { backend: 'local', model: name, detail: onGpu ? `${info.gpu}, ${layers} layers on the GPU` : 'CPU', ctx: info.contextSize, auto: this.router.data.auto });
+      this.loaded = { runtime, file, name, gpu, model };
+      this.rawLocal = brain;
+      const speed = profile ? { tps: profile.tps, best: profile.best, at: profile.at } : null;
+      this.attach(this._rotating(brain, onGpu, info.contextSize), { backend: 'local', model: name, detail: usesGpu ? `${info.gpu}, ${layers} layers on the GPU` : 'CPU', ctx: info.contextSize, auto: this.router.data.auto, ...(speed ? { tuned: speed } : {}) });
+      if (profile) this.log(`speed profile: ${JSON.stringify(profile.best)} (${profile.tps} tokens/s measured)`);
+      // First load of a model downloaded just now: measure the speed once, in the background.
+      if (!profile && this.fresh.has(file) && this.autoTune && !this._tuning) {
+        this.fresh.delete(file);
+        const t = setTimeout(() => { this.tuner.run({ reason: 'first' }).catch(() => {}); }, 4000);
+        t.unref?.();
+      }
       return true;
     } catch (err) {
-      const code = err.code || (gpu ? 'no_gpu' : 'load_failed');
+      if (profile && !this._droppedProfile?.has(file)) {
+        // A saved profile that no longer loads (a driver update, less free memory): forget it, load the defaults.
+        (this._droppedProfile ||= new Set()).add(file);
+        this.tuner.store.remove(this._profileKey(file));
+        this.log(`the saved speed profile did not load (${err.message}); using the defaults`);
+        return this._load(runtime, file, name, gpu, model);
+      }
+      const code = err.code || (onGpu ? 'no_gpu' : 'load_failed');
       if (code === 'bad_file') {
         // A damaged or cut file: download it again once (resume is off for it: the file is deleted first).
         this._dropFile(known);
@@ -429,7 +484,7 @@ export class BrainManager {
         this.status('error', { backend: 'local', model: name, code: 'bad_file', detail: `the model file is damaged: ${err.message}`, hint: 'Download the model again, or choose another model.', actions: this.fixActions('bad_file', known) });
         return false;
       }
-      if (!gpu || code === 'no_memory') {
+      if (!onGpu || code === 'no_memory') {
         const hint = code === 'no_memory' ? (err.hint || 'Close some apps and press Retry, or choose a smaller model.') : code === 'runtime_broken' ? 'Install the local runtime again, or use Ollama or LM Studio.' : code === 'unsupported' ? 'This model needs a newer runtime: choose another model.' : (err.hint || 'Try a smaller model, close other apps to free memory, or use Ollama or LM Studio.');
         this.status('error', { backend: 'local', model: name, code, detail: `could not load the model: ${err.message}`, hint, actions: this.fixActions(code, known) });
         return false;
@@ -461,6 +516,122 @@ export class BrainManager {
       this.log(`GPU failed (${err.message}); trying ${name} on the CPU`);
       return this._load(runtime, file, name, false, model);
     }
+  }
+
+  /**
+   * A Mac virtual machine ("Apple M1 (Virtual)", the CI Macs) has a paravirtual Metal GPU that is many times
+   * slower than its own CPU cores and garbles answers: a model given by path runs on the CPU there too.
+   */
+  async _virtualGpu() {
+    const hw = await Promise.race([this.hw().catch(() => null), new Promise((r) => { const t = setTimeout(() => r(null), 20000); t.unref?.(); })]);
+    return !!hw?.virtualGpu;
+  }
+
+  _profileKey(file) {
+    return `${path.basename(String(file))}:${fileSize(file)}`;
+  }
+
+  /** The saved speed profile of a model file on this hardware, or null. */
+  _profile(file) {
+    if (!this.hardware || !file) return null;
+    try { return this.tuner.store.get(this._profileKey(file), this.hardware); } catch { return null; }
+  }
+
+  /** The model the speed test measures: the local model in use. */
+  async _tuneTarget() {
+    const L = this.loaded;
+    if (!L || !this.runtimeMod) return null;
+    const hw = this.hardware || await this.hw();
+    return { file: L.file, name: L.name, bytes: fileSize(L.file), gpu: L.gpu, unified: !!(L.gpu && hw?.gpu?.unified), hw };
+  }
+
+  /** Takes the model in use out of the scheduler and frees it, so the tries have the memory. */
+  async _suspendForTune(why) {
+    this._tuning = true;
+    const raw = this.rawLocal;
+    const L = this.loaded;
+    await this._detach();
+    this.pool = null;
+    try { await raw?.close?.(); } catch { /* already closed by the scheduler */ }
+    this.rawLocal = null;
+    this.status('loading', { backend: 'local', model: L?.name, detail: why });
+  }
+
+  /** Loads the model in use again: the new profile applies. */
+  async _resumeAfterTune() {
+    this._tuning = false;
+    const L = this.loaded;
+    if (!L) return false;
+    return this._load(L.runtime, L.file, L.name, L.gpu, L.model);
+  }
+
+  /** One try of the speed test: the model in use with the options of a configuration. */
+  async _loadForTune(o = {}) {
+    const L = this.loaded;
+    const gpu = o.gpu === false ? false : L.gpu;
+    const hw = this.hardware || {};
+    return this.createLocal({
+      mod: L.runtime.mod, modelPath: L.file, name: L.name, id: 'local:tune', contextSize: this.flags.ctx || contextFor(hw, L.file, gpu),
+      unified: !!(gpu && hw.gpu?.unified), ...o, gpu
+    });
+  }
+
+  /**
+   * How far the planner's estimate is from what this computer measured: the ratio of the newest speed test
+   * (measured tokens per second over the planner's estimate for that model). Other models' estimates are
+   * scaled by it, so the speed shown before a download rests on a real measurement here.
+   * @returns {{ factor: number, tps: number, plannedTps: number, model: string|null, at: string|null } | null}
+   */
+  speedCalibration() {
+    if (!this.hardware) return null;
+    let best = null;
+    const all = this.tuner.store.all();
+    for (const [key, r] of Object.entries(all)) {
+      if (!r || !(r.tps > 0) || !(r.plannedTps > 0)) continue;
+      if (!this.tuner.store.get(key, this.hardware)) continue;
+      if (!best || String(r.at) > String(best.at)) best = { ...r, key };
+    }
+    if (!best) return null;
+    const factor = Math.max(0.15, Math.min(4, best.tps / best.plannedTps));
+    return { factor: Math.round(factor * 100) / 100, tps: best.tps, plannedTps: best.plannedTps, model: best.name || best.key.replace(/:\d+$/, ''), at: best.at || null };
+  }
+
+  /**
+   * The speed this computer would have with a catalog pick, from the planner (MoE active parameters, weights
+   * streamed from the disk) scaled by the speed test. In-process runtime only: no MoE expert split.
+   */
+  predictSpeed(p, hw, o = {}) {
+    const plan = planModel({ name: p.name || p.modelId, bytes: p.bytes, params: p.params || null, activeParams: p.activeParams || null }, hw, { ctx: o.ctx || 4096, disk: o.disk, noMoeSplit: true });
+    const cal = o.calibration;
+    const tps = Math.round(plan.tps * (cal ? cal.factor : 1) * 10) / 10;
+    return { tps, basis: cal ? 'measured' : 'estimated', verdict: tps >= 15 ? 'fast' : tps >= 6 ? 'good' : tps >= 2 ? 'slow' : 'too_slow', where: plan.where, ramBytes: plan.ramBytes, vramBytes: plan.vramBytes, streamBytes: plan.streamBytes, moe: plan.moe, activeParams: plan.activeParams, warnings: plan.warnings };
+  }
+
+  /**
+   * Bigger models this computer can still run: Mixture-of-Experts models (few active parameters) and low-bit
+   * imatrix quantizations (IQ2, IQ3, IQ4) larger than the model in use, with an honest speed and warnings.
+   */
+  biggerModels(hw, o = {}) {
+    const cur = this.loaded ? fileSize(this.loaded.file) : 0;
+    const floor = Math.max(cur, o.minBytes || 0, 1.5e9);
+    const disk = hw.diskFreeBytes;
+    const installed = new Set(o.installed || []);
+    const rows = [];
+    for (const p of allPicks()) {
+      if (p.bytes <= floor) continue;
+      const lowBit = /^(IQ[1-4]|Q2_K|Q3_K)/i.test(p.quant || '');
+      const moe = !!(p.activeParams && p.params && p.activeParams < p.params * 0.6);
+      if (!lowBit && !moe) continue;
+      const fitsDisk = installed.has(p.id) || disk == null || p.bytes + 0.5e9 <= disk;
+      if (!fitsDisk) continue;
+      const s = this.predictSpeed(p, hw, o);
+      if (s.verdict === 'too_slow') continue;
+      rows.push({ id: p.id, modelId: p.modelId, name: p.name, quant: p.quant, bytes: p.bytes, params: p.params || null, activeParams: p.activeParams || null, license: p.license?.id || null, installed: installed.has(p.id), lowBit, ...s, moe: moe || s.moe });
+    }
+    // Most parameters first (what "bigger" means), then the faster; one quantization per model.
+    rows.sort((a, b) => (b.params || 0) - (a.params || 0) || b.tps - a.tps);
+    const seen = new Set();
+    return rows.filter((r) => (seen.has(r.modelId) ? false : (seen.add(r.modelId), true))).slice(0, o.limit || 8);
   }
 
   /** Deletes the files of a pick (a damaged download), so the next download starts clean. */
@@ -842,7 +1013,9 @@ export class BrainManager {
     if (!file) throw Object.assign(new Error(`${p.name} is not downloaded`), { code: 'not_installed' });
     const mod = this.runtimeMod || (await this._runtime())?.mod;
     if (!mod) throw new Error('the local runtime is not available');
-    return this.createLocal({ mod, modelPath: file, gpu, name: p.name, contextSize: ctx, id: `local:${p.id}` });
+    const profile = this._profile(file);
+    const tuned = profile ? localOptions(profile.best) : {};
+    return this.createLocal({ mod, modelPath: file, name: p.name, contextSize: ctx, id: `local:${p.id}`, ...tuned, gpu: tuned.gpu === false ? false : gpu, ...(profile ? { tuned: true } : {}) });
   }
 
   /** The command models.router.set: automatic on or off, pins per role, overrides per task, models kept loaded. */

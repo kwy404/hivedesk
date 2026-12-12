@@ -13,6 +13,10 @@
 //   models.pool      { id, ctx? }               the pooled giant model meter for the City
 //   models.router.get {}                        automatic rotation: on or off, pins, overrides, loaded models, a preview per role
 //   models.router.set { auto?, maxResident?, pins?, overrides? }   null removes a pin or an override
+//   models.tune.status {}                       the speed test: the saved profile of the model in use, a running test, the disk kind
+//   models.tune.run    { budgetMs? }            starts the speed test (live models.tune.progress, then models.tune.done or models.tune.failed)
+//   models.tune.cancel {}                       stops it; the model loads again as before
+//   models.tune.forget {}                       forgets the saved profile of the model in use
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCatalog, pick } from './index.js';
@@ -81,6 +85,15 @@ export function registerModelCommands(command, getBrains, CommandError, bus) {
   // The fix buttons of a failed model (brain.status actions): retry, redownload, smaller, cpu.
   command('models.fix', wrap((d) => need().fix({ action: typeof d.action === 'string' ? d.action : 'retry', model: typeof d.model === 'string' ? d.model : undefined })));
   command('models.delete', wrap((d) => need().deleteModel(d.id)));
+  command('models.tune.status', wrap(() => need().tuner.status()));
+  command('models.tune.run', wrap(async (d) => {
+    try { return await need().tuner.run({ budgetMs: Number(d.budgetMs) || undefined, reason: 'user' }); } catch (err) {
+      if (err.code === 'no_model') throw new CommandError('conflict', String(err.message));
+      throw err;
+    }
+  }));
+  command('models.tune.cancel', wrap(() => need().tuner.cancel()));
+  command('models.tune.forget', wrap(() => need().tuner.forget()));
   command('models.router.get', wrap(() => need().routerState()));
   command('models.router.set', wrap((d) => {
     const patch = {};

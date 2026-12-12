@@ -67,6 +67,9 @@ export class MemoryError extends Error {
  *   flashAttention?: boolean,      default on where supported; the context is created again without it when it fails
  *   draftModelPath?: string,       a small model of the same family for speculative decoding
  *   kvCacheType?: 'f16'|'q8_0'|'q4_0'  KV cache type (src/brain/tune picks it), f16 by default
+ *   threads?: number,              CPU threads of the evaluation (the auto-tuner's measured best), the runtime's choice by default
+ *   mmap?: boolean,                memory map the weights (the auto-tuner may turn it off); default as described below
+ *   tuned?: boolean                the options come from a saved speed profile (reported by info())
  * }} opts
  */
 export async function createLocalBrain(opts) {
@@ -105,7 +108,7 @@ export async function createLocalBrain(opts) {
       // On the GPU the weights are read once and uploaded, so nothing stays in RAM (measured: 0.45 GB resident
       // for the 3B, against 2.4 GB with a memory map that keeps the file pages). On the CPU they are memory
       // mapped, not copied. Apple unified memory maps the file too.
-      useMmap: !gpuWanted || !!opts.unified,
+      useMmap: typeof opts.mmap === 'boolean' ? opts.mmap : !gpuWanted || !!opts.unified,
       onLoadProgress: opts.onLoadProgress
     });
   } catch (err) {
@@ -119,7 +122,8 @@ export async function createLocalBrain(opts) {
     await llama.dispose?.();
     throw Object.assign(new Error(`only ${got} of ${totalLayers} layers fit on the GPU`), { code: 'vram' });
   }
-  const { context, flash, kvCacheType } = await createContextWithFallback(model, { contextSize: ctxSize, sequences: nSeq, flashAttention: opts.flashAttention !== false, kvCacheType: opts.kvCacheType });
+  const threads = Number.isInteger(opts.threads) && opts.threads > 0 ? opts.threads : undefined;
+  const { context, flash, kvCacheType } = await createContextWithFallback(model, { contextSize: ctxSize, sequences: nSeq, flashAttention: opts.flashAttention !== false, kvCacheType: opts.kvCacheType, threads });
   const draft = await loadDraft(llama, opts, { contextSize: ctxSize, sequences: nSeq, gpu: gpuWanted });
   const slots = [];
   for (let i = 0; i < nSeq; i++) {
@@ -172,6 +176,7 @@ export async function createLocalBrain(opts) {
     info: () => ({
       backend: 'local', model: name, gpu: backend, gpuLayers: model.gpuLayers, totalLayers, contextSize: context.contextSize,
       fileBytes, sequences: nSeq, flashAttention: flash, kvCacheType, draft: draft ? draft.name : null,
+      threads: brain.threads(), mmap: model.useMmap ?? (typeof opts.mmap === 'boolean' ? opts.mmap : !gpuWanted || !!opts.unified), tuned: !!opts.tuned,
       ...(Number.isFinite(context.memoryUsage?.vram) ? { contextVram: context.memoryUsage.vram } : {})
     }),
     async chat(messages, options = {}) {
@@ -345,8 +350,8 @@ export const KV_TYPES = { f16: 'F16', q8_0: 'Q8_0', q4_0: 'Q4_0' };
  * when the auto-tuner verified it on this machine (the runtime marks it experimental), and a refusal falls back
  * to the default f16 cache.
  */
-export async function createContextWithFallback(model, { contextSize, sequences = 1, flashAttention = true, kvCacheType = 'f16' }) {
-  const base = { contextSize, ...(sequences > 1 ? { sequences } : {}) };
+export async function createContextWithFallback(model, { contextSize, sequences = 1, flashAttention = true, kvCacheType = 'f16', threads }) {
+  const base = { contextSize, ...(sequences > 1 ? { sequences } : {}), ...(threads ? { threads } : {}) };
   const kv = KV_TYPES[kvCacheType] && kvCacheType !== 'f16' ? { experimentalKvCacheKeyType: KV_TYPES[kvCacheType], experimentalKvCacheValueType: KV_TYPES[kvCacheType] } : null;
   const tries = [];
   // A quantized V cache needs flash attention, so the quantized try always has it on.
