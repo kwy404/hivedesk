@@ -204,13 +204,13 @@ function build(host, ctx, opts = {}) {
     longEl.hidden = !S.root || !l || l.status === 'none';
     if (longEl.hidden) return;
     const running = l.status === 'running';
-    longEl.append(icon('plan'), h('span', { class: `hchip${running ? ' hchip-info' : ''}`, ...(running ? { 'data-agent-active': 'true' } : {}), text: t('devpro.longProgress', { done: l.counts?.done || 0, total: l.counts?.total || 0 }) }),
+    longEl.append(...[icon('plan'), h('span', { class: `hchip${running ? ' hchip-info' : ''}`, ...(running ? { 'data-agent-active': 'true' } : {}), text: t('devpro.longProgress', { done: l.counts?.done || 0, total: l.counts?.total || 0 }) }),
       h('span', { class: 'wp-muted dp-step', text: l.current ? `${l.current.id} ${l.current.title}` : (l.name || '') }),
       running
         ? h('button', { type: 'button', class: 'btn btn-xs btn-quiet', tx: 'devpro.pause', on: { click: async () => { const r = await call('code.longrun.pause', { root: S.root }); if (r) { S.longrun = r; paintLong(); } } } })
         : ['paused', 'interrupted', 'done_with_failures'].includes(l.status)
           ? h('button', { type: 'button', class: 'btn btn-xs btn-primary', tx: 'devpro.resume', on: { click: async () => { const r = await call('code.longrun.resume', { root: S.root }); if (r) { S.longrun = r; paintLong(); } } } })
-          : null);
+          : null].filter(Boolean));
   }
 
   function paintAsk() {

@@ -100,7 +100,7 @@ function build(host, ctx) {
     const list = S.models.slice(0, 30).map((x) => h('div', { class: `th-item${x.id === m?.id ? ' on' : ''}` },
       h('button', { type: 'button', class: 'th-open grow', on: { click: () => { S.current = x; changed(); } } }, h('b', { text: x.name || t('three.untitled') }), h('span', { class: 'wp-muted', text: ` ${t(x.method === 'picture' ? 'three.byPicture' : 'three.byShape')}` })),
       h('button', { type: 'button', class: 'btn btn-xs btn-quiet', ta: 'three.remove', on: { click: async () => { if (await call('three.remove', { id: x.id })) { if (S.current?.id === x.id) { S.current = null; shownId = null; } refresh(); } } } }, icon('trash'))));
-    clear(body).append(
+    clear(body).append(...[
       h('p', { class: 'wp-muted', tx: 'three.intro' }),
       h('div', { class: 'wp-row th-make' }, prompt, go),
       h('div', { class: 'wp-row th-row2' },
@@ -111,7 +111,7 @@ function build(host, ctx) {
       info, exportRow,
       h('p', { class: 'wp-muted small', tx: 'three.honest' }),
       S.models.length ? h('h3', { class: 'th-h', tx: 'three.past' }) : null,
-      ...list, file);
+      ...list, file].filter(Boolean));
     showCurrent();
   }
   paint();

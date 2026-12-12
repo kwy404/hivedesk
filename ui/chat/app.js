@@ -8,6 +8,7 @@ import { renderMarkdown, plainText } from './markdown.js';
 import { ic } from './icons.js';
 import * as store from './store.js';
 import { detectImage, detectVideo, detectFile, detectScreen, detectControl, detectTask, fileName } from './intents.js';
+import { detectMusic, detectModel3d } from './intents-media.js';
 import { contentFor, formatsFor } from './export.js';
 import { createEffortPicker, defaultEffort, isCycleKey, thinkView, statsLine, debugOn } from './effort-picker.js';
 import { createStreamRenderer } from './stream-render.js';
@@ -47,6 +48,8 @@ const TOOLS = [
     { id: 'editor', icon: 'edit', action: 'editor' },
     { id: 'docs', icon: 'file', action: 'docs' },
     { id: 'video', icon: 'video', action: 'video' },
+    { id: 'music', icon: 'music', action: 'music' },
+    { id: 'model3d', icon: 'cube', action: 'model3d' },
     { id: 'videostudio', icon: 'video', action: 'videoStudio' },
   ] },
   { group: 'screen', items: [
@@ -502,6 +505,10 @@ export function mountChat(o) {
     }
     // Requests that go to a feature instead of a text answer.
     if (!ready.length) {
+      const mus = detectMusic(text);
+      if (mus && features.music) { remember(text); features.music({ prompt: mus.prompt, chat: api }); return; }
+      const m3d = detectModel3d(text);
+      if (m3d && features.model3d) { remember(text); features.model3d({ prompt: m3d.prompt, chat: api }); return; }
       const img = detectImage(text);
       if (img && features.image) { remember(text); features.image({ prompt: img.prompt, chat: api }); return; }
       const vid = detectVideo(text);

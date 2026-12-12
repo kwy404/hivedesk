@@ -420,7 +420,7 @@ function build(host, ctx) {
       h('button', { type: 'button', class: 'btn', disabled: !!S.busy || !duration(p), on: { click: () => exportAs('wav') } }, icon('download'), h('span', { tx: 'music.saveWav' })),
       h('button', { type: 'button', class: 'btn', disabled: !!S.busy || !duration(p), on: { click: () => exportAs('mp3') } }, icon('download'), h('span', { tx: 'music.saveMp3' })),
       p.loop?.on ? h('span', { class: 'wp-muted', tx: 'music.exportLoop' }) : null) : null;
-    clear(body).append(
+    clear(body).append(...[
       h('section', { class: 'ms-make' },
         h('h3', { class: 'ms-h', tx: 'music.makeTitle' }), prompt,
         h('div', { class: 'wp-row' }, len, make),
@@ -431,7 +431,7 @@ function build(host, ctx) {
       transport,
       p ? timeline() : h('p', { class: 'wp-muted ms-hint', tx: 'music.start' }),
       p ? clipTools() : null,
-      exportRow, file);
+      exportRow, file].filter(Boolean));
   }
   paint();
   host.append(body);

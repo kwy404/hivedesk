@@ -378,8 +378,11 @@ feature('knowledge', '/knowledge/index.js', (m) => { m.install(); dockFor('knowl
 feature('second brain', '/brain/index.js', (m) => { m.install(); dockFor('brain', t('kn.brain.title'), 'notes', () => m.open()); });
 feature('captions', '/captions/index.js', (m) => { m.install(); dockFor('captions', t('captions.title'), 'words', () => m.open()); });
 feature('notes', '/notes/index.js', (m) => { m.install(); dockFor('notes', t('notes.title'), 'playbook', () => m.open()); });
+feature('music studio', '/music/index.js', (m) => { m.install(); dockFor('music', t('music.title'), 'music', () => m.open()); });
+feature('3d models', '/three/index.js', (m) => { m.install(); dockFor('three', t('three.title'), 'cube', () => m.open()); });
 feature('groups', '/groups/index.js', (m) => { m.install(); dockFor('groups', t('groups.title'), 'people', () => m.open()); });
 feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', t('wiring.browser.title'), 'globe', () => m.open()); });
+feature('code project', '/devpro/index.js', (m) => { m.install(); dockFor('dev-pro', t('devpro.title'), 'code', () => m.open()); });
 feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-models', t('wiring.hf.title'), 'model', () => m.open()); });
 feature('documents', '/docs/index.js', (m) => { m.install(); dockFor('docs', t('docs.title'), 'doc', () => m.open()); });
 feature('video editor', '/video-studio/index.js', (m) => { m.install(); dockFor('video-studio', t('vs.title'), 'film', () => m.open()); });

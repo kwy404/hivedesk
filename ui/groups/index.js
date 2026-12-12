@@ -256,7 +256,7 @@ function build(host, ctx) {
           input,
           h('button', { type: 'button', class: 'btn btn-primary', ta: 'groups.send', title: t('groups.send'), on: { click: send } }, h('span', { tx: 'groups.send' }))),
         h('p', { class: 'wp-muted small', tx: 'groups.hiveHint' }), fileIn);
-    clear(body).append(
+    clear(body).append(...[
       h('div', { class: 'gr-head' },
         back(),
         h('div', { class: 'gr-head-t' }, h('b', { text: grp.name }),
@@ -266,7 +266,7 @@ function build(host, ctx) {
       S.invite?.g === g ? inviteCard() : null,
       !grp.left && !others.length ? h('p', { class: 'wp-muted', tx: 'groups.alone' }) : null,
       list,
-      composer);
+      composer].filter(Boolean));
     if (!keepScroll || atEnd) list.scrollTop = list.scrollHeight;
     if (!keepScroll) input.focus?.();
   }
