@@ -227,8 +227,8 @@ export function createPix(E, io = {}) {
     if (rv.warnings.includes('expired')) throw err('expired_code');
     const amount = rv.amount;
     if (!(amount > 0)) throw err('bad_amount');
-    if (night() && amount > nightLimit()) throw err('night_limit');
     if (L.wallet('me').balance < amount) throw err('no_funds');
+    if (night() && amount > nightLimit()) throw err('night_limit');
     const r = move('me', rv.owner, amount, { key: rv.key, note: d.note || '', purpose: d.purpose || null, txid: rv.txid || null });
     if (d.purpose === 'loan' && sheet(rv.owner)) p.owed[rv.owner] = round2((p.owed[rv.owner] || 0) + amount);
     const ask = rv.txid ? p.asks.find((a) => a.txid === rv.txid && a.status === 'open') : null;
