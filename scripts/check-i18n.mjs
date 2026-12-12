@@ -29,7 +29,7 @@ export const SAME_OK = [
   /^https?:\/\//, /^[\w.-]+@[\w.-]+$/, /^[A-Z0-9 +./:-]+$/, // URLs, mail, codes and key names like "Ctrl+Alt+Del"
   /^(hivedesk|HiveDesk)\b[\w .-]*$/, /^(GitHub|Hugging Face|Ollama|Stable Diffusion|FLUX|Monsoon|Voodoo\.js|Matrix)\b/,
   /^\{[^}]*\}( \{[^}]*\})*$/, // only placeholders
-  /^Picture in picture$/ // the name of the mode in most languages
+  /^Picture in picture( \(\w\))?$/ // the name of the mode in most languages
 ];
 /** Keys whose value may equal English (proper names, file paths, examples, code). Keep it small. */
 export const SAME_KEYS = new Set([
