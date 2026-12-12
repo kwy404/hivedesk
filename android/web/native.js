@@ -49,6 +49,18 @@ export async function statusBar(theme, color) {
   if (color) await quiet(() => P.status.setBackgroundColor({ color }));
 }
 
+/**
+ * How far the system bars, the cutout and the keyboard cover the page, in CSS pixels (HiveNative.insets).
+ * Null outside the app or when the plugin cannot tell.
+ */
+export const insets = () => (isNative() ? quiet(() => P.hive.insets(), null) : Promise.resolve(null));
+
+/** Calls fn when the keyboard opens or closes. */
+export function onKeyboard(fn) {
+  if (!isNative()) return;
+  for (const ev of ['keyboardDidShow', 'keyboardDidHide']) quiet(() => P.keyboard.addListener(ev, fn));
+}
+
 export const hideSplash = () => isNative() && quiet(() => P.splash.hide());
 
 /** Back button: fn() returns true when it handled the press, else the app goes to the background. */

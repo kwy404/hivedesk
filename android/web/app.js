@@ -21,6 +21,7 @@ import { ComputerLink } from './remote.js';
 import { checkForUpdate } from './update.js';
 import { svgIcon } from './icons.js';
 import { openEditor } from './editor.js';
+import { followViewport } from './viewport.js';
 
 const S = {
   version: '0.0.0',
@@ -55,6 +56,7 @@ async function boot() {
     N.getPref('mode', null), N.getPref('effort', 'auto'), N.getPref('theme', 'system'), N.getPref('talkStyle', 'friendly'), N.getPref('profile', 'all')
   ]);
   applyTheme();
+  followViewport({ read: N.insets, onKeyboard: N.onKeyboard }).catch(() => {});
   await initI18n(navigator.language);
   S.info = await N.deviceInfo().catch(() => ({ totalRam: 4 * 2 ** 30 }));
   if (S.info?.versionName) S.version = S.info.versionName;
@@ -84,7 +86,7 @@ async function boot() {
   chatUi = mountChat({
     root, backend: chat, mode: 'mobile', devFeatures: false,
     profile: () => S.profile,
-    features: { image: makePicture, askImage, editor: openPictureEditor, fileCard, imageCard },
+    features: { image: makePicture, route: routePicture, askImage, editor: openPictureEditor, fileCard, imageCard },
     status: () => S.status,
     onStatus: (fn) => { statusListeners.add(fn); return () => statusListeners.delete(fn); },
     speak: (text) => N.voice.speak(text, { lang: locale() })
@@ -224,7 +226,15 @@ async function askImage({ images, question, onToken, signal }) {
 
 // ---------------------------------------------------------------- pictures
 
-async function makePicture({ prompt, chat: api }) {
+async function makePicture({ prompt, text, chat: api }) {
+  // From the tools menu the description is whatever is typed (text); from a message it is the prompt.
+  prompt = String(prompt ?? text ?? '').trim();
+  if (!prompt) {
+    const input = chatUi.el.querySelector('.cx-input');
+    if (input) { input.placeholder = t('cx.tool.image.ph'); input.focus(); }
+    S.pendingImage = true; // the next message is the description (routePicture)
+    return;
+  }
   if (backend.mode !== 'computer') {
     await api.addAssistant({ content: t('android.image.needComputer') });
     return;
@@ -250,6 +260,15 @@ async function makePicture({ prompt, chat: api }) {
     clearInterval(tick);
     card.remove();
   }
+}
+
+/** After "Create an image" with an empty box, the next message describes the picture. */
+async function routePicture({ text, images, chat: api }) {
+  if (!S.pendingImage || images?.length || !text) return false;
+  S.pendingImage = false;
+  await api.addUser(text);
+  await makePicture({ prompt: text, chat: api });
+  return true;
 }
 
 async function editPicture(src) {

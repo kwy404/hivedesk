@@ -17,7 +17,18 @@
 }
 :root[data-theme=light] { color-scheme: light; }
 
+/* Safe areas: the larger of env() and the overlap HiveNative reports (android/web/viewport.js), since some
+   Android System WebView versions report 0 for env() under edge to edge. Never the sum. */
+:root {
+  --safe-t: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px), var(--hd-inset-t, 0px));
+  --safe-r: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px), var(--hd-inset-r, 0px));
+  --safe-b: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px), var(--hd-inset-b, 0px));
+  --safe-l: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px), var(--hd-inset-l, 0px));
+}
+
 html, body { height: 100%; margin: 0; background: var(--bg); color: var(--text); }
+/* Last safety net only: every overflowing element is fixed at its cause below and in chat.css. */
+html, body { overflow-x: hidden; overflow-x: clip; max-width: 100%; }
 body {
   font-family: var(--font-sans);
   overscroll-behavior: none;
@@ -25,7 +36,7 @@ body {
   -webkit-text-size-adjust: 100%;
   touch-action: manipulation;
 }
-#app { height: 100%; }
+#app { height: 100%; height: 100dvh; width: 100%; overflow: hidden; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { -webkit-user-select: none; user-select: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -43,7 +54,7 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .cx-foot { padding-left: max(10px, var(--safe-l)); padding-right: max(10px, var(--safe-r)); }
 .cx-mobile .cx-note { display: none; }
 .cx-mobile .cx-ib, .ad-x.cx-ib { min-width: var(--ad-touch); min-height: var(--ad-touch); }
-.cx-mobile .cx-send { min-width: 40px; min-height: 40px; }
+.cx-mobile .cx-send { min-width: var(--ad-touch); min-height: var(--ad-touch); }
 .cx-mobile .cx-composer { border-radius: 22px; }
 .cx-mobile .cx-input { font-size: 16px; } /* 16 px keeps the WebView from zooming into the field */
 .cx-mobile .cx-thread { -webkit-user-select: text; user-select: text; }
@@ -106,13 +117,13 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 }
 .ad-scrim.in { opacity: 1; }
 .ad-sheet {
-  position: relative; width: 100%; max-width: 640px; max-height: calc(88vh - var(--safe-t)); display: flex; flex-direction: column;
+  position: relative; width: 100%; max-width: 640px; max-height: calc(88vh - var(--safe-t)); max-height: calc(88dvh - var(--safe-t)); display: flex; flex-direction: column;
   border-radius: 20px 20px 0 0; background: var(--panel); border: 1px solid var(--line-2); border-bottom: 0;
   box-shadow: var(--shadow-pop); padding-bottom: var(--safe-b);
   transform: translateY(100%); transition: transform var(--t-panel) var(--ad-spring); will-change: transform;
 }
 .ad-scrim.in .ad-sheet { transform: translateY(var(--drag, 0px)); }
-.ad-sheet.full { height: calc(94vh - var(--safe-t)); max-height: none; }
+.ad-sheet.full { height: calc(94vh - var(--safe-t)); height: calc(94dvh - var(--safe-t)); max-height: none; }
 .ad-grip { width: 36px; height: 4px; margin: 8px auto 2px; border-radius: 2px; background: var(--line-3); flex: none; }
 .ad-sheet-h { display: flex; align-items: center; gap: 8px; padding: 4px 8px 4px 20px; flex: none; touch-action: none; }
 .ad-sheet-h h2 { flex: 1; margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
@@ -184,7 +195,7 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .vm-styles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .vm-style { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-3); background: none; font-size: 14px; color: var(--text-2); }
 .vm-style[aria-checked=true] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.vm-end { width: 64px; height: 64px; border-radius: 50%; border: 0; background: var(--bad); color: #fff; display: grid; place-items: center; }
+.vm-end { width: 64px; height: 64px; border-radius: 50%; border: 0; background: #C2413A; color: #fff; display: grid; place-items: center; }
 .vm-end svg { width: 26px; height: 26px; }
 
 /* ---------------------------------------------------------------- picture editor */
@@ -225,6 +236,80 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .ad-fatal { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; height: 100%; padding: 32px; text-align: center; }
 .ad-fatal p { margin: 0; font-size: 17px; }
 .ad-fatal pre { max-width: 100%; overflow: auto; font-size: 12px; color: var(--muted-t); white-space: pre-wrap; }
+
+/* ---------------------------------------------------------------- icons, sizes and touch */
+/* Icons carry their own stroke and color attributes (icons.js); these rules size them where they sit. */
+.ad-ic { width: 20px; height: 20px; flex: none; }
+.cx-ib > svg { width: 20px; height: 20px; }
+.cx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; }
+.cx-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cx-btn > svg { width: 18px; height: 18px; flex: none; }
+.ad-wide { display: flex; }
+/* 44 px touch targets everywhere a finger lands (sheets live outside .cx-mobile). */
+.cx-mobile .cx-btn, .ad-sheet .cx-btn, .ad-imgcard .cx-btn { min-height: var(--ad-touch); }
+.ad-sheet .cx-ib { min-width: var(--ad-touch); min-height: var(--ad-touch); }
+.cx-mobile .cx-tool-btn, .cx-mobile .cx-eff { min-height: var(--ad-touch); }
+.vm-style { min-height: var(--ad-touch); }
+.cx-mobile .cx-item-b, .cx-mobile .cx-new { min-height: var(--ad-touch); }
+
+/* ---------------------------------------------------------------- narrow phones (320 to 420 px) */
+.cx-mobile .cx-row { flex-wrap: wrap; gap: 2px; padding: 4px 6px 6px; }
+.cx-mobile .cx-foot { padding-bottom: calc(8px + var(--safe-b)); }
+.cx-mobile .cx-status { overflow: hidden; min-width: 0; }
+.cx-mobile .cx-status-t { min-width: 0; }
+.cx-mobile .cx-bar { width: 48px; flex: none; }
+@media (max-width: 420px) {
+  /* Icon only tools and effort buttons, so the composer row fits 320 px with 44 px targets. */
+  .cx-mobile .cx-tool-btn > span, .cx-mobile .cx-eff-l, .cx-mobile .cx-eff > svg:last-child { display: none; }
+  .cx-mobile .cx-tool-btn, .cx-mobile .cx-eff { justify-content: center; min-width: var(--ad-touch); padding: 0 10px; }
+  .cx-mobile .cx-status { max-width: 40%; }
+  .cx-mobile .cx-status .cx-bar { display: none; }
+  .cx-mobile .cx-thread { padding-left: 12px; padding-right: 12px; }
+  .cx-mobile .cx-bubble { max-width: 92%; }
+  .ad-sheet-b { padding-left: 16px; padding-right: 16px; }
+  .ed-slider { grid-template-columns: 72px minmax(0, 1fr); }
+}
+@media (max-width: 340px) {
+  .cx-mobile .cx-hello { font-size: 20px; }
+  .cx-mobile .cx-head { gap: 0; }
+}
+/* Landscape and short screens: the voice screen and sheets keep everything reachable. */
+@media (max-height: 520px) {
+  .vm { justify-content: flex-start; overflow-y: auto; gap: 12px; padding-top: calc(48px + var(--safe-t)); }
+  .vm-orb { width: 96px; height: 96px; flex: none; }
+  .vm-said { min-height: 0; font-size: 17px; }
+  .ad-sheet, .ad-sheet.full { max-height: calc(100dvh - var(--safe-t) - 8px); height: auto; }
+  .cx-mobile .cx-empty { padding-top: 2vh; }
+}
+.ed-tabs { overflow-x: auto; scrollbar-width: none; }
+.ed-tab { flex: 1 1 0; min-width: 52px; }
+.ed-row > * { min-width: 0; }
+.ad-file { box-sizing: border-box; }
+.cx-toast { max-width: calc(100% - 24px - var(--safe-l) - var(--safe-r)) !important; overflow-wrap: anywhere; }
+.hd-kb-open .cx-toast { bottom: calc(72px + var(--safe-b)) !important; }
+
+/* ---------------------------------------------------------------- WebView before color-mix (2023) */
+/* Android System WebView older than 111 drops color-mix(); these fixed tints keep borders, hovers and
+   the accent washes visible instead of transparent. */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  :root, :root[data-theme=dark] {
+    --accent-a: rgb(124 140 255 / .12); --accent-b: rgb(124 140 255 / .22); --accent-line: rgb(124 140 255 / .42);
+    --accent-soft: rgb(124 140 255 / .07); --link-a: rgb(169 178 255 / .12); --link-line: rgb(169 178 255 / .34);
+    --ok-line: rgb(93 179 138 / .34); --warn-line: rgb(212 166 74 / .34); --bad-line: rgb(232 113 106 / .34); --info-line: rgb(116 167 230 / .3);
+    --hover: rgb(236 237 239 / .06); --hover-2: rgb(236 237 239 / .1); --press: rgb(236 237 239 / .13);
+    --well: rgb(11 12 14 / .7); --glass: rgb(20 21 24 / .88); --glass-2: rgb(25 26 30 / .92); --glass-line: rgb(236 237 239 / .09);
+    --glass-hi: rgb(236 237 239 / .03); --scrim: rgb(11 12 14 / .66); --ring: rgb(124 140 255 / .6);
+  }
+  :root[data-theme=light] {
+    --accent-a: rgb(74 86 212 / .12); --accent-b: rgb(74 86 212 / .22); --accent-line: rgb(74 86 212 / .42);
+    --accent-soft: rgb(74 86 212 / .07); --link-a: rgb(58 69 184 / .12); --link-line: rgb(58 69 184 / .34);
+    --ok-line: rgb(29 119 77 / .34); --warn-line: rgb(135 87 0 / .34); --bad-line: rgb(179 54 42 / .34); --info-line: rgb(43 94 165 / .3);
+    --hover: rgb(22 24 29 / .06); --hover-2: rgb(22 24 29 / .1); --press: rgb(22 24 29 / .13);
+    --well: rgb(246 246 247 / .7); --glass: rgb(255 255 255 / .88); --glass-2: rgb(247 247 248 / .92); --glass-line: rgb(22 24 29 / .09);
+    --glass-hi: rgb(22 24 29 / .03); --scrim: rgb(246 246 247 / .66); --ring: rgb(74 86 212 / .6);
+  }
+  .vm-orb i { background: radial-gradient(circle at 38% 32%, var(--accent-2), var(--accent) 58%, transparent 74%); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .ad-scrim, .ad-sheet, .vm, .ed, .cx-mobile .cx-side { transition: none !important; }

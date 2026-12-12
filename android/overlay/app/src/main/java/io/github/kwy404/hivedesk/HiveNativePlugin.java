@@ -6,6 +6,10 @@ import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.net.Uri;
 import android.os.Build;
+import android.view.View;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -309,6 +313,42 @@ public class HiveNativePlugin extends Plugin {
             JSObject r = new JSObject();
             r.put("text", all.toString());
             r.put("finish", finish);
+            call.resolve(r);
+        });
+    }
+
+    /**
+     * How far the system bars, the display cutout and the keyboard cover the web view, in CSS pixels.
+     * Some Android System WebView versions report 0 for env(safe-area-inset-*) under edge to edge, so the
+     * page reads the real overlap here (only the part that covers the web view, never counted twice).
+     */
+    @PluginMethod
+    public void insets(PluginCall call) {
+        getActivity().runOnUiThread(() -> {
+            JSObject r = new JSObject();
+            try {
+                View web = getBridge().getWebView();
+                View root = getActivity().getWindow().getDecorView();
+                WindowInsetsCompat wi = ViewCompat.getRootWindowInsets(root);
+                float d = getContext().getResources().getDisplayMetrics().density;
+                int[] at = new int[2];
+                web.getLocationOnScreen(at);
+                int sw = root.getWidth(), sh = root.getHeight();
+                Insets bars = wi == null ? Insets.NONE : wi.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+                Insets ime = wi == null ? Insets.NONE : wi.getInsets(WindowInsetsCompat.Type.ime());
+                int top = Math.max(0, bars.top - at[1]);
+                int left = Math.max(0, bars.left - at[0]);
+                int right = Math.max(0, (at[0] + web.getWidth()) - (sw - bars.right));
+                int bottom = Math.max(0, (at[1] + web.getHeight()) - (sh - bars.bottom));
+                r.put("top", Math.round(top / d));
+                r.put("left", Math.round(left / d));
+                r.put("right", Math.round(right / d));
+                r.put("bottom", Math.round(bottom / d));
+                r.put("ime", Math.round(Math.max(0, (at[1] + web.getHeight()) - (sh - ime.bottom)) / d));
+                r.put("fontScale", getContext().getResources().getConfiguration().fontScale);
+            } catch (Exception e) {
+                r.put("top", 0); r.put("left", 0); r.put("right", 0); r.put("bottom", 0); r.put("ime", 0);
+            }
             call.resolve(r);
         });
     }
