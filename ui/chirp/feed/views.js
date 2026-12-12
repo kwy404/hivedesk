@@ -176,10 +176,21 @@ export async function notificationsView(host) {
   nav.badge?.();
   const ICON = { reply: 'chat', mention: 'user', quote: 'words', like: 'star', repost: 'loop', follow: 'people', unfollow: 'people', dm: 'chat', money: 'chart', event: 'bell' };
   if (!r.list.length) { host.append(h('div', { class: 'chp-empty' }, h('p', { tx: 'chirp.notif.empty' }))); return; }
-  host.append(h('div', { class: 'chp-notifs' }, r.list.map((n) => h('button', { type: 'button', class: `chp-notif ${n.read ? '' : 'new'}`, on: { click: () => { if (n.postId) nav.go('thread', { id: n.postId }); else if (n.from) nav.go('profile', { id: n.from }); } } },
+  // a message opens its conversation, a Favo notice the bank (with its own words), a post its thread
+  const social = () => globalThis.hivedeskChirpSocial;
+  const favo = () => globalThis.hivedeskFavo;
+  const openOf = (n) => {
+    if ((n.kind === 'dm' || n.kind === 'group') && social()?.openChat && (n.threadId || n.groupId)) return () => social().openChat(n.kind, n.kind === 'dm' ? n.threadId : n.groupId);
+    if (n.kind === 'favo' && favo()?.open) return () => favo().open('home');
+    if (n.postId) return () => nav.go('thread', { id: n.postId });
+    if (n.from) return () => nav.go('profile', { id: n.from });
+    return null;
+  };
+  const textOf = (n) => { if (n.kind === 'favo' && favo()?.noteText) { try { return favo().noteText(n); } catch { return n.text; } } return n.text; };
+  host.append(h('div', { class: 'chp-notifs' }, r.list.map((n) => h('button', { type: 'button', class: `chp-notif ${n.read ? '' : 'new'}`, on: { click: () => openOf(n)?.() } },
     h('span', { class: 'chp-notif-i' }, icon(ICON[n.kind] || 'bell')),
     n.from ? avatar(n.from, 'sm', { click: false }) : null,
-    h('div', { class: 'chp-notif-b' }, h('span', { text: t(`chirp.notif.${n.kind}`, { name: person(n.from).name || n.name || '' }) }), n.text ? h('span', { class: 'chp-muted chp-clip', text: n.text }) : null),
+    h('div', { class: 'chp-notif-b' }, h('span', { text: t(`chirp.notif.${n.kind}`, { name: person(n.from).name || n.name || '' }) }), textOf(n) ? h('span', { class: 'chp-muted chp-clip', text: textOf(n) }) : null),
     h('span', { class: 'chp-time', text: ago(n.at) })))));
 }
 
