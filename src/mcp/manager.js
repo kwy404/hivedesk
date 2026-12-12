@@ -105,7 +105,7 @@ export function createMcpManager(o) {
     const tools = toolCache.get(s.id) || null;
     const sec = secrets[s.id] || {};
     return {
-      id: s.id, name: s.name, title: s.title || s.name, source: s.source, catalogId: s.catalogId || null, version: s.version || '', kind: s.kind || (s.config.transport === 'stdio' ? 'command' : 'remote'),
+      id: s.id, name: s.name, title: s.title || s.name, source: s.source, catalogId: s.catalogId || null, optionKey: s.optionKey || null, version: s.version || '', kind: s.kind || (s.config.transport === 'stdio' ? 'command' : 'remote'),
       transport: s.config.transport, command: s.config.command || null, args: s.config.args || [], url: s.config.url || null,
       enabled: s.enabled !== false, permission: PERMISSIONS.includes(s.permission) ? s.permission : 'auto', toolPermissions: { ...(s.tools || {}) },
       envNames: Object.keys(sec.env || {}), headerNames: Object.keys(sec.headers || {}),

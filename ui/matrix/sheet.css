@@ -1,0 +1,19 @@
+/* The large panel over the chat (ui/matrix/sheet.js) for mission control and the MCP servers. */
+.mxs-scrim { position: fixed; inset: 0; z-index: var(--z-scrim, 900); background: var(--scrim, rgb(0 0 0 / .45)); opacity: 0; transition: opacity var(--t, 180ms) var(--ease, ease); }
+.mxs-scrim.on { opacity: 1; }
+.mxs {
+  position: fixed; z-index: var(--z-dialog, 910); left: 50%; top: 50%;
+  width: min(1080px, calc(100vw - 24px)); height: min(820px, calc(100vh - 32px));
+  transform: translate(-50%, -48%); opacity: 0;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line-2); border-radius: var(--r-lg, 12px); box-shadow: var(--shadow-pop);
+  transition: opacity var(--t, 180ms) var(--ease-out, ease), transform var(--t-panel, 220ms) var(--ease-out, ease);
+}
+.mxs.on { opacity: 1; transform: translate(-50%, -50%); }
+.mxs-h { display: flex; align-items: center; gap: var(--s-3, 12px); padding: var(--s-3, 12px) var(--s-4, 16px); border-bottom: 1px solid var(--line); }
+.mxs-t { margin: 0; font-size: var(--fs-16, 16px); font-weight: var(--fw-semi, 600); }
+.mxs-sub { color: var(--muted-t); font-size: var(--fs-12, 12px); }
+.mxs-b { flex: 1; min-height: 0; overflow: auto; outline: none; }
+@media (max-width: 760px) {
+  .mxs { width: 100vw; height: 100vh; border-radius: 0; border: 0; }
+}

@@ -114,7 +114,7 @@ describe('store installs', () => {
     const m = make({ spawn });
     expect(() => m.install(entry, {})).toThrow(expect.objectContaining({ code: 'missing_inputs' }));
     const s = m.install(entry, { values: { 'env:ACME_KEY': 'k1' } });
-    expect(s).toMatchObject({ source: 'store', catalogId: 'io.github.acme/notes', version: '1.0.0', kind: 'npx', args: ['-y', '@acme/notes@1.0.0'], envNames: ['ACME_KEY'] });
+    expect(s).toMatchObject({ source: 'store', catalogId: 'io.github.acme/notes', optionKey: expect.any(String), version: '1.0.0', kind: 'npx', args: ['-y', '@acme/notes@1.0.0'], envNames: ['ACME_KEY'] });
     expect(() => m.install(entry, { values: { 'env:ACME_KEY': 'k1' } })).toThrow(expect.objectContaining({ code: 'exists' }));
     const newer = { ...entry, version: '1.1.0', packages: [{ ...entry.packages[0], version: '1.1.0' }] };
     const u = await m.update(s.id, newer);

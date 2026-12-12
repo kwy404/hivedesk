@@ -1,0 +1,101 @@
+/* Matrix mission control (ui/matrix/index.js). Neutral by default; with html[data-fx=matrix] the rain from
+   ui/js/rain.js runs behind it (data-rain on the root) and working agents glow (data-agent-active). */
+.mx { position: relative; display: flex; flex-direction: column; gap: var(--s-3, 12px); padding: var(--s-3, 12px); min-height: 100%; box-sizing: border-box; }
+.mx > * { position: relative; z-index: 1; }
+.mx-lab { display: block; font-size: var(--fs-12, 12px); color: var(--text-2); margin-bottom: var(--s-1, 4px); }
+.mx-goal {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px; padding: var(--s-2, 8px) var(--s-3, 12px);
+  font: inherit; color: var(--text); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--r-ctl, 6px);
+}
+.mx-goal:focus { outline: 2px solid var(--accent-line); outline-offset: 0; border-color: var(--accent); }
+.mx-new { display: flex; flex-direction: column; gap: var(--s-2, 8px); padding: var(--s-3, 12px); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-win, 8px); }
+.mx-new-f { gap: var(--s-2, 8px); align-items: center; flex-wrap: wrap; }
+.mx-ex { display: flex; flex-wrap: wrap; gap: var(--s-1, 4px); }
+.mx-exb { font: inherit; font-size: var(--fs-12, 12px); padding: 2px 8px; color: var(--text-2); background: transparent; border: 1px solid var(--line-2); border-radius: var(--r-pill, 999px); cursor: pointer; }
+.mx-exb:hover { color: var(--text); border-color: var(--accent-line); }
+
+.mx-main { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); gap: var(--s-3, 12px); flex: 1; min-height: 0; }
+.mx-side { display: flex; flex-direction: column; gap: var(--s-2, 8px); min-height: 0; }
+.mx-tabs { display: flex; gap: 2px; padding: 2px; background: var(--well, var(--bg-2)); border-radius: var(--r-ctl, 6px); }
+.mx-tab { flex: 1; font: inherit; font-size: var(--fs-12, 12px); padding: 4px 8px; color: var(--text-2); background: transparent; border: 0; border-radius: var(--r-sm, 4px); cursor: pointer; }
+.mx-tab[aria-selected="true"] { color: var(--text); background: var(--panel-3); }
+.mx-list { display: flex; flex-direction: column; gap: var(--s-1, 4px); overflow: auto; min-height: 120px; flex: 1; }
+.mx-row {
+  display: flex; flex-direction: column; gap: 4px; text-align: left; font: inherit; width: 100%; box-sizing: border-box;
+  padding: var(--s-2, 8px); color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); cursor: pointer;
+}
+.mx-row:hover { border-color: var(--line-3); }
+.mx-row.on { border-color: var(--accent-line); background: var(--accent-soft); }
+.mx-row-t { font-size: var(--fs-13, 13px); font-weight: var(--fw-medium, 500); }
+.mx-row-m { gap: var(--s-2, 8px); align-items: center; }
+.mx-sched { cursor: default; }
+.mx-bar { display: block; height: 3px; background: var(--track, var(--line)); border-radius: 2px; overflow: hidden; }
+.mx-bar > i { display: block; height: 100%; background: var(--accent); transition: width var(--t-slow, 300ms) var(--ease, ease); }
+.mx-res { margin: 0; }
+.mx-sform { display: flex; flex-direction: column; gap: var(--s-2, 8px); padding: var(--s-2, 8px); border: 1px dashed var(--line-2); border-radius: var(--r-ctl, 6px); }
+.mx-sform .row { gap: var(--s-1, 4px); flex-wrap: wrap; }
+.mx-err { color: var(--bad); margin: 0; }
+
+.mx-chip.mx-ok { color: var(--ok); background: var(--ok-a); }
+.mx-chip.mx-bad { color: var(--bad); background: var(--bad-a); }
+.mx-chip.mx-warn { color: var(--warn); background: var(--warn-a); }
+.mx-chip.mx-info { color: var(--info); background: var(--info-a); }
+
+.mx-detail { display: flex; flex-direction: column; gap: var(--s-2, 8px); min-width: 0; overflow: auto; padding-right: 2px; }
+.mx-none { display: grid; place-items: center; gap: var(--s-2, 8px); height: 100%; min-height: 160px; color: var(--muted-t); text-align: center; }
+.mx-dh { display: flex; gap: var(--s-2, 8px); align-items: flex-start; }
+.mx-dt { margin: 0; font-size: var(--fs-15, 15px); font-weight: var(--fw-semi, 600); }
+.mx-goal-t { margin: 2px 0 0; white-space: pre-wrap; }
+.mx-ctl { gap: var(--s-1, 4px); flex-wrap: wrap; }
+.mx-ask { display: flex; gap: 6px; align-items: center; margin: 0; padding: 6px 8px; color: var(--warn); background: var(--warn-a); border-radius: var(--r-ctl, 6px); }
+.mx-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s-1, 4px); margin: 0; }
+.mx-stat { padding: 6px 8px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); }
+.mx-stat dt { font-size: var(--fs-11, 11px); color: var(--muted-t); }
+.mx-stat dd { margin: 0; font-size: var(--fs-14, 14px); font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+.mx-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s-3, 12px); }
+.mx-col { display: flex; flex-direction: column; gap: var(--s-1, 4px); min-width: 0; }
+.mx-col h4, .mx-out h4 { margin: var(--s-2, 8px) 0 2px; font-size: var(--fs-12, 12px); font-weight: var(--fw-semi, 600); color: var(--text-2); text-transform: none; }
+.mx-tree { display: flex; flex-direction: column; gap: 3px; }
+.mx-step {
+  display: flex; align-items: center; gap: var(--s-2, 8px); font: inherit; text-align: left; cursor: pointer;
+  margin-left: calc(var(--d, 0) * 16px); padding: 6px 8px; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-left: 2px solid var(--line-3); border-radius: var(--r-ctl, 6px);
+}
+.mx-step:hover { border-color: var(--line-3); }
+.mx-step.on { border-color: var(--accent-line); }
+.mx-step[data-agent-active="true"] { border-left-color: var(--accent); }
+.mx-step-t { flex: 1; min-width: 0; font-size: var(--fs-13, 13px); }
+.mx-role { flex: none; font-size: var(--fs-11, 11px); font-family: var(--font-mono); padding: 0 5px; border-radius: var(--r-sm, 4px); color: var(--text-2); background: var(--hover); }
+.mx-role-researcher { color: var(--info); }
+.mx-role-writer { color: var(--ok); }
+.mx-role-coder { color: var(--accent-2); }
+.mx-role-reviewer { color: var(--warn); }
+.mx-log {
+  max-height: 280px; min-height: 120px; overflow: auto; padding: 6px 8px; font-family: var(--font-mono); font-size: var(--fs-12, 12px);
+  background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px);
+}
+.mx-log-l { display: flex; gap: 6px; align-items: baseline; padding: 1px 0; line-height: 1.45; }
+.mx-log-ts { color: var(--faint); flex: none; }
+.mx-log-k { color: var(--muted-t); flex: none; }
+.mx-log-x { color: var(--text-2); min-width: 0; overflow-wrap: anywhere; }
+.mx-log-error .mx-log-x, .mx-log-failed .mx-log-x, .mx-log-refused .mx-log-x { color: var(--bad); }
+.mx-log-ask .mx-log-x { color: var(--warn); }
+.mx-log-done .mx-log-k, .mx-log-file .mx-log-k { color: var(--ok); }
+.mx-files { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.mx-files li { display: flex; align-items: center; gap: var(--s-2, 8px); }
+.mx-file { display: inline-flex; align-items: center; gap: 6px; flex: 1; min-width: 0; font: inherit; font-size: var(--fs-13, 13px); text-align: left; padding: 3px 6px; color: var(--text); background: transparent; border: 1px solid transparent; border-radius: var(--r-sm, 4px); cursor: pointer; }
+.mx-file:hover, .mx-file.on { border-color: var(--line-2); background: var(--panel-2); }
+.mx-out { padding: var(--s-2, 8px); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); }
+.mx-out h4 { margin-top: 0; }
+.mx-pre { margin: 0; max-height: 360px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: var(--fs-12, 12px); color: var(--text-2); }
+
+/* The Matrix look: monospace accents and a green tint on the states, readable over the rain. */
+:root[data-fx=matrix] .mx-row, :root[data-fx=matrix] .mx-step, :root[data-fx=matrix] .mx-stat, :root[data-fx=matrix] .mx-new, :root[data-fx=matrix] .mx-out { background: color-mix(in srgb, var(--panel-2) 88%, transparent); }
+:root[data-fx=matrix] .mx-dt, :root[data-fx=matrix] .mx-row-t { font-family: var(--font-mono); }
+
+@media (max-width: 760px) {
+  .mx-main { grid-template-columns: minmax(0, 1fr); }
+  .mx-list { max-height: 220px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mx-bar > i { transition: none; }
+}
