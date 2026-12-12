@@ -2,24 +2,24 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<script>/*theme*/(function(){var r=document.documentElement,q=matchMedia("(prefers-color-scheme: dark)"),s=null;try{s=localStorage.getItem("hivedesk.site.theme")}catch(e){}if(s==="colmeia-clara"||s==="papel")s="light";else if(s&&s!=="light"&&s!=="dark")s="dark";function a(t){r.setAttribute("data-theme",t);r.style.colorScheme="only "+t;var m=document.querySelectorAll("meta[name=color-scheme]"),k=document.querySelector("meta[name=theme-color]"),i;for(i=0;i<m.length;i++)m[i].content="only "+t;if(k)k.content=t==="dark"?"#0b0c0e":"#f6f6f7"}a(s||(q.matches?"dark":"light"));document.addEventListener("DOMContentLoaded",function(){a(r.getAttribute("data-theme"))});if(!s&&q.addEventListener)q.addEventListener("change",function(e){try{if(localStorage.getItem("hivedesk.site.theme"))return}catch(x){}a(e.matches?"dark":"light")})})();</script>
-<title>hivedesk: 내 여러 컴퓨터를 잇는 AI 에이전트, P2P로</title>
-<meta name="description" content="hivedesk는 AI 에이전트들이 내 여러 컴퓨터에 걸쳐 함께 일하는 무료 오픈 소스 P2P 작업 공간입니다. 친구를 초대하고, GPU를 빌리고, 화면을 공유하세요.">
+<title>hivedesk: a private AI chat for every day, plus a coding agent</title>
+<meta name="description" content="Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine.">
 <meta name="author" content="Alexandre Kohler">
-<meta name="theme-color" content="#f6f6f7">
+<meta name="theme-color" content="#f6f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="hivedesk">
-<meta property="og:title" content="hivedesk: 내 여러 컴퓨터를 잇는 AI 에이전트, P2P로">
-<meta property="og:description" content="내 에이전트. 내 컴퓨터. 내 City. AI 에이전트들이 내 여러 컴퓨터에 걸쳐 협업하는 P2P 작업 공간.">
+<meta property="og:title" content="hivedesk 1.5.0: a private AI chat for every day, plus a coding agent">
+<meta property="og:description" content="Chat, study, files, pictures, video, voice and a coding agent, running on your own computer and phone. Free and open source, no account.">
 <meta property="og:image" content="https://kwy404.github.io/hivedesk/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="hivedesk: P2P로 연결된 두 컴퓨터, 둘이 함께 쓰는 GPU, 그리고 에이전트들이 일하는 City">
+<meta property="og:image:alt" content="hivedesk 1.5.0: a chat window with the assistant orb, on a calm dark background">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="hivedesk: 내 여러 컴퓨터를 잇는 AI 에이전트, P2P로">
-<meta name="twitter:description" content="내 에이전트. 내 컴퓨터. 내 City. AI 에이전트들이 내 여러 컴퓨터에 걸쳐 협업하는 P2P 작업 공간.">
+<meta name="twitter:title" content="hivedesk 1.5.0: a private AI chat for every day, plus a coding agent">
+<meta name="twitter:description" content="Chat, study, files, pictures, video, voice and a coding agent, running on your own computer and phone. Free and open source, no account.">
 <meta name="twitter:image" content="https://kwy404.github.io/hivedesk/og.png">
 <!-- seo:start -->
 <link rel="canonical" href="https://kwy404.github.io/hivedesk/ko/">
@@ -54,17 +54,16 @@
    "@id": "https://kwy404.github.io/hivedesk/#app",
    "name": "hivedesk",
    "url": "https://kwy404.github.io/hivedesk/ko/",
-   "description": "hivedesk는 AI 에이전트들이 내 여러 컴퓨터에 걸쳐 함께 일하는 무료 오픈 소스 P2P 작업 공간입니다. 친구를 초대하고, GPU를 빌리고, 화면을 공유하세요.",
+   "description": "Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine.",
    "inLanguage": "ko",
-   "applicationCategory": "DeveloperApplication",
-   "operatingSystem": "Windows, macOS, Linux",
-   "softwareVersion": "1.1.0",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Windows, macOS, Linux, Android",
+   "softwareVersion": "1.5.0",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "downloadUrl": "https://github.com/kwy404/hivedesk/releases/latest",
    "installUrl": "https://www.npmjs.com/package/hivedesk",
    "image": "https://kwy404.github.io/hivedesk/og.png",
-   "screenshot": "https://kwy404.github.io/hivedesk/media/1.0/city-1920.webp",
    "offers": {
     "@type": "Offer",
     "price": "0",
@@ -82,7 +81,7 @@
    "programmingLanguage": "JavaScript",
    "runtimePlatform": "Node.js",
    "license": "https://opensource.org/licenses/MIT",
-   "description": "hivedesk는 AI 에이전트들이 내 여러 컴퓨터에 걸쳐 함께 일하는 무료 오픈 소스 P2P 작업 공간입니다. 친구를 초대하고, GPU를 빌리고, 화면을 공유하세요.",
+   "description": "Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine.",
    "inLanguage": "ko",
    "author": {
     "@id": "https://kwy404.github.io/hivedesk/#author"
@@ -105,8 +104,8 @@
    "@type": "WebPage",
    "@id": "https://kwy404.github.io/hivedesk/ko/#page",
    "url": "https://kwy404.github.io/hivedesk/ko/",
-   "name": "hivedesk: 내 여러 컴퓨터를 잇는 AI 에이전트, P2P로",
-   "description": "hivedesk는 AI 에이전트들이 내 여러 컴퓨터에 걸쳐 함께 일하는 무료 오픈 소스 P2P 작업 공간입니다. 친구를 초대하고, GPU를 빌리고, 화면을 공유하세요.",
+   "name": "hivedesk: a private AI chat for every day, plus a coding agent",
+   "description": "Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine.",
    "inLanguage": "ko",
    "isPartOf": {
     "@type": "WebSite",
@@ -124,74 +123,42 @@
    "mainEntity": [
     {
      "@type": "Question",
-     "name": "계정이나 API 키가 필요한가요?",
+     "name": "Is it really free?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "아니요. 기본은 내 컴퓨터에서 돌아가는 모델이고, 친구는 나에게 직접 연결합니다. 키는 선택 사항이며, 클라우드 모델에 내 API 키를 쓸 때만 필요합니다. 키는 내 컴퓨터의 키 저장소에 보관됩니다."
+      "text": "Yes. hivedesk is open source under the MIT license, with no account, no subscription and no ads. The models are open models that run on your own hardware."
      }
     },
     {
      "@type": "Question",
-     "name": "친구가 내 파일을 볼 수 있나요?",
+     "name": "Do I need a powerful computer?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "내가 그 친구에게 작업 공간 읽기를 체크해 준 경우에만 볼 수 있습니다. 친구가 합류하면 City 보기만 켜져 있습니다. 친구가 제안한 편집은 새 파일까지 포함해 내 승인을 기다립니다."
+      "text": "No. It picks a model that fits your memory and graphics card and tunes itself on first run. A stronger computer runs bigger models faster, and your phone can use your computer's model when they are paired."
      }
     },
     {
      "@type": "Question",
-     "name": "친구의 GPU를 빌리면 그 GPU는 무엇을 보나요?",
+     "name": "Is it as capable as the big cloud chats?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "보낸 작업의 프롬프트와 답변뿐, 그 밖에는 아무것도 보지 못합니다. 파일, 도구, 메모리도 마찬가지입니다. 주인은 어떤 작업이든 멈출 수 있고, 그 답변에서 나온 도구 호출은 모두 내 승인이 필요합니다."
+      "text": "A local model is not as capable as the largest cloud models. hivedesk closes part of the gap with thinking effort, tools like a calculator, a code runner and search with sources, a self check before answering, and bigger models on the hardware you have."
      }
     },
     {
      "@type": "Question",
-     "name": "데스크톱 앱이 꼭 필요한가요?",
+     "name": "Does anything leave my computer?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "아니요. npx hivedesk 가 같은 엔진을 실행하고 창을 브라우저에서 엽니다. 앱은 트레이, 시스템 알림, 폴더 선택기를 더하고, 창을 닫아도 빌려주기를 계속합니다. 위의 표에 모든 차이가 나와 있습니다."
+      "text": "Not by default. Chats, files, voice and screen frames stay on your devices. The app only goes online to download what you ask for, to check for updates and when you ask it to search the web."
      }
     },
     {
      "@type": "Question",
-     "name": "누군가 내 화면을 장악할 수 있나요?",
+     "name": "Why does my system warn me about the installer?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "내가 클릭하지 않으면 불가능합니다. 원격 화면은 내 주소를 허용하기 전까지 꺼져 있고, 모든 요청에는 내 수락이 필요하며, 기본은 보기 전용이고, 모든 권한은 만료되며, 잠긴 화면은 입력을 받지 않고, 단축키 하나나 중지 버튼으로 모두 끝낼 수 있습니다."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "GPU 없는 노트북에서도 돌아가나요?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "네, 작은 모델로 CPU에서 돌아가지만 느립니다. 초당 몇 토큰 정도입니다. 작은 작업은 됩니다. 친구의 허락을 받아 친구의 GPU를 쓰면 더 큰 모델도 가능합니다."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "두 네트워크가 연결되지 않으면 어떻게 하나요?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "hivedesk doctor --p2p 를 실행하세요. 릴레이, 포트, 네트워크 유형을 확인하고 어느 쪽이 연결을 막는지 알려 줍니다. TURN 릴레이는 내장되어 있지 않으며, 같은 네트워크라면 LAN 옵션을 쓰세요."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "모델을 내려받지 않고 둘러볼 수 있나요?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "네. npx hivedesk --demo 가 자체 임시 폴더에서 City를 재생하고, 각본대로의 이벤트에는 모두 데모 표시가 붙습니다. 내 프로젝트는 절대 건드리지 않습니다."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "어떻게 삭제하나요?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "~/.hivedesk/ (내 신원, 알려진 피어, 런타임, 모델, 설정)와 프로젝트 안의 .hivedesk/ 폴더를 삭제하세요. npm으로 설치했다면 npm rm -g hivedesk 도 실행하세요."
+      "text": "The installers are not signed with paid certificates, so Windows and macOS ask once. Each file's SHA-256 is published with the release, and updates are signed."
      }
     }
    ]
@@ -221,889 +188,800 @@
 })();
 </script>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="../assets/monsoon.css?v=ddf4ce09a7">
-<link rel="stylesheet" href="../assets/arcology.css?v=ddf4ce09a7">
-<script>document.documentElement.classList.add('hd-js')</script>
-<script type="module" src="../assets/site.js?v=ddf4ce09a7"></script>
-<script type="module" src="../assets/v1.js?v=ddf4ce09a7"></script>
+<link rel="stylesheet" href="../assets/home.css?v=ddf4ce09a7">
+<script type="module" src="../assets/home.js?v=ddf4ce09a7"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-orb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></g></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 12.5h7.5v7.1L3 18.5zM12 12.5h9V21l-9-1.2z" fill="currentColor"/></symbol>
+    <symbol id="i-mac" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></g></symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></g></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></g></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M12 17h7"/></g></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></g></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.4-4.4" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></g></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3.5 19 11l-6 1.6-2.6 6z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
 
-<header class="top" v-data="{ open: false }" @keydown.escape="open = false">
-  <div class="top-in">
-    <a class="brand" href="../" aria-label="hivedesk 홈">
-      <img src="../assets/art/logo.svg" width="28" height="28" alt="">
-      <span>hivedesk</span>
-    </a>
-    <nav id="nav" class="nav" :class="open ? 'is-open' : ''" aria-label="메인">
-      <a href="#how" @click="open = false">작동 방식</a>
-      <a href="#city" @click="open = false">City</a>
-      <a href="#security" @click="open = false">보안</a>
-      <a href="#compare" @click="open = false">앱 또는 브라우저</a>
-      <a href="#download" @click="open = false">다운로드</a>
-      <a href="#faq" @click="open = false">FAQ</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="../" aria-label="hivedesk, home"><svg aria-hidden="true"><use href="#i-orb"/></svg><span translate="no">hivedesk</span></a>
+    <nav class="nav" aria-label="메인">
+      <a href="#chat">기능</a>
+      <a href="#dev">Dev mode</a>
+      <a href="#android">Android</a>
+      <a href="#changelog">변경 기록</a>
     </nav>
-    <div class="top-act">
-      <span class="tooltip tooltip-bottom" data-tip="섹션으로 이동 (Ctrl K)">
-        <button class="icon-btn search-btn" type="button" v-hotkey="mod+k" @click="PAL.show()" aria-label="페이지 검색 (Ctrl K)" aria-haspopup="dialog" aria-controls="palette">
-          <svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-search"/></svg><kbd class="kbd-hint" aria-hidden="true">Ctrl K</kbd>
-        </button>
-      </span>
-      <div class="lang" v-data="{ }" v-click-outside="LANGSEL.close(false)">
-        <span class="tooltip tooltip-bottom" data-tip="언어">
-          <button id="lang-btn" class="lang-btn" type="button" aria-label="언어: 한국어" aria-haspopup="listbox" aria-controls="lang-list" :aria-expanded="LANGSEL.open ? 'true' : 'false'" @click="LANGSEL.toggle()" @keydown="LANGSEL.btnKey($event)">
-            <svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-globe"/></svg><span class="lang-cur" data-lang-label translate="no">한국어</span><svg class="i chev" aria-hidden="true"><use href="../assets/icons.svg#i-chev"/></svg>
-          </button>
-        </span>
-        <ul id="lang-list" class="menu lang-menu" role="listbox" tabindex="-1" aria-label="언어" style="display:none" v-show="LANGSEL.open" v-transition="pop" :aria-activedescendant="'lang-opt-' + LANGSEL.active" @keydown="LANGSEL.key($event)">
-          <li v-for="(l, i) in LANGSEL.list" :key="l.code" class="menu-item lang-opt" role="option" :id="'lang-opt-' + i" :lang="l.code" :aria-selected="l.code === LANGSEL.current ? 'true' : 'false'" :class="i === LANGSEL.active ? 'is-active' : ''" @click="LANGSEL.choose(i)" @pointermove="LANGSEL.active = i">
-            <span class="lang-badge" v-text="l.badge"></span><span class="lang-name" v-text="l.name"></span><svg class="i lang-check" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>
-          </li>
-        </ul>
-      </div>
-      <span class="tooltip tooltip-bottom" data-tip="테마">
-        <button class="icon-btn theme-btn" type="button" aria-label="다크 테마" aria-pressed="false" data-theme-toggle><svg class="i t-sun" aria-hidden="true"><use href="../assets/icons.svg#i-sun"/></svg><svg class="i t-moon" aria-hidden="true"><use href="../assets/icons.svg#i-moon"/></svg></button>
-      </span>
-      <span class="tooltip tooltip-bottom" data-tip="GitHub의 소스 코드">
-        <a class="icon-btn" href="https://github.com/kwy404/hivedesk" rel="noopener" aria-label="GitHub의 hivedesk"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-github"/></svg></a>
-      </span>
-      <a class="b b-light b-sm top-dl" href="#download">다운로드</a>
-      <button class="menu-btn" type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'" aria-controls="nav" aria-label="메뉴">
-        <span></span><span></span>
-      </button>
-    </div>
+    <details class="lang">
+      <summary aria-label="언어"><svg aria-hidden="true"><use href="#i-globe"/></svg><span class="lang-cur" data-lang-label translate="no">한국어</span></summary>
+      <ul>
+        <li><a href="/hivedesk/" hreflang="en" lang="en" translate="no">English</a></li>
+        <li><a href="/hivedesk/pt-BR/" hreflang="pt-BR" lang="pt-BR" translate="no">Português</a></li>
+        <li><a href="/hivedesk/es/" hreflang="es" lang="es" translate="no">Español</a></li>
+        <li><a href="/hivedesk/fr/" hreflang="fr" lang="fr" translate="no">Français</a></li>
+        <li><a href="/hivedesk/de/" hreflang="de" lang="de" translate="no">Deutsch</a></li>
+        <li><a href="/hivedesk/it/" hreflang="it" lang="it" translate="no">Italiano</a></li>
+        <li><a href="/hivedesk/ja/" hreflang="ja" lang="ja" translate="no">日本語</a></li>
+        <li><a href="/hivedesk/ko/" hreflang="ko" lang="ko" translate="no">한국어</a></li>
+        <li><a href="/hivedesk/zh-Hans/" hreflang="zh-Hans" lang="zh-Hans" translate="no">简体中文</a></li>
+        <li><a href="/hivedesk/ru/" hreflang="ru" lang="ru" translate="no">Русский</a></li>
+      </ul>
+    </details>
+    <a class="btn primary sm" href="#download">다운로드</a>
   </div>
 </header>
 
 <main id="main">
 
-<!-- ================= HERO ================= -->
-<section class="hd-hero" aria-labelledby="hero-h">
-  <div class="wrap hero-in">
-    <div class="hero-copy">
-      <a class="eyebrow" href="#how"><span class="eb-tag">1.0</span><span>에이전트, GPU, 화면을 P2P로 함께 씁니다</span><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg></a>
-      <h1 id="hero-h" class="display display-caps" aria-label="내 에이전트. 내 컴퓨터. 내 City." data-i18n-h1>
-      <span class="w" style="--i:0" aria-hidden="true">내</span> <span class="w" style="--i:1" aria-hidden="true">에이전트.</span><br><span class="w" style="--i:2" aria-hidden="true">내</span> <span class="w" style="--i:3" aria-hidden="true">컴퓨터.</span><br><span class="w hl" style="--i:4" aria-hidden="true">내</span> <span class="w hl" style="--i:5" aria-hidden="true">City.</span>
-    </h1>
-      <p class="lede">AI 에이전트들이 내 여러 컴퓨터에 걸쳐 협업하는 P2P 작업 공간.</p>
-      <div class="cta-row">
-        <a class="b b-honey b-lg" href="#download"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-city"/></svg><span>내 City 만들기</span></a>
-        <a class="b b-ghost b-lg" href="#how"><span>작동 방식 보기</span><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg></a>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">New in 1.5.0</p>
+      <h1 id="hero-title">An AI chat for every day.<br><span class="soft">A coding agent when you need one.</span></h1>
+      <p class="lead">hivedesk runs open models on your own computer and phone. Ask anything, study, write, make files, pictures and video, or just talk. Switch to Dev mode and it builds, tests and ships software. No account, no subscription, and nothing leaves your machine.</p>
+      <div class="cta">
+        <a class="btn primary" href="#download"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for free</a>
+        <a class="btn" href="#chat">See what is new</a>
       </div>
-      <p class="hero-rec"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-star"/></svg><span><b>모든 기능은 데스크톱 앱에서:</b> GPU의 모델, 트레이에서 빌려주기, 원격 제어까지. <a href="#compare">브라우저 탭에서 되는 것</a></span></p>
+      <p class="fine">Free and open source (MIT). Windows, macOS, Linux and Android.</p>
     </div>
-    <figure class="hero-art" data-anim role="img" aria-label="내 PC와 친구의 PC가 City의 떠 있는 섬 위 두 건물로, 암호화된 작업을 나르는 다리로 이어져 있고 친구의 GPU가 턴을 빌려 줍니다.">
-      <svg class="ax" viewBox="0 0 720 640" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="ax-sun" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style="stop-color:var(--ax-sun-a)"/>
-            <stop offset=".55" style="stop-color:var(--ax-sun-b)"/>
-            <stop offset="1" style="stop-color:var(--ax-sun-c)"/>
-          </linearGradient>
-          <mask id="ax-bands" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="640">
-            <rect width="720" height="640" fill="#fff"/>
-            <rect x="0" y="250" width="720" height="5" fill="#000"/>
-            <rect x="0" y="274" width="720" height="8" fill="#000"/>
-            <rect x="0" y="300" width="720" height="11" fill="#000"/>
-            <rect x="0" y="328" width="720" height="14" fill="#000"/>
-            <rect x="0" y="357" width="720" height="18" fill="#000"/>
-          </mask>
-          <pattern id="ax-stip" width="6" height="6" patternUnits="userSpaceOnUse">
-            <circle cx="1.5" cy="1.5" r=".9" style="fill:var(--ax-stip)"/>
-            <circle cx="4.5" cy="4.5" r=".6" style="fill:var(--ax-stip)"/>
-          </pattern>
-          <linearGradient id="ax-glass" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" style="stop-color:var(--ax-glass-a)"/>
-            <stop offset="1" style="stop-color:var(--ax-glass-b)"/>
-          </linearGradient>
-          <linearGradient id="ax-glass-side" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style="stop-color:var(--ax-glass-c)"/>
-            <stop offset="1" style="stop-color:var(--ax-glass-d)"/>
-          </linearGradient>
-          <linearGradient id="ax-rock" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style="stop-color:var(--ax-rock-a)"/>
-            <stop offset="1" style="stop-color:var(--ax-rock-b)"/>
-          </linearGradient>
-          <radialGradient id="ax-core" cx=".5" cy=".5" r=".5">
-            <stop offset="0" style="stop-color:var(--ax-core-a)"/>
-            <stop offset=".6" style="stop-color:var(--ax-core-b)"/>
-            <stop offset="1" style="stop-color:var(--ax-core-b);stop-opacity:0"/>
-          </radialGradient>
-          <g id="ax-glider">
-            <path d="M-11 -3 L-2 -11 L3 -11 L-3 -3 Z" class="ax-wing"/>
-            <path d="M-11 3 L-2 11 L3 11 L-3 3 Z" class="ax-wing"/>
-            <path d="M-7 -6.5 L0 -6.5 M-8 -4.5 L-1 -4.5" class="ax-wing-l"/>
-            <ellipse rx="8" ry="4.2" class="ax-bee"/>
-            <path d="M-3 -4 V4 M1 -4.1 V4.1" class="ax-bee-s"/>
-            <circle cx="7" cy="0" r="2.6" class="ax-bee-h"/>
-          </g>
-        </defs>
-      
-        <!-- the banded sun (a moon at night) -->
-        <g class="ax-sky">
-          <circle cx="452" cy="250" r="176" fill="url(#ax-sun)" mask="url(#ax-bands)"/>
-          <circle cx="452" cy="250" r="176" fill="url(#ax-stip)" mask="url(#ax-bands)" opacity=".55"/>
-          <circle cx="452" cy="250" r="176" class="ax-sun-rim" mask="url(#ax-bands)"/>
-        </g>
-      
-        <!-- long paperback clouds -->
-        <g class="ax-clouds">
-          <rect x="18" y="118" width="210" height="18" rx="9"/>
-          <rect x="70" y="146" width="132" height="12" rx="6"/>
-          <rect x="520" y="420" width="190" height="16" rx="8"/>
-          <rect x="566" y="444" width="110" height="10" rx="5"/>
-          <rect x="300" y="72" width="120" height="10" rx="5"/>
-        </g>
-      
-        <!-- night stars (shown in the dark theme) -->
-        <g class="ax-stars">
-          <circle cx="40" cy="60" r="1.6"/><circle cx="150" cy="30" r="1.2"/><circle cx="260" cy="96" r="1.4"/><circle cx="330" cy="40" r="1"/>
-          <circle cx="640" cy="40" r="1.6"/><circle cx="690" cy="120" r="1.1"/><circle cx="596" cy="70" r="1"/><circle cx="96" cy="180" r="1.2"/>
-          <path d="M210 52 l 2 5 l 5 2 l -5 2 l -2 5 l -2 -5 l -5 -2 l 5 -2 Z"/><path d="M670 200 l 1.6 4 l 4 1.6 l -4 1.6 l -1.6 4 l -1.6 -4 l -4 -1.6 l 4 -1.6 Z"/>
-        </g>
-        <!-- a far island, for depth -->
-        <g class="ax-far">
-          <path class="ax-far-u" d="M22 292 Q 70 302 124 290 L 112 304 Q 92 316 84 340 Q 70 318 48 308 Z"/>
-          <path class="ax-far-g" d="M20 288 Q 30 276 70 274 Q 112 274 126 288 Q 70 302 20 288 Z"/>
-          <path class="ax-far-t" d="M62 214 L 70 210 L 86 210 L 94 214 L 94 280 L 86 284 L 70 284 L 62 280 Z"/>
-          <path class="ax-far-d" d="M64 213 Q 78 190 92 213 Z"/>
-          <path class="ax-far-w" d="M70 226 h 6 v 8 h -6 Z M 80 246 h 6 v 8 h -6 Z M 70 262 h 6 v 8 h -6 Z"/>
-        </g>
-      
-        <!-- the task cable between the two towers -->
-        <path id="ax-cable" class="ax-cable" d="M232 152 Q 392 262 556 112"/>
-        <path class="ax-cable-flow" d="M232 152 Q 392 262 556 112"/>
-      
-        <!-- ISLAND A: your PC -->
-        <g class="ax-isle ax-isle-a">
-          <path class="ax-under" d="M58 440 Q 214 470 380 438 L 362 470 Q 316 500 292 540 Q 262 560 248 610 Q 226 572 196 556 Q 150 520 120 498 Q 84 478 58 440 Z"/>
-          <path d="M58 440 Q 214 470 380 438 L 362 470 Q 316 500 292 540 Q 262 560 248 610 Q 226 572 196 556 Q 150 520 120 498 Q 84 478 58 440 Z" fill="url(#ax-stip)" opacity=".7"/>
-          <path class="ax-facet" d="M150 470 L 196 556 M 250 476 L 248 610 M 320 468 L 292 540"/>
-          <path class="ax-root" d="M150 506 q -6 30 4 52 M 214 520 q 4 34 -6 64 M 300 520 q 8 22 2 46"/>
-          <path class="ax-soil" d="M54 426 Q 214 458 384 424 L 380 440 Q 214 474 58 442 Z"/>
-          <path class="ax-grass" d="M54 426 Q 66 404 120 398 Q 214 388 316 396 Q 372 402 384 424 Q 214 458 54 426 Z"/>
-          <!-- hex paving -->
-          <path class="ax-pave" d="M168 420 l 12 -6 l 12 6 l -12 6 Z M 194 424 l 12 -6 l 12 6 l -12 6 Z M 220 422 l 12 -6 l 12 6 l -12 6 Z M 181 431 l 12 -6 l 12 6 l -12 6 Z M 207 432 l 12 -6 l 12 6 l -12 6 Z"/>
-          <!-- trees -->
-          <g class="ax-tree"><path d="M96 418 V 402"/><circle cx="96" cy="394" r="12"/><circle cx="104" cy="400" r="8" class="ax-tree-l"/></g>
-          <g class="ax-tree"><path d="M352 414 V 398"/><circle cx="352" cy="388" r="14"/><circle cx="342" cy="394" r="8" class="ax-tree-l"/></g>
-          <g class="ax-tree"><path d="M128 428 V 416"/><circle cx="128" cy="410" r="8"/></g>
-          <!-- solar panels -->
-          <g class="ax-panel"><path d="M262 418 l 26 -10 l 18 6 l -26 10 Z"/><path d="M270 415 l 26 -10 M 278 418 l 26 -10" class="ax-panel-l"/></g>
-      
-          <!-- the main glasshouse tower -->
-          <g class="ax-tower">
-            <path class="ax-side-l" d="M174 170 L 197 184 L 197 408 L 174 394 Z"/>
-            <path class="ax-front" d="M197 184 L 243 184 L 243 408 L 197 408 Z"/>
-            <path class="ax-side-r" d="M243 184 L 266 170 L 266 394 L 243 408 Z"/>
-            <path class="ax-mull" d="M174 202 L 197 216 L 243 216 L 266 202 M 174 234 L 197 248 L 243 248 L 266 234 M 174 266 L 197 280 L 243 280 L 266 266 M 174 298 L 197 312 L 243 312 L 266 298 M 174 330 L 197 344 L 243 344 L 266 330 M 174 362 L 197 376 L 243 376 L 266 362 M 220 184 V 408"/>
-            <g class="ax-win">
-              <rect x="200" y="220" width="18" height="24"/><rect x="222" y="252" width="18" height="24" class="w2"/>
-              <rect x="200" y="284" width="18" height="24" class="w3"/><rect x="222" y="316" width="18" height="24"/>
-              <rect x="200" y="348" width="18" height="24" class="w2"/><rect x="222" y="380" width="18" height="24" class="w4"/>
-              <path d="M177 240 l 17 10 v 22 l -17 -10 Z" class="w3"/><path d="M246 314 l 17 -10 v 22 l -17 10 Z" class="w4"/>
-            </g>
-            <path class="ax-top" d="M174 170 L 197 156 L 243 156 L 266 170 L 243 184 L 197 184 Z"/>
-            <!-- honeycomb dome -->
-            <path class="ax-dome" d="M180 168 Q 182 112 220 104 Q 258 112 260 168 Q 220 182 180 168 Z"/>
-            <path class="ax-dome-l" d="M192 128 L 248 128 M 184 148 L 256 148 M 205 112 L 200 170 M 220 104 V 176 M 235 112 L 240 170"/>
-            <path class="ax-mast" d="M220 104 V 82"/><circle cx="220" cy="80" r="4" class="ax-beacon"/>
-            <!-- the label plate -->
-            <rect x="190" y="190" width="60" height="16" rx="3" class="ax-plate"/>
-            <text x="220" y="202" class="ax-plate-t">YOU</text>
-          </g>
-          <!-- a small glasshouse -->
-          <g class="ax-tower ax-small">
-            <path class="ax-side-l" d="M296 334 L 310 342 L 310 418 L 296 410 Z"/>
-            <path class="ax-front" d="M310 342 L 338 342 L 338 418 L 310 418 Z"/>
-            <path class="ax-side-r" d="M338 342 L 352 334 L 352 410 L 338 418 Z"/>
-            <path class="ax-mull" d="M296 360 L 310 368 L 338 368 L 352 360 M 296 386 L 310 394 L 338 394 L 352 386 M 324 342 V 418"/>
-            <g class="ax-win"><rect x="313" y="372" width="9" height="18" class="w4"/><rect x="327" y="348" width="9" height="16"/></g>
-            <path class="ax-top" d="M296 334 L 310 326 L 338 326 L 352 334 L 338 342 L 310 342 Z"/>
-            <path class="ax-dome" d="M300 333 Q 324 300 348 333 Q 324 342 300 333 Z"/>
-          </g>
-        </g>
-      
-        <!-- ISLAND B: a friend's PC with a GPU -->
-        <g class="ax-isle ax-isle-b">
-          <path class="ax-under" d="M452 352 Q 560 372 676 350 L 662 376 Q 620 400 606 430 Q 588 448 578 490 Q 560 456 536 440 Q 498 412 470 384 Q 456 370 452 352 Z"/>
-          <path d="M452 352 Q 560 372 676 350 L 662 376 Q 620 400 606 430 Q 588 448 578 490 Q 560 456 536 440 Q 498 412 470 384 Q 456 370 452 352 Z" fill="url(#ax-stip)" opacity=".7"/>
-          <path class="ax-facet" d="M520 372 L 536 440 M 600 370 L 578 490"/>
-          <path class="ax-root" d="M512 400 q -4 24 4 40 M 626 392 q 6 20 0 38"/>
-          <path class="ax-soil" d="M448 340 Q 560 364 680 338 L 676 352 Q 560 378 452 354 Z"/>
-          <path class="ax-grass" d="M448 340 Q 460 322 506 318 Q 570 312 636 318 Q 672 324 680 338 Q 560 364 448 340 Z"/>
-          <g class="ax-tree"><path d="M652 334 V 320"/><circle cx="652" cy="312" r="11"/><circle cx="644" cy="318" r="7" class="ax-tree-l"/></g>
-          <g class="ax-tree"><path d="M472 336 V 324"/><circle cx="472" cy="318" r="8"/></g>
-          <g class="ax-tower">
-            <path class="ax-side-l" d="M516 138 L 536 150 L 536 334 L 516 322 Z"/>
-            <path class="ax-front" d="M536 150 L 576 150 L 576 334 L 536 334 Z"/>
-            <path class="ax-side-r" d="M576 150 L 596 138 L 596 322 L 576 334 Z"/>
-            <path class="ax-mull" d="M516 166 L 536 178 L 576 178 L 596 166 M 516 196 L 536 208 L 576 208 L 596 196 M 516 286 L 536 298 L 576 298 L 596 286 M 556 150 V 216 M 556 290 V 334"/>
-            <!-- the GPU core, glowing in the middle floors -->
-            <rect x="536" y="214" width="40" height="72" class="ax-gpu-bay"/>
-            <circle cx="556" cy="250" r="44" fill="url(#ax-core)" class="ax-glow"/>
-            <path class="ax-gpu" d="M556 230 L 573 240 L 573 260 L 556 270 L 539 260 L 539 240 Z"/>
-            <path class="ax-gpu-l" d="M548 244 h 16 M 548 250 h 16 M 548 256 h 16"/>
-            <g class="ax-win"><rect x="539" y="182" width="14" height="22" class="w3"/><rect x="559" y="302" width="14" height="24" class="w2"/><rect x="539" y="302" width="14" height="24"/></g>
-            <path class="ax-top" d="M516 138 L 536 126 L 576 126 L 596 138 L 576 150 L 536 150 Z"/>
-            <path class="ax-dome" d="M522 136 Q 524 92 556 86 Q 588 92 590 136 Q 556 148 522 136 Z"/>
-            <path class="ax-dome-l" d="M530 104 L 582 104 M 524 120 L 588 120 M 556 86 V 144"/>
-            <path class="ax-mast" d="M556 86 V 70"/><circle cx="556" cy="68" r="3.5" class="ax-beacon b2"/>
-            <rect x="526" y="156" width="60" height="16" rx="3" class="ax-plate"/>
-            <text x="556" y="168" class="ax-plate-t">ANA</text>
-          </g>
-        </g>
-      
-        <!-- gliders on the cable, and loose bees -->
-        <g class="ax-ride"><use href="#ax-glider"/></g>
-        <g class="ax-ride r2"><use href="#ax-glider"/></g>
-        <g class="ax-ride r3"><use href="#ax-glider"/></g>
-        <g class="ax-free" transform="translate(120 250) rotate(-12)"><use href="#ax-glider"/></g>
-        <g class="ax-free f2" transform="translate(640 230) rotate(8) scale(.8)"><use href="#ax-glider"/></g>
-      
-        <!-- pollen hex cells -->
-        <g class="ax-pollen">
-          <path d="M300 300 l 6 -3.5 l 6 3.5 v 7 l -6 3.5 l -6 -3.5 Z"/>
-          <path class="p2" d="M420 330 l 5 -3 l 5 3 v 6 l -5 3 l -5 -3 Z"/>
-          <path class="p3" d="M640 270 l 4 -2.4 l 4 2.4 v 4.8 l -4 2.4 l -4 -2.4 Z"/>
-          <path class="p2" d="M86 200 l 4 -2.4 l 4 2.4 v 4.8 l -4 2.4 l -4 -2.4 Z"/>
-          <path d="M470 470 l 5 -3 l 5 3 v 6 l -5 3 l -5 -3 Z"/>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 520 400" aria-hidden="true">
+        <rect class="bg2" x="0" y="0" width="150" height="400" rx="12"/>
+        <rect class="bg2" x="138" y="0" width="12" height="400"/>
+        <circle class="ac" cx="28" cy="30" r="8"/>
+        <rect class="tx" x="44" y="26" width="58" height="8" rx="4"/>
+        <rect class="aca" x="16" y="58" width="118" height="26" rx="6"/>
+        <rect class="tx" x="26" y="67" width="76" height="8" rx="4"/>
+        <rect class="tx2" x="26" y="101" width="90" height="7" rx="3.5"/>
+        <rect class="tx2" x="26" y="125" width="70" height="7" rx="3.5"/>
+        <rect class="tx2" x="26" y="149" width="96" height="7" rx="3.5"/>
+        <rect class="tx2" x="26" y="173" width="60" height="7" rx="3.5"/>
+        <rect class="ln" x="16.5" y="344.5" width="117" height="35" rx="17.5"/>
+        <rect class="ac" x="20" y="348" width="56" height="28" rx="14"/>
+        <path class="ink" d="M38 356.5h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7l-4 3v-3h-1a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z" transform="translate(5 -1)"/>
+        <path d="m94 357-5 5 5 5m10-10 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>
+        <rect class="ac" x="300" y="36" width="190" height="40" rx="12"/>
+        <rect class="ink" x="316" y="50" width="120" height="7" rx="3.5" opacity=".85"/>
+        <rect class="ink" x="316" y="62" width="80" height="6" rx="3" opacity=".6"/>
+        <circle class="acb" cx="184" cy="112" r="14"/>
+        <circle class="ac m-breathe" cx="184" cy="112" r="7"/>
+        <rect class="tx m-type" x="208" y="102" width="260" height="8" rx="4"/>
+        <rect class="tx m-type d1" x="208" y="118" width="230" height="8" rx="4"/>
+        <rect class="tx m-type d2" x="208" y="134" width="248" height="8" rx="4"/>
+        <rect class="bg2" x="208" y="156" width="270" height="92" rx="8"/>
+        <rect class="ac" x="222" y="172" width="4" height="60" rx="2" opacity=".6"/>
+        <rect class="tx2 m-type d1" x="236" y="174" width="200" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d2" x="236" y="192" width="170" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d3" x="236" y="210" width="214" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d3" x="236" y="226" width="120" height="7" rx="3.5"/>
+        <rect class="tx m-type d2" x="208" y="266" width="210" height="8" rx="4"/>
+        <circle class="ac m-blink" cx="214" cy="292" r="3"/>
+        <circle class="ac m-blink d1" cx="226" cy="292" r="3"/>
+        <circle class="ac m-blink d2" cx="238" cy="292" r="3"/>
+        <rect class="bg" x="170" y="326" width="330" height="54" rx="12"/>
+        <rect class="ln" x="170.5" y="326.5" width="329" height="53" rx="12"/>
+        <rect class="tx2" x="188" y="350" width="130" height="7" rx="3.5"/>
+        <rect class="aca" x="378" y="341" width="70" height="24" rx="12"/>
+        <circle class="ac" cx="392" cy="353" r="4"/>
+        <rect class="ac" x="402" y="350" width="34" height="6" rx="3" opacity=".7"/>
+        <circle class="ac" cx="474" cy="353" r="14"/>
+        <path d="M474 360v-13m-5 5 5-5 5 5" fill="none" class="acs" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--accent-ink)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="chat" class="sec" aria-labelledby="chat-h">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Chat</p>
+      <h2 id="chat-h">Type, get a great answer. Choose how hard it thinks.</h2>
+      <p class="sub">The everyday chat is the first thing you see: open the app and ask. Answers stream in as they are written, with clean formatting, code and math. Your conversations stay on your computer, with search, rename and delete.</p>
+      <ul class="points">
+        <li><b>Thinking effort next to the input:</b> Auto, Fast, Balanced, Think more and Maximum. Auto picks by how hard the question is.</li>
+        <li><b>More effort, better answers:</b> a bigger model, a reasoning pass you can open, tools like a calculator, a code runner and your own documents, and a self check before it answers.</li>
+        <li><b>Stop thinking at any time</b> and get the answer now. The choice is kept per chat, and a shortcut cycles it.</li>
+        <li><b>Plain answers:</b> it understands short or misspelled requests, and writes like a person, without filler.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 480 340" aria-hidden="true">
+        <rect class="bg2" x="24" y="28" width="432" height="52" rx="10"/>
+        <g class="m-slide" style="--dx:84px"><rect class="bg" x="30" y="34" width="80" height="40" rx="8"/><rect class="ln" x="30.5" y="34.5" width="79" height="39" rx="8"/></g>
+        <g class="ac"><circle cx="70" cy="54" r="4"/></g>
+        <g class="ac"><circle cx="146" cy="54" r="4"/><circle cx="160" cy="54" r="4" opacity=".35"/></g>
+        <g class="ac"><circle cx="226" cy="54" r="4"/><circle cx="240" cy="54" r="4"/><circle cx="254" cy="54" r="4" opacity=".35"/></g>
+        <g class="ac"><circle cx="306" cy="54" r="4"/><circle cx="320" cy="54" r="4"/><circle cx="334" cy="54" r="4"/><circle cx="348" cy="54" r="4" opacity=".35"/></g>
+        <g class="ac"><circle cx="384" cy="54" r="4"/><circle cx="398" cy="54" r="4"/><circle cx="412" cy="54" r="4"/><circle cx="426" cy="54" r="4"/></g>
+        <rect class="bg2" x="24" y="104" width="432" height="96" rx="10"/>
+        <circle class="ac m-breathe" cx="50" cy="128" r="7"/>
+        <rect class="tx" x="68" y="124" width="90" height="8" rx="4"/>
+        <rect class="acb" x="380" y="121" width="56" height="14" rx="7"/>
+        <rect class="ac m-fill" x="380" y="121" width="56" height="14" rx="7" opacity=".7"/>
+        <rect class="tx2 m-type" x="44" y="152" width="320" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d1" x="44" y="168" width="280" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d2" x="44" y="184" width="210" height="7" rx="3.5"/>
+        <rect class="tx m-type d2" x="24" y="226" width="400" height="9" rx="4.5"/>
+        <rect class="tx m-type d3" x="24" y="244" width="360" height="9" rx="4.5"/>
+        <rect class="bg2" x="24" y="268" width="210" height="46" rx="8"/>
+        <text x="40" y="296" class="ac" style="font: 600 15px var(--mono)">x = (-b ± √Δ) / 2a</text>
+        <rect class="bg2" x="246" y="268" width="210" height="46" rx="8"/>
+        <rect class="ac" x="262" y="284" width="40" height="6" rx="3" opacity=".7"/>
+        <rect class="tx2" x="308" y="284" width="70" height="6" rx="3"/>
+        <rect class="tx2" x="262" y="298" width="120" height="6" rx="3"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="voice" class="sec alt" aria-labelledby="voice-h">
+  <div class="wrap split rev">
+    <div>
+      <p class="kicker">Voice</p>
+      <h2 id="voice-h">Just talk. It answers out loud, like a person.</h2>
+      <p class="sub">A hands-free conversation with natural local voices. It starts speaking while the rest of the answer is still being written, and stops the moment you interrupt.</p>
+      <ul class="points">
+        <li><b>Low latency and natural turn taking,</b> with voice activity detection and barge-in.</li>
+        <li><b>Several voices and styles:</b> friendly, funny, serious or motivating. Short spoken replies, no lectures.</li>
+        <li><b>Speech recognition and speech run on your device,</b> on the computer, the floating widget and Android.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art" viewBox="0 0 480 320" aria-hidden="true">
+        <circle class="acb m-ring" cx="240" cy="150" r="80"/>
+        <circle class="acb m-ring d1" cx="240" cy="150" r="80"/>
+        <circle class="aca" cx="240" cy="150" r="78"/>
+        <circle class="ac m-breathe" cx="240" cy="150" r="46"/>
+        <circle class="ink" cx="226" cy="138" r="10" opacity=".25"/>
+        <g class="ac">
+          <rect class="m-wave" x="158" y="270" width="8" height="34" rx="4"/>
+          <rect class="m-wave d1" x="176" y="262" width="8" height="50" rx="4"/>
+          <rect class="m-wave d2" x="194" y="266" width="8" height="42" rx="4"/>
+          <rect class="m-wave d3" x="212" y="258" width="8" height="58" rx="4"/>
+          <rect class="m-wave d4" x="230" y="264" width="8" height="46" rx="4"/>
+          <rect class="m-wave" x="248" y="258" width="8" height="58" rx="4"/>
+          <rect class="m-wave d1" x="266" y="266" width="8" height="42" rx="4"/>
+          <rect class="m-wave d2" x="284" y="262" width="8" height="50" rx="4"/>
+          <rect class="m-wave d3" x="302" y="270" width="8" height="34" rx="4"/>
+          <rect class="m-wave d4" x="320" y="274" width="8" height="26" rx="4"/>
         </g>
       </svg>
-      <figcaption class="ha-labels" aria-hidden="true">
-      <span class="ha-l l-a"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>내 PC</span>
-      <span class="ha-l l-p"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg>암호화된 P2P</span>
-      <span class="ha-l l-b"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-gpu"/></svg>GPU가 있는 친구의 PC</span>
-      <span class="ha-l l-c"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-city"/></svg>내 City</span>
-    </figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- ================= FILM ================= -->
-<section id="film" class="sec film is-paused" aria-labelledby="film-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <h2 id="film-h" class="h2">1.0 소개 영상</h2>
-      <p class="head-sub">1.0의 모든 것을 4분 안에 담았습니다. 실제 앱에서 녹화했고, 화면의 글자는 포르투갈어입니다.</p>
-    </header>
-    <div class="film-frame reveal" data-film>
-      <video width="1280" height="720" poster="../media/hivedesk-1.0-poster.webp" preload="none" playsinline aria-label="hivedesk 1.0 출시 영상 보기">
-        <source src="../media/hivedesk-1.0.mp4" type="video/mp4">
-      </video>
-      <button type="button" class="film-play" data-film-play aria-label="hivedesk 1.0 출시 영상 보기"><span><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-play"/></svg>3:50</span></button>
-      <div class="film-bar" role="group" aria-label="영상">
-        <button type="button" class="fb-play" data-fb="play" aria-label="재생"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-play"/></svg></button>
-        <button type="button" class="fb-pause" data-fb="pause" aria-label="일시 정지"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-pause"/></svg></button>
-        <div class="hx-slider" role="slider" tabindex="0" aria-label="재생 위치" aria-valuemin="0" aria-valuemax="230" aria-valuenow="0" aria-valuetext="0:00" data-fb-seek><span class="hx-fill"></span><span class="hx-thumb"></span></div>
-        <span class="film-time" data-fb-time translate="no">0:00 / 3:50</span>
-        <button type="button" class="fb-mute" data-fb="mute" aria-label="음소거"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-volume"/></svg></button>
-        <button type="button" class="fb-unmute" data-fb="unmute" aria-label="음소거 해제"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-mute"/></svg></button>
-        <button type="button" data-fb="full" aria-label="전체 화면"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-expand"/></svg></button>
-      </div>
     </div>
   </div>
 </section>
 
-<!-- ================= HOW ================= -->
-<section id="how" class="sec how" aria-labelledby="how-h">
+<section id="study" class="sec" aria-labelledby="study-h">
   <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">작동 방식</p>
-      <h2 id="how-h" class="h2">City 하나.<br><span>내가 믿는 모든 컴퓨터.</span></h2>
-      <p class="head-sub">내 PC가 첫 번째 건물입니다. 친구들은 자기 건물을 가져옵니다. 에이전트는 방에 살며 작업을 맡고, 스케줄러가 고른 컴퓨터에서 생각합니다. 언제나 주인이 허락한 범위 안에서요.</p>
-    </header>
-    <ol class="steps4 reveal">
-      <li class="hd-card"><span class="step-n">1</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-city"/></svg><h3>City 만들기</h3><p>hivedesk를 시작하세요. 내 PC가 에이전트들이 일하는 방이 있는 건물이 됩니다. Design, Code, Review, Test, Ops, Library입니다.</p></li>
-      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>친구 초대하기</h3><p>할 수 있는 일을 고르고 여섯 단어를 공유하세요. 친구가 붙여 넣으면 친구의 머신이 내 옆에 세워집니다.</p></li>
-      <li class="hd-card"><span class="step-n">3</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-plan"/></svg><h3>에이전트가 작업을 맡습니다</h3><p>설계자가 설계하고, 개발자가 코드를 쓰고, QA가 테스트를 실행하고, 리뷰어가 diff를 읽습니다. 실패하면 작성자에게 돌아가며, 최대 3번까지입니다.</p></li>
-      <li class="hd-card"><span class="step-n">4</span><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-gpu"/></svg><h3>GPU 빌리기</h3><p>모델이 내 컴퓨터에 맞지 않으면 스케줄러가 친구의 GPU에 임대를 요청하고 그 이유를 알려 주며, 둘 중 누구든 멈추자고 하는 순간 멈춥니다.</p></li>
-    </ol>
-  </div>
-</section>
-
-<!-- ================= CITY ================= -->
-<section id="city" class="sec sec-line city" aria-labelledby="city-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">City</p>
-      <h2 id="city-h" class="h2">City가 곧 시스템입니다.<br><span>장식은 하나도 없습니다.</span></h2>
-      <p class="head-sub">건물은 컴퓨터이고, 방은 저마다 도구를 가진 장소이며, 모든 작업은 완료될 때까지 방들을 거쳐 갑니다. 모든 숫자는 측정한 값이며, 측정하지 못한 값은 패널에 측정되지 않음으로 표시됩니다.</p>
-    </header>
-
-    <div class="city-show reveal" data-city>
-      <div class="tabs tabs-boxed city-tabs" role="tablist" aria-label="City">
-        <button type="button" class="tab" role="tab" aria-selected="true" aria-controls="cp-0" id="ct-0" data-i="0">City</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-1" id="ct-1" data-i="1" tabindex="-1">방 안</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-2" id="ct-2" data-i="2" tabindex="-1">Office</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-3" id="ct-3" data-i="3" tabindex="-1">머신</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-4" id="ct-4" data-i="4" tabindex="-1">코드 편집기</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-5" id="ct-5" data-i="5" tabindex="-1">원격 화면</button>
-      </div>
-      <div class="city-stage">
-        <div class="city-slide is-on" role="tabpanel" id="cp-0" aria-labelledby="ct-0">
-          <img src="../media/1.0/city-1920.webp" srcset="../media/1.0/city-1440.webp 1440w, ../media/1.0/city-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="데모 모드의 City: 떠 있는 섬 위의 내 건물과 Design, Code, Review, Test, Ops, Library, Lobby 방, 다리 건너 친구의 탑, 작업 보드, 이벤트 피드.">
-          <p class="city-cap"><b>규칙이 있는 방.</b> 에이전트가 방에서 일하는 동안에는 그 방의 도구만 쓸 수 있습니다. 작업 보드에는 모든 작업과 그 상태, 그리고 작업이 있는 루프가 표시됩니다.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-1" aria-labelledby="ct-1" hidden>
-          <img src="../media/1.0/city-room-1920.webp" srcset="../media/1.0/city-room-1440.webp 1440w, ../media/1.0/city-room-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="Code 방 안: 규칙과 허용된 도구를 보여 주는 방 패널, 그리고 그곳에서 일하는 에이전트.">
-          <p class="city-cap"><b>모든 방은 무엇을 허용하는지 보여 줍니다.</b> 패널에 안에서 쓸 수 있는 도구, 지금 있는 에이전트, 방의 작업이 나옵니다.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-2" aria-labelledby="ct-2" hidden>
-          <img src="../media/1.0/office-1920.webp" srcset="../media/1.0/office-1440.webp 1440w, ../media/1.0/office-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="Office 보기: Mel 주위 책상에서 일하는 크루, 현재 작업과 진행 상황.">
-          <p class="city-cap"><b>같은 이벤트를 실내에서.</b> Office에서는 일하는 크루, 현재 작업, 끝난 작업 수를 볼 수 있습니다.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-3" aria-labelledby="ct-3" hidden>
-          <img src="../media/1.0/machines-1920.webp" srcset="../media/1.0/machines-1440.webp 1440w, ../media/1.0/machines-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="City 옆의 머신 패널: 이 PC의 GPU, VRAM, CPU, RAM과 각 숫자의 출처.">
-          <p class="city-cap"><b>모든 숫자에는 출처가 있습니다.</b> 실시간 측정값은 언제 측정했는지 알려 주고, 측정하지 않은 값은 측정 안 됨으로 표시합니다.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-4" aria-labelledby="ct-4" hidden>
-          <img src="../media/1.0/editor-1920.webp" srcset="../media/1.0/editor-1440.webp 1440w, ../media/1.0/editor-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="탐색기, 열린 파일, 실행 로그가 있는 코드 편집기.">
-          <p class="city-cap"><b>진짜 작업대.</b> 탐색기, 탭, 포맷과 저장, 그리고 크루가 실행한 명령은 실행 로그에.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-5" aria-labelledby="ct-5" hidden>
-          <img src="../media/1.0/remote-1920.webp" srcset="../media/1.0/remote-1440.webp 1440w, ../media/1.0/remote-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="원격 화면 창: 작동 방식, 내 주소, 상대 주소, 요청할 권한.">
-          <p class="city-cap"><b>체크하기 전에는 아무것도 허용되지 않습니다.</b> 접속받는 컴퓨터가 항상 결정하고, 누군가 연결되어 있는 동안 중지 버튼이 있는 빨간 막대가 맨 위에 남습니다.</p>
-        </div>
-      </div>
-      <p class="caption caption-center">데모 모드의 hivedesk 1.0 스크린샷. 대본에 따른 모든 이벤트에 표시가 붙어 있습니다.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= INVITE ================= -->
-<section id="invite" class="sec sec-line" aria-labelledby="invite-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">친구 초대하기</p>
-      <h2 id="invite-h" class="h2">여섯 단어.<br><span>붙여 넣으면 끝.</span></h2>
-      <p class="head-sub">단어를 만들기 전에 친구가 할 수 있는 일을 고릅니다. 단어는 릴레이로 서로를 찾아 암호화된 세션을 열고, 친구를 딱 그만큼의 권한으로 들여보냅니다. 비교할 것도, 수락할 것도 없습니다.</p>
-    </header>
-
-    <div class="demo inv reveal" data-invite>
-      <div class="demo-bar">
-        <ol class="demo-steps" aria-label="단계">
-          <li data-s="0">권한</li><li data-s="1">초대</li><li data-s="2">합류</li><li data-s="3">핸드셰이크</li><li data-s="4">환영</li>
-        </ol>
-        <div class="demo-act">
-          <button type="button" class="b b-ghost b-sm" data-inv-reset>처음부터</button>
-          <button type="button" class="b b-honey b-sm" data-inv-next>다음 단계</button>
-        </div>
-      </div>
-      <div class="inv-grid">
-        <article class="inv-pc">
-          <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>내 화면</p>
-          <div class="inv-panel" data-pane="you">
-            <div class="inv-v" data-v="0">
-              <p class="inv-lbl">Ana가 할 수 있는 일</p>
-              <ul class="perm">
-                <li><button type="button" class="hx-check" role="checkbox" data-perm="view" aria-checked="true" :aria-checked="HDC.perm.view ? 'true' : 'false'" @click="HDC.toggle('view')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>City 보기</span></button></li>
-                <li><button type="button" class="hx-check" role="checkbox" data-perm="member" aria-checked="false" :aria-checked="HDC.perm.member ? 'true' : 'false'" @click="HDC.toggle('member')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>건물과 에이전트 가져오기</span></button></li>
-                <li><button type="button" class="hx-check" role="checkbox" data-perm="gpu" aria-checked="false" :aria-checked="HDC.perm.gpu ? 'true' : 'false'" @click="HDC.toggle('gpu')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>작업에 내 GPU 사용</span></button></li>
-                <li><button type="button" class="hx-check" role="checkbox" data-perm="read" aria-checked="false" :aria-checked="HDC.perm.read ? 'true' : 'false'" @click="HDC.toggle('read')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-check"/></svg></span><span>작업 공간 읽기</span></button></li>
-              </ul>
-            </div>
-            <div class="inv-v" data-v="1 2 3"><p class="inv-lbl">초대 단어</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">한 번만, 10분 동안 쓸 수 있습니다.</p></div>
-            <div class="inv-v" data-v="3"><p class="inv-status"><span class="spin" aria-hidden="true"></span>키 확인 중</p></div>
-            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>Ana가 내 City에 합류했습니다</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
-          </div>
-        </article>
-        <div class="inv-mid" aria-hidden="true"><span class="inv-wire"></span><span class="inv-lock"><svg class="i"><use href="../assets/icons.svg#i-lock"/></svg></span></div>
-        <article class="inv-pc">
-          <p class="inv-who"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg>Ana의 화면</p>
-          <div class="inv-panel" data-pane="ana">
-            <div class="inv-v" data-v="0 1"><p class="inv-status dim">단어를 기다리는 중</p></div>
-            <div class="inv-v" data-v="2 3"><p class="inv-lbl">단어로 합류</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="2"><span class="spin" aria-hidden="true"></span>릴레이를 통해 서로 찾는 중</p></div>
-            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>City에 들어왔습니다</p></div>
-          </div>
-        </article>
-        <div class="inv-city" aria-hidden="true">
-          <svg viewBox="0 0 380 170" focusable="false">
-            <path class="ax-cable" d="M128 48 Q 190 92 252 40"/>
-            <g><path class="ic-under" d="M40 128 Q 120 140 196 126 L 180 146 Q 140 160 120 168 Q 90 152 60 142 Z"/><path class="ic-base" d="M36 122 Q 60 108 116 106 Q 180 108 200 122 Q 120 140 36 122 Z"/>
-              <path class="ic-glass-2" d="M104 58 L 114 64 L 114 120 L 104 114 Z"/><path class="ic-glass" d="M114 64 L 142 64 L 142 120 L 114 120 Z"/><path class="ic-glass-2" d="M142 64 L 152 58 L 152 114 L 142 120 Z"/><path class="ic-top" d="M104 58 L 114 52 L 142 52 L 152 58 L 142 64 L 114 64 Z"/><rect class="ic-win" x="118" y="74" width="9" height="12"/><rect class="ic-win" x="129" y="96" width="9" height="12"/></g>
-            <g class="inv-rise"><path class="ic-under" d="M200 112 Q 270 122 340 110 L 326 128 Q 290 140 274 152 Q 248 136 222 126 Z"/><path class="ic-base" d="M196 106 Q 220 92 268 90 Q 324 92 344 106 Q 270 124 196 106 Z"/>
-              <path class="ic-glass-2" d="M232 46 L 244 52 L 244 104 L 232 98 Z"/><path class="ic-glass" d="M244 52 L 276 52 L 276 104 L 244 104 Z"/><path class="ic-glass-2" d="M276 52 L 288 46 L 288 98 L 276 104 Z"/><path class="ic-top" d="M232 46 L 244 40 L 276 40 L 288 46 L 276 52 L 244 52 Z"/><rect class="ic-win" x="249" y="60" width="9" height="12"/><rect class="ic-win" x="262" y="82" width="9" height="12"/></g>
-          </svg>
-        </div>
-      </div>
-      <p class="demo-fine">이 페이지 안의 시뮬레이션이라 아무것도 전송되지 않습니다. 앱에서는 초대로 시작된 첫 핸드셰이크가 맞든 틀리든 그 초대는 소멸되며, 단어가 하나라도 틀리면 새 초대가 필요합니다.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= BORROW ================= -->
-<section id="borrow" class="sec sec-line" aria-labelledby="borrow-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">GPU 빌리기</p>
-      <h2 id="borrow-h" class="h2">임대, 제한<br><span>그리고 중지 버튼.</span></h2>
-      <p class="head-sub">공유는 주인이 켜기 전까지 꺼져 있으며, GPU와 CPU를 따로 켜고 메모리, 작업 수, 시간에 제한을 둡니다. 빌려준 작업은 15초짜리 임대를 가지며 토큰이 흐르는 동안 갱신되고, 주인 자신의 턴이 언제나 먼저입니다.</p>
-    </header>
-
-    <div class="demo bor reveal" data-borrow>
-      <div class="demo-bar">
-        <div class="seg-row">
-          <span class="seg-lbl" aria-hidden="true">작업에 필요한 것</span>
-          <div class="hx-seg" role="radiogroup" aria-label="작업에 필요한 모델" @keydown="HDC.segKey($event)">
-            <button type="button" role="radio" data-model="3" aria-checked="true" tabindex="0" :aria-checked="HDC.model === 3 ? 'true' : 'false'" :tabindex="HDC.model === 3 ? 0 : -1" @click="HDC.setModel(3)" data-replay><span>3B 모델</span></button>
-            <button type="button" role="radio" data-model="7" aria-checked="false" tabindex="-1" :aria-checked="HDC.model === 7 ? 'true' : 'false'" :tabindex="HDC.model === 7 ? 0 : -1" @click="HDC.setModel(7)" data-replay><span>7B 모델</span></button>
-            <button type="button" role="radio" data-model="14" aria-checked="false" tabindex="-1" :aria-checked="HDC.model === 14 ? 'true' : 'false'" :tabindex="HDC.model === 14 ? 0 : -1" @click="HDC.setModel(14)" data-replay><span>14B 모델</span></button>
-          </div>
-        </div>
-        <div class="demo-act">
-          <button type="button" class="b b-honey b-sm" data-bor-run><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-plan"/></svg>작업 실행</button>
-          <button type="button" class="b b-ghost b-sm" data-bor-stop disabled><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-stop"/></svg>Ana가 중지</button>
-        </div>
-      </div>
-      <div class="bor-grid">
-        <article class="mach" data-mach="you">
-          <header><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg><h3>내 PC</h3><span class="mach-tag">6 GB GPU</span></header>
-          <div class="meter"><span class="m-lbl">GPU 메모리</span><span class="m-bar"><i data-m="vram" style="--v:.30"></i></span><span class="m-val" data-mv="vram" translate="no">1.8 of 6.0 GB</span></div>
-          <div class="meter"><span class="m-lbl">GPU 부하</span><span class="m-bar"><i data-m="util" style="--v:.06"></i></span><span class="m-val" data-mv="util" translate="no">6%</span></div>
-          <div class="meter"><span class="m-lbl">CPU 부하</span><span class="m-bar"><i data-m="cpu" style="--v:.12"></i></span><span class="m-val" data-mv="cpu" translate="no">12%</span></div>
-          <div class="meter"><span class="m-lbl">여유 RAM</span><span class="m-bar"><i style="--v:.56"></i></span><span class="m-val" translate="no">9.0 of 16 GB</span></div>
-          <p class="mach-src">이 컴퓨터에서 측정</p>
-        </article>
-        <article class="sched" aria-live="polite">
-          <header><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-compass"/></svg><h3>스케줄러</h3></header>
-          <ul class="cands" data-cands></ul>
-          <p class="reason" data-reason>작업에 필요한 것을 고르고 실행하세요.</p>
-          <div class="lease" data-lease hidden>
-            <span class="lease-row"><span>임대</span><b data-lease-left translate="no">15 s</b></span>
-            <span class="lease-row"><span>토큰</span><b data-tok translate="no">0</b></span>
-            <span class="lease-row"><span>하트비트</span><b data-hb>5초마다</b></span>
-          </div>
-          <div class="choices" data-choices hidden>
-            <p data-choice-msg>Ana가 작업을 중지했습니다. 지금까지 쓴 토큰 112개는 그대로 남습니다.</p>
-            <div class="b-row"><button type="button" class="b b-ghost b-xs" data-bor-reset>로컬에서 다시 시도</button><button type="button" class="b b-ghost b-xs" data-bor-reset>부분 결과 사용</button><button type="button" class="b b-ghost b-xs" data-bor-reset>취소</button></div>
-          </div>
-        </article>
-        <article class="mach" data-mach="ana">
-          <header><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-gpu"/></svg><h3>Ana의 PC</h3><span class="mach-tag">12 GB GPU</span></header>
-          <div class="meter"><span class="m-lbl">GPU 메모리</span><span class="m-bar"><i data-m="vram" style="--v:.13"></i><b class="m-cap" style="--c:.67" title="Ana가 공유하는 최대치"></b></span><span class="m-val" data-mv="vram" translate="no">1.6 of 12 GB</span></div>
-          <div class="meter"><span class="m-lbl">GPU 부하</span><span class="m-bar"><i data-m="util" style="--v:.03"></i></span><span class="m-val" data-mv="util" translate="no">3%</span></div>
-          <div class="meter"><span class="m-lbl">CPU 부하</span><span class="m-bar"><i data-m="cpu" style="--v:.08"></i></span><span class="m-val" data-mv="cpu" translate="no">8%</span></div>
-          <ul class="share-set">
-            <li><span>GPU 공유</span><b class="on">켜짐</b></li>
-            <li><span>최대 GPU 메모리</span><b translate="no">8 GB</b></li>
-            <li><span>동시 작업 수</span><b translate="no">1</b></li>
-            <li><span>최장 작업 시간</span><b translate="no">120 s</b></li>
-            <li><span>CPU 공유</span><b>꺼짐</b></li>
-          </ul>
-          <p class="mach-src">Ana의 PC가 보고한 값</p>
-        </article>
-      </div>
-      <p class="demo-fine">예시 숫자로 만든 시뮬레이션입니다. 앱에서는 모든 숫자가 해당 컴퓨터의 측정 도구(GPU 제조사의 도구, Windows 성능 카운터, Linux 커널)에서 나오고, 친구의 숫자에는 친구가 보고한 값이라고 표시되며, 읽을 수 없는 값은 측정되지 않음으로 표시됩니다.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= WORKBENCH ================= -->
-<section id="workbench" class="sec sec-line" aria-labelledby="wb-h">
-  <div class="wrap">
-    <header class="head reveal">
-      <p class="kicker">워크벤치</p>
-      <h2 id="wb-h" class="h2">진짜 코드 워크벤치.<br><span>파일, 검색, 터미널, git.</span></h2>
-      <p class="head-sub">크루의 작업 공간 옆에 내가 고른 폴더를 여세요. 폴더 하나하나가 언제든 거둘 수 있는 권한이며, 크루는 내가 허용한 곳에만 씁니다.</p>
-    </header>
-    <div class="grid-3 wb-grid reveal">
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-folder"/></svg><h3>탐색기와 편집기</h3><p>만들기, 이름 바꾸기, 이동, 삭제. 최대 세 개의 분할 그룹에 탭, 진단, 그리고 JavaScript와 TypeScript의 정의로 이동과 심볼. 폴더를 삭제할 때는 그 안의 파일 수를 보여 주고 확인을 요청합니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-search"/></svg><h3>검색과 바꾸기</h3><p>모든 파일에서 정규 표현식, 대소문자 구분, 단어 단위 일치, 포함 및 제외 패턴으로 찾습니다. 바꾸기는 먼저 파일마다 diff를 보여 주고, 그사이 바뀐 파일은 건너뜁니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-terminal"/></svg><h3>터미널</h3><p>Windows와 macOS에서는 진짜 터미널입니다. Linux에서는 네이티브 부분을 빌드해야 하며, 그렇지 않으면 파이프로 동작하는 기본 터미널이 되고 그렇게 표시됩니다. 에이전트에게는 절대 터미널을 주지 않습니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-branch"/></svg><h3>소스 제어</h3><p>상태, diff, 스테이지, 스테이지 취소, 변경 취소, 커밋, 브랜치, 체크아웃, 스태시, 로그를 한 패널에서.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>터미널 공유</h3><p>친구가 5분, 15분, 60분 동안 보거나 입력하게 하세요. 탭에는 공유 배지와 강제 종료 버튼이 표시되고, 감사 로그는 바이트 수만 세며 내용은 절대 남기지 않습니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-code"/></svg><h3>Code together</h3><p>같은 암호화 세션 위에서 두 사람의 커서가 함께 움직이는 공유 문서. 친구의 편집은 새 파일까지 포함해 내 승인을 기다립니다.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= REMOTE ================= -->
-<section id="remote" class="sec sec-line" aria-labelledby="remote-h">
-  <div class="wrap">
-    <div class="split reveal">
-      <header class="head">
-        <p class="kicker">원격 화면</p>
-        <h2 id="remote-h" class="h2">친구의 화면을 봅니다.<br><span>제어는 친구가 체크했을 때만.</span></h2>
-        <p class="head-sub">10자리 주소로 컴퓨터를 찾지만, 주소는 비밀번호가 아닙니다. 주인은 확인 단어와 함께 누가 요청하는지 보고, 모든 항목은 체크 해제된 상태로 시작합니다.</p>
-      </header>
-      <div class="rem-card" aria-hidden="true">
-        <p class="rem-top"><span class="rem-dot"></span>Ana가 내 화면을 보려고 합니다 <b class="rem-count" data-countdown translate="no">0:58</b></p>
-        <p class="rem-addr" translate="no">482 913 507 6</p>
-        <ul class="rem-boxes">
-          <li><span class="cb on"></span>화면 보기</li>
-          <li><span class="cb"></span>마우스와 키보드 제어</li>
-          <li><span class="cb"></span>클립보드</li>
-          <li><span class="cb"></span>파일 보내기</li>
+    <div class="split">
+      <div>
+        <p class="kicker">Study</p>
+        <h2 id="study-h">From school to PhD, in every field.</h2>
+        <p class="sub">Pick your level and your area, and the assistant adapts its language, depth, tools and templates. It explains, quizzes you, corrects essays and teaches step by step when you ask it to, instead of just giving the answer.</p>
+        <ul class="points">
+          <li><b>Study kits for more than 30 areas:</b> medicine, nursing, law, engineering, computer science, economics, psychology, languages and many more, plus a kit built for any field you name.</li>
+          <li><b>Flashcards with spaced repetition,</b> mock exams, a study planner and progress per subject.</li>
+          <li><b>Academic writing:</b> papers, theses and dissertations, outline first, with citation styles from the open CSL collection, references, BibTeX and RIS, and statistics computed for real.</li>
+          <li><b>Answers that cite your own PDFs,</b> with the document and the page.</li>
         </ul>
-        <p class="rem-dur"><span>시간</span><b>5분</b><b class="on">15분</b><b>60분</b></p>
-        <p class="rem-btns"><span class="rb">거절</span><span class="rb rb-ok">수락하고 화면 선택</span></p>
+      </div>
+      <div class="media">
+        <svg class="art" viewBox="0 0 480 340" aria-hidden="true">
+          <rect class="bg" x="40" y="40" width="250" height="160" rx="12" transform="rotate(-5 165 120)"/>
+          <rect class="ln" x="40.5" y="40.5" width="249" height="159" rx="12" transform="rotate(-5 165 120)"/>
+          <g class="m-float">
+            <rect class="bg" x="70" y="70" width="250" height="160" rx="12"/>
+            <rect class="ln" x="70.5" y="70.5" width="249" height="159" rx="12"/>
+            <rect class="acb" x="94" y="94" width="40" height="16" rx="8"/>
+            <rect class="tx" x="94" y="128" width="190" height="10" rx="5"/>
+            <rect class="tx" x="94" y="146" width="150" height="10" rx="5"/>
+            <rect class="tx2" x="94" y="194" width="60" height="18" rx="9"/>
+            <rect class="ac" x="236" y="194" width="60" height="18" rx="9"/>
+          </g>
+          <g transform="translate(330 120)">
+            <rect class="bg" x="0" y="0" width="130" height="190" rx="12"/>
+            <rect class="ln" x=".5" y=".5" width="129" height="189" rx="12"/>
+            <rect class="tx" x="16" y="18" width="60" height="8" rx="4"/>
+            <rect class="acb" x="20" y="134" width="14" height="36" rx="3"/>
+            <rect class="acb" x="42" y="112" width="14" height="58" rx="3"/>
+            <rect class="acb" x="64" y="94" width="14" height="76" rx="3"/>
+            <rect class="ac m-wave" x="86" y="62" width="14" height="108" rx="3" style="transform-origin:center bottom"/>
+            <path d="M18 178h96" class="ln" stroke-width="1"/>
+          </g>
+          <g class="ac" opacity=".9">
+            <circle cx="60" cy="290" r="6"/><circle cx="130" cy="290" r="6"/><circle cx="200" cy="290" r="6"/><circle cx="270" cy="290" r="6" class="m-breathe"/>
+          </g>
+          <path d="M66 290h58M136 290h58M206 290h58" class="acs" stroke-width="2"/>
+        </svg>
       </div>
     </div>
-    <ul class="rem-list reveal">
-      <li><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><span><b>허용하기 전까지는 꺼져 있습니다.</b> 컴퓨터는 “파트너가 이 컴퓨터에 접속하도록 허용”이 켜져 있을 때만 주소에 응답하며, 이 설정은 기본적으로 꺼져 있습니다.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-clock"/></svg><span><b>모든 권한은 만료됩니다.</b> 5분, 15분 또는 60분이며, 제어를 체크하지 않으면 보기만 되고, 요청에는 60초 카운트다운이 붙습니다.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-stop"/></svg><span><b>킬 스위치.</b> 공유 중에는 중지 버튼이 있는 배너가 뜨고, Windows에서는 <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>K</kbd>로 모든 것을 끝냅니다.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-offline"/></svg><span><b>잠긴 화면은 입력을 받지 않습니다.</b> 화면이 잠겨 있는 동안 보는 쪽에는 카드가 표시되고, 모든 키 입력은 버려집니다.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg><span><b>여러 화면, 화질 프리셋, 채팅.</b> 클립보드의 텍스트와 이미지, 그리고 끊긴 곳에서 이어 받는 최대 2 GB 파일.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-key"/></svg><span><b>무인 접속은 설정했을 때만.</b> 비밀번호를 정한 알려진 피어용이며, 5번 틀리면 15분 동안 잠깁니다.</span></li>
+    <ul class="levels" style="margin-top:40px">
+      <li><b>School</b>Every subject, explained simply, with exercises</li>
+      <li><b>Exams</b>Entrance and public exams, in the style of each board</li>
+      <li><b>College</b>Papers, summaries, quizzes and slides</li>
+      <li><b>Master's and PhD</b>Theses, literature review, methods, statistics</li>
+      <li><b>Professionals</b>Bar and licensing exams, technical courses</li>
+      <li><b>Languages</b>Conversation by voice, levels A1 to C2</li>
     </ul>
-    <p class="note-line reveal"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-phone-remote"/></svg><span><b>휴대폰에서도.</b> hivedesk 창의 QR 코드로 휴대폰을 페어링한 뒤, 휴대폰에서 승인하고, 채팅하고, 작업을 지켜보세요. 권한은 휴대폰마다 따로 있습니다.</span></p>
-    <p class="note-line reveal"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-approval"/></svg><span><b>1.0에서 제어가 되는 곳:</b> Windows, 그리고 xdotool과 loginctl이 설치된 X11의 Linux. 제어에는 서명된 앱이 필요한데 다운로드가 아직 서명되지 않아서 macOS는 보기만 됩니다. Wayland도 보기만 됩니다.</span></p>
   </div>
 </section>
 
-<!-- ================= MODELS ================= -->
-<section id="models" class="sec sec-line" aria-labelledby="models-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">모델</p>
-      <h2 id="models-h" class="h2">컴퓨터마다 맞는 모델.<br><span>거대한 모델을 위한 미터까지.</span></h2>
-      <p class="head-sub">0.5B부터 72B 파라미터까지, 코딩, 추론, 채팅용 오픈 소스 모델 57개의 카탈로그로, 모델마다 2비트부터 8비트까지 양자화된 파일이 있습니다. hivedesk가 내 하드웨어에 맞는 모델을 추천하고, 다운로드 전에는 항상 크기, 라이선스, 출처를 보여 주며 묻습니다.</p>
-    </header>
-    <div class="pool reveal" data-pool>
-      <div class="pool-head">
-        <div>
-          <h3>친구들과 자원을 모아 거대한 모델에 도전</h3>
-          <p>4비트 70B 모델은 컨텍스트를 포함해 약 45 GB가 필요합니다. 일반 소비자용 PC 한 대로는 부족하지만, City라면 가능할지도 모릅니다.</p>
-        </div>
-        <span class="hd-chip chip-exp">실험 기능, 기본값은 꺼짐</span>
-      </div>
-      <div class="pool-ctl">
-        <span id="pool-l">GPU를 공유하는 친구</span>
-        <div class="hx-slider" role="slider" tabindex="0" aria-labelledby="pool-l" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1" style="--p:.25" data-pool-n @pointerdown="HDC.poolDown($event)" @keydown="HDC.poolKey($event)"><span class="hx-fill"></span><span class="hx-thumb"></span></div>
-        <output data-pool-out translate="no" aria-hidden="true">1</output>
-      </div>
-      <div class="pool-bar" aria-hidden="true"><i class="pv" data-pool-vram></i><i class="pr" data-pool-ram></i><b class="pool-need"></b></div>
-      <p class="pool-legend"><span class="lg lg-v">공유된 GPU 메모리</span><span class="lg lg-r">공유된 RAM</span><span class="lg lg-n">모델에 필요한 양</span></p>
-      <p class="pool-read" data-pool-read aria-live="polite">모은 양 27 GB, 필요한 양 45 GB: 18 GB 부족.</p>
-      <p class="demo-fine">앱의 미터는 실제 계산입니다. GPU 메모리와 RAM을 따로 세고, CPU 메모리의 속도와 토큰마다 원격 컴퓨터당 네트워크 왕복 한 번을 반영하며, 초당 1토큰 이상일 때만 잠금이 풀립니다. 자원 모으기는 기본값이 꺼진 실험 스위치로 1.0에 들어 있습니다. 허락한 친구들의 컴퓨터에서 암호화된 p2p 연결을 통해 모델 하나를 돌리며, 속도는 컴퓨터 사이의 네트워크 연결에 따라 달라집니다.</p>
+<section id="files" class="sec alt" aria-labelledby="files-h">
+  <div class="wrap split rev">
+    <div>
+      <p class="kicker">Files</p>
+      <h2 id="files-h">Documents, slides and spreadsheets that look designed.</h2>
+      <p class="sub">Ask for a report, a resume, a deck or a budget and get a real file, previewed in the chat and ready to download. Then refine it in editors that work like the office apps you know.</p>
+      <ul class="points">
+        <li><b>PDF, DOCX, XLSX, PPTX, CSV, Markdown, HTML and ZIP,</b> with real formulas, tables and charts.</li>
+        <li><b>A template gallery</b> for reports, papers, resumes, invoices, slides, flyers, certificates and letters, or a new design from one sentence.</li>
+        <li><b>Slide, document and spreadsheet editors</b> with themes, layouts, formatting, formulas and charts. They open and save PPTX, DOCX, XLSX, ODF and CSV.</li>
+      </ul>
     </div>
-  </div>
-</section>
-
-<!-- ================= PLAYBOOKS ================= -->
-<section id="playbooks" class="sec sec-line" aria-labelledby="pb-h">
-  <div class="wrap">
-    <div class="split split-rev reveal">
-      <header class="head">
-        <p class="kicker">플레이북</p>
-        <h2 id="pb-h" class="h2">약 670개의 전문가 플레이북.<br><span>작업마다 가장 가까운 것을.</span></h2>
-        <p class="head-sub">랜딩 페이지, 검증이 있는 양식, README, 테스트 계획, 접근성 있는 컴포넌트, git 메시지 등 다수이며, 각각 단계, 품질 기준, 함정, 검사를 담고 있습니다. 작업이 시작되기 전에 키워드 관련성, 역할, 방을 기준으로 가장 가까운 플레이북이 선택되고, 그 검사가 QA에서 실행됩니다.</p>
-        <p class="pb-cats" translate="no"><span>app-types 55</span><span>practices 65</span><span>ui-components 55</span><span>web-pages 51</span><span>stacks 50</span><span>review-qa 42</span><span>design 42</span><span>data 40</span><span>roles 35</span><span>planning 32</span><span>git-docs 30</span><span>backend 25</span><span>desktop 25</span><span>devops 25</span><span>games 25</span><span>mobile 25</span><span>security 25</span><span>tools 25</span></p>
-      </header>
-      <div class="pb-demo" data-playbooks>
-        <label class="pb-in"><span class="sr">작업 설명하기</span><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-search"/></svg><input type="text" data-pb-q placeholder="작업을 설명하세요. 예: 예약 페이지" autocomplete="off" spellcheck="false"></label>
-        <ol class="pb-list" data-pb-list aria-live="polite">
-          <li><span class="pb-t">작업을 입력하면 무엇이 선택될지 보여 드립니다</span></li>
-        </ol>
-        <p class="pb-count" data-pb-count></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= SECURITY ================= -->
-<section id="security" class="sec sec-line" aria-labelledby="sec-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">보안</p>
-      <h2 id="sec-h" class="h2">기본은 거부.<br><span>모든 권한에는 이름, 승인, 기한, 기록이 있습니다.</span></h2>
-      <p class="head-sub">결정은 브라우저 탭이 아니라 그 자원을 가진 컴퓨터의 엔진이 내립니다. 게스트는 내 모델을 고르거나, 셸을 열거나, 내가 공유하지 않은 파일을 볼 수 없습니다.</p>
-    </header>
-    <figure class="art-fig reveal" role="img" aria-label="방패 안의 설치별 ID, City 보기를 빼고 기본으로 모두 꺼진 권한, 각 줄이 앞 줄에 연결된 감사 로그.">
-      <svg class="sx" viewBox="0 0 1120 400" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="sx-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ax-glass-a);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--ax-glass-b);stop-opacity:.25"/></linearGradient>
-          <linearGradient id="sx-shield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ac-teal)"/><stop offset="1" style="stop-color:var(--ax-glass-d)"/></linearGradient>
-        </defs>
-        <path class="sx-arch" d="M40 384 V170 Q40 36 200 36 H920 Q1080 36 1080 170 V384 Z"/>
-        <path class="sx-mull" d="M380 52 V384 M740 52 V384 M40 172 H1080 M210 36 V60 M560 36 V60 M910 36 V60"/>
-        <rect class="sx-shelf" x="40" y="356" width="1040" height="14" rx="3"/>
-        <g class="sx-id">
-          <path class="sx-shield" d="M210 96 L292 136 V218 Q292 292 210 330 Q128 292 128 218 V136 Z"/>
-          <path class="sx-finger" d="M178 222 Q178 180 210 180 Q242 180 242 222 M190 236 Q190 196 210 196 Q230 196 230 236 M210 210 V252 M196 254 Q200 262 198 276 M224 254 Q220 266 222 280"/>
-          <circle class="sx-key" cx="210" cy="140" r="10"/>
-          <path class="sx-glint" d="M146 150 L 160 142 M 146 168 L 152 164"/>
+    <div class="media">
+      <svg class="art" viewBox="0 0 480 340" aria-hidden="true">
+        <g transform="translate(36 30)">
+          <rect class="bg" width="170" height="226" rx="8"/><rect class="ln" x=".5" y=".5" width="169" height="225" rx="8"/>
+          <rect class="ac" x="0" y="0" width="170" height="64" rx="8"/><rect class="ac" x="0" y="40" width="170" height="24"/>
+          <rect class="ink" x="18" y="22" width="96" height="10" rx="5" opacity=".9"/>
+          <rect class="ink" x="18" y="38" width="60" height="7" rx="3.5" opacity=".6"/>
+          <rect class="tx m-type" x="18" y="84" width="130" height="7" rx="3.5"/>
+          <rect class="tx2 m-type d1" x="18" y="100" width="120" height="6" rx="3"/>
+          <rect class="tx2 m-type d2" x="18" y="114" width="134" height="6" rx="3"/>
+          <rect class="aca" x="18" y="134" width="134" height="40" rx="6"/>
+          <rect class="ac" x="18" y="134" width="3" height="40"/>
+          <rect class="tx2" x="18" y="190" width="100" height="6" rx="3"/>
+          <text x="128" y="214" class="ac">PDF</text>
         </g>
-        <g class="sx-pots">
-          <g transform="translate(414 0)"><path class="sx-stem" d="M22 316 V256"/><path class="sx-leaf" d="M22 290 Q2 280 0 262 Q18 266 22 290 Z M22 276 Q42 266 46 248 Q26 252 22 276 Z"/><path class="sx-bloom" d="M22 230 l 12 7 v 14 l -12 7 l -12 -7 v -14 Z"/><path class="sx-pot sx-on" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(470 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(526 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(582 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(638 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(694 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g class="sx-can" transform="translate(560 120)"><path d="M-46 40 H10 V86 H-46 Z"/><path d="M10 50 L 52 26 L 56 32 L 14 62" class="sx-spout"/><path d="M-46 50 Q -70 60 -46 78" class="sx-handle"/><circle cx="56" cy="40" r="3" class="sx-drop"/><circle cx="62" cy="54" r="2.4" class="sx-drop d2"/></g>
+        <g transform="translate(176 92)" class="m-float">
+          <rect class="bg" width="270" height="152" rx="8"/><rect class="ln" x=".5" y=".5" width="269" height="151" rx="8"/>
+          <rect class="tx" x="20" y="22" width="120" height="10" rx="5"/>
+          <rect class="tx2" x="20" y="44" width="90" height="6" rx="3"/>
+          <rect class="tx2" x="20" y="58" width="70" height="6" rx="3"/>
+          <rect class="acb" x="150" y="100" width="18" height="34" rx="2"/>
+          <rect class="acb" x="176" y="80" width="18" height="54" rx="2"/>
+          <rect class="ac" x="202" y="56" width="18" height="78" rx="2"/>
+          <rect class="acb" x="228" y="70" width="18" height="64" rx="2"/>
+          <text x="20" y="136" class="ac">PPTX</text>
         </g>
-        <g class="sx-chain">
-          <g transform="translate(790 300)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <g transform="translate(850 238)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <g transform="translate(910 176)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <g transform="translate(970 114)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <g transform="translate(1030 300)" class="sx-new"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <path class="sx-link" d="M812 276 L 828 262 M 872 214 L 888 200 M 932 152 L 948 138"/>
-          <path class="sx-link sx-link-new" d="M990 136 Q 1040 200 1030 274"/>
+        <g transform="translate(250 250)">
+          <rect class="bg" width="200" height="74" rx="8"/><rect class="ln" x=".5" y=".5" width="199" height="73" rx="8"/>
+          <path d="M0 24.5h200M0 49.5h200M60.5 0v74M120.5 0v74" class="ln"/>
+          <rect class="aca" x="121" y="25" width="79" height="24"/>
+          <text x="128" y="41" class="ac" style="font-family:var(--mono)">=SUM()</text>
+          <text x="10" y="66">XLSX</text>
         </g>
       </svg>
-    </figure>
-    <div class="grid-3 sec-grid reveal">
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-key"/></svg><h3>설치마다 하나의 신원</h3><p>Ed25519 키이며, 사람에게는 여섯 개의 지문 단어로 보여 줍니다. 읽을 수 없는 키는 오류로 처리되며, 조용히 새 신원이 만들어지는 일은 없습니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-words"/></svg><h3>소멸하는 초대</h3><p>여섯 단어, 66비트, 한 번만, 10분. 처음 시작된 핸드셰이크가 소진합니다. 핸드셰이크를 마친 사람은 내가 고른 것만 받고, 언제든 취소할 수 있습니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-shield"/></svg><h3>권한은 미리 선택</h3><p>단어를 만들기 전에 초대가 줄 권한을 체크하고, 친구는 그것만 받습니다. GPU, CPU, RAM, 저장소, 터미널, 화면, 클립보드, 파일은 한도가 있는 별도의 권한이며, 화면과 터미널 권한은 60분 안에 끝납니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-clock"/></svg><h3>기한이 있는 임대</h3><p>빌려준 작업에는 하트비트로 갱신되는 15초 임대, 절대 기한, 토큰 제한이 있습니다. 빌려준 사람의 로컬 모델에서만 실행되며, 그 사람의 클라우드 키로는 절대 실행되지 않습니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-log"/></svg><h3>해시 체인 감사 로그</h3><p>합류, 권한 부여, 회수, 작업, 원격 세션을 월별로 기록하며, 각 줄은 앞 줄에 체인으로 연결됩니다. 단어, 키, 프롬프트, 답변은 절대 저장하지 않습니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><h3>종단 간 암호화</h3><p>키에는 X25519와 HKDF, 모든 프레임에는 ChaCha20-Poly1305를 쓰고, 60분마다 키를 갱신합니다. 릴레이는 언제나 암호문만 전달합니다.</p></div>
     </div>
-    <p class="note-line reveal"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-approval"/></svg><span><b>다른 컴퓨터에서 온 답변은 신뢰하지 않습니다.</b> 친구의 GPU가 처리한 턴에서 나온 도구 호출은 어떤 승인 모드에서든, 새 파일까지 포함해 내 승인이 필요합니다.</span></p>
   </div>
 </section>
 
-<!-- ================= COMPARE ================= -->
-<section id="compare" class="sec sec-line" aria-labelledby="cmp-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">데스크톱 앱 또는 브라우저</p>
-      <h2 id="cmp-h" class="h2">어디서 무엇이 되는지.<br><span>놀랄 일은 없습니다.</span></h2>
-      <p class="head-sub">데스크톱 앱과 <code>npx hivedesk</code>는 내 컴퓨터에서 같은 엔진을 실행하며, 다른 것은 창뿐입니다. 웹 페이지 단독으로는 브라우저의 샌드박스 안에서 돌아가므로 이 중 어느 것도 할 수 없습니다.</p>
-    </header>
-    <div class="tbl-wrap reveal">
-      <table class="tbl cmp">
-        <thead><tr><th scope="col">기능</th><th scope="col"><span class="cmp-h cmp-app">데스크톱 앱</span></th><th scope="col"><span class="cmp-h"><code>npx hivedesk</code>와 브라우저 탭</span></th><th scope="col"><span class="cmp-h">브라우저만, 설치 없음</span></th></tr></thead>
-        <tbody>
-          <tr><th scope="row">내 GPU의 로컬 모델</th><td class="y">예</td><td class="y">예. 엔진은 내 컴퓨터의 Node.js에서 실행되고, 탭은 보여 주기만 합니다.</td><td class="n">아니요. 웹 페이지는 네이티브 프로그램을 시작하거나 디스크에서 몇 GB짜리 모델 파일을 불러올 수 없습니다.</td></tr>
-          <tr><th scope="row">내 GPU와 CPU 공유</th><td class="y">예, 창을 닫아도 트레이에서 계속 실행됩니다.</td><td class="p">예, 탭이 열려 있는 동안. 피어 연결은 창에서 실행되는데, 브라우저는 백그라운드 탭을 느리게 하거나 멈춥니다.</td><td class="n">아니요. 공유할 엔진이 없습니다.</td></tr>
-          <tr><th scope="row">원격 제어</th><td class="p">Windows, 그리고 X11의 Linux. macOS는 앱이 서명될 때까지 보기만 됩니다.</td><td class="p">보기는 Chromium 기반 브라우저에서 됩니다. 제어, 네이티브 클립보드, 붙여 넣은 파일은 앱과 마찬가지로 입력 도우미가 맡습니다.</td><td class="n">아니요. 페이지는 내 시스템의 마우스를 움직이거나 키를 누를 수 없습니다.</td></tr>
-          <tr><th scope="row">모니터 전환</th><td class="y">예. 보는 쪽이 요청하고, 호스트가 화면을 고릅니다.</td><td class="p">예. 다만 매번 브라우저가 자체 대화 상자에서 호스트에게 화면을 고르게 합니다. 페이지는 스스로 화면을 고를 수 없습니다.</td><td class="n">아니요</td></tr>
-          <tr><th scope="row">터미널(PTY)</th><td class="y">Windows와 macOS에서는 예. Linux에서는 네이티브 부분이 빌드되면 예, 아니면 표시가 붙은 기본 터미널.</td><td class="y">같습니다. 터미널은 엔진에서 실행됩니다.</td><td class="n">아니요. 페이지는 셸을 시작할 수 없습니다.</td></tr>
-          <tr><th scope="row">파일 시스템 접근</th><td class="y">내가 추가한 폴더, 네이티브 폴더 선택기로.</td><td class="p">같은 폴더. 페이지에는 네이티브 폴더 선택기가 없어서 경로를 직접 입력합니다.</td><td class="n">브라우저 규칙에 따라, 내가 하나씩 고르거나 끌어다 놓은 파일만.</td></tr>
-          <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Del</kbd></th><td class="n">원격 컴퓨터로 절대 보내지 않습니다. Windows가 보안 로그인 화면용으로 예약해 두었기 때문에, hivedesk는 이 키와 Win+L을 일부러 버립니다.</td><td class="n">보내지 않습니다. 어떤 페이지보다 먼저 내 시스템이 가로챕니다.</td><td class="n">아니요</td></tr>
-          <tr><th scope="row">알림</th><td class="y">앱의 시스템 알림.</td><td class="p">브라우저에서 허용한 뒤, 탭이 열려 있는 동안에만. 그 밖에는 페이지 안에서.</td><td class="n">아니요</td></tr>
-          <tr><th scope="row">백그라운드 실행</th><td class="y">예. 창을 닫으면 열기, 일시 정지, 종료 메뉴가 있는 트레이에 남습니다.</td><td class="p">엔진은 터미널에서 계속 실행되지만, 피어와 연결하려면 탭이 열려 있어야 하고, 잠든 탭은 빌려준 작업을 멈추게 할 수 있습니다.</td><td class="n">아니요. 탭을 닫으면 끝납니다.</td></tr>
-        </tbody>
-      </table>
+<section id="images" class="sec" aria-labelledby="images-h">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Images and video</p>
+      <h2 id="images-h">Make pictures, edit them like a pro, turn them into video.</h2>
+      <p class="sub">Image models run on your own graphics card and download when you first use them. Describe a picture, then change only what you select, in plain words.</p>
+      <ul class="points">
+        <li><b>An image editor:</b> brush, lasso and rectangle selections, generative fill, remove object, expand the canvas, variations, upscale, crop, layers, undo and export.</li>
+        <li><b>Conversational edits</b> like "now make the background blue" that keep everything else the same.</li>
+        <li><b>Video from the chat:</b> short clips on a capable graphics card, and on any computer a video made from pictures with motion, captions and narration, exported as MP4 with an honest time estimate.</li>
+      </ul>
     </div>
-    <p class="caption caption-center">모든 기능을 쓰려면 데스크톱 앱을 권장합니다. 앱 창은 시스템 웹 뷰를 쓰는데, macOS와 Linux의 웹 뷰는 화면을 안정적으로 캡처하지 못해서 화면 공유는 Chromium 기반 브라우저에서 열립니다.</p>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 480 340" aria-hidden="true">
+        <rect class="bg2" x="0" y="0" width="48" height="340" rx="12"/><rect class="bg2" x="36" y="0" width="12" height="340"/>
+        <rect class="aca" x="10" y="20" width="28" height="28" rx="6"/>
+        <rect class="tx2" x="16" y="68" width="16" height="16" rx="4"/>
+        <rect class="tx2" x="16" y="100" width="16" height="16" rx="8"/>
+        <rect class="tx2" x="16" y="132" width="16" height="16" rx="4"/>
+        <g transform="translate(72 22)">
+          <rect class="bg2" width="388" height="232" rx="8"/>
+          <circle class="acb" cx="300" cy="66" r="30"/>
+          <path d="M0 232V170l70-62 60 50 80-86 90 96 88-52v116z" class="acb"/>
+          <path d="M0 232v-30l100-46 90 40 110-58 88 44v50z" class="ac" opacity=".55"/>
+          <ellipse cx="210" cy="118" rx="56" ry="42" fill="none" class="acs" stroke-width="2" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.2s" repeatCount="indefinite"/></ellipse>
+          <g class="m-point" style="--dx:-40px;--dy:-20px"><circle cx="250" cy="140" r="14" fill="none" class="acs" stroke-width="2"/><circle class="ac" cx="250" cy="140" r="3"/></g>
+        </g>
+        <rect class="bg" x="72" y="272" width="388" height="46" rx="10"/><rect class="ln" x="72.5" y="272.5" width="387" height="45" rx="10"/>
+        <rect class="tx m-type" x="90" y="291" width="210" height="8" rx="4"/>
+        <rect class="ac" x="392" y="281" width="56" height="28" rx="8"/>
+        <path d="M413 289l12 6-12 6z" class="ink"/>
+      </svg>
+    </div>
   </div>
 </section>
 
-<!-- ================= DOWNLOAD ================= -->
-<section id="download" class="sec download" aria-labelledby="dl-h">
+<section id="live" class="sec alt" aria-labelledby="live-h">
+  <div class="wrap split rev">
+    <div>
+      <p class="kicker">Live screen tutor</p>
+      <h2 id="live-h">It looks at your screen and shows you where to click.</h2>
+      <p class="sub">Turn on live mode and ask out loud, "how do I make a pivot table?". The assistant orb glides to the right button, circles it, numbers the steps and waits for you to do each one before the next.</p>
+      <ul class="points">
+        <li><b>Draws on your screen:</b> arrows, circles, highlights and short labels that fade after each step.</li>
+        <li><b>A floating widget</b> stays on top when the window is closed: drag it, ask by voice or text, take a screenshot, start or stop live mode. A global shortcut shows and hides it.</li>
+        <li><b>Ask about any screen,</b> a screenshot or a short recording: explain an error, summarize a video lesson, find what is wrong.</li>
+        <li><b>A clear live indicator</b> and one key that stops it at once. Frames stay on your computer.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 480 340" aria-hidden="true">
+        <rect class="bg2" x="0" y="0" width="480" height="40" rx="12"/><rect class="bg2" x="0" y="28" width="480" height="12"/>
+        <circle cx="20" cy="20" r="5" class="tx2"/><circle cx="36" cy="20" r="5" class="tx2"/><circle cx="52" cy="20" r="5" class="tx2"/>
+        <rect class="bg" x="20" y="52" width="58" height="22" rx="5"/><rect class="tx" x="30" y="60" width="38" height="6" rx="3"/>
+        <rect class="bg" x="86" y="52" width="58" height="22" rx="5"/><rect class="tx" x="96" y="60" width="38" height="6" rx="3"/>
+        <rect class="bg" x="152" y="52" width="58" height="22" rx="5"/><rect class="tx" x="162" y="60" width="38" height="6" rx="3"/>
+        <rect class="bg" x="218" y="52" width="58" height="22" rx="5"/><rect class="tx" x="228" y="60" width="38" height="6" rx="3"/>
+        <path d="M20 96.5h440M20 126.5h440M20 156.5h440M20 186.5h440M20 216.5h440M120.5 86v140M220.5 86v140M320.5 86v140" class="ln"/>
+        <rect class="m-pop" x="146" y="46" width="70" height="34" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+        <g class="m-pop"><circle class="ac" cx="216" cy="46" r="10"/><text x="212.5" y="50" class="ink">1</text></g>
+        <g class="m-point" style="--dx:-110px;--dy:-128px"><circle class="acb" cx="300" cy="200" r="22"/><circle class="ac m-breathe" cx="300" cy="200" r="11"/></g>
+        <g transform="translate(330 252)">
+          <rect class="bg" width="132" height="70" rx="12"/><rect class="ln" x=".5" y=".5" width="131" height="69" rx="12"/>
+          <circle class="acb" cx="32" cy="35" r="18"/><circle class="ac m-breathe" cx="32" cy="35" r="9"/>
+          <rect class="tx2" x="60" y="26" width="56" height="7" rx="3.5"/>
+          <rect class="tx2" x="60" y="40" width="40" height="7" rx="3.5"/>
+        </g>
+        <circle class="okf m-blink" cx="30" cy="312" r="5"/>
+        <rect class="tx2" x="42" y="308" width="40" height="8" rx="4"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="control" class="sec" aria-labelledby="control-h">
   <div class="wrap">
-    <header class="head head-center reveal">
+    <div class="head">
+      <p class="kicker">Hands-free</p>
+      <h2 id="control-h">It can do the task for you, by voice if you like.</h2>
+      <p class="sub">Say "do it for me" and the assistant uses your mouse and keyboard, looks at the screen after each step and carries on. The orb shows where it will click before it clicks.</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-cursor"/></svg></div>
+        <h3>Computer control</h3>
+        <p>Opens apps and files, clicks, types, scrolls and uses shortcuts on Windows, macOS and Linux. A visible indicator is on the whole time, and Esc or a hard mouse move stops it at once.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></div>
+        <h3>Voice control</h3>
+        <p>"Open the browser and search flights to Lisbon", "write an email to my teacher and show it to me before sending". It narrates what it does in short sentences.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+        <h3>You confirm what matters</h3>
+        <p>Deleting files, sending messages, payments, installs and system settings always wait for your yes, by click or by voice.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="browser" class="sec alt" aria-labelledby="browser-h">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Agent browser</p>
+      <h2 id="browser-h">Watch it browse for you, live.</h2>
+      <p class="sub">A built-in browser the assistant drives on its own: it searches, opens pages, fills forms, reads tables and downloads files, while you watch every move in a live panel.</p>
+      <ul class="points">
+        <li><b>A live view</b> with its cursor, the element it targets, the address bar and a step log.</li>
+        <li><b>Take over at any moment,</b> then hand it back. When a captcha, a login or a second factor shows up, it stops and asks you.</li>
+        <li><b>Privacy built in:</b> a separate clean profile, ads and trackers blocked with open filter lists, third-party cookies and fingerprinting limited, HTTPS first.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 480 340" aria-hidden="true">
+        <rect class="bg2" x="0" y="0" width="480" height="44" rx="12"/><rect class="bg2" x="0" y="30" width="480" height="14"/>
+        <rect class="bg" x="60" y="10" width="300" height="24" rx="12"/>
+        <path d="M74 19.5a3.5 3.5 0 0 1 7 0V22m-8 0h9v6h-9z" fill="none" class="acs" stroke-width="1.5"/>
+        <rect class="tx2" x="90" y="18" width="160" height="8" rx="4"/>
+        <circle class="tx2" cx="22" cy="22" r="6"/><circle class="tx2" cx="42" cy="22" r="6"/>
+        <rect class="bg2" x="20" y="62" width="300" height="44" rx="6"/>
+        <rect class="tx" x="20" y="124" width="180" height="9" rx="4.5"/>
+        <rect class="tx2" x="20" y="142" width="280" height="7" rx="3.5"/>
+        <rect class="tx2" x="20" y="156" width="240" height="7" rx="3.5"/>
+        <rect class="bg2" x="20" y="182" width="140" height="34" rx="6"/>
+        <rect class="m-pop" x="176" y="180" width="120" height="38" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <rect class="ac" x="180" y="184" width="112" height="30" rx="6"/>
+        <rect class="ink" x="206" y="196" width="60" height="6" rx="3" opacity=".8"/>
+        <rect class="tx2" x="20" y="240" width="300" height="7" rx="3.5"/>
+        <rect class="tx2" x="20" y="254" width="260" height="7" rx="3.5"/>
+        <g class="m-point" style="--dx:-120px;--dy:-80px"><path d="M356 280 372 288l-7 2-3 7z" class="ac"/></g>
+        <path d="M340.5 44v296" class="ln"/>
+        <g transform="translate(356 64)">
+          <circle class="okf" cx="6" cy="6" r="5"/><rect class="tx2" x="18" y="2" width="80" height="8" rx="4"/>
+          <circle class="okf" cx="6" cy="34" r="5"/><rect class="tx2" x="18" y="30" width="66" height="8" rx="4"/>
+          <circle class="okf" cx="6" cy="62" r="5"/><rect class="tx2" x="18" y="58" width="90" height="8" rx="4"/>
+          <circle class="ac m-blink" cx="6" cy="90" r="5"/><rect class="tx" x="18" y="86" width="74" height="8" rx="4"/>
+          <rect class="tx2" x="0" y="118" width="100" height="7" rx="3.5" opacity=".5"/>
+          <rect class="tx2" x="0" y="132" width="84" height="7" rx="3.5" opacity=".5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="mcp" class="sec" aria-labelledby="mcp-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Tools and missions</p>
+      <h2 id="mcp-h">Connect it to your tools. Give it a long task.</h2>
+    </div>
+    <div class="split">
+      <article class="card">
+        <svg class="art" viewBox="0 0 400 170" aria-hidden="true">
+          <rect class="bg2" x="0" y="0" width="400" height="34" rx="8"/>
+          <circle cx="20" cy="17" r="6" fill="none" class="acs" stroke-width="2"/><path d="m24.5 21.5 5 5" class="acs" stroke-width="2" stroke-linecap="round"/>
+          <rect class="tx2" x="40" y="13" width="120" height="8" rx="4"/>
+          <g transform="translate(0 48)">
+            <rect class="bg2" width="124" height="54" rx="8"/><rect class="tx" x="14" y="14" width="60" height="7" rx="3.5"/><rect class="tx2" x="14" y="30" width="80" height="6" rx="3"/>
+            <rect class="bg2" x="138" width="124" height="54" rx="8"/><rect class="tx" x="152" y="14" width="50" height="7" rx="3.5"/><rect class="tx2" x="152" y="30" width="86" height="6" rx="3"/>
+            <rect class="aca" x="276" width="124" height="54" rx="8"/><rect class="tx" x="290" y="14" width="64" height="7" rx="3.5"/><rect class="acb" x="350" y="31" width="34" height="14" rx="7"/><circle class="ac m-slide" style="--dx:-2px" cx="377" cy="38" r="5"/>
+            <rect class="bg2" y="66" width="124" height="54" rx="8"/><rect class="tx" x="14" y="80" width="70" height="7" rx="3.5"/><rect class="tx2" x="14" y="96" width="60" height="6" rx="3"/>
+            <rect class="aca" x="138" y="66" width="124" height="54" rx="8"/><rect class="tx" x="152" y="80" width="56" height="7" rx="3.5"/><rect class="acb" x="212" y="97" width="34" height="14" rx="7"/><circle class="ac" cx="239" cy="104" r="5"/>
+            <rect class="bg2" x="276" y="66" width="124" height="54" rx="8"/><rect class="tx" x="290" y="80" width="48" height="7" rx="3.5"/><rect class="tx2" x="290" y="96" width="76" height="6" rx="3"/>
+          </g>
+        </svg>
+        <h3 style="margin-top:18px">MCP store</h3>
+        <p>More than a thousand MCP servers from the public registry, plus a recommended list. Search, install in one click, fill in keys that stay on your computer, and turn each one on or off. Tools that only read run freely; tools that write or send ask first.</p>
+      </article>
+      <article class="card">
+        <svg class="art" viewBox="0 0 400 170" aria-hidden="true">
+          <circle class="ac m-breathe" cx="30" cy="30" r="10"/>
+          <rect class="tx" x="50" y="25" width="140" height="9" rx="4.5"/>
+          <path d="M30 40v110M30 70h30M30 110h30M30 150h30" class="ln" stroke-width="1.5"/>
+          <g transform="translate(66 58)"><rect class="tx2" width="110" height="7" rx="3.5"/><rect class="acb" x="160" y="-2" width="160" height="10" rx="5"/><rect class="ac" x="160" y="-2" width="160" height="10" rx="5"/></g>
+          <g transform="translate(66 98)"><rect class="tx2" width="90" height="7" rx="3.5"/><rect class="acb" x="160" y="-2" width="160" height="10" rx="5"/><rect class="ac m-fill" x="160" y="-2" width="160" height="10" rx="5"/></g>
+          <g transform="translate(66 138)"><rect class="tx2" width="124" height="7" rx="3.5"/><rect class="acb" x="160" y="-2" width="160" height="10" rx="5"/><rect class="ac m-blink" x="160" y="-2" width="24" height="10" rx="5"/></g>
+        </svg>
+        <h3 style="margin-top:18px">Missions</h3>
+        <p>Give a goal, like "plan my semester" or "research and write the market report". It splits the work into steps, runs helpers in parallel with tools and shows everything in a mission view, with pause, resume, cancel and optional daily or weekly runs.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="dev" class="sec alt" aria-labelledby="dev-h">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker">Dev mode</p>
+        <h2 id="dev-h">A coding agent that writes, runs and fixes until it works.</h2>
+        <p class="sub">One click switches to Dev mode, with its own history. It plans, writes real multi-file code, runs it in the terminal, reads the errors and fixes them, then shows the preview. Inside the project folder it works without asking for every edit.</p>
+        <ul class="points">
+          <li><b>Any stack:</b> web, mobile, backend, desktop, games and scripts, with the official starters and the latest stable versions checked before it builds.</li>
+          <li><b>Existing code too:</b> open a folder or a repository, ask questions, review diffs per hunk, undo any step.</li>
+          <li><b>A live build canvas:</b> watch each agent's cursor lay out the page as the real files are written, and click an element to ask for a change.</li>
+          <li><b>Git built in:</b> automatic commits after each passing step, optional automatic push, and pull requests with a written description. It never force pushes.</li>
+        </ul>
+      </div>
+      <div class="media">
+        <svg class="art frame" viewBox="0 0 480 360" aria-hidden="true">
+          <rect class="bg2" x="0" y="0" width="200" height="360" rx="12"/><rect class="bg2" x="188" y="0" width="12" height="360"/>
+          <g transform="translate(18 24)" style="font-family:var(--mono)">
+            <rect class="ac" x="0" y="0" width="34" height="7" rx="3.5"/><rect class="tx" x="40" y="0" width="70" height="7" rx="3.5"/>
+            <rect class="tx2" x="14" y="18" width="110" height="7" rx="3.5"/>
+            <rect class="tx2" x="14" y="36" width="90" height="7" rx="3.5"/>
+            <rect class="okf" x="14" y="54" width="130" height="7" rx="3.5" opacity=".6"/>
+            <rect class="okf" x="14" y="72" width="100" height="7" rx="3.5" opacity=".6"/>
+            <rect class="tx2" x="0" y="90" width="40" height="7" rx="3.5"/>
+            <rect class="ac" x="0" y="120" width="20" height="7" rx="3.5"/><rect class="tx" x="26" y="120" width="96" height="7" rx="3.5"/>
+            <rect class="tx2 m-type" x="0" y="138" width="150" height="7" rx="3.5"/>
+            <rect class="tx2 m-type d1" x="0" y="156" width="120" height="7" rx="3.5"/>
+            <rect class="okf m-type d2" x="0" y="174" width="80" height="7" rx="3.5"/>
+          </g>
+          <g transform="translate(18 250)">
+            <path d="M8 10v70" class="ln" stroke-width="2"/>
+            <path d="M8 40c0 12 40 6 40 22v18" class="acs" stroke-width="2" fill="none"/>
+            <circle class="tx2" cx="8" cy="10" r="6"/><circle class="tx2" cx="8" cy="40" r="6"/><circle class="ac" cx="48" cy="62" r="6"/><circle class="ac m-breathe" cx="48" cy="88" r="7"/>
+            <rect class="tx2" x="66" y="58" width="80" height="7" rx="3.5"/>
+            <rect class="tx" x="66" y="84" width="96" height="7" rx="3.5"/>
+          </g>
+          <g transform="translate(222 22)">
+            <rect class="bg2" width="238" height="54" rx="6"/>
+            <rect class="tx" x="16" y="18" width="110" height="9" rx="4.5"/><rect class="ac" x="168" y="16" width="54" height="22" rx="6"/>
+            <rect class="m-pop" x="-4" y="70" width="246" height="102" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <rect class="aca" y="74" width="238" height="94" rx="6"/>
+            <rect class="tx" x="16" y="98" width="150" height="12" rx="6"/>
+            <rect class="tx2" x="16" y="120" width="110" height="7" rx="3.5"/>
+            <rect class="bg2" y="186" width="114" height="80" rx="6"/><rect class="bg2" x="124" y="186" width="114" height="80" rx="6"/>
+            <rect class="bg2" y="276" width="238" height="40" rx="6"/>
+            <g class="m-point" style="--dx:-90px;--dy:90px"><path d="M160 130 174 137l-6 2-2 6z" class="ac"/><rect class="ac" x="174" y="142" width="46" height="14" rx="7"/></g>
+            <g class="m-point" style="--dx:80px;--dy:-120px;animation-delay:-2s"><path d="M40 230 54 237l-6 2-2 6z" fill="var(--ok)"/><rect x="54" y="242" width="40" height="14" rx="7" fill="var(--ok)"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="models" class="sec" aria-labelledby="models-h">
+  <div class="wrap split rev">
+    <div>
+      <p class="kicker">Local models</p>
+      <h2 id="models-h">Bigger models than you would expect, on the computer you have.</h2>
+      <p class="sub">hivedesk picks open models by your memory and graphics card, downloads them only when you say yes, checks each file with SHA-256, and tunes itself on your machine.</p>
+      <ul class="points">
+        <li><b>Mixture-of-experts models</b> with the experts in system memory and the rest on the graphics card.</li>
+        <li><b>Smart quantization, a compressed context cache, memory mapped weights</b> and a small draft model that speeds up writing.</li>
+        <li><b>An auto tuner</b> that measures real speed on first run and keeps the fastest setup that fits.</li>
+        <li><b>Search any open model</b> from the app, see the memory it needs and the expected speed before downloading, and pause or resume very large downloads.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art" viewBox="0 0 480 320" aria-hidden="true">
+        <g transform="translate(30 30)">
+          <rect class="bg" width="420" height="120" rx="12"/><rect class="ln" x=".5" y=".5" width="419" height="119" rx="12"/>
+          <g transform="translate(22 22)">
+            <rect class="aca" width="20" height="20" rx="4"/><rect class="aca" x="26" width="20" height="20" rx="4"/><rect class="ac m-blink" x="52" width="20" height="20" rx="4"/><rect class="aca" x="78" width="20" height="20" rx="4"/><rect class="aca" x="104" width="20" height="20" rx="4"/><rect class="aca" x="130" width="20" height="20" rx="4"/><rect class="ac m-blink d2" x="156" width="20" height="20" rx="4"/><rect class="aca" x="182" width="20" height="20" rx="4"/>
+            <rect class="aca" y="26" width="20" height="20" rx="4"/><rect class="ac m-blink d1" x="26" y="26" width="20" height="20" rx="4"/><rect class="aca" x="52" y="26" width="20" height="20" rx="4"/><rect class="aca" x="78" y="26" width="20" height="20" rx="4"/><rect class="aca" x="104" y="26" width="20" height="20" rx="4"/><rect class="ac m-blink" x="130" y="26" width="20" height="20" rx="4"/><rect class="aca" x="156" y="26" width="20" height="20" rx="4"/><rect class="aca" x="182" y="26" width="20" height="20" rx="4"/>
+            <rect class="tx2" y="62" width="120" height="8" rx="4"/>
+          </g>
+          <path d="M246 60h40" class="acs" stroke-width="2" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="0" to="-16" dur="1s" repeatCount="indefinite"/></path>
+          <g transform="translate(296 22)">
+            <rect class="ac" width="102" height="46" rx="6"/>
+            <path d="M14 14h74M14 24h74M14 34h50" stroke="var(--accent-ink)" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+            <rect class="tx2" y="62" width="80" height="8" rx="4"/>
+          </g>
+        </g>
+        <g transform="translate(30 176)">
+          <rect class="bg" width="420" height="110" rx="12"/><rect class="ln" x=".5" y=".5" width="419" height="110" rx="12"/>
+          <rect class="tx" x="22" y="22" width="90" height="8" rx="4"/>
+          <rect class="bg2" x="22" y="46" width="376" height="14" rx="7"/>
+          <rect class="ac m-fill" x="22" y="46" width="290" height="14" rx="7"/>
+          <rect class="tx2" x="22" y="78" width="60" height="8" rx="4"/><rect class="tx2" x="160" y="78" width="70" height="8" rx="4"/><rect class="okf" x="330" y="78" width="68" height="8" rx="4" opacity=".7"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" class="sec alt" aria-labelledby="privacy-h">
+  <div class="wrap">
+    <div class="head center">
+      <p class="kicker">Privacy</p>
+      <h2 id="privacy-h">No account. No cloud. Yours.</h2>
+      <p class="sub">There is nothing to sign up for. The models, your chats, files, voice and screen stay on your devices. A cloud model is only used if you add your own key.</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+        <h3>Local by default</h3>
+        <p>Answers, pictures, speech and screen vision are computed on your computer. Downloads of models and runtimes happen on demand and are checked with SHA-256.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-chip"/></svg></div>
+        <h3>It learns, under your control</h3>
+        <p>Thumbs up, thumbs down and your edits make later answers better. One page shows everything it learned about you, to edit, export or erase.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-term"/></svg></div>
+        <h3>Open source</h3>
+        <p>MIT licensed, on GitHub. Signed updates: the app checks the Ed25519 signature of every update before it installs it.</p>
+      </article>
+    </div>
+    <p class="policy"><b>Content policy, in one line:</b> no extra refusals or lectures, with two hard limits no setting can remove: no sexual content involving minors, and no sexual or nude images of real people.</p>
+  </div>
+</section>
+
+<section id="android" class="sec" aria-labelledby="android-h">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Android</p>
+      <h2 id="android-h">The same chat in your pocket.</h2>
+      <p class="sub">A chat-only app for Android: fast streaming, history, voice conversation, pictures and the image editor adapted to touch, files with the share sheet, the study tools and a camera to ask about a page of homework.</p>
+      <ul class="points">
+        <li><b>On the phone:</b> a local model chosen by your phone's memory and tuned on the device, with a heat and battery guard.</li>
+        <li><b>Connected:</b> pair with hivedesk on your computer and use its bigger model.</li>
+        <li><b>Light and dark,</b> edge to edge, with haptics and updates offered inside the app.</li>
+      </ul>
+      <p class="note">Install the APK from the download section. The first time, allow your browser to install apps.</p>
+    </div>
+    <div class="media">
+      <svg class="art" viewBox="0 0 480 360" aria-hidden="true">
+        <g transform="translate(150 14)">
+          <rect class="bg" width="180" height="332" rx="28"/><rect class="ln" x=".5" y=".5" width="179" height="331" rx="28" stroke-width="2"/>
+          <rect class="tx2" x="70" y="14" width="40" height="6" rx="3"/>
+          <rect class="ac" x="66" y="44" width="98" height="40" rx="12"/>
+          <rect class="ink" x="78" y="56" width="70" height="6" rx="3" opacity=".8"/><rect class="ink" x="78" y="68" width="46" height="6" rx="3" opacity=".6"/>
+          <circle class="ac m-breathe" cx="26" cy="108" r="7"/>
+          <rect class="tx m-type" x="40" y="104" width="120" height="7" rx="3.5"/>
+          <rect class="tx2 m-type d1" x="40" y="118" width="110" height="7" rx="3.5"/>
+          <rect class="tx2 m-type d2" x="40" y="132" width="90" height="7" rx="3.5"/>
+          <rect class="bg2" x="40" y="150" width="120" height="70" rx="8"/>
+          <circle class="acb" cx="128" cy="174" r="12"/>
+          <path d="M40 220v-26l30-20 30 22 30-18 30 16v26z" class="acb"/>
+          <rect class="bg2" x="14" y="280" width="152" height="36" rx="18"/>
+          <rect class="tx2" x="30" y="294" width="70" height="7" rx="3.5"/>
+          <circle class="ac" cx="148" cy="298" r="12"/>
+          <g class="ink"><rect x="145" y="291" width="6" height="10" rx="3"/></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="sec alt" aria-labelledby="download-h">
+  <div class="wrap">
+    <div class="head center">
       <p class="kicker">다운로드</p>
-      <h2 id="dl-h" class="h2">내 City 만들기.<br><span>무료, 오픈 소스, 내 컴퓨터에서.</span></h2>
-      <p class="head-sub">데스크톱 앱이 hivedesk의 전부를 담고 있습니다. GPU의 모델, 트레이에서 빌려주기, 원격 제어, 시스템 알림까지. 다운로드마다 자체 Node.js가 들어 있어 미리 설치할 것이 없습니다.</p>
-    </header>
-
-    <div class="os-grid">
-      <article class="os-card reveal" data-os="win">
-        <span class="hd-chip chip-you">내 시스템</span>
-        <div class="os-mark" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-windows"/></svg></div>
-        <h3><span class="os-ic"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-windows"/></svg></span>Windows</h3>
-        <p class="os-meta"><code>hivedesk-setup.exe</code><span class="os-size" data-size="hivedesk-setup.exe">Windows 10 및 11, x64</span></p>
-        <a class="b b-honey b-lg os-dl" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup.exe" rel="noopener" target="_blank"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-download"/></svg><span>Windows용 다운로드</span></a>
-        <p class="os-note">실행하면 관리자 권한 없이 내 사용자 계정에 설치되고 앱을 내려받습니다. 네트워크가 없는 컴퓨터에는 <a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup-offline.exe" rel="noopener">오프라인 설치 프로그램</a>을 쓰세요. 유료 인증서로 코드 서명되지 않아서 SmartScreen이 &ldquo;Windows의 PC 보호&rdquo;를 표시합니다. <b>추가 정보</b>를 누른 뒤 <b>실행</b>을 선택하세요.</p>
-        <div class="os-thanks" role="status" hidden>
-          <p class="thanks-h">감사합니다! 다음 단계를 따라 주세요.</p>
-          <ol class="thanks-steps"><li><code>hivedesk-setup.exe</code>를 실행하세요.</li><li>SmartScreen이 &ldquo;Windows의 PC 보호&rdquo;를 표시합니다. <b>추가 정보</b>를 누른 뒤 <b>실행</b>을 선택하세요.</li><li>설치 프로그램을 따라가세요. 앱을 내려받은 뒤 hivedesk를 엽니다.</li><li>City에 이름을 붙인 다음, 모델을 고르거나 먼저 데모를 둘러보세요.</li></ol>
-          <button type="button" class="b b-ghost b-sm" data-thanks-close>뒤로</button>
-        </div>
+      <h2 id="download-h">Free for every system.</h2>
+      <p class="sub">The app is small: models download when you choose them. Installed apps update themselves after checking the signature.</p>
+    </div>
+    <div class="dl">
+      <article class="os" data-os="win">
+        <h3 translate="no"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows</h3>
+        <p>Windows 10 and 11, 64-bit. Installs for your user, without administrator rights.</p>
+        <a class="btn primary" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup.exe" rel="noopener"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for Windows</a>
+        <ul class="files" translate="no">
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup.exe" rel="noopener">hivedesk-setup.exe</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup-offline.exe" rel="noopener">hivedesk-setup-offline.exe</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-windows-x64.zip" rel="noopener">hivedesk-windows-x64.zip</a></li>
+        </ul>
+        <p>If SmartScreen says "Windows protected your PC", choose More info, then Run anyway.</p>
       </article>
-      <article class="os-card reveal" data-os="mac">
-        <span class="hd-chip chip-you">내 시스템</span>
-        <div class="os-mark" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-macos"/></svg></div>
-        <h3><span class="os-ic"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-macos"/></svg></span>macOS</h3>
-        <p class="os-meta"><code>hivedesk-macos.dmg</code><span class="os-size" data-size="hivedesk-macos.dmg">Apple Silicon 및 Intel</span></p>
-        <a class="b b-honey b-lg os-dl" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-macos.dmg" rel="noopener" target="_blank"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-download"/></svg><span>macOS용 다운로드</span></a>
-        <p class="os-note">dmg를 열고 <code>hivedesk.app</code>를 응용 프로그램으로 끌어다 놓으세요. 유료 인증서로 공증되지 않아서, 처음에는 <b>시스템 설정, 개인정보 보호 및 보안</b>을 열고 <b>그래도 열기</b>를 클릭하세요.</p>
-        <div class="os-thanks" role="status" hidden>
-          <p class="thanks-h">감사합니다! 다음 단계를 따라 주세요.</p>
-          <ol class="thanks-steps"><li>dmg를 열고 <code>hivedesk.app</code>를 응용 프로그램으로 끌어다 놓으세요.</li><li>앱을 엽니다. macOS가 앱을 확인할 수 없다고 표시합니다.</li><li><b>시스템 설정, 개인정보 보호 및 보안</b>을 열고 hivedesk 옆의 <b>그래도 열기</b>를 클릭하세요.</li><li>City에 이름을 붙인 다음, 모델을 고르거나 먼저 데모를 둘러보세요.</li></ol>
-          <button type="button" class="b b-ghost b-sm" data-thanks-close>뒤로</button>
-        </div>
+      <article class="os" data-os="mac">
+        <h3 translate="no"><svg aria-hidden="true"><use href="#i-mac"/></svg>macOS</h3>
+        <p>Apple silicon and Intel. Open the disk image and drag hivedesk to Applications.</p>
+        <a class="btn primary" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-macos.dmg" rel="noopener"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for macOS</a>
+        <ul class="files" translate="no">
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-macos.dmg" rel="noopener">hivedesk-macos.dmg</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-macos-universal.zip" rel="noopener">hivedesk-macos-universal.zip</a></li>
+        </ul>
+        <p>The first time, open System Settings, Privacy and Security, and click Open Anyway.</p>
       </article>
-      <article class="os-card reveal" data-os="linux">
-        <span class="hd-chip chip-you">내 시스템</span>
-        <div class="os-mark" aria-hidden="true"><svg class="i"><use href="../assets/icons.svg#i-linux"/></svg></div>
-        <h3><span class="os-ic"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-linux"/></svg></span>Linux</h3>
-        <p class="os-meta"><code>hivedesk-linux-x86_64.AppImage</code><span class="os-size" data-size="hivedesk-linux-x86_64.AppImage">x64 또는 패키지</span></p>
-        <a class="b b-honey b-lg os-dl" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-x86_64.AppImage" rel="noopener" target="_blank"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-download"/></svg><span>Linux용 다운로드</span></a>
-        <p class="os-note">파일에 <code>chmod +x</code>를 실행한 다음 시작하세요. 또는 SHA-256을 확인하고 <code>~/.local</code>에 설치하는 <a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-install.sh" rel="noopener">설치 스크립트</a>나, <a href="https://github.com/kwy404/hivedesk/releases/latest" rel="noopener">릴리스 페이지</a>의 <code>.deb</code>와 <code>.rpm</code>를 쓰세요. 창에는 WebKitGTK가 필요하며, 없으면 hivedesk가 브라우저에서 열립니다.</p>
-        <div class="os-thanks" role="status" hidden>
-          <p class="thanks-h">감사합니다! 다음 단계를 따라 주세요.</p>
-          <ol class="thanks-steps"><li><code>chmod +x hivedesk-linux-x86_64.AppImage</code>를 실행하세요.</li><li><code>./hivedesk-linux-x86_64.AppImage</code>를 시작하세요(또는 <code>sh hivedesk-linux-install.sh</code> 실행).</li><li>City에 이름을 붙인 다음, 모델을 고르거나 먼저 데모를 둘러보세요.</li></ol>
-          <button type="button" class="b b-ghost b-sm" data-thanks-close>뒤로</button>
-        </div>
+      <article class="os" data-os="linux">
+        <h3 translate="no"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux</h3>
+        <p>x64. One file that updates itself, a system package, or the install script.</p>
+        <a class="btn primary" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-x86_64.AppImage" rel="noopener"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for Linux</a>
+        <ul class="files" translate="no">
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-x86_64.AppImage" rel="noopener">hivedesk-linux-x86_64.AppImage</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/download/v1.5.0/hivedesk_1.5.0_amd64.deb" rel="noopener">hivedesk_1.5.0_amd64.deb</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/download/v1.5.0/hivedesk-1.5.0-1.x86_64.rpm" rel="noopener">hivedesk-1.5.0-1.x86_64.rpm</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-x64.tar.gz" rel="noopener">hivedesk-linux-x64.tar.gz</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-install.sh" rel="noopener">hivedesk-linux-install.sh</a></li>
+        </ul>
+        <p>The install script checks the SHA-256 and installs into your home folder, without root.</p>
+      </article>
+      <article class="os" data-os="android">
+        <h3 translate="no"><svg aria-hidden="true"><use href="#i-phone"/></svg>Android</h3>
+        <p>The chat app for phones and tablets, as an APK signed by the project.</p>
+        <a class="btn primary" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-android.apk" rel="noopener"><svg aria-hidden="true"><use href="#i-down"/></svg>Download the APK</a>
+        <ul class="files" translate="no">
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-android.apk" rel="noopener">hivedesk-android.apk</a></li>
+        </ul>
+        <p>Open the file and, the first time, allow your browser to install unknown apps. The app offers its own updates.</p>
       </article>
     </div>
-
-    <div class="dl-alt reveal">
-      <span>또는 실행</span>
-      <div class="pill pill-sm" role="group" aria-label="설치 명령">
-        <span class="pill-p" aria-hidden="true">$</span><code>npx hivedesk</code>
-        <button class="pill-copy" type="button" data-copy v-copy="npx hivedesk" v-copy-label="복사됨" aria-label="npx hivedesk 명령 복사"><svg class="i ic-copy" aria-hidden="true"><use href="../assets/icons.svg#i-copy"/></svg><svg class="i ic-ok" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg><span class="copied-tip" aria-hidden="true">복사됨</span></button>
+    <div class="verify">
+      <div>
+        <h3>Check the files</h3>
+        <p class="sub" style="font-size:15px;margin-top:8px">Every file of the release is listed with its SHA-256 in <a href="https://github.com/kwy404/hivedesk/releases/latest/download/SHA256SUMS.txt" rel="noopener">SHA256SUMS.txt</a>. Compare it with the hash of the file you downloaded.</p>
+        <p class="sub" style="font-size:15px;margin-top:12px">With Node.js 20 or newer you can also run <code>npx hivedesk</code>, which opens in your browser. Coming from 1.1.0 or older? Download 1.5.0 once by hand: the update signing key changed, and updates are automatic again after that. <a href="https://github.com/kwy404/hivedesk/releases" rel="noopener">All versions</a></p>
       </div>
-      <a class="dl-all" href="https://github.com/kwy404/hivedesk/releases" rel="noopener"><span>모든 버전 보기</span><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg></a>
-    </div>
-    <p class="caption caption-center">설치한 앱은 스스로 업데이트합니다. 먼저 업데이트 매니페스트의 Ed25519 서명을 확인한 뒤 지금 업데이트, 닫을 때, 나중에 알림 중에서 고르게 합니다. 설치 프로그램은 유료 인증서로 코드 서명되지 않아서 SmartScreen과 Gatekeeper가 한 번 묻습니다. 모델은 내가 예라고 답한 뒤에만 내려받습니다. <code>npx hivedesk</code>를 쓰려면 Node.js 20 이상이 필요하며, 창은 브라우저에서 열립니다.</p>
-
-    <div class="grid-2">
-      <article class="hd-card reveal">
-        <div class="card-head"><span class="ic"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-terminal"/></svg></span><h3>터미널에서</h3></div>
-        <p>City의 모든 부분에는 명령이 있습니다. <code>hivedesk invite</code>, <code>hivedesk join</code>, <code>hivedesk peers</code>, <code>hivedesk share</code>, <code>hivedesk city</code>, 그리고 릴레이, 포트, 네트워크 유형을 확인하는 <code>hivedesk doctor --p2p</code>.</p>
-        <div class="pill pill-block pill-sm" role="group" aria-label="전역 설치 명령"><span class="pill-p" aria-hidden="true">$</span><code>npm i -g hivedesk</code><button class="pill-copy" type="button" data-copy v-copy="npm i -g hivedesk" v-copy-label="복사됨" aria-label="npm i -g hivedesk 명령 복사"><svg class="i ic-copy" aria-hidden="true"><use href="../assets/icons.svg#i-copy"/></svg><svg class="i ic-ok" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg><span class="copied-tip" aria-hidden="true">복사됨</span></button></div>
-      </article>
-      <article class="hd-card reveal">
-        <div class="card-head"><span class="ic"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-github"/></svg></span><h3>소스 코드</h3></div>
-        <p>모든 줄을 읽고, 이슈를 열고, 풀 리퀘스트를 보내 주세요. 별 하나가 다른 사람이 찾는 데 도움이 됩니다.</p>
-        <div class="b-row">
-          <a class="b b-light" href="https://github.com/kwy404/hivedesk" rel="noopener"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-star"/></svg>GitHub에서 별 주기</a>
-          <a class="b b-ghost" href="https://www.npmjs.com/package/hivedesk" rel="noopener"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-npm"/></svg>npm의 hivedesk</a>
-        </div>
-      </article>
+      <pre translate="no"><code># Windows (PowerShell)
+Get-FileHash hivedesk-setup.exe -Algorithm SHA256
+# macOS
+shasum -a 256 hivedesk-macos.dmg
+# Linux
+sha256sum -c SHA256SUMS.txt --ignore-missing
+# Android APK (on a computer)
+sha256sum hivedesk-android.apk</code></pre>
     </div>
   </div>
 </section>
 
-<!-- ================= LIMITS ================= -->
-<section id="limits" class="sec sec-line" aria-labelledby="limits-h">
+<section id="changelog" class="sec" aria-labelledby="changelog-h">
   <div class="wrap">
-    <header class="head reveal">
-      <p class="kicker kicker-warn">한계도 솔직하게</p>
-      <h2 id="limits-h" class="h2">1.0이 하지 않는 것.<br><span>아직, 또는 일부러.</span></h2>
-      <p class="head-sub">각 항목은 앱에도 표시되어 있습니다. 완성된 것처럼 보이려고 꾸민 것은 하나도 없습니다.</p>
-    </header>
-    <div class="grid-3 reveal">
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-screen"/></svg><h3>피어에는 창이 필요합니다</h3><p>인터넷을 거칠 때는 피어 연결이 앱 창이나 브라우저 탭에서 실행됩니다. 헤드리스 피어에는 아직 만들어지지 않은 네이티브 WebRTC 부분이 필요합니다. 같은 네트워크에서는 <code>hivedesk invite --lan</code>가 터미널에서 동작합니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-offline"/></svg><h3>TURN 릴레이 없음</h3><p>아주 엄격한 네트워크 두 곳은 연결되지 않을 수 있습니다. <code>hivedesk doctor --p2p</code>가 어느 쪽이 문제인지 알려 주며, 두 피어가 같은 네트워크에 있다면 LAN을 쓸 수 있습니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><h3>아직 서명되지 않음</h3><p>다운로드 파일은 코드 서명이나 공증이 되어 있지 않습니다. 그래서 macOS 원격 제어는 보기만 되고, 처음 실행할 때 시스템이 경고합니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-model"/></svg><h3>빌려주는 쪽마다 모델 하나</h3><p>친구의 컴퓨터는 불러와 둔 모델만 제공합니다. 주인의 모델을 바꾸지 않으며, 피어를 위해 모델을 내려받지도 않습니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-gpu"/></svg><h3>거대한 모델은 실험 기능</h3><p>암호화된 p2p 연결로 친구들의 컴퓨터에 모델 하나를 나눠 돌리는 기능은 1.0에 있지만 기본값은 꺼져 있고, 속도는 컴퓨터 사이의 네트워크 연결에 따라 달라집니다.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="../assets/icons.svg#i-queue"/></svg><h3>작은 모델은 느립니다</h3><p>작업자들이 모델 하나를 번갈아 쓰기 때문에 작업 하나에 몇 분이 걸립니다. CPU만 쓰면 모델은 초당 몇 토큰을 씁니다. 큰 앱을 한 번에 만드는 것은 무리입니다.</p></div>
+    <div class="head">
+      <p class="kicker">변경 기록</p>
+      <h2 id="changelog-h">What changed</h2>
+      <p class="sub">The full history is in <a href="https://github.com/kwy404/hivedesk/blob/main/CHANGELOG.md" rel="noopener">CHANGELOG.md</a>.</p>
     </div>
-
-    <h3 class="h3 reveal">내 하드웨어로 할 수 있는 것</h3>
-    <div class="tbl-wrap reveal">
-      <table class="tbl tbl-hw">
-        <thead><tr><th scope="col">하드웨어</th><th scope="col">실행되는 모델</th><th scope="col">속도</th><th scope="col">잘 맞는 일</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">GPU 없음</th><td>0.5B 또는 1.5B 코딩 모델, RAM 16 GB면 3B</td><td><span class="lvl l1" aria-hidden="true"></span>느림, 초당 몇 토큰</td><td>파일 하나짜리 작은 작업. 기다릴 각오가 필요합니다.</td></tr>
-          <tr><th scope="row">4~7 GB GPU</th><td>3B 코딩 모델, 전부 GPU에서</td><td><span class="lvl l2" aria-hidden="true"></span>쓸 만함</td><td>작은 작업, 컴포넌트, 스크립트, 문구.</td></tr>
-          <tr><th scope="row">7~10 GB GPU, 또는 친구의 GPU</th><td>7B 코딩 모델</td><td><span class="lvl l3" aria-hidden="true"></span>좋음</td><td>작은 작업과 중간 작업, 내가 방향을 잡으면.</td></tr>
-          <tr><th scope="row">10 GB 이상, 또는 키</th><td>14B 코딩 모델, 이미 쓰고 있는 로컬 런타임의 더 큰 모델, 또는 내 API 키로 쓰는 클라우드 모델</td><td><span class="lvl l4" aria-hidden="true"></span>더 빠름</td><td>더 큰 작업과 더 긴 계획.</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p class="note-line reveal"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-lock"/></svg><span><b>파일은 내 컴퓨터에 머뭅니다.</b> 친구의 GPU는 내가 보낸 작업의 프롬프트와 답변만 볼 뿐, 내 파일, 도구, 메모리는 절대 보지 못합니다. 네트워크는 내가 켠 것에만 쓰입니다. 친구와 그 권한, GitHub, 내 키를 쓰는 클라우드 제공자, URL로 받은 확장 프로그램, 음성 모드의 브라우저 음성 인식입니다.</span></p>
-  </div>
-</section>
-
-<!-- ================= FAQ ================= -->
-<section id="faq" class="sec sec-line" aria-labelledby="faq-h">
-  <div class="wrap faq-wrap">
-    <header class="head reveal">
-      <p class="kicker">FAQ</p>
-      <h2 id="faq-h" class="h2">궁금한 점에,<br><span>쉽게 답합니다.</span></h2>
-    </header>
-    <div class="faq accordion accordion-flush collapse-arrow reveal">
-      <details class="collapse" name="faq" open><summary class="collapse-title">계정이나 API 키가 필요한가요?</summary><div class="collapse-content"><p>아니요. 기본은 내 컴퓨터에서 돌아가는 모델이고, 친구는 나에게 직접 연결합니다. 키는 선택 사항이며, 클라우드 모델에 내 API 키를 쓸 때만 필요합니다. 키는 내 컴퓨터의 키 저장소에 보관됩니다.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">친구가 내 파일을 볼 수 있나요?</summary><div class="collapse-content"><p>내가 그 친구에게 작업 공간 읽기를 체크해 준 경우에만 볼 수 있습니다. 친구가 합류하면 City 보기만 켜져 있습니다. 친구가 제안한 편집은 새 파일까지 포함해 내 승인을 기다립니다.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">친구의 GPU를 빌리면 그 GPU는 무엇을 보나요?</summary><div class="collapse-content"><p>보낸 작업의 프롬프트와 답변뿐, 그 밖에는 아무것도 보지 못합니다. 파일, 도구, 메모리도 마찬가지입니다. 주인은 어떤 작업이든 멈출 수 있고, 그 답변에서 나온 도구 호출은 모두 내 승인이 필요합니다.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">데스크톱 앱이 꼭 필요한가요?</summary><div class="collapse-content"><p>아니요. <code>npx hivedesk</code>가 같은 엔진을 실행하고 창을 브라우저에서 엽니다. 앱은 트레이, 시스템 알림, 폴더 선택기를 더하고, 창을 닫아도 빌려주기를 계속합니다. 위의 표에 모든 차이가 나와 있습니다.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">누군가 내 화면을 장악할 수 있나요?</summary><div class="collapse-content"><p>내가 클릭하지 않으면 불가능합니다. 원격 화면은 내 주소를 허용하기 전까지 꺼져 있고, 모든 요청에는 내 수락이 필요하며, 기본은 보기 전용이고, 모든 권한은 만료되며, 잠긴 화면은 입력을 받지 않고, 단축키 하나나 중지 버튼으로 모두 끝낼 수 있습니다.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">GPU 없는 노트북에서도 돌아가나요?</summary><div class="collapse-content"><p>네, 작은 모델로 CPU에서 돌아가지만 느립니다. 초당 몇 토큰 정도입니다. 작은 작업은 됩니다. 친구의 허락을 받아 친구의 GPU를 쓰면 더 큰 모델도 가능합니다.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">두 네트워크가 연결되지 않으면 어떻게 하나요?</summary><div class="collapse-content"><p><code>hivedesk doctor --p2p</code>를 실행하세요. 릴레이, 포트, 네트워크 유형을 확인하고 어느 쪽이 연결을 막는지 알려 줍니다. TURN 릴레이는 내장되어 있지 않으며, 같은 네트워크라면 LAN 옵션을 쓰세요.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">모델을 내려받지 않고 둘러볼 수 있나요?</summary><div class="collapse-content"><p>네. <code>npx hivedesk --demo</code>가 자체 임시 폴더에서 City를 재생하고, 각본대로의 이벤트에는 모두 데모 표시가 붙습니다. 내 프로젝트는 절대 건드리지 않습니다.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">어떻게 삭제하나요?</summary><div class="collapse-content"><p><code>~/.hivedesk/</code>(내 신원, 알려진 피어, 런타임, 모델, 설정)와 프로젝트 안의 <code>.hivedesk/</code> 폴더를 삭제하세요. npm으로 설치했다면 <code>npm rm -g hivedesk</code>도 실행하세요.</p></div></details>
+    <div class="log">
+      <details open>
+        <summary>1.5.0 <span>The everyday chat release</span></summary>
+        <ul>
+          <li>A simple everyday chat is now the default, with a thinking effort selector, history, files and study tools. Programming moves to Dev mode, one click away.</li>
+          <li>Voice conversation with natural local voices, barge-in and several styles.</li>
+          <li>Study kits for more than 30 areas, every level from school to PhD, flashcards with spaced repetition and academic writing with open citation styles.</li>
+          <li>Designed PDF, DOCX, XLSX and PPTX files with a template gallery, and slide, document and spreadsheet editors.</li>
+          <li>Local image generation, an image editor with generative fill, and video from the chat.</li>
+          <li>The live screen tutor with the assistant orb and a floating widget, computer control and voice control with confirmations.</li>
+          <li>An agent browser with a live view, the MCP store and long-running missions.</li>
+          <li>Dev mode as a coding agent: any stack, a live build canvas, automatic commits and pull requests.</li>
+          <li>Bigger models on modest hardware, an auto tuner and large model downloads with pause and resume.</li>
+          <li>The Android app, a new serious look everywhere, and a new update signing key.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>1.1.0 <span>December 2026</span></summary>
+        <ul>
+          <li>Lending a computer and inviting a friend work with the six words alone, with exactly the access the lender chose.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>1.0.2 <span>December 2026</span></summary>
+        <ul>
+          <li>A new website look, fixes for downloads and network checks, and current CI actions.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>1.0.1 <span>October 2026</span></summary>
+        <ul>
+          <li>Model downloads in the desktop app work again and recover from crashes, a full disk and server errors.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>1.0.0 <span>October 2026</span></summary>
+        <ul>
+          <li>The first major version: AI workers, people and machines working together peer to peer, end to end encrypted.</li>
+        </ul>
+      </details>
     </div>
   </div>
 </section>
 
-<!-- ================= CTA BAND ================= -->
-<section class="band" aria-labelledby="band-h">
+<section id="faq" class="sec alt" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="band-in reveal">
-      <div class="band-copy">
-        <h2 id="band-h" class="h2">명령 하나면 내 City가 생깁니다.</h2>
-        <p>내 PC부터 시작하세요. 준비되면 친구를 초대하세요.</p>
-      </div>
-      <img class="band-art" src="../assets/art/arcology/band.svg" width="220" height="200" alt="" loading="lazy" decoding="async">
-      <div class="band-act">
-        <div class="pill" role="group" aria-label="설치 명령">
-          <span class="pill-p" aria-hidden="true">$</span><code>npx hivedesk</code>
-          <button class="pill-copy" type="button" data-copy v-copy="npx hivedesk" v-copy-label="복사됨" aria-label="npx hivedesk 명령 복사"><svg class="i ic-copy" aria-hidden="true"><use href="../assets/icons.svg#i-copy"/></svg><svg class="i ic-ok" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg><span class="copied-tip" aria-hidden="true">복사됨</span></button>
-        </div>
-        <a class="b b-light b-lg" href="#download">내 City 만들기</a>
-      </div>
+    <div class="head">
+      <p class="kicker">Questions</p>
+      <h2 id="faq-h">Asked often</h2>
+    </div>
+    <div class="faq">
+      <details><summary class="collapse-title">Is it really free?</summary><div class="collapse-content">Yes. hivedesk is open source under the MIT license, with no account, no subscription and no ads. The models are open models that run on your own hardware.</div></details>
+      <details><summary class="collapse-title">Do I need a powerful computer?</summary><div class="collapse-content">No. It picks a model that fits your memory and graphics card and tunes itself on first run. A stronger computer runs bigger models faster, and your phone can use your computer's model when they are paired.</div></details>
+      <details><summary class="collapse-title">Is it as capable as the big cloud chats?</summary><div class="collapse-content">A local model is not as capable as the largest cloud models. hivedesk closes part of the gap with thinking effort, tools like a calculator, a code runner and search with sources, a self check before answering, and bigger models on the hardware you have.</div></details>
+      <details><summary class="collapse-title">Does anything leave my computer?</summary><div class="collapse-content">Not by default. Chats, files, voice and screen frames stay on your devices. The app only goes online to download what you ask for, to check for updates and when you ask it to search the web.</div></details>
+      <details><summary class="collapse-title">Why does my system warn me about the installer?</summary><div class="collapse-content">The installers are not signed with paid certificates, so Windows and macOS ask once. Each file's SHA-256 is published with the release, and updates are signed.</div></details>
     </div>
   </div>
 </section>
 
 </main>
 
-<dialog id="palette" class="modal modal-top" aria-label="섹션으로 이동" v-data="{ }" @close="PAL.closed()" @click="PAL.backdrop($event)">
-  <div class="command-palette">
-    <label class="command-palette-search"><span class="sr">페이지 검색</span><input class="command-palette-input" type="search" placeholder="섹션으로 이동" autocomplete="off" spellcheck="false" :value="PAL.q" @input="PAL.setQ($event.target.value)" @keydown="PAL.key($event)" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list"></label>
-    <div id="pal-list" class="command-palette-list" role="listbox" aria-label="섹션">
-      <p class="command-palette-heading">섹션</p>
-        <a class="command-palette-item" href="#how" data-keywords="단계 city 도시 초대 에이전트 gpu" role="option" v-show="PAL.match('#how')" :aria-selected="PAL.sel === '#how' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#how'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>작동 방식</a>
-        <a class="command-palette-item" href="#city" data-keywords="건물 방 에이전트 작업" role="option" v-show="PAL.match('#city')" :aria-selected="PAL.sel === '#city' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#city'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>City</a>
-        <a class="command-palette-item" href="#invite" data-keywords="친구 여섯 단어 합류" role="option" v-show="PAL.match('#invite')" :aria-selected="PAL.sel === '#invite' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#invite'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>친구 초대하기</a>
-        <a class="command-palette-item" href="#borrow" data-keywords="gpu 공유 임대 스케줄러" role="option" v-show="PAL.match('#borrow')" :aria-selected="PAL.sel === '#borrow' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#borrow'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>GPU 빌리기</a>
-        <a class="command-palette-item" href="#workbench" data-keywords="편집기 터미널 검색 git" role="option" v-show="PAL.match('#workbench')" :aria-selected="PAL.sel === '#workbench' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#workbench'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>워크벤치</a>
-        <a class="command-palette-item" href="#remote" data-keywords="화면 제어 보기 주소" role="option" v-show="PAL.match('#remote')" :aria-selected="PAL.sel === '#remote' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#remote'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>원격 화면</a>
-        <a class="command-palette-item" href="#models" data-keywords="카탈로그 풀 거대 모델" role="option" v-show="PAL.match('#models')" :aria-selected="PAL.sel === '#models' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#models'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>모델</a>
-        <a class="command-palette-item" href="#playbooks" data-keywords="라이브러리 전문가" role="option" v-show="PAL.match('#playbooks')" :aria-selected="PAL.sel === '#playbooks' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#playbooks'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>플레이북</a>
-        <a class="command-palette-item" href="#security" data-keywords="신원 권한 감사 암호화" role="option" v-show="PAL.match('#security')" :aria-selected="PAL.sel === '#security' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#security'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>보안</a>
-        <a class="command-palette-item" href="#compare" data-keywords="데스크톱 앱 브라우저 표" role="option" v-show="PAL.match('#compare')" :aria-selected="PAL.sel === '#compare' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#compare'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>데스크톱 앱 또는 브라우저</a>
-        <a class="command-palette-item" href="#download" data-keywords="windows macos linux npx 설치 다운로드" role="option" v-show="PAL.match('#download')" :aria-selected="PAL.sel === '#download' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#download'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>다운로드</a>
-        <a class="command-palette-item" href="#limits" data-keywords="하드웨어 속도 미출시" role="option" v-show="PAL.match('#limits')" :aria-selected="PAL.sel === '#limits' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#limits'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>한계도 솔직하게</a>
-        <a class="command-palette-item" href="#faq" data-keywords="질문 faq" role="option" v-show="PAL.match('#faq')" :aria-selected="PAL.sel === '#faq' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#faq'"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-arrow"/></svg>FAQ</a>
-      <p class="command-palette-empty" v-show="PAL.none()">일치하는 항목이 없습니다.</p>
-    </div>
-    <div class="command-palette-footer"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> 이동</span><span><kbd>Enter</kbd> 바로 가기</span><span><kbd>Esc</kbd> 닫기</span></div>
-  </div>
-</dialog>
-
-<div class="toast toast-bottom toast-center" aria-live="polite" role="status" v-data="{ }">
-  <div class="toast-item hd-toast" v-for="t in TOAST.list" :key="t.id" v-transition="pop">
-    <svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-check"/></svg>
-    <div><p class="toast-title" v-text="t.title"></p><p class="toast-description" v-text="t.text"></p></div>
-  </div>
-</div>
-
 <footer class="foot">
-  <div class="wrap foot-grid">
-    <div class="foot-brand">
-      <a class="brand" href="../"><img src="../assets/art/logo.svg" width="28" height="28" alt=""><span>hivedesk</span></a>
-      <p>내 에이전트. 내 컴퓨터. 내 City.</p>
-      <div class="author">
-        <span>만든 사람 <b>Alexandre Kohler</b></span>
-        <span class="author-links">
-          <a href="https://github.com/kwy404" rel="me noopener"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-github"/></svg>GitHub</a>
-          <a href="https://www.linkedin.com/in/alexandre-silva-173687256/" rel="me noopener"><svg class="i" aria-hidden="true"><use href="../assets/icons.svg#i-linkedin"/></svg>LinkedIn</a>
-        </span>
-      </div>
-    </div>
+  <div class="wrap">
     <div>
-      <h2 class="foot-h">제품</h2>
-      <ul class="foot-list"><li><a href="#how">작동 방식</a></li><li><a href="#city">City</a></li><li><a href="#invite">친구 초대하기</a></li><li><a href="#borrow">GPU 빌리기</a></li><li><a href="#security">보안</a></li><li><a href="#compare">앱 또는 브라우저</a></li><li><a href="#download">다운로드</a></li></ul>
+      <a class="brand" href="../"><svg aria-hidden="true"><use href="#i-orb"/></svg><span translate="no">hivedesk</span></a>
+      <p class="mono" translate="no">hivedesk 1.5.0</p>
     </div>
-    <div>
-      <h2 class="foot-h">프로젝트</h2>
-      <ul class="foot-list"><li><a href="https://github.com/kwy404/hivedesk" rel="noopener">GitHub</a></li><li><a href="https://www.npmjs.com/package/hivedesk" rel="noopener">npm</a></li><li><a href="https://github.com/kwy404/hivedesk/releases/latest" rel="noopener">릴리스</a></li><li><a href="https://github.com/kwy404/hivedesk/blob/main/CHANGELOG.md" rel="noopener">변경 기록</a></li><li><a href="https://github.com/kwy404/hivedesk/blob/main/SECURITY.md" rel="noopener">보안 정책</a></li><li><a href="https://github.com/kwy404/hivedesk/blob/main/i18n/README.pt-BR.md" rel="noopener" lang="pt-BR">Português</a></li></ul>
-    </div>
-    <div>
-      <h2 class="foot-h">kwy404의 다른 프로젝트</h2>
-      <ul class="foot-list foot-more" translate="no"><li><a href="https://kwy404.github.io/monsoon/" rel="noopener">Monsoon</a></li><li><a href="https://kwy404.github.io/Voodoo.js/" rel="noopener">Voodoo.js</a></li><li><a href="https://kwy404.github.io/kastor/" rel="noopener">kastor</a></li><li><a href="https://kwy404.github.io/fontsketch/" rel="noopener">fontsketch</a></li><li><a href="https://kwy404.github.io/filefinch/" rel="noopener">filefinch</a></li><li><a href="https://kwy404.github.io/howlden/" rel="noopener">howlden</a></li><li><a href="https://kwy404.github.io/installkite/" rel="noopener">installkite</a></li><li><a href="https://kwy404.github.io/a11ymedic/" rel="noopener">a11ymedic</a></li><li><a href="https://kwy404.github.io/cookieowl/" rel="noopener">cookieowl</a></li></ul>
-    </div>
-  </div>
-  <div class="wrap foot-legal">
-    <p>MIT 라이선스. 추적 없음. <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a>, <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a>로 만들었습니다.</p>
-    <p class="mono" translate="no">hivedesk 1.1.0</p>
+    <ul>
+      <li><a href="https://github.com/kwy404/hivedesk" rel="noopener" translate="no">GitHub</a></li>
+      <li><a href="https://github.com/kwy404/hivedesk/releases" rel="noopener">릴리스</a></li>
+      <li><a href="https://github.com/kwy404/hivedesk/blob/main/SECURITY.md" rel="noopener">보안</a></li>
+      <li><a href="/hivedesk/beta/">Beta preview</a></li>
+    </ul>
+    <p>Made by <a href="https://github.com/kwy404" rel="noopener">Alexandre Kohler</a>. MIT license.</p>
   </div>
 </footer>
 <script type="application/json" id="hd-t">{"toast.copied": "클립보드에 복사했습니다", "toast.paste": "터미널에 붙여 넣으세요", "try.plan.game.build": "canvas 게임 루프, 키보드와 터치 조작, 점수, 다시 시작 버튼.", "try.plan.game.checks": "게임이 시작되고, 점수가 올라가고, 다시 시작이 동작함.", "try.plan.look": "디자인 정하기", "try.plan.game.loop": "게임 루프 작성", "try.plan.game.howto": "게임 방법 작성", "try.plan.game.test": "조작 플레이 테스트", "try.plan.list.build": "추가, 편집, 완료, 삭제가 되는 목록, localStorage에 저장.", "try.plan.list.checks": "새로고침해도 항목이 남고, 빈 입력은 거부됨.", "try.plan.list.style": "목록 꾸미기", "try.plan.list.crud": "추가, 편집, 삭제 만들기", "try.plan.list.save": "localStorage에 저장", "try.plan.list.edge": "예외 상황 검사", "try.plan.docs.build": "무엇을 하는지, 설치 방법, 사용 방법, 그리고 예시.", "try.plan.docs.checks": "README의 모든 명령이 적힌 그대로 실행됨.", "try.plan.docs.outline": "README 개요 잡기", "try.plan.docs.write": "설치와 사용법 작성", "try.plan.docs.cmds": "명령 확인", "try.plan.docs.read": "처음 보는 사람처럼 읽기", "try.plan.page.build": "히어로, 주요 섹션, 문의 양식, 푸터.", "try.plan.page.checks": "이미지에 대체 텍스트, 양식에 레이블, 375 px에서 동작.", "try.plan.page.build2": "페이지 만들기", "try.plan.page.copy": "문구 작성", "try.plan.page.check": "페이지 검사", "try.writing": "Mel이 브리프를 쓰는 중", "try.goal": "목표", "try.build": "만들 것", "try.constraints": "제약", "try.constraintsV": "순수 HTML, CSS, JavaScript, 휴대폰에서 동작.", "try.checks": "검사", "try.queued": "대기 중", "try.running": "실행 중", "try.done": "완료", "try.finished": "이 미리보기에서는 완료입니다. Hive에서는 내 폴더에 진짜 파일을 씁니다.", "inv.next": "다음 단계", "inv.match": "단어가 일치합니다", "inv.accept": "수락", "inv.again": "다시", "bor.gb": "{a} / {b} GB", "bor.youGpu": "내 GPU", "bor.fits": "여유 {free} GB에 들어감", "bor.noVram": "{need} GB 필요, 여유 {free} GB", "bor.anaGpu": "Ana의 GPU", "bor.fitsShare": "Ana가 공유하는 {share} GB에 들어감", "bor.noShare": "{need} GB 필요, Ana는 최대 {share} GB까지 공유", "bor.youCpu": "내 CPU", "bor.ram": "RAM {need} GB 필요, 여유 {free} GB", "bor.noRam": "여유 RAM {need} GB 필요, 여유 {free} GB", "bor.about": "약 {s}초", "bor.model": "{size}B 모델", "bor.none": "지금은 {model}을 실행할 수 있는 컴퓨터가 없습니다. 작업은 자원을 기다리며 이 이유들을 보여 줍니다. 자원을 모은 거대한 모델은 1.0에 없습니다.", "bor.why": "{target}: {model}, {detail}, 약 {s}초.", "bor.whyLocal": "로컬이 먼저입니다. 사적이고 네트워크가 필요 없습니다.", "bor.whyNot": "{target}: {detail}.", "bor.whyNext": "{target}에서는 약 {s}초가 걸립니다.", "bor.revoked": "Ana가 작업을 중지했습니다. 지금까지 쓴 토큰 {n}개는 그대로 남습니다.", "bor.done": "완료: {target}에서 토큰 {n}개.", "pool.short": "모은 양 {have} GB, 필요한 양 {need} GB: {miss} GB 부족.", "pool.ok": "모은 양 {have} GB, 필요한 양 {need} GB. 예상 속도는 초당 약 {tps}토큰으로, 미터의 잠금이 풀리기에 충분합니다.", "pool.slow": "모은 양 {have} GB, 필요한 양 {need} GB이지만 초당 약 {tps}토큰뿐이라, 잠금을 풀기에는 너무 느립니다.", "pb.hint": "작업을 입력하면 무엇이 선택될지 보여 드립니다", "pb.none": "가까운 플레이북이 없습니다. 크루는 브리프만으로 작업합니다.", "pb.count": "영어로 된 플레이북 {n}개 중에서 골랐습니다. 앱에서는 역할, 방, 파일 유형도 함께 반영됩니다."}</script>

@@ -1,9 +1,9 @@
 {
  "units": [
   {
-   "id": "970e01b8fe",
+   "id": "6264cc10d6",
    "kind": "html",
-   "text": "hivedesk: AI agents across your own computers, peer to peer"
+   "text": "hivedesk: a private AI chat for every day, plus a coding agent"
   },
   {
    "id": "0a4470d64e",
@@ -11,1669 +11,19 @@
    "text": "Skip to content"
   },
   {
-   "id": "1d16c23cae",
+   "id": "fc338f87a0",
    "kind": "html",
-   "text": "hivedesk"
+   "text": "Features"
   },
   {
-   "id": "1dd6a17cb4",
+   "id": "1d497b3607",
    "kind": "html",
-   "text": "How it works"
+   "text": "Dev mode"
   },
   {
-   "id": "af1de253ef",
+   "id": "1928f95c59",
    "kind": "html",
-   "text": "The City"
-  },
-  {
-   "id": "f25ce1b8a3",
-   "kind": "html",
-   "text": "Security"
-  },
-  {
-   "id": "e9baff67ea",
-   "kind": "html",
-   "text": "App or browser"
-  },
-  {
-   "id": "a479c9c34e",
-   "kind": "html",
-   "text": "Download"
-  },
-  {
-   "id": "03688ba6aa",
-   "kind": "html",
-   "text": "FAQ"
-  },
-  {
-   "id": "cfba9ec92e",
-   "kind": "html",
-   "text": "Agents, GPUs and screens, shared peer to peer"
-  },
-  {
-   "id": "d39234fd2b",
-   "kind": "html",
-   "text": "A peer-to-peer workspace where AI agents collaborate across your computers."
-  },
-  {
-   "id": "b5dfce67d8",
-   "kind": "html",
-   "text": "Build your City"
-  },
-  {
-   "id": "f7b38f0719",
-   "kind": "html",
-   "text": "See how it works"
-  },
-  {
-   "id": "43eeabcb7b",
-   "kind": "html",
-   "text": "<x1>The desktop app is the full experience:</x1> models on your GPU, lending from the tray and remote control. <x2>What works in a browser tab</x2>"
-  },
-  {
-   "id": "d630673589",
-   "kind": "html",
-   "text": "<c1/>Your PC"
-  },
-  {
-   "id": "3577c7afc1",
-   "kind": "html",
-   "text": "<c1/>Encrypted P2P"
-  },
-  {
-   "id": "4ccff682fd",
-   "kind": "html",
-   "text": "<c1/>Friend's PC with a GPU"
-  },
-  {
-   "id": "0b6176fa4c",
-   "kind": "html",
-   "text": "<c1/>Your City"
-  },
-  {
-   "id": "bf3f6d5fbd",
-   "kind": "html",
-   "text": "The 1.0 film"
-  },
-  {
-   "id": "75b9031f1b",
-   "kind": "html",
-   "text": "Everything in 1.0 in under four minutes, recorded from the real app. The on-screen text is in Portuguese."
-  },
-  {
-   "id": "456e7dd9af",
-   "kind": "html",
-   "text": "One City.<x1/><x2>Every machine you trust.</x2>"
-  },
-  {
-   "id": "0cc9cda662",
-   "kind": "html",
-   "text": "Your PC is the first building. Friends bring theirs. Agents live in the rooms, take the tasks and think on whichever machine the scheduler picks, always within what the owner allowed."
-  },
-  {
-   "id": "1e744aa378",
-   "kind": "html",
-   "text": "Create your City"
-  },
-  {
-   "id": "7db3de2634",
-   "kind": "html",
-   "text": "Start hivedesk. Your PC becomes a building with rooms where agents work: Design, Code, Review, Test, Ops and Library."
-  },
-  {
-   "id": "3ee4fbeeb2",
-   "kind": "html",
-   "text": "Invite a friend"
-  },
-  {
-   "id": "169e862a5c",
-   "kind": "html",
-   "text": "Choose what they may do and share six words. Your friend pastes them, and their machine rises next to yours."
-  },
-  {
-   "id": "8380bffe5a",
-   "kind": "html",
-   "text": "Agents take the tasks"
-  },
-  {
-   "id": "7a6839b9ec",
-   "kind": "html",
-   "text": "An Architect designs, a Developer writes, QA runs the tests and a Reviewer reads the diff. A failure loops back to the author, at most 3 times."
-  },
-  {
-   "id": "86c03e6f96",
-   "kind": "html",
-   "text": "Borrow a GPU"
-  },
-  {
-   "id": "aea03ece22",
-   "kind": "html",
-   "text": "When a model does not fit on your machine, the scheduler asks a friend's GPU for a lease, says why, and stops the moment either of you says so."
-  },
-  {
-   "id": "8fc2c2b53e",
-   "kind": "html",
-   "text": "The City is the system.<x1/><x2>Nothing on it is decoration.</x2>"
-  },
-  {
-   "id": "022c22947d",
-   "kind": "html",
-   "text": "Buildings are machines, rooms are places with their own tools, and every task walks through the rooms on its way to done. Every number is measured, or the panel says it is not measured."
-  },
-  {
-   "id": "1d3f321594",
-   "kind": "html",
-   "text": "Inside a room"
-  },
-  {
-   "id": "874148e20a",
-   "kind": "html",
-   "text": "The Office"
-  },
-  {
-   "id": "2940ff1e5f",
-   "kind": "html",
-   "text": "Machines"
-  },
-  {
-   "id": "2faee5210b",
-   "kind": "html",
-   "text": "Code editor"
-  },
-  {
-   "id": "423104dce5",
-   "kind": "html",
-   "text": "Remote screen"
-  },
-  {
-   "id": "8805fd6802",
-   "kind": "html",
-   "text": "<x1>Rooms with rules.</x1> While an agent works in a room, its tools are cut to that room's. The task board shows every task, its state and the loop it is on."
-  },
-  {
-   "id": "6a4fa14c56",
-   "kind": "html",
-   "text": "<x1>Every room says what it allows.</x1> The panel lists the tools allowed inside, who is there now and the tasks in the room."
-  },
-  {
-   "id": "d713b51353",
-   "kind": "html",
-   "text": "<x1>The same events, indoors.</x1> The Office shows the crew at work, the current job and a count of finished tasks."
-  },
-  {
-   "id": "7599488892",
-   "kind": "html",
-   "text": "<x1>Every number has a source.</x1> Live samples say when they were taken, and what was not measured says not measured."
-  },
-  {
-   "id": "c687eb1d77",
-   "kind": "html",
-   "text": "<x1>A real workbench.</x1> Explorer, tabs, format and save, and the commands the crew runs in the run log."
-  },
-  {
-   "id": "9c76d620f4",
-   "kind": "html",
-   "text": "<x1>Nothing is allowed until it is ticked.</x1> The computer being reached always decides, and a red bar with Stop stays on top while someone is connected."
-  },
-  {
-   "id": "26395e4002",
-   "kind": "html",
-   "text": "Screenshots of hivedesk 1.0 in demo mode, where every scripted event is labeled."
-  },
-  {
-   "id": "b42bda4e3f",
-   "kind": "html",
-   "text": "Six words.<x1/><x2>Paste them. That is it.</x2>"
-  },
-  {
-   "id": "8ade10ecf2",
-   "kind": "html",
-   "text": "You choose what your friend may do before you make the words. They find each other through a relay, set up an encrypted session and let your friend in with exactly that. Nothing to compare, nothing to accept."
-  },
-  {
-   "id": "d06d555709",
-   "kind": "html",
-   "text": "Permissions"
-  },
-  {
-   "id": "b136609f06",
-   "kind": "html",
-   "text": "Invite"
-  },
-  {
-   "id": "e0d73143de",
-   "kind": "html",
-   "text": "Join"
-  },
-  {
-   "id": "76ccff916d",
-   "kind": "html",
-   "text": "Handshake"
-  },
-  {
-   "id": "ca4f9dcf20",
-   "kind": "html",
-   "text": "Welcome"
-  },
-  {
-   "id": "51dd91dc98",
-   "kind": "html",
-   "text": "Start over"
-  },
-  {
-   "id": "5500eef9fd",
-   "kind": "html",
-   "text": "Next step"
-  },
-  {
-   "id": "48681bc28a",
-   "kind": "html",
-   "text": "<c1/>Your screen"
-  },
-  {
-   "id": "9300c1b539",
-   "kind": "html",
-   "text": "What Ana may do"
-  },
-  {
-   "id": "b98636d49c",
-   "kind": "html",
-   "text": "See the City"
-  },
-  {
-   "id": "eb210ac044",
-   "kind": "html",
-   "text": "Bring a building and agents"
-  },
-  {
-   "id": "6ae4c9caf4",
-   "kind": "html",
-   "text": "Use my GPU for jobs"
-  },
-  {
-   "id": "e9b8da68d3",
-   "kind": "html",
-   "text": "Read the workspace"
-  },
-  {
-   "id": "30b758c841",
-   "kind": "html",
-   "text": "Invite words"
-  },
-  {
-   "id": "473acd5222",
-   "kind": "html",
-   "text": "Works once, for 10 minutes."
-  },
-  {
-   "id": "949f44b7a6",
-   "kind": "html",
-   "text": "<x1></x1>Checking keys"
-  },
-  {
-   "id": "ef997101ca",
-   "kind": "html",
-   "text": "<c1/>Ana joined your City"
-  },
-  {
-   "id": "12d8f2702d",
-   "kind": "html",
-   "text": "<c1/>Ana's screen"
-  },
-  {
-   "id": "e306b47b90",
-   "kind": "html",
-   "text": "Waiting for the words"
-  },
-  {
-   "id": "3f6cb16355",
-   "kind": "html",
-   "text": "Join with words"
-  },
-  {
-   "id": "09553ca341",
-   "kind": "html",
-   "text": "<x1></x1>Finding each other through the relay"
-  },
-  {
-   "id": "ba6c6aafab",
-   "kind": "html",
-   "text": "<c1/>You are in the City"
-  },
-  {
-   "id": "6baf24c165",
-   "kind": "html",
-   "text": "A simulation in this page: nothing is sent. In the app the invite is burned by the first handshake that starts on it, right or wrong, and a wrong word means a new invite."
-  },
-  {
-   "id": "68d07036ce",
-   "kind": "html",
-   "text": "A lease, a limit<x1/><x2>and a Stop button.</x2>"
-  },
-  {
-   "id": "eae0f3ad5a",
-   "kind": "html",
-   "text": "Sharing is off until the owner turns it on, separately for the GPU and the CPU, with limits for memory, jobs and time. A lent job holds a 15 second lease that renews while tokens flow, and the owner's own turns always go first."
-  },
-  {
-   "id": "be34169a42",
-   "kind": "html",
-   "text": "The task needs"
-  },
-  {
-   "id": "12c2e3a43b",
-   "kind": "html",
-   "text": "3B model"
-  },
-  {
-   "id": "1ebb7b25e7",
-   "kind": "html",
-   "text": "7B model"
-  },
-  {
-   "id": "d6fd1b6164",
-   "kind": "html",
-   "text": "14B model"
-  },
-  {
-   "id": "5717f6e8e7",
-   "kind": "html",
-   "text": "<c1/>Run a task"
-  },
-  {
-   "id": "724985d313",
-   "kind": "html",
-   "text": "<c1/>Ana stops it"
-  },
-  {
-   "id": "e3058cac1f",
-   "kind": "html",
-   "text": "Your PC"
-  },
-  {
-   "id": "b18d333476",
-   "kind": "html",
-   "text": "6 GB GPU"
-  },
-  {
-   "id": "fee2506c23",
-   "kind": "html",
-   "text": "GPU memory"
-  },
-  {
-   "id": "dca3093d79",
-   "kind": "html",
-   "text": "GPU load"
-  },
-  {
-   "id": "01bd813d9d",
-   "kind": "html",
-   "text": "CPU load"
-  },
-  {
-   "id": "41fc6719a1",
-   "kind": "html",
-   "text": "Free RAM"
-  },
-  {
-   "id": "a7d0a38e53",
-   "kind": "html",
-   "text": "Measured on this machine"
-  },
-  {
-   "id": "dcc0046ad0",
-   "kind": "html",
-   "text": "The scheduler"
-  },
-  {
-   "id": "9480b05d61",
-   "kind": "html",
-   "text": "Pick what the task needs and run it."
-  },
-  {
-   "id": "b24ef8c7cc",
-   "kind": "html",
-   "text": "Lease"
-  },
-  {
-   "id": "c38c6c1f3a",
-   "kind": "html",
-   "text": "Tokens"
-  },
-  {
-   "id": "eb4d4196e7",
-   "kind": "html",
-   "text": "Heartbeat"
-  },
-  {
-   "id": "c28fc5b023",
-   "kind": "html",
-   "text": "every 5 s"
-  },
-  {
-   "id": "a9f0fcdc83",
-   "kind": "html",
-   "text": "Ana stopped the job. The 112 tokens written so far are kept."
-  },
-  {
-   "id": "b2efde02c1",
-   "kind": "html",
-   "text": "Retry locally"
-  },
-  {
-   "id": "11ffbe0ed8",
-   "kind": "html",
-   "text": "Use partial"
-  },
-  {
-   "id": "77dfd2135f",
-   "kind": "html",
-   "text": "Cancel"
-  },
-  {
-   "id": "5d91c2ce50",
-   "kind": "html",
-   "text": "Ana's PC"
-  },
-  {
-   "id": "796e2a151a",
-   "kind": "html",
-   "text": "12 GB GPU"
-  },
-  {
-   "id": "25b491cc3a",
-   "kind": "html",
-   "text": "GPU sharing"
-  },
-  {
-   "id": "e0049a6651",
-   "kind": "html",
-   "text": "On"
-  },
-  {
-   "id": "849d68c989",
-   "kind": "html",
-   "text": "Most GPU memory"
-  },
-  {
-   "id": "63ca86f24c",
-   "kind": "html",
-   "text": "Jobs at once"
-  },
-  {
-   "id": "9d770f8307",
-   "kind": "html",
-   "text": "Longest job"
-  },
-  {
-   "id": "67ebfaf6eb",
-   "kind": "html",
-   "text": "CPU sharing"
-  },
-  {
-   "id": "e3de5ab0ca",
-   "kind": "html",
-   "text": "Off"
-  },
-  {
-   "id": "d33f30d75b",
-   "kind": "html",
-   "text": "Reported by Ana's PC"
-  },
-  {
-   "id": "ebcbebc03c",
-   "kind": "html",
-   "text": "A simulation with example numbers. In the app every number comes from a probe on that machine (the GPU vendor's tool, Windows performance counters or the Linux kernel), a friend's numbers are labeled as reported by them, and a value that cannot be read says not measured."
-  },
-  {
-   "id": "1c5ec427d5",
-   "kind": "html",
-   "text": "The workbench"
-  },
-  {
-   "id": "9af9ff38db",
-   "kind": "html",
-   "text": "A real code workbench.<x1/><x2>Files, search, terminal and git.</x2>"
-  },
-  {
-   "id": "91c5833508",
-   "kind": "html",
-   "text": "Open the folders you choose, next to the crew's workspace. Each folder is a grant you can remove, and the crew writes only where you allow it."
-  },
-  {
-   "id": "6de729d34a",
-   "kind": "html",
-   "text": "Explorer and editors"
-  },
-  {
-   "id": "1aebfc5cd1",
-   "kind": "html",
-   "text": "Create, rename, move and delete. Tabs in up to three split groups, diagnostics, go to definition and symbols for JavaScript and TypeScript. Deleting a folder asks you to confirm how many files it holds."
-  },
-  {
-   "id": "0425f1949b",
-   "kind": "html",
-   "text": "Search and replace"
-  },
-  {
-   "id": "26c603f1c6",
-   "kind": "html",
-   "text": "Across every file, with regular expressions, case, whole word and include or exclude patterns. Replace shows a diff per file first, and skips a file that changed since."
-  },
-  {
-   "id": "a1f52cdcb3",
-   "kind": "html",
-   "text": "Terminal"
-  },
-  {
-   "id": "f2bdcfdb18",
-   "kind": "html",
-   "text": "A real terminal on Windows and macOS. On Linux it needs a build of its native part, otherwise a basic terminal over pipes, labeled as such. Agents never get a terminal."
-  },
-  {
-   "id": "8dd183cb1b",
-   "kind": "html",
-   "text": "Source control"
-  },
-  {
-   "id": "021acaba01",
-   "kind": "html",
-   "text": "Status, diff, stage, unstage, discard, commit, branches, checkout, stashes and the log, in one panel."
-  },
-  {
-   "id": "3f5e10d1db",
-   "kind": "html",
-   "text": "Share a terminal"
-  },
-  {
-   "id": "4d88d2c37e",
-   "kind": "html",
-   "text": "Let a friend watch or type for 5, 15 or 60 minutes. The tab shows a shared badge and a kill button, and the audit log counts the bytes, never the text."
-  },
-  {
-   "id": "20f69208b4",
-   "kind": "html",
-   "text": "Code together"
-  },
-  {
-   "id": "8728b4fb02",
-   "kind": "html",
-   "text": "Shared documents with both cursors over the same encrypted session. A friend's edits wait for your approval, new files included."
-  },
-  {
-   "id": "9424f424cd",
-   "kind": "html",
-   "text": "See a friend's screen.<x1/><x2>Control only when they tick it.</x2>"
-  },
-  {
-   "id": "6816bc7d68",
-   "kind": "html",
-   "text": "A 10 digit address finds a machine, but it is not a password: the owner sees who is calling, with their check words, and every box starts unticked."
-  },
-  {
-   "id": "6d104c9841",
-   "kind": "html",
-   "text": "<x1></x1>Ana wants to see your screen <x2>0:58</x2>"
-  },
-  {
-   "id": "8df86fd129",
-   "kind": "html",
-   "text": "<x1></x1>See the screen"
-  },
-  {
-   "id": "1714d74f98",
-   "kind": "html",
-   "text": "<x1></x1>Control the mouse and keyboard"
-  },
-  {
-   "id": "7ee1b2ffa7",
-   "kind": "html",
-   "text": "<x1></x1>Clipboard"
-  },
-  {
-   "id": "b47b82f635",
-   "kind": "html",
-   "text": "<x1></x1>Send files"
-  },
-  {
-   "id": "f788060034",
-   "kind": "html",
-   "text": "For"
-  },
-  {
-   "id": "b45ebd80de",
-   "kind": "html",
-   "text": "5 min"
-  },
-  {
-   "id": "1028d69a2f",
-   "kind": "html",
-   "text": "15 min"
-  },
-  {
-   "id": "b4bfffeb61",
-   "kind": "html",
-   "text": "60 min"
-  },
-  {
-   "id": "3eb80c1e86",
-   "kind": "html",
-   "text": "Refuse"
-  },
-  {
-   "id": "9156643f4c",
-   "kind": "html",
-   "text": "Accept and choose a screen"
-  },
-  {
-   "id": "e30d46f3a0",
-   "kind": "html",
-   "text": "<x1>Off until you allow it.</x1> A machine answers its address only while \"Let partners reach this computer\" is on, and that is off by default."
-  },
-  {
-   "id": "16d8084cb1",
-   "kind": "html",
-   "text": "<x1>Every grant expires.</x1> 5, 15 or 60 minutes, view only unless control is ticked, with a 60 second countdown on the question."
-  },
-  {
-   "id": "56c7e762b6",
-   "kind": "html",
-   "text": "<x1>A kill switch.</x1> A banner with Stop while shared, and <c2/> <c3/> <c4/> <c5/> ends everything on Windows."
-  },
-  {
-   "id": "15c0e9c77b",
-   "kind": "html",
-   "text": "<x1>No input on a locked screen.</x1> While the screen is locked, the viewer sees a card and every key is dropped."
-  },
-  {
-   "id": "92e566fb5a",
-   "kind": "html",
-   "text": "<x1>Several screens, quality presets and chat.</x1> Clipboard text and images, and files up to 2 GB that resume where they stopped."
-  },
-  {
-   "id": "def6729001",
-   "kind": "html",
-   "text": "<x1>Unattended access, if you set it.</x1> For known peers with a password; 5 wrong tries lock it for 15 minutes."
-  },
-  {
-   "id": "d2dbfdbd27",
-   "kind": "html",
-   "text": "<x1>From your phone, too.</x1> Pair a phone with the QR code in the hivedesk window, then approve, chat and follow jobs from it. Each phone has its own grants."
-  },
-  {
-   "id": "103e0c41f9",
-   "kind": "html",
-   "text": "<x1>Where control works in 1.0:</x1> Windows, and Linux on X11 with xdotool and loginctl installed. macOS is view only, because control needs a signed app and the downloads are not signed yet. Wayland is view only too."
-  },
-  {
-   "id": "f3798f81c7",
-   "kind": "html",
-   "text": "Models"
-  },
-  {
-   "id": "f8d8f3b207",
-   "kind": "html",
-   "text": "The right model for each machine.<x1/><x2>And a meter for the giant ones.</x2>"
-  },
-  {
-   "id": "e463250a7b",
-   "kind": "html",
-   "text": "A catalog of 57 open source models from 0.5B to 72B parameters, for coding, reasoning and chat, each in quantized files from 2 to 8 bits. hivedesk recommends one for your hardware and asks before any download, with its size, license and source."
-  },
-  {
-   "id": "39aabc1f53",
-   "kind": "html",
-   "text": "Pool a giant model with friends"
-  },
-  {
-   "id": "94c26d053e",
-   "kind": "html",
-   "text": "A 70B model at 4 bits needs about 45 GB with its context. No single consumer PC has that, but a City might."
-  },
-  {
-   "id": "0d80000dd4",
-   "kind": "html",
-   "text": "Experimental, off by default"
-  },
-  {
-   "id": "2a322b2426",
-   "kind": "html",
-   "text": "Friends sharing a GPU"
-  },
-  {
-   "id": "a30e4ae5ff",
-   "kind": "html",
-   "text": "Shared GPU memory"
-  },
-  {
-   "id": "5068fa20ad",
-   "kind": "html",
-   "text": "Shared RAM"
-  },
-  {
-   "id": "ed745574e9",
-   "kind": "html",
-   "text": "What the model needs"
-  },
-  {
-   "id": "b0fbce0108",
-   "kind": "html",
-   "text": "27 GB pooled, 45 GB needed: 18 GB missing."
-  },
-  {
-   "id": "0e1cb1c93b",
-   "kind": "html",
-   "text": "The meter is real math in the app: GPU memory and RAM counted apart, the speed of CPU memory and one network round trip per remote machine per token, and it unlocks only at 1 token per second or more. Pooling is in 1.0 as an experimental switch, off by default: one model runs across the machines of friends who granted it, over the encrypted p2p link, and its speed depends on the network link between them."
-  },
-  {
-   "id": "01e7c6132c",
-   "kind": "html",
-   "text": "Playbooks"
-  },
-  {
-   "id": "54c98819f4",
-   "kind": "html",
-   "text": "About 670 expert playbooks.<x1/><x2>The closest ones, for each task.</x2>"
-  },
-  {
-   "id": "67309bed73",
-   "kind": "html",
-   "text": "Landing pages, forms with validation, READMEs, test plans, accessible components, git messages and many more, each with steps, a quality bar, pitfalls and checks. Before a task starts, the closest playbooks are picked by keyword relevance, the role and the room, and their checks run in QA."
-  },
-  {
-   "id": "4dda0dbcec",
-   "kind": "html",
-   "text": "Describe a task"
-  },
-  {
-   "id": "ac99e34f07",
-   "kind": "html",
-   "text": "Type a task to see what would be picked"
-  },
-  {
-   "id": "dc1be637b6",
-   "kind": "html",
-   "text": "Default deny.<x1/><x2>Every power is named, granted, timed and logged.</x2>"
-  },
-  {
-   "id": "10cbd6350d",
-   "kind": "html",
-   "text": "The engine of the machine that owns a resource decides, not a browser tab. A guest cannot pick your model, open a shell or see a file you did not share."
-  },
-  {
-   "id": "755a2ee9a8",
-   "kind": "html",
-   "text": "An identity per install"
-  },
-  {
-   "id": "63988de7b6",
-   "kind": "html",
-   "text": "An Ed25519 key, shown to people as six fingerprint words. A key that cannot be read is an error, never a silent new identity."
-  },
-  {
-   "id": "65c8a8229a",
-   "kind": "html",
-   "text": "Invites that burn"
-  },
-  {
-   "id": "15a7def789",
-   "kind": "html",
-   "text": "Six words, 66 bits, one use, 10 minutes, burned by the first handshake that starts. Whoever completes it gets exactly what you chose, and you can revoke it at any time."
-  },
-  {
-   "id": "e531c03da3",
-   "kind": "html",
-   "text": "Grants, chosen up front"
-  },
-  {
-   "id": "432d59b354",
-   "kind": "html",
-   "text": "You tick what an invite grants before you make the words, and the friend gets only that. GPU, CPU, RAM, storage, terminal, screen, clipboard and files are separate grants with limits; screen and terminal grants end within 60 minutes."
-  },
-  {
-   "id": "0bd186d990",
-   "kind": "html",
-   "text": "Leases with deadlines"
-  },
-  {
-   "id": "dabab3b5ca",
-   "kind": "html",
-   "text": "A lent job holds a 15 second lease renewed by heartbeats, a hard deadline and a token limit. It runs only on the lender's local model, never on their cloud key."
-  },
-  {
-   "id": "b64d071f7f",
-   "kind": "html",
-   "text": "A hash chained audit log"
-  },
-  {
-   "id": "a4fe921305",
-   "kind": "html",
-   "text": "Joins, grants, revokes, jobs and remote sessions, month by month, each line chained to the last. It never stores words, keys, prompts or answers."
-  },
-  {
-   "id": "87cefe132f",
-   "kind": "html",
-   "text": "Encrypted end to end"
-  },
-  {
-   "id": "764cb8095b",
-   "kind": "html",
-   "text": "X25519 and HKDF for the keys, ChaCha20-Poly1305 for every frame, rekeyed every 60 minutes. Relays only ever carry ciphertext."
-  },
-  {
-   "id": "b4ee2d1217",
-   "kind": "html",
-   "text": "<x1>Answers from another machine are untrusted.</x1> Any tool call that comes from a turn a friend's GPU served needs your approval in every approval mode, new files included."
-  },
-  {
-   "id": "b7a3e506a3",
-   "kind": "html",
-   "text": "Desktop app or browser"
-  },
-  {
-   "id": "eb7fdf3245",
-   "kind": "html",
-   "text": "What works where.<x1/><x2>No surprises.</x2>"
-  },
-  {
-   "id": "adf2b267aa",
-   "kind": "html",
-   "text": "The desktop app and <c1/> run the same engine on your machine; the difference is the window. A web page on its own runs inside the browser's sandbox, so it cannot do any of this."
-  },
-  {
-   "id": "ad565d9d01",
-   "kind": "html",
-   "text": "Feature"
-  },
-  {
-   "id": "f7a44c6b88",
-   "kind": "html",
-   "text": "Desktop app"
-  },
-  {
-   "id": "12a0830a1d",
-   "kind": "html",
-   "text": "Browser tab with <c1/>"
-  },
-  {
-   "id": "68685f7e59",
-   "kind": "html",
-   "text": "Browser only, nothing installed"
-  },
-  {
-   "id": "60c48ffe01",
-   "kind": "html",
-   "text": "The local model on your GPU"
-  },
-  {
-   "id": "5397e0583f",
-   "kind": "html",
-   "text": "Yes"
-  },
-  {
-   "id": "7641c71ac9",
-   "kind": "html",
-   "text": "Yes. The engine runs in Node.js on your machine; the tab only shows it."
-  },
-  {
-   "id": "1d1341cb8d",
-   "kind": "html",
-   "text": "No. A web page cannot start a native program or load a model file of several GB from your disk."
-  },
-  {
-   "id": "8406aea3d2",
-   "kind": "html",
-   "text": "Sharing your GPU and CPU"
-  },
-  {
-   "id": "91436e7a71",
-   "kind": "html",
-   "text": "Yes, also with the window closed: it keeps running in the tray."
-  },
-  {
-   "id": "9cd53dcd85",
-   "kind": "html",
-   "text": "Yes, while the tab stays open. The peer link runs in the window, and browsers slow down or freeze background tabs."
-  },
-  {
-   "id": "57a97312a4",
-   "kind": "html",
-   "text": "No. There is no engine to share."
-  },
-  {
-   "id": "12406980a1",
-   "kind": "html",
-   "text": "Remote control"
-  },
-  {
-   "id": "24faf3c6d3",
-   "kind": "html",
-   "text": "Windows, and Linux on X11. macOS is view only until the app is signed."
-  },
-  {
-   "id": "2ad6d4571b",
-   "kind": "html",
-   "text": "Viewing works in Chromium based browsers. Control, the native clipboard and pasted files come from the input helper, the same as in the app."
-  },
-  {
-   "id": "59d4d1c2b3",
-   "kind": "html",
-   "text": "No. A page cannot move the mouse or press keys on your system."
-  },
-  {
-   "id": "6fedbe00f8",
-   "kind": "html",
-   "text": "Switching monitors"
-  },
-  {
-   "id": "0e0ab6cf24",
-   "kind": "html",
-   "text": "Yes. The viewer asks, the host picks the screen."
-  },
-  {
-   "id": "19d3c2fa8c",
-   "kind": "html",
-   "text": "Yes, but the browser asks the host to pick the screen in its own dialog each time: a page may never choose a screen by itself."
-  },
-  {
-   "id": "816c52fd2b",
-   "kind": "html",
-   "text": "No"
-  },
-  {
-   "id": "4e4a9499a8",
-   "kind": "html",
-   "text": "Terminal (PTY)"
-  },
-  {
-   "id": "1878b82f44",
-   "kind": "html",
-   "text": "Yes on Windows and macOS. On Linux when its native part builds, else a basic labeled terminal."
-  },
-  {
-   "id": "aeb747e498",
-   "kind": "html",
-   "text": "The same: the terminal runs in the engine."
-  },
-  {
-   "id": "9b37e2b0eb",
-   "kind": "html",
-   "text": "No. A page cannot start a shell."
-  },
-  {
-   "id": "06ef66c84e",
-   "kind": "html",
-   "text": "File system access"
-  },
-  {
-   "id": "46a644c5c1",
-   "kind": "html",
-   "text": "The folders you add, with a native folder picker."
-  },
-  {
-   "id": "e18cd26396",
-   "kind": "html",
-   "text": "The same folders. You type the path, because a page gets no native folder picker."
-  },
-  {
-   "id": "28233f962a",
-   "kind": "html",
-   "text": "Only files you pick or drop one at a time, as the browser rules say."
-  },
-  {
-   "id": "4d2ae36e6c",
-   "kind": "html",
-   "text": "Never sent to a remote machine. Windows reserves it for the secure sign in screen, so hivedesk drops it, and Win+L, on purpose."
-  },
-  {
-   "id": "c75fd62192",
-   "kind": "html",
-   "text": "Never sent. Your own system also catches it before any page sees it."
-  },
-  {
-   "id": "753a22b2eb",
-   "kind": "html",
-   "text": "Notifications"
-  },
-  {
-   "id": "7978c7d6c4",
-   "kind": "html",
-   "text": "System notifications from the app."
-  },
-  {
-   "id": "41a51ae61f",
-   "kind": "html",
-   "text": "After you allow them in the browser, and only while the tab is open; otherwise in the page."
-  },
-  {
-   "id": "3da4c59c3d",
-   "kind": "html",
-   "text": "Running in the background"
-  },
-  {
-   "id": "09e7ea97b8",
-   "kind": "html",
-   "text": "Yes. Close the window and it stays in the tray, with Open, Pause and Quit."
-  },
-  {
-   "id": "99606ea3af",
-   "kind": "html",
-   "text": "The engine keeps running in its terminal, but peers need the tab open, and a sleeping tab may stall a lent job."
-  },
-  {
-   "id": "ee989e4a61",
-   "kind": "html",
-   "text": "No. Closing the tab ends it."
-  },
-  {
-   "id": "df79116aee",
-   "kind": "html",
-   "text": "The desktop app is recommended for the full experience. The app's window uses the system web view, and on macOS and Linux a screen share opens in your Chromium based browser, because those web views cannot capture the screen reliably."
-  },
-  {
-   "id": "54866b8783",
-   "kind": "html",
-   "text": "Build your City.<x1/><x2>Free, open source, on your machines.</x2>"
-  },
-  {
-   "id": "fd0e36f555",
-   "kind": "html",
-   "text": "The desktop app is the full hivedesk: models on your GPU, lending from the tray, remote control and system notifications. Each download carries its own Node.js, so there is nothing to install first."
-  },
-  {
-   "id": "4c6d0e1d75",
-   "kind": "html",
-   "text": "Your system"
-  },
-  {
-   "id": "ae82a233fd",
-   "kind": "html",
-   "text": "<x1><c2/></x1>Windows"
-  },
-  {
-   "id": "120729ff04",
-   "kind": "html",
-   "text": "Windows 10 and 11, x64"
-  },
-  {
-   "id": "e03d007c92",
-   "kind": "html",
-   "text": "Download for Windows"
-  },
-  {
-   "id": "1400db0ab9",
-   "kind": "html",
-   "text": "Run it: it installs for your user, without administrator rights, and downloads the app. For a machine without a network, take the <x1>offline installer</x1>. It is not code signed with a paid certificate, so SmartScreen says &ldquo;Windows protected your PC&rdquo;: choose <x2>More info</x2>, then <x3>Run anyway</x3>."
-  },
-  {
-   "id": "b89436375f",
-   "kind": "html",
-   "text": "Thanks! Follow these steps."
-  },
-  {
-   "id": "384d9abce2",
-   "kind": "html",
-   "text": "Run <c1/>."
-  },
-  {
-   "id": "7ea536f1e1",
-   "kind": "html",
-   "text": "SmartScreen says &ldquo;Windows protected your PC&rdquo;: choose <x1>More info</x1>, then <x2>Run anyway</x2>."
-  },
-  {
-   "id": "df31678fce",
-   "kind": "html",
-   "text": "Follow the installer: it downloads the app, then opens hivedesk."
-  },
-  {
-   "id": "3e6dfd6d38",
-   "kind": "html",
-   "text": "Name your City, then pick a model or look around the demo first."
-  },
-  {
-   "id": "b52b36b726",
-   "kind": "html",
-   "text": "Back"
-  },
-  {
-   "id": "68223d8e9e",
-   "kind": "html",
-   "text": "<x1><c2/></x1>macOS"
-  },
-  {
-   "id": "86b0ddfafa",
-   "kind": "html",
-   "text": "Apple Silicon and Intel"
-  },
-  {
-   "id": "239dce2972",
-   "kind": "html",
-   "text": "Download for macOS"
-  },
-  {
-   "id": "2806cc798c",
-   "kind": "html",
-   "text": "Open the dmg and drag <c1/> to Applications. It is not notarized with a paid certificate: the first time, open <x2>System Settings, Privacy and Security</x2> and click <x3>Open Anyway</x3>."
-  },
-  {
-   "id": "6ee283df31",
-   "kind": "html",
-   "text": "Open the dmg and drag <c1/> to Applications."
-  },
-  {
-   "id": "4d4d3f309e",
-   "kind": "html",
-   "text": "Open it. macOS says it cannot verify the app."
-  },
-  {
-   "id": "09f9097d38",
-   "kind": "html",
-   "text": "Open <x1>System Settings, Privacy and Security</x1> and click <x2>Open Anyway</x2> next to hivedesk."
-  },
-  {
-   "id": "3a2f686450",
-   "kind": "html",
-   "text": "<x1><c2/></x1>Linux"
-  },
-  {
-   "id": "323ee61f33",
-   "kind": "html",
-   "text": "x64, or a package"
-  },
-  {
-   "id": "f56d77981b",
-   "kind": "html",
-   "text": "Download for Linux"
-  },
-  {
-   "id": "3a45afd639",
-   "kind": "html",
-   "text": "Run <c1/> on it, then start it. Or use the <x2>install script</x2>, which checks the SHA-256 and installs into <c3/>, or the <c4/> and <c5/> on the <x6>releases page</x6>. The window needs WebKitGTK; without it, hivedesk opens in your browser."
-  },
-  {
-   "id": "519b9e01cc",
-   "kind": "html",
-   "text": "Start <c1/> (or run <c2/>)."
-  },
-  {
-   "id": "d291918093",
-   "kind": "html",
-   "text": "or run"
-  },
-  {
-   "id": "8e3df45a49",
-   "kind": "html",
-   "text": "Copied"
-  },
-  {
-   "id": "01d3f4582a",
-   "kind": "html",
-   "text": "See all versions"
-  },
-  {
-   "id": "fd54de94a5",
-   "kind": "html",
-   "text": "Installed apps update themselves: they check the Ed25519 signature of the update manifest first, then ask: Update now, When I close or Remind me later. The installers are not code signed with paid certificates, so SmartScreen and Gatekeeper ask once; a model is downloaded only after you say yes. With <c1/> you need Node.js 20 or newer, and the window opens in your browser."
-  },
-  {
-   "id": "3ad870d31a",
-   "kind": "html",
-   "text": "From a terminal"
-  },
-  {
-   "id": "781d86713e",
-   "kind": "html",
-   "text": "Every part of the City has a command: <c1/>, <c2/>, <c3/>, <c4/>, <c5/> and <c6/>, which checks the relays, your ports and your network type."
-  },
-  {
-   "id": "6da13addb0",
-   "kind": "html",
-   "text": "Source"
-  },
-  {
-   "id": "06457886a6",
-   "kind": "html",
-   "text": "Read every line, open issues, send pull requests. A star helps other people find it."
-  },
-  {
-   "id": "6857745a6c",
-   "kind": "html",
-   "text": "<c1/>Star on GitHub"
-  },
-  {
-   "id": "456db2a0aa",
-   "kind": "html",
-   "text": "<c1/>hivedesk on npm"
-  },
-  {
-   "id": "d4660cb43b",
-   "kind": "html",
-   "text": "Honest about the limits"
-  },
-  {
-   "id": "7031709598",
-   "kind": "html",
-   "text": "What 1.0 does not do.<x1/><x2>Yet, or on purpose.</x2>"
-  },
-  {
-   "id": "cccb79a4c6",
-   "kind": "html",
-   "text": "Each item is marked in the app too. Nothing here is faked to look finished."
-  },
-  {
-   "id": "e49ed51694",
-   "kind": "html",
-   "text": "Peers need a window"
-  },
-  {
-   "id": "fb20d1be28",
-   "kind": "html",
-   "text": "Across the internet the peer link runs in the app window or a browser tab. A headless peer needs a native WebRTC part that is not built yet; on the same network, <c1/> works from a terminal."
-  },
-  {
-   "id": "d5f29c75ea",
-   "kind": "html",
-   "text": "No TURN relay"
-  },
-  {
-   "id": "ec54ffd678",
-   "kind": "html",
-   "text": "Two very strict networks may not connect. <c1/> tells which side is the problem, and both peers on one network can use the LAN."
-  },
-  {
-   "id": "e0b18808ad",
-   "kind": "html",
-   "text": "Not signed yet"
-  },
-  {
-   "id": "c3c964bb44",
-   "kind": "html",
-   "text": "The downloads are not code signed or notarized. That is why macOS remote control is view only, and why your system warns before the first run."
-  },
-  {
-   "id": "5593be943c",
-   "kind": "html",
-   "text": "One model per lender"
-  },
-  {
-   "id": "09d705567e",
-   "kind": "html",
-   "text": "A friend's machine serves only the model it has loaded. It never swaps the owner's model and never downloads one for a peer."
-  },
-  {
-   "id": "ee07442830",
-   "kind": "html",
-   "text": "Giant models are experimental"
-  },
-  {
-   "id": "ea4e6f237c",
-   "kind": "html",
-   "text": "Pooling one model across friends' machines over the encrypted p2p link is in 1.0, but off by default, and its speed depends on the network link between the machines."
-  },
-  {
-   "id": "117c2ba185",
-   "kind": "html",
-   "text": "Small models are slow"
-  },
-  {
-   "id": "6ba7f2ae5a",
-   "kind": "html",
-   "text": "Workers take turns on one model, so a job takes minutes. On the CPU only, a model writes a few tokens per second. Big apps in one go are out of reach."
-  },
-  {
-   "id": "7bffbd7062",
-   "kind": "html",
-   "text": "What your hardware can do"
-  },
-  {
-   "id": "b76ab65957",
-   "kind": "html",
-   "text": "Hardware"
-  },
-  {
-   "id": "3933aca5cb",
-   "kind": "html",
-   "text": "Model it runs"
-  },
-  {
-   "id": "2d2cb022bc",
-   "kind": "html",
-   "text": "Speed"
-  },
-  {
-   "id": "cc14b8c8d5",
-   "kind": "html",
-   "text": "Good for"
-  },
-  {
-   "id": "6d08f088df",
-   "kind": "html",
-   "text": "No GPU"
-  },
-  {
-   "id": "93caaabf4c",
-   "kind": "html",
-   "text": "A 0.5B or 1.5B coding model, or 3B with 16 GB of RAM"
-  },
-  {
-   "id": "f5fc9064b1",
-   "kind": "html",
-   "text": "<x1></x1>Slow, a few tokens per second"
-  },
-  {
-   "id": "9a4b46d320",
-   "kind": "html",
-   "text": "Small, single file tasks. Expect to wait."
-  },
-  {
-   "id": "14c07855aa",
-   "kind": "html",
-   "text": "GPU with 4 to 7 GB"
-  },
-  {
-   "id": "e8fccab388",
-   "kind": "html",
-   "text": "A 3B coding model, fully on the GPU"
-  },
-  {
-   "id": "81280d672e",
-   "kind": "html",
-   "text": "<x1></x1>Usable"
-  },
-  {
-   "id": "a5bb770b88",
-   "kind": "html",
-   "text": "Small tasks, components, scripts, copy."
-  },
-  {
-   "id": "849fd5d93b",
-   "kind": "html",
-   "text": "GPU with 7 to 10 GB, or a friend's"
-  },
-  {
-   "id": "535969a983",
-   "kind": "html",
-   "text": "A 7B coding model"
-  },
-  {
-   "id": "7e374d2146",
-   "kind": "html",
-   "text": "<x1></x1>Good"
-  },
-  {
-   "id": "a2c77b79c6",
-   "kind": "html",
-   "text": "Small and medium tasks, with you steering."
-  },
-  {
-   "id": "f9667d780b",
-   "kind": "html",
-   "text": "10 GB or more, or a key"
-  },
-  {
-   "id": "0cf6cf60fe",
-   "kind": "html",
-   "text": "A 14B coding model, a bigger one in a local runtime you already use, or a cloud model with your own API key"
-  },
-  {
-   "id": "5de8615cad",
-   "kind": "html",
-   "text": "<x1></x1>Faster"
-  },
-  {
-   "id": "27c0f78c1b",
-   "kind": "html",
-   "text": "Bigger jobs and longer plans."
-  },
-  {
-   "id": "efe84b7485",
-   "kind": "html",
-   "text": "<x1>Your files stay on your machine.</x1> A friend's GPU sees only the prompts and answers of the jobs you send it, never your files, tools or memory. The network is used only for what you turn on: friends and their grants, GitHub, cloud providers with your own key, extensions from a URL, and the browser's speech recognition in voice mode."
-  },
-  {
-   "id": "54d33803c5",
-   "kind": "html",
-   "text": "Questions,<x1/><x2>answered plainly.</x2>"
-  },
-  {
-   "id": "0387c23ec8",
-   "kind": "html",
-   "text": "Do I need an account or an API key?"
-  },
-  {
-   "id": "de99678c52",
-   "kind": "html",
-   "text": "No. The default is a model that runs on your own machine, and friends connect to you directly. Keys are optional, only to use your own API key for a cloud model; they stay in a key store on your machine."
-  },
-  {
-   "id": "3044b5825c",
-   "kind": "html",
-   "text": "Can a friend see my files?"
-  },
-  {
-   "id": "22a76ad395",
-   "kind": "html",
-   "text": "Only if you tick Read the workspace for them. When a friend joins, only See the City is on. Edits they propose wait for your approval, new files included."
-  },
-  {
-   "id": "1ab922ee87",
-   "kind": "html",
-   "text": "What does a friend's GPU see when I borrow it?"
-  },
-  {
-   "id": "1eeb42ed3b",
-   "kind": "html",
-   "text": "The prompts and answers of the jobs sent to it, nothing else: no files, tools or memory. Its owner can stop any job, and any tool call that comes from its answer needs your approval."
-  },
-  {
-   "id": "e348ddbf3a",
-   "kind": "html",
-   "text": "Do I need the desktop app?"
-  },
-  {
-   "id": "4e27c22955",
-   "kind": "html",
-   "text": "No. <c1/> runs the same engine and opens the window in your browser. The app adds the tray, system notifications and a folder picker, and keeps lending with the window closed. The table above lists every difference."
-  },
-  {
-   "id": "2492c27919",
-   "kind": "html",
-   "text": "Can someone take over my screen?"
-  },
-  {
-   "id": "f8723d53b0",
-   "kind": "html",
-   "text": "Not without your click. Remote screen is off until you allow your address, every request needs your Accept, view only is the default, every grant expires, a locked screen takes no input, and one hotkey or the Stop button ends it all."
-  },
-  {
-   "id": "4467354072",
-   "kind": "html",
-   "text": "Will it run on a laptop without a GPU?"
-  },
-  {
-   "id": "614b59f438",
-   "kind": "html",
-   "text": "Yes, on the CPU with a small model, slowly: a few tokens per second. Small tasks work. A friend's GPU, with their permission, makes bigger models possible."
-  },
-  {
-   "id": "eee6ebf808",
-   "kind": "html",
-   "text": "What if two networks cannot connect?"
-  },
-  {
-   "id": "d2b884de8a",
-   "kind": "html",
-   "text": "Run <c1/>. It checks the relays, your ports and your network type and says which side blocks the link. There is no TURN relay built in; on one network, use the LAN option."
-  },
-  {
-   "id": "c5756ae3d2",
-   "kind": "html",
-   "text": "Can I look around without downloading a model?"
-  },
-  {
-   "id": "c57bab509f",
-   "kind": "html",
-   "text": "Yes: <c1/> plays a City in its own temporary folder, and every scripted event is labeled as a demo. It never touches your projects."
-  },
-  {
-   "id": "7b3bab2976",
-   "kind": "html",
-   "text": "How do I remove it?"
-  },
-  {
-   "id": "d0e4b6eaa1",
-   "kind": "html",
-   "text": "Delete <c1/> (your identity, known peers, the runtime, the models and your settings) and the <c2/> folder in your project. If you installed it with npm, also run <c3/>."
-  },
-  {
-   "id": "1cc5c2a0e2",
-   "kind": "html",
-   "text": "Your City is one command away."
-  },
-  {
-   "id": "5ac4760f22",
-   "kind": "html",
-   "text": "Start with your own PC. Invite a friend when you are ready."
-  },
-  {
-   "id": "4086449e74",
-   "kind": "html",
-   "text": "Search the page"
-  },
-  {
-   "id": "7ff5a6dafd",
-   "kind": "html",
-   "text": "Sections"
-  },
-  {
-   "id": "6054a0d21b",
-   "kind": "html",
-   "text": "<c1/>How it works"
-  },
-  {
-   "id": "4288cb5f33",
-   "kind": "html",
-   "text": "<c1/>The City"
-  },
-  {
-   "id": "65529d8721",
-   "kind": "html",
-   "text": "<c1/>Invite a friend"
-  },
-  {
-   "id": "efc7ce474a",
-   "kind": "html",
-   "text": "<c1/>Borrow a GPU"
-  },
-  {
-   "id": "b479320514",
-   "kind": "html",
-   "text": "<c1/>The workbench"
-  },
-  {
-   "id": "92e025da65",
-   "kind": "html",
-   "text": "<c1/>Remote screen"
-  },
-  {
-   "id": "dc6503dd29",
-   "kind": "html",
-   "text": "<c1/>Models"
-  },
-  {
-   "id": "bfaf7693d9",
-   "kind": "html",
-   "text": "<c1/>Playbooks"
-  },
-  {
-   "id": "2f2f0d5974",
-   "kind": "html",
-   "text": "<c1/>Security"
-  },
-  {
-   "id": "46f9ffd492",
-   "kind": "html",
-   "text": "<c1/>Desktop app or browser"
-  },
-  {
-   "id": "ce7fc7309c",
-   "kind": "html",
-   "text": "<c1/>Download"
-  },
-  {
-   "id": "7eb5e34dc0",
-   "kind": "html",
-   "text": "<c1/>Honest about the limits"
-  },
-  {
-   "id": "dbe5c6384c",
-   "kind": "html",
-   "text": "<c1/>FAQ"
-  },
-  {
-   "id": "9f85767365",
-   "kind": "html",
-   "text": "Nothing matches."
-  },
-  {
-   "id": "b2b67f1267",
-   "kind": "html",
-   "text": "<c1/> <c2/> to move"
-  },
-  {
-   "id": "ceb608cd1c",
-   "kind": "html",
-   "text": "<c1/> to jump"
-  },
-  {
-   "id": "3d76b17f35",
-   "kind": "html",
-   "text": "<c1/> to close"
-  },
-  {
-   "id": "2dc0ef4fa6",
-   "kind": "html",
-   "text": "Your agents. Your machines. Your city."
-  },
-  {
-   "id": "55c5084654",
-   "kind": "html",
-   "text": "Made by <x1>Alexandre Kohler</x1>"
-  },
-  {
-   "id": "287140ce5b",
-   "kind": "html",
-   "text": "<c1/>GitHub"
-  },
-  {
-   "id": "b181ae18bd",
-   "kind": "html",
-   "text": "<c1/>LinkedIn"
-  },
-  {
-   "id": "dd3b86d1ef",
-   "kind": "html",
-   "text": "Product"
-  },
-  {
-   "id": "f6f4da8d93",
-   "kind": "html",
-   "text": "Project"
-  },
-  {
-   "id": "5442e2b64f",
-   "kind": "html",
-   "text": "GitHub"
-  },
-  {
-   "id": "660051d15a",
-   "kind": "html",
-   "text": "npm"
-  },
-  {
-   "id": "8fa41d59c2",
-   "kind": "html",
-   "text": "Releases"
+   "text": "Android"
   },
   {
    "id": "164b3d4809",
@@ -1681,44 +31,799 @@
    "text": "Changelog"
   },
   {
-   "id": "42026996c9",
+   "id": "a479c9c34e",
    "kind": "html",
-   "text": "Security policy"
+   "text": "Download"
   },
   {
-   "id": "053aa1d851",
+   "id": "853bb4d9c0",
    "kind": "html",
-   "text": "Português"
+   "text": "New in 1.5.0"
   },
   {
-   "id": "7705791090",
+   "id": "2e899b0f5f",
    "kind": "html",
-   "text": "More from kwy404"
+   "text": "An AI chat for every day.<x1/><x2>A coding agent when you need one.</x2>"
   },
   {
-   "id": "0f759cd994",
+   "id": "8a6a819cef",
    "kind": "html",
-   "text": "MIT License. No tracking. Built with <x1>Monsoon</x1>, <x2>Voodoo.js</x2> and <x3>glyphfox</x3>."
+   "text": "hivedesk runs open models on your own computer and phone. Ask anything, study, write, make files, pictures and video, or just talk. Switch to Dev mode and it builds, tests and ships software. No account, no subscription, and nothing leaves your machine."
   },
   {
-   "id": "611c60ba3f",
-   "kind": "attr",
-   "text": "hivedesk is a free, open source peer-to-peer workspace where AI agents work together across your computers. Invite a friend, borrow a GPU, share a screen."
+   "id": "e346a35926",
+   "kind": "html",
+   "text": "<c1/>Download for free"
   },
   {
-   "id": "e32569ebc4",
-   "kind": "attr",
-   "text": "Your agents. Your machines. Your city. A peer-to-peer workspace where AI agents collaborate across your computers."
+   "id": "546a291245",
+   "kind": "html",
+   "text": "See what is new"
   },
   {
-   "id": "7deb413a6e",
-   "kind": "attr",
-   "text": "hivedesk: two computers linked peer to peer, a GPU shared between them and the City where the agents work"
+   "id": "1cb50b1cee",
+   "kind": "html",
+   "text": "Free and open source (MIT). Windows, macOS, Linux and Android."
   },
   {
-   "id": "db281c6b09",
+   "id": "2ced57f125",
+   "kind": "html",
+   "text": "Chat"
+  },
+  {
+   "id": "95d0014dad",
+   "kind": "html",
+   "text": "Type, get a great answer. Choose how hard it thinks."
+  },
+  {
+   "id": "e2c22db4b2",
+   "kind": "html",
+   "text": "The everyday chat is the first thing you see: open the app and ask. Answers stream in as they are written, with clean formatting, code and math. Your conversations stay on your computer, with search, rename and delete."
+  },
+  {
+   "id": "8262fc05c0",
+   "kind": "html",
+   "text": "<x1>Thinking effort next to the input:</x1> Auto, Fast, Balanced, Think more and Maximum. Auto picks by how hard the question is."
+  },
+  {
+   "id": "1a1e0d3e75",
+   "kind": "html",
+   "text": "<x1>More effort, better answers:</x1> a bigger model, a reasoning pass you can open, tools like a calculator, a code runner and your own documents, and a self check before it answers."
+  },
+  {
+   "id": "17af44d4ce",
+   "kind": "html",
+   "text": "<x1>Stop thinking at any time</x1> and get the answer now. The choice is kept per chat, and a shortcut cycles it."
+  },
+  {
+   "id": "51795e7e51",
+   "kind": "html",
+   "text": "<x1>Plain answers:</x1> it understands short or misspelled requests, and writes like a person, without filler."
+  },
+  {
+   "id": "3091c8446f",
+   "kind": "html",
+   "text": "Voice"
+  },
+  {
+   "id": "641cecb34e",
+   "kind": "html",
+   "text": "Just talk. It answers out loud, like a person."
+  },
+  {
+   "id": "6b15e22786",
+   "kind": "html",
+   "text": "A hands-free conversation with natural local voices. It starts speaking while the rest of the answer is still being written, and stops the moment you interrupt."
+  },
+  {
+   "id": "96728b8d86",
+   "kind": "html",
+   "text": "<x1>Low latency and natural turn taking,</x1> with voice activity detection and barge-in."
+  },
+  {
+   "id": "9aca0c6e49",
+   "kind": "html",
+   "text": "<x1>Several voices and styles:</x1> friendly, funny, serious or motivating. Short spoken replies, no lectures."
+  },
+  {
+   "id": "a989476ba1",
+   "kind": "html",
+   "text": "<x1>Speech recognition and speech run on your device,</x1> on the computer, the floating widget and Android."
+  },
+  {
+   "id": "14143a8428",
+   "kind": "html",
+   "text": "Study"
+  },
+  {
+   "id": "0842bbcd2e",
+   "kind": "html",
+   "text": "From school to PhD, in every field."
+  },
+  {
+   "id": "7ff385cb85",
+   "kind": "html",
+   "text": "Pick your level and your area, and the assistant adapts its language, depth, tools and templates. It explains, quizzes you, corrects essays and teaches step by step when you ask it to, instead of just giving the answer."
+  },
+  {
+   "id": "7086fd2200",
+   "kind": "html",
+   "text": "<x1>Study kits for more than 30 areas:</x1> medicine, nursing, law, engineering, computer science, economics, psychology, languages and many more, plus a kit built for any field you name."
+  },
+  {
+   "id": "64061f7daa",
+   "kind": "html",
+   "text": "<x1>Flashcards with spaced repetition,</x1> mock exams, a study planner and progress per subject."
+  },
+  {
+   "id": "c28f2a5d09",
+   "kind": "html",
+   "text": "<x1>Academic writing:</x1> papers, theses and dissertations, outline first, with citation styles from the open CSL collection, references, BibTeX and RIS, and statistics computed for real."
+  },
+  {
+   "id": "9d1a39afcb",
+   "kind": "html",
+   "text": "<x1>Answers that cite your own PDFs,</x1> with the document and the page."
+  },
+  {
+   "id": "e1332256c5",
+   "kind": "html",
+   "text": "<x1>School</x1>Every subject, explained simply, with exercises"
+  },
+  {
+   "id": "648a641601",
+   "kind": "html",
+   "text": "<x1>Exams</x1>Entrance and public exams, in the style of each board"
+  },
+  {
+   "id": "1d5543a23e",
+   "kind": "html",
+   "text": "<x1>College</x1>Papers, summaries, quizzes and slides"
+  },
+  {
+   "id": "4a245172e2",
+   "kind": "html",
+   "text": "<x1>Master's and PhD</x1>Theses, literature review, methods, statistics"
+  },
+  {
+   "id": "bf05699e17",
+   "kind": "html",
+   "text": "<x1>Professionals</x1>Bar and licensing exams, technical courses"
+  },
+  {
+   "id": "82ae001ac6",
+   "kind": "html",
+   "text": "<x1>Languages</x1>Conversation by voice, levels A1 to C2"
+  },
+  {
+   "id": "6ce6c512ea",
+   "kind": "html",
+   "text": "Files"
+  },
+  {
+   "id": "3289fca447",
+   "kind": "html",
+   "text": "Documents, slides and spreadsheets that look designed."
+  },
+  {
+   "id": "cc6fb4ba4a",
+   "kind": "html",
+   "text": "Ask for a report, a resume, a deck or a budget and get a real file, previewed in the chat and ready to download. Then refine it in editors that work like the office apps you know."
+  },
+  {
+   "id": "fef3930721",
+   "kind": "html",
+   "text": "<x1>PDF, DOCX, XLSX, PPTX, CSV, Markdown, HTML and ZIP,</x1> with real formulas, tables and charts."
+  },
+  {
+   "id": "82b356204e",
+   "kind": "html",
+   "text": "<x1>A template gallery</x1> for reports, papers, resumes, invoices, slides, flyers, certificates and letters, or a new design from one sentence."
+  },
+  {
+   "id": "06a2435af4",
+   "kind": "html",
+   "text": "<x1>Slide, document and spreadsheet editors</x1> with themes, layouts, formatting, formulas and charts. They open and save PPTX, DOCX, XLSX, ODF and CSV."
+  },
+  {
+   "id": "cf0628c054",
+   "kind": "html",
+   "text": "Images and video"
+  },
+  {
+   "id": "0bc47f9a88",
+   "kind": "html",
+   "text": "Make pictures, edit them like a pro, turn them into video."
+  },
+  {
+   "id": "c2c9bea778",
+   "kind": "html",
+   "text": "Image models run on your own graphics card and download when you first use them. Describe a picture, then change only what you select, in plain words."
+  },
+  {
+   "id": "b27a094745",
+   "kind": "html",
+   "text": "<x1>An image editor:</x1> brush, lasso and rectangle selections, generative fill, remove object, expand the canvas, variations, upscale, crop, layers, undo and export."
+  },
+  {
+   "id": "ae6ffab3de",
+   "kind": "html",
+   "text": "<x1>Conversational edits</x1> like \"now make the background blue\" that keep everything else the same."
+  },
+  {
+   "id": "857f92bfb3",
+   "kind": "html",
+   "text": "<x1>Video from the chat:</x1> short clips on a capable graphics card, and on any computer a video made from pictures with motion, captions and narration, exported as MP4 with an honest time estimate."
+  },
+  {
+   "id": "9b8f0cb597",
+   "kind": "html",
+   "text": "Live screen tutor"
+  },
+  {
+   "id": "f397544cac",
+   "kind": "html",
+   "text": "It looks at your screen and shows you where to click."
+  },
+  {
+   "id": "4cf970f260",
+   "kind": "html",
+   "text": "Turn on live mode and ask out loud, \"how do I make a pivot table?\". The assistant orb glides to the right button, circles it, numbers the steps and waits for you to do each one before the next."
+  },
+  {
+   "id": "c6ae29d0a5",
+   "kind": "html",
+   "text": "<x1>Draws on your screen:</x1> arrows, circles, highlights and short labels that fade after each step."
+  },
+  {
+   "id": "c6298b2685",
+   "kind": "html",
+   "text": "<x1>A floating widget</x1> stays on top when the window is closed: drag it, ask by voice or text, take a screenshot, start or stop live mode. A global shortcut shows and hides it."
+  },
+  {
+   "id": "095515acd5",
+   "kind": "html",
+   "text": "<x1>Ask about any screen,</x1> a screenshot or a short recording: explain an error, summarize a video lesson, find what is wrong."
+  },
+  {
+   "id": "5c6fc53bf6",
+   "kind": "html",
+   "text": "<x1>A clear live indicator</x1> and one key that stops it at once. Frames stay on your computer."
+  },
+  {
+   "id": "2f900c5d0e",
+   "kind": "html",
+   "text": "Hands-free"
+  },
+  {
+   "id": "06b380c29f",
+   "kind": "html",
+   "text": "It can do the task for you, by voice if you like."
+  },
+  {
+   "id": "c3faa90f1c",
+   "kind": "html",
+   "text": "Say \"do it for me\" and the assistant uses your mouse and keyboard, looks at the screen after each step and carries on. The orb shows where it will click before it clicks."
+  },
+  {
+   "id": "e8e7a114da",
+   "kind": "html",
+   "text": "Computer control"
+  },
+  {
+   "id": "63b124de0c",
+   "kind": "html",
+   "text": "Opens apps and files, clicks, types, scrolls and uses shortcuts on Windows, macOS and Linux. A visible indicator is on the whole time, and Esc or a hard mouse move stops it at once."
+  },
+  {
+   "id": "05ac87f47a",
+   "kind": "html",
+   "text": "Voice control"
+  },
+  {
+   "id": "717653520b",
+   "kind": "html",
+   "text": "\"Open the browser and search flights to Lisbon\", \"write an email to my teacher and show it to me before sending\". It narrates what it does in short sentences."
+  },
+  {
+   "id": "f46d50a583",
+   "kind": "html",
+   "text": "You confirm what matters"
+  },
+  {
+   "id": "577656e5a5",
+   "kind": "html",
+   "text": "Deleting files, sending messages, payments, installs and system settings always wait for your yes, by click or by voice."
+  },
+  {
+   "id": "b110ae1df3",
+   "kind": "html",
+   "text": "Agent browser"
+  },
+  {
+   "id": "8e3a2c15d3",
+   "kind": "html",
+   "text": "Watch it browse for you, live."
+  },
+  {
+   "id": "c7f61f4d7f",
+   "kind": "html",
+   "text": "A built-in browser the assistant drives on its own: it searches, opens pages, fills forms, reads tables and downloads files, while you watch every move in a live panel."
+  },
+  {
+   "id": "61c9472686",
+   "kind": "html",
+   "text": "<x1>A live view</x1> with its cursor, the element it targets, the address bar and a step log."
+  },
+  {
+   "id": "fe7222dc3c",
+   "kind": "html",
+   "text": "<x1>Take over at any moment,</x1> then hand it back. When a captcha, a login or a second factor shows up, it stops and asks you."
+  },
+  {
+   "id": "d39e751733",
+   "kind": "html",
+   "text": "<x1>Privacy built in:</x1> a separate clean profile, ads and trackers blocked with open filter lists, third-party cookies and fingerprinting limited, HTTPS first."
+  },
+  {
+   "id": "12cbf6bf0f",
+   "kind": "html",
+   "text": "Tools and missions"
+  },
+  {
+   "id": "3331ca447e",
+   "kind": "html",
+   "text": "Connect it to your tools. Give it a long task."
+  },
+  {
+   "id": "e6511ade56",
+   "kind": "html",
+   "text": "MCP store"
+  },
+  {
+   "id": "5158e1cc7a",
+   "kind": "html",
+   "text": "More than a thousand MCP servers from the public registry, plus a recommended list. Search, install in one click, fill in keys that stay on your computer, and turn each one on or off. Tools that only read run freely; tools that write or send ask first."
+  },
+  {
+   "id": "323ea30c1d",
+   "kind": "html",
+   "text": "Missions"
+  },
+  {
+   "id": "4f781aa744",
+   "kind": "html",
+   "text": "Give a goal, like \"plan my semester\" or \"research and write the market report\". It splits the work into steps, runs helpers in parallel with tools and shows everything in a mission view, with pause, resume, cancel and optional daily or weekly runs."
+  },
+  {
+   "id": "86d2e2ac3f",
+   "kind": "html",
+   "text": "A coding agent that writes, runs and fixes until it works."
+  },
+  {
+   "id": "8ac90dabd1",
+   "kind": "html",
+   "text": "One click switches to Dev mode, with its own history. It plans, writes real multi-file code, runs it in the terminal, reads the errors and fixes them, then shows the preview. Inside the project folder it works without asking for every edit."
+  },
+  {
+   "id": "199d91138a",
+   "kind": "html",
+   "text": "<x1>Any stack:</x1> web, mobile, backend, desktop, games and scripts, with the official starters and the latest stable versions checked before it builds."
+  },
+  {
+   "id": "c48259add2",
+   "kind": "html",
+   "text": "<x1>Existing code too:</x1> open a folder or a repository, ask questions, review diffs per hunk, undo any step."
+  },
+  {
+   "id": "9a2fff8086",
+   "kind": "html",
+   "text": "<x1>A live build canvas:</x1> watch each agent's cursor lay out the page as the real files are written, and click an element to ask for a change."
+  },
+  {
+   "id": "08b7fe72f9",
+   "kind": "html",
+   "text": "<x1>Git built in:</x1> automatic commits after each passing step, optional automatic push, and pull requests with a written description. It never force pushes."
+  },
+  {
+   "id": "91ab74644c",
+   "kind": "html",
+   "text": "Local models"
+  },
+  {
+   "id": "a96a6dbd71",
+   "kind": "html",
+   "text": "Bigger models than you would expect, on the computer you have."
+  },
+  {
+   "id": "b4bba63dc9",
+   "kind": "html",
+   "text": "hivedesk picks open models by your memory and graphics card, downloads them only when you say yes, checks each file with SHA-256, and tunes itself on your machine."
+  },
+  {
+   "id": "1a03f40157",
+   "kind": "html",
+   "text": "<x1>Mixture-of-experts models</x1> with the experts in system memory and the rest on the graphics card."
+  },
+  {
+   "id": "b042f7d9cb",
+   "kind": "html",
+   "text": "<x1>Smart quantization, a compressed context cache, memory mapped weights</x1> and a small draft model that speeds up writing."
+  },
+  {
+   "id": "4ed0939b22",
+   "kind": "html",
+   "text": "<x1>An auto tuner</x1> that measures real speed on first run and keeps the fastest setup that fits."
+  },
+  {
+   "id": "c4affc7d7e",
+   "kind": "html",
+   "text": "<x1>Search any open model</x1> from the app, see the memory it needs and the expected speed before downloading, and pause or resume very large downloads."
+  },
+  {
+   "id": "cf01481f62",
+   "kind": "html",
+   "text": "Privacy"
+  },
+  {
+   "id": "326efe9f5d",
+   "kind": "html",
+   "text": "No account. No cloud. Yours."
+  },
+  {
+   "id": "455585fff5",
+   "kind": "html",
+   "text": "There is nothing to sign up for. The models, your chats, files, voice and screen stay on your devices. A cloud model is only used if you add your own key."
+  },
+  {
+   "id": "34045c6266",
+   "kind": "html",
+   "text": "Local by default"
+  },
+  {
+   "id": "f4871326b9",
+   "kind": "html",
+   "text": "Answers, pictures, speech and screen vision are computed on your computer. Downloads of models and runtimes happen on demand and are checked with SHA-256."
+  },
+  {
+   "id": "2c190bf109",
+   "kind": "html",
+   "text": "It learns, under your control"
+  },
+  {
+   "id": "625fc95e8f",
+   "kind": "html",
+   "text": "Thumbs up, thumbs down and your edits make later answers better. One page shows everything it learned about you, to edit, export or erase."
+  },
+  {
+   "id": "6cc3364a24",
+   "kind": "html",
+   "text": "Open source"
+  },
+  {
+   "id": "179c5ad6f8",
+   "kind": "html",
+   "text": "MIT licensed, on GitHub. Signed updates: the app checks the Ed25519 signature of every update before it installs it."
+  },
+  {
+   "id": "67b140688a",
+   "kind": "html",
+   "text": "<x1>Content policy, in one line:</x1> no extra refusals or lectures, with two hard limits no setting can remove: no sexual content involving minors, and no sexual or nude images of real people."
+  },
+  {
+   "id": "c98d7bc362",
+   "kind": "html",
+   "text": "The same chat in your pocket."
+  },
+  {
+   "id": "e595402cb5",
+   "kind": "html",
+   "text": "A chat-only app for Android: fast streaming, history, voice conversation, pictures and the image editor adapted to touch, files with the share sheet, the study tools and a camera to ask about a page of homework."
+  },
+  {
+   "id": "28ed491a15",
+   "kind": "html",
+   "text": "<x1>On the phone:</x1> a local model chosen by your phone's memory and tuned on the device, with a heat and battery guard."
+  },
+  {
+   "id": "ab71249bd1",
+   "kind": "html",
+   "text": "<x1>Connected:</x1> pair with hivedesk on your computer and use its bigger model."
+  },
+  {
+   "id": "9ab5ec3f15",
+   "kind": "html",
+   "text": "<x1>Light and dark,</x1> edge to edge, with haptics and updates offered inside the app."
+  },
+  {
+   "id": "f447112e96",
+   "kind": "html",
+   "text": "Install the APK from the download section. The first time, allow your browser to install apps."
+  },
+  {
+   "id": "fdbf593f7d",
+   "kind": "html",
+   "text": "Free for every system."
+  },
+  {
+   "id": "dbfbb418f6",
+   "kind": "html",
+   "text": "The app is small: models download when you choose them. Installed apps update themselves after checking the signature."
+  },
+  {
+   "id": "cfc5f5dbbf",
+   "kind": "html",
+   "text": "Windows 10 and 11, 64-bit. Installs for your user, without administrator rights."
+  },
+  {
+   "id": "ad159ebd63",
+   "kind": "html",
+   "text": "<c1/>Download for Windows"
+  },
+  {
+   "id": "385b46fe7e",
+   "kind": "html",
+   "text": "If SmartScreen says \"Windows protected your PC\", choose More info, then Run anyway."
+  },
+  {
+   "id": "f2abae25b5",
+   "kind": "html",
+   "text": "Apple silicon and Intel. Open the disk image and drag hivedesk to Applications."
+  },
+  {
+   "id": "bb36af6964",
+   "kind": "html",
+   "text": "<c1/>Download for macOS"
+  },
+  {
+   "id": "cece2ed3ad",
+   "kind": "html",
+   "text": "The first time, open System Settings, Privacy and Security, and click Open Anyway."
+  },
+  {
+   "id": "13594436d9",
+   "kind": "html",
+   "text": "x64. One file that updates itself, a system package, or the install script."
+  },
+  {
+   "id": "2dbc4e46dd",
+   "kind": "html",
+   "text": "<c1/>Download for Linux"
+  },
+  {
+   "id": "3905c37947",
+   "kind": "html",
+   "text": "The install script checks the SHA-256 and installs into your home folder, without root."
+  },
+  {
+   "id": "53883673bd",
+   "kind": "html",
+   "text": "The chat app for phones and tablets, as an APK signed by the project."
+  },
+  {
+   "id": "9cac9b63d6",
+   "kind": "html",
+   "text": "<c1/>Download the APK"
+  },
+  {
+   "id": "97f7792fca",
+   "kind": "html",
+   "text": "Open the file and, the first time, allow your browser to install unknown apps. The app offers its own updates."
+  },
+  {
+   "id": "e6cc90fdca",
+   "kind": "html",
+   "text": "Check the files"
+  },
+  {
+   "id": "f1796cbe40",
+   "kind": "html",
+   "text": "Every file of the release is listed with its SHA-256 in <x1>SHA256SUMS.txt</x1>. Compare it with the hash of the file you downloaded."
+  },
+  {
+   "id": "44c5877824",
+   "kind": "html",
+   "text": "With Node.js 20 or newer you can also run <c1/>, which opens in your browser. Coming from 1.1.0 or older? Download 1.5.0 once by hand: the update signing key changed, and updates are automatic again after that. <x2>All versions</x2>"
+  },
+  {
+   "id": "7e4b91991b",
+   "kind": "html",
+   "text": "What changed"
+  },
+  {
+   "id": "93c2970e9a",
+   "kind": "html",
+   "text": "The full history is in <x1>CHANGELOG.md</x1>."
+  },
+  {
+   "id": "aa173edcde",
+   "kind": "html",
+   "text": "The everyday chat release"
+  },
+  {
+   "id": "f50d2dbbbb",
+   "kind": "html",
+   "text": "A simple everyday chat is now the default, with a thinking effort selector, history, files and study tools. Programming moves to Dev mode, one click away."
+  },
+  {
+   "id": "c878687bac",
+   "kind": "html",
+   "text": "Voice conversation with natural local voices, barge-in and several styles."
+  },
+  {
+   "id": "0ccc2751b8",
+   "kind": "html",
+   "text": "Study kits for more than 30 areas, every level from school to PhD, flashcards with spaced repetition and academic writing with open citation styles."
+  },
+  {
+   "id": "ed7df9e0c5",
+   "kind": "html",
+   "text": "Designed PDF, DOCX, XLSX and PPTX files with a template gallery, and slide, document and spreadsheet editors."
+  },
+  {
+   "id": "84440bf7e0",
+   "kind": "html",
+   "text": "Local image generation, an image editor with generative fill, and video from the chat."
+  },
+  {
+   "id": "3557ef8090",
+   "kind": "html",
+   "text": "The live screen tutor with the assistant orb and a floating widget, computer control and voice control with confirmations."
+  },
+  {
+   "id": "0caa9f767c",
+   "kind": "html",
+   "text": "An agent browser with a live view, the MCP store and long-running missions."
+  },
+  {
+   "id": "cd132a05aa",
+   "kind": "html",
+   "text": "Dev mode as a coding agent: any stack, a live build canvas, automatic commits and pull requests."
+  },
+  {
+   "id": "9bba3cffdc",
+   "kind": "html",
+   "text": "Bigger models on modest hardware, an auto tuner and large model downloads with pause and resume."
+  },
+  {
+   "id": "b86d2207ad",
+   "kind": "html",
+   "text": "The Android app, a new serious look everywhere, and a new update signing key."
+  },
+  {
+   "id": "df4f424a8e",
+   "kind": "html",
+   "text": "December 2026"
+  },
+  {
+   "id": "910fbfbd39",
+   "kind": "html",
+   "text": "Lending a computer and inviting a friend work with the six words alone, with exactly the access the lender chose."
+  },
+  {
+   "id": "9a66932b23",
+   "kind": "html",
+   "text": "A new website look, fixes for downloads and network checks, and current CI actions."
+  },
+  {
+   "id": "a02c6f3a71",
+   "kind": "html",
+   "text": "October 2026"
+  },
+  {
+   "id": "ef50326460",
+   "kind": "html",
+   "text": "Model downloads in the desktop app work again and recover from crashes, a full disk and server errors."
+  },
+  {
+   "id": "e8e4cd782e",
+   "kind": "html",
+   "text": "The first major version: AI workers, people and machines working together peer to peer, end to end encrypted."
+  },
+  {
+   "id": "9a1fc1731f",
+   "kind": "html",
+   "text": "Questions"
+  },
+  {
+   "id": "e48c6ac52e",
+   "kind": "html",
+   "text": "Asked often"
+  },
+  {
+   "id": "f1f5ae24ff",
+   "kind": "html",
+   "text": "Is it really free?"
+  },
+  {
+   "id": "66b56bbf8b",
+   "kind": "html",
+   "text": "Yes. hivedesk is open source under the MIT license, with no account, no subscription and no ads. The models are open models that run on your own hardware."
+  },
+  {
+   "id": "a9bbaa576c",
+   "kind": "html",
+   "text": "Do I need a powerful computer?"
+  },
+  {
+   "id": "6f13267973",
+   "kind": "html",
+   "text": "No. It picks a model that fits your memory and graphics card and tunes itself on first run. A stronger computer runs bigger models faster, and your phone can use your computer's model when they are paired."
+  },
+  {
+   "id": "48e56e6fed",
+   "kind": "html",
+   "text": "Is it as capable as the big cloud chats?"
+  },
+  {
+   "id": "fdbf13b499",
+   "kind": "html",
+   "text": "A local model is not as capable as the largest cloud models. hivedesk closes part of the gap with thinking effort, tools like a calculator, a code runner and search with sources, a self check before answering, and bigger models on the hardware you have."
+  },
+  {
+   "id": "e279acf338",
+   "kind": "html",
+   "text": "Does anything leave my computer?"
+  },
+  {
+   "id": "2082bd8455",
+   "kind": "html",
+   "text": "Not by default. Chats, files, voice and screen frames stay on your devices. The app only goes online to download what you ask for, to check for updates and when you ask it to search the web."
+  },
+  {
+   "id": "ee915eb315",
+   "kind": "html",
+   "text": "Why does my system warn me about the installer?"
+  },
+  {
+   "id": "72834702dd",
+   "kind": "html",
+   "text": "The installers are not signed with paid certificates, so Windows and macOS ask once. Each file's SHA-256 is published with the release, and updates are signed."
+  },
+  {
+   "id": "8fa41d59c2",
+   "kind": "html",
+   "text": "Releases"
+  },
+  {
+   "id": "f25ce1b8a3",
+   "kind": "html",
+   "text": "Security"
+  },
+  {
+   "id": "34c6fcdcda",
+   "kind": "html",
+   "text": "Beta preview"
+  },
+  {
+   "id": "5cfa4e1786",
+   "kind": "html",
+   "text": "Made by <x1>Alexandre Kohler</x1>. MIT license."
+  },
+  {
+   "id": "7350ba960c",
    "kind": "attr",
-   "text": "hivedesk home"
+   "text": "Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine."
+  },
+  {
+   "id": "816d0e77c1",
+   "kind": "attr",
+   "text": "hivedesk 1.5.0: a private AI chat for every day, plus a coding agent"
+  },
+  {
+   "id": "e9ea40ba2d",
+   "kind": "attr",
+   "text": "Chat, study, files, pictures, video, voice and a coding agent, running on your own computer and phone. Free and open source, no account."
+  },
+  {
+   "id": "2e0ef357d0",
+   "kind": "attr",
+   "text": "hivedesk 1.5.0: a chat window with the assistant orb, on a calm dark background"
+  },
+  {
+   "id": "bb52c96a50",
+   "kind": "attr",
+   "text": "hivedesk, home"
   },
   {
    "id": "62bce9422f",
@@ -1726,270 +831,10 @@
    "text": "Main"
   },
   {
-   "id": "faaf048467",
-   "kind": "attr",
-   "text": "Jump to a section (Ctrl K)"
-  },
-  {
-   "id": "5d88a579b4",
-   "kind": "attr",
-   "text": "Search the page (Ctrl K)"
-  },
-  {
    "id": "89b86ab0e6",
    "kind": "attr",
    "text": "Language"
-  },
-  {
-   "id": "8a6503260e",
-   "kind": "attr",
-   "text": "Language: English"
-  },
-  {
-   "id": "a797e30923",
-   "kind": "attr",
-   "text": "Theme"
-  },
-  {
-   "id": "d51c5960ec",
-   "kind": "attr",
-   "text": "Dark theme"
-  },
-  {
-   "id": "c60f2f817f",
-   "kind": "attr",
-   "text": "Source on GitHub"
-  },
-  {
-   "id": "201d520e16",
-   "kind": "attr",
-   "text": "hivedesk on GitHub"
-  },
-  {
-   "id": "57f5f5efbc",
-   "kind": "attr",
-   "text": "Menu"
-  },
-  {
-   "id": "665d71faab",
-   "kind": "attr",
-   "text": "Your PC and a friend's PC as two buildings on floating islands of your City, joined by a bridge that carries encrypted tasks, with the friend's GPU lending turns."
-  },
-  {
-   "id": "1116d80f02",
-   "kind": "attr",
-   "text": "Watch the hivedesk 1.0 launch film"
-  },
-  {
-   "id": "b9aec11128",
-   "kind": "attr",
-   "text": "Film"
-  },
-  {
-   "id": "5d12bd5355",
-   "kind": "attr",
-   "text": "Play"
-  },
-  {
-   "id": "781961bc81",
-   "kind": "attr",
-   "text": "Pause"
-  },
-  {
-   "id": "1ad08a39c5",
-   "kind": "attr",
-   "text": "Seek"
-  },
-  {
-   "id": "0f0973483d",
-   "kind": "attr",
-   "text": "Mute"
-  },
-  {
-   "id": "7044c31040",
-   "kind": "attr",
-   "text": "Unmute"
-  },
-  {
-   "id": "d15f886d60",
-   "kind": "attr",
-   "text": "Full screen"
-  },
-  {
-   "id": "47b73fa061",
-   "kind": "attr",
-   "text": "The City in demo mode: your building on a floating island with the Design, Code, Review, Test, Ops, Library and Lobby rooms, a friend's tower across a bridge, the task board and the event feed."
-  },
-  {
-   "id": "c1306b0412",
-   "kind": "attr",
-   "text": "Inside the Code room: the room panel with its rules, the tools allowed inside and the agent working there."
-  },
-  {
-   "id": "7c0078ad92",
-   "kind": "attr",
-   "text": "The Office view: the crew at their desks around Mel, the current job and its progress."
-  },
-  {
-   "id": "b1cd1df78e",
-   "kind": "attr",
-   "text": "The Machines panel next to the City: GPU, VRAM, CPU and RAM of this PC, each with the source of its number."
-  },
-  {
-   "id": "7ff6eec127",
-   "kind": "attr",
-   "text": "The code editor with the explorer, an open file and the run log."
-  },
-  {
-   "id": "484fd40343",
-   "kind": "attr",
-   "text": "The Remote screen window: how it works, your address, the partner address and what to ask for."
-  },
-  {
-   "id": "cdde4f20ba",
-   "kind": "attr",
-   "text": "Steps"
-  },
-  {
-   "id": "06c52fef57",
-   "kind": "attr",
-   "text": "Model the task needs"
-  },
-  {
-   "id": "55132075df",
-   "kind": "attr",
-   "text": "The most Ana shares"
-  },
-  {
-   "id": "0960769e88",
-   "kind": "attr",
-   "text": "Describe a task, for example a booking page"
-  },
-  {
-   "id": "0f222bdd15",
-   "kind": "attr",
-   "text": "An identity per install in a shield, every grant off by default except seeing the City, and an audit log where each line is chained to the last."
-  },
-  {
-   "id": "d277ab8fcf",
-   "kind": "attr",
-   "text": "Install command"
-  },
-  {
-   "id": "1d3d276d1b",
-   "kind": "attr",
-   "text": "Copy the command npx hivedesk"
-  },
-  {
-   "id": "5eceb21dc3",
-   "kind": "attr",
-   "text": "Global install command"
-  },
-  {
-   "id": "dab3e2ab6e",
-   "kind": "attr",
-   "text": "Copy the command npm i -g hivedesk"
-  },
-  {
-   "id": "10f26f47f5",
-   "kind": "attr",
-   "text": "Jump to a section"
-  },
-  {
-   "id": "8ef94ed386",
-   "kind": "attr",
-   "text": "steps city invite agents gpu"
-  },
-  {
-   "id": "aece758ee4",
-   "kind": "attr",
-   "text": "buildings rooms agents tasks"
-  },
-  {
-   "id": "8b1a0db88a",
-   "kind": "attr",
-   "text": "friend six words join"
-  },
-  {
-   "id": "9542e8a190",
-   "kind": "attr",
-   "text": "gpu share lease scheduler"
-  },
-  {
-   "id": "9dea2c90c5",
-   "kind": "attr",
-   "text": "editor terminal search git"
-  },
-  {
-   "id": "e6b68edf99",
-   "kind": "attr",
-   "text": "screen control view address"
-  },
-  {
-   "id": "1ecb08d200",
-   "kind": "attr",
-   "text": "catalog pool giant"
-  },
-  {
-   "id": "494757e7c8",
-   "kind": "attr",
-   "text": "library expert"
-  },
-  {
-   "id": "8794d77dcb",
-   "kind": "attr",
-   "text": "identity grants audit encryption"
-  },
-  {
-   "id": "50da77ed4f",
-   "kind": "attr",
-   "text": "desktop app browser table"
-  },
-  {
-   "id": "b3604dbe43",
-   "kind": "attr",
-   "text": "windows macos linux npx install"
-  },
-  {
-   "id": "b3b60250f9",
-   "kind": "attr",
-   "text": "hardware speed not shipped"
-  },
-  {
-   "id": "ff3d39b625",
-   "kind": "attr",
-   "text": "questions"
   }
  ],
- "js": {
-  "toast.copied": "Copied to the clipboard",
-  "toast.paste": "paste it in a terminal",
-  "inv.next": "Next step",
-  "inv.again": "Again",
-  "bor.gb": "{a} of {b} GB",
-  "bor.youGpu": "Your GPU",
-  "bor.fits": "fits in {free} GB free",
-  "bor.noVram": "needs {need} GB, {free} GB free",
-  "bor.anaGpu": "Ana's GPU",
-  "bor.fitsShare": "fits in the {share} GB she shares",
-  "bor.noShare": "needs {need} GB, she shares at most {share} GB",
-  "bor.youCpu": "Your CPU",
-  "bor.ram": "needs {need} GB of RAM, {free} GB free",
-  "bor.noRam": "needs {need} GB of free RAM, {free} GB free",
-  "bor.about": "about {s} s",
-  "bor.model": "the {size}B model",
-  "bor.none": "No machine can run {model} now. The task waits for a resource and lists these reasons; a pooled giant model is not in 1.0.",
-  "bor.why": "{target}: {model} {detail}, about {s} s.",
-  "bor.whyLocal": "Local goes first: private and no network.",
-  "bor.whyNot": "{target} {detail}.",
-  "bor.whyNext": "{target} would take about {s} s.",
-  "bor.revoked": "Ana stopped the job. The {n} tokens written so far are kept.",
-  "bor.done": "Done: {n} tokens on {target}.",
-  "pool.short": "{have} GB pooled, {need} GB needed: {miss} GB missing.",
-  "pool.ok": "{have} GB pooled, {need} GB needed. Speed estimate: about {tps} tokens per second, enough for the meter to unlock.",
-  "pool.slow": "{have} GB pooled, {need} GB needed, but only about {tps} tokens per second: too slow to unlock.",
-  "pb.hint": "Type a task to see what would be picked",
-  "pb.none": "No close playbook. The crew works from the brief alone.",
-  "pb.count": "From {n} playbooks, in English. In the app the role, the room and the file types count too."
- }
+ "js": {}
 }

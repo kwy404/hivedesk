@@ -2,24 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<script>/*theme*/(function(){var r=document.documentElement,q=matchMedia("(prefers-color-scheme: dark)"),s=null;try{s=localStorage.getItem("hivedesk.site.theme")}catch(e){}if(s==="colmeia-clara"||s==="papel")s="light";else if(s&&s!=="light"&&s!=="dark")s="dark";function a(t){r.setAttribute("data-theme",t);r.style.colorScheme="only "+t;var m=document.querySelectorAll("meta[name=color-scheme]"),k=document.querySelector("meta[name=theme-color]"),i;for(i=0;i<m.length;i++)m[i].content="only "+t;if(k)k.content=t==="dark"?"#0b0c0e":"#f6f6f7"}a(s||(q.matches?"dark":"light"));document.addEventListener("DOMContentLoaded",function(){a(r.getAttribute("data-theme"))});if(!s&&q.addEventListener)q.addEventListener("change",function(e){try{if(localStorage.getItem("hivedesk.site.theme"))return}catch(x){}a(e.matches?"dark":"light")})})();</script>
-<title>hivedesk: AI agents across your own computers, peer to peer</title>
-<meta name="description" content="hivedesk is a free, open source peer-to-peer workspace where AI agents work together across your computers. Invite a friend, borrow a GPU, share a screen.">
+<title>hivedesk: a private AI chat for every day, plus a coding agent</title>
+<meta name="description" content="Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine.">
 <meta name="author" content="Alexandre Kohler">
-<meta name="theme-color" content="#f6f6f7">
+<meta name="theme-color" content="#f6f6f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="hivedesk">
-<meta property="og:title" content="hivedesk: AI agents across your own computers, peer to peer">
-<meta property="og:description" content="Your agents. Your machines. Your city. A peer-to-peer workspace where AI agents collaborate across your computers.">
+<meta property="og:title" content="hivedesk 1.5.0: a private AI chat for every day, plus a coding agent">
+<meta property="og:description" content="Chat, study, files, pictures, video, voice and a coding agent, running on your own computer and phone. Free and open source, no account.">
 <meta property="og:image" content="https://kwy404.github.io/hivedesk/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="hivedesk: two computers linked peer to peer, a GPU shared between them and the City where the agents work">
+<meta property="og:image:alt" content="hivedesk 1.5.0: a chat window with the assistant orb, on a calm dark background">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="hivedesk: AI agents across your own computers, peer to peer">
-<meta name="twitter:description" content="Your agents. Your machines. Your city. A peer-to-peer workspace where AI agents collaborate across your computers.">
+<meta name="twitter:title" content="hivedesk 1.5.0: a private AI chat for every day, plus a coding agent">
+<meta name="twitter:description" content="Chat, study, files, pictures, video, voice and a coding agent, running on your own computer and phone. Free and open source, no account.">
 <meta name="twitter:image" content="https://kwy404.github.io/hivedesk/og.png">
 <!-- seo:start -->
 <link rel="canonical" href="https://kwy404.github.io/hivedesk/">
@@ -54,17 +54,16 @@
    "@id": "https://kwy404.github.io/hivedesk/#app",
    "name": "hivedesk",
    "url": "https://kwy404.github.io/hivedesk/",
-   "description": "hivedesk is a free, open source peer-to-peer workspace where AI agents work together across your computers. Invite a friend, borrow a GPU, share a screen.",
+   "description": "Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine.",
    "inLanguage": "en",
-   "applicationCategory": "DeveloperApplication",
-   "operatingSystem": "Windows, macOS, Linux",
-   "softwareVersion": "1.1.0",
+   "applicationCategory": "UtilitiesApplication",
+   "operatingSystem": "Windows, macOS, Linux, Android",
+   "softwareVersion": "1.5.0",
    "license": "https://opensource.org/licenses/MIT",
    "isAccessibleForFree": true,
    "downloadUrl": "https://github.com/kwy404/hivedesk/releases/latest",
    "installUrl": "https://www.npmjs.com/package/hivedesk",
    "image": "https://kwy404.github.io/hivedesk/og.png",
-   "screenshot": "https://kwy404.github.io/hivedesk/media/1.0/city-1920.webp",
    "offers": {
     "@type": "Offer",
     "price": "0",
@@ -82,7 +81,7 @@
    "programmingLanguage": "JavaScript",
    "runtimePlatform": "Node.js",
    "license": "https://opensource.org/licenses/MIT",
-   "description": "hivedesk is a free, open source peer-to-peer workspace where AI agents work together across your computers. Invite a friend, borrow a GPU, share a screen.",
+   "description": "Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine.",
    "inLanguage": "en",
    "author": {
     "@id": "https://kwy404.github.io/hivedesk/#author"
@@ -105,8 +104,8 @@
    "@type": "WebPage",
    "@id": "https://kwy404.github.io/hivedesk/#page",
    "url": "https://kwy404.github.io/hivedesk/",
-   "name": "hivedesk: AI agents across your own computers, peer to peer",
-   "description": "hivedesk is a free, open source peer-to-peer workspace where AI agents work together across your computers. Invite a friend, borrow a GPU, share a screen.",
+   "name": "hivedesk: a private AI chat for every day, plus a coding agent",
+   "description": "Free, open source AI on your own computer and phone: chat, study, files, pictures, video, voice and a coding agent. No account, nothing leaves your machine.",
    "inLanguage": "en",
    "isPartOf": {
     "@type": "WebSite",
@@ -124,74 +123,42 @@
    "mainEntity": [
     {
      "@type": "Question",
-     "name": "Do I need an account or an API key?",
+     "name": "Is it really free?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "No. The default is a model that runs on your own machine, and friends connect to you directly. Keys are optional, only to use your own API key for a cloud model; they stay in a key store on your machine."
+      "text": "Yes. hivedesk is open source under the MIT license, with no account, no subscription and no ads. The models are open models that run on your own hardware."
      }
     },
     {
      "@type": "Question",
-     "name": "Can a friend see my files?",
+     "name": "Do I need a powerful computer?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Only if you tick Read the workspace for them. When a friend joins, only See the City is on. Edits they propose wait for your approval, new files included."
+      "text": "No. It picks a model that fits your memory and graphics card and tunes itself on first run. A stronger computer runs bigger models faster, and your phone can use your computer's model when they are paired."
      }
     },
     {
      "@type": "Question",
-     "name": "What does a friend's GPU see when I borrow it?",
+     "name": "Is it as capable as the big cloud chats?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "The prompts and answers of the jobs sent to it, nothing else: no files, tools or memory. Its owner can stop any job, and any tool call that comes from its answer needs your approval."
+      "text": "A local model is not as capable as the largest cloud models. hivedesk closes part of the gap with thinking effort, tools like a calculator, a code runner and search with sources, a self check before answering, and bigger models on the hardware you have."
      }
     },
     {
      "@type": "Question",
-     "name": "Do I need the desktop app?",
+     "name": "Does anything leave my computer?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "No. npx hivedesk runs the same engine and opens the window in your browser. The app adds the tray, system notifications and a folder picker, and keeps lending with the window closed. The table above lists every difference."
+      "text": "Not by default. Chats, files, voice and screen frames stay on your devices. The app only goes online to download what you ask for, to check for updates and when you ask it to search the web."
      }
     },
     {
      "@type": "Question",
-     "name": "Can someone take over my screen?",
+     "name": "Why does my system warn me about the installer?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Not without your click. Remote screen is off until you allow your address, every request needs your Accept, view only is the default, every grant expires, a locked screen takes no input, and one hotkey or the Stop button ends it all."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "Will it run on a laptop without a GPU?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "Yes, on the CPU with a small model, slowly: a few tokens per second. Small tasks work. A friend's GPU, with their permission, makes bigger models possible."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "What if two networks cannot connect?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "Run hivedesk doctor --p2p . It checks the relays, your ports and your network type and says which side blocks the link. There is no TURN relay built in; on one network, use the LAN option."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "Can I look around without downloading a model?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "Yes: npx hivedesk --demo plays a City in its own temporary folder, and every scripted event is labeled as a demo. It never touches your projects."
-     }
-    },
-    {
-     "@type": "Question",
-     "name": "How do I remove it?",
-     "acceptedAnswer": {
-      "@type": "Answer",
-      "text": "Delete ~/.hivedesk/ (your identity, known peers, the runtime, the models and your settings) and the .hivedesk/ folder in your project. If you installed it with npm, also run npm rm -g hivedesk ."
+      "text": "The installers are not signed with paid certificates, so Windows and macOS ask once. Each file's SHA-256 is published with the release, and updates are signed."
      }
     }
    ]
@@ -221,891 +188,800 @@
 })();
 </script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="stylesheet" href="assets/monsoon.css?v=ddf4ce09a7">
-<link rel="stylesheet" href="assets/arcology.css?v=ddf4ce09a7">
-<script>document.documentElement.classList.add('hd-js')</script>
-<script type="module" src="assets/site.js?v=ddf4ce09a7"></script>
-<script type="module" src="assets/v1.js?v=ddf4ce09a7"></script>
+<link rel="stylesheet" href="assets/home.css?v=ddf4ce09a7">
+<script type="module" src="assets/home.js?v=ddf4ce09a7"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-orb" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".45"/><circle cx="12" cy="12" r="5.5" fill="currentColor"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3z"/></g></symbol>
+    <symbol id="i-win" viewBox="0 0 24 24"><path d="M3 5.5 10.5 4.4v7.1H3zM12 4.2 21 3v8.5h-9zM3 12.5h7.5v7.1L3 18.5zM12 12.5h9V21l-9-1.2z" fill="currentColor"/></symbol>
+    <symbol id="i-mac" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/></g></symbol>
+    <symbol id="i-linux" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 10 3 2.5L7 15M12.5 15H17"/></g></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></g></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 7 5 5-5 5M12 17h7"/></g></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></g></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></g></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.4-4.4" stroke-linecap="round"/></g></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></g></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></symbol>
+    <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M5 3.5 19 11l-6 1.6-2.6 6z" fill="currentColor"/></symbol>
+  </defs>
+</svg>
 <a class="skip" href="#main">Skip to content</a>
 
-<header class="top" v-data="{ open: false }" @keydown.escape="open = false">
-  <div class="top-in">
-    <a class="brand" href="./" aria-label="hivedesk home">
-      <img src="assets/art/logo.svg" width="28" height="28" alt="">
-      <span>hivedesk</span>
-    </a>
-    <nav id="nav" class="nav" :class="open ? 'is-open' : ''" aria-label="Main">
-      <a href="#how" @click="open = false">How it works</a>
-      <a href="#city" @click="open = false">The City</a>
-      <a href="#security" @click="open = false">Security</a>
-      <a href="#compare" @click="open = false">App or browser</a>
-      <a href="#download" @click="open = false">Download</a>
-      <a href="#faq" @click="open = false">FAQ</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="hivedesk, home"><svg aria-hidden="true"><use href="#i-orb"/></svg><span translate="no">hivedesk</span></a>
+    <nav class="nav" aria-label="Main">
+      <a href="#chat">Features</a>
+      <a href="#dev">Dev mode</a>
+      <a href="#android">Android</a>
+      <a href="#changelog">Changelog</a>
     </nav>
-    <div class="top-act">
-      <span class="tooltip tooltip-bottom" data-tip="Jump to a section (Ctrl K)">
-        <button class="icon-btn search-btn" type="button" v-hotkey="mod+k" @click="PAL.show()" aria-label="Search the page (Ctrl K)" aria-haspopup="dialog" aria-controls="palette">
-          <svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg><kbd class="kbd-hint" aria-hidden="true">Ctrl K</kbd>
-        </button>
-      </span>
-      <div class="lang" v-data="{ }" v-click-outside="LANGSEL.close(false)">
-        <span class="tooltip tooltip-bottom" data-tip="Language">
-          <button id="lang-btn" class="lang-btn" type="button" aria-label="Language: English" aria-haspopup="listbox" aria-controls="lang-list" :aria-expanded="LANGSEL.open ? 'true' : 'false'" @click="LANGSEL.toggle()" @keydown="LANGSEL.btnKey($event)">
-            <svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-globe"/></svg><span class="lang-cur" data-lang-label translate="no">English</span><svg class="i chev" aria-hidden="true"><use href="assets/icons.svg#i-chev"/></svg>
-          </button>
-        </span>
-        <ul id="lang-list" class="menu lang-menu" role="listbox" tabindex="-1" aria-label="Language" style="display:none" v-show="LANGSEL.open" v-transition="pop" :aria-activedescendant="'lang-opt-' + LANGSEL.active" @keydown="LANGSEL.key($event)">
-          <li v-for="(l, i) in LANGSEL.list" :key="l.code" class="menu-item lang-opt" role="option" :id="'lang-opt-' + i" :lang="l.code" :aria-selected="l.code === LANGSEL.current ? 'true' : 'false'" :class="i === LANGSEL.active ? 'is-active' : ''" @click="LANGSEL.choose(i)" @pointermove="LANGSEL.active = i">
-            <span class="lang-badge" v-text="l.badge"></span><span class="lang-name" v-text="l.name"></span><svg class="i lang-check" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg>
-          </li>
-        </ul>
-      </div>
-      <span class="tooltip tooltip-bottom" data-tip="Theme">
-        <button class="icon-btn theme-btn" type="button" aria-label="Dark theme" aria-pressed="false" data-theme-toggle><svg class="i t-sun" aria-hidden="true"><use href="assets/icons.svg#i-sun"/></svg><svg class="i t-moon" aria-hidden="true"><use href="assets/icons.svg#i-moon"/></svg></button>
-      </span>
-      <span class="tooltip tooltip-bottom" data-tip="Source on GitHub">
-        <a class="icon-btn" href="https://github.com/kwy404/hivedesk" rel="noopener" aria-label="hivedesk on GitHub"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-github"/></svg></a>
-      </span>
-      <a class="b b-light b-sm top-dl" href="#download">Download</a>
-      <button class="menu-btn" type="button" @click="open = !open" :aria-expanded="open ? 'true' : 'false'" aria-controls="nav" aria-label="Menu">
-        <span></span><span></span>
-      </button>
-    </div>
+    <details class="lang">
+      <summary aria-label="Language"><svg aria-hidden="true"><use href="#i-globe"/></svg><span class="lang-cur" data-lang-label translate="no">English</span></summary>
+      <ul>
+        <li><a href="/hivedesk/" hreflang="en" lang="en" translate="no">English</a></li>
+        <li><a href="/hivedesk/pt-BR/" hreflang="pt-BR" lang="pt-BR" translate="no">Português</a></li>
+        <li><a href="/hivedesk/es/" hreflang="es" lang="es" translate="no">Español</a></li>
+        <li><a href="/hivedesk/fr/" hreflang="fr" lang="fr" translate="no">Français</a></li>
+        <li><a href="/hivedesk/de/" hreflang="de" lang="de" translate="no">Deutsch</a></li>
+        <li><a href="/hivedesk/it/" hreflang="it" lang="it" translate="no">Italiano</a></li>
+        <li><a href="/hivedesk/ja/" hreflang="ja" lang="ja" translate="no">日本語</a></li>
+        <li><a href="/hivedesk/ko/" hreflang="ko" lang="ko" translate="no">한국어</a></li>
+        <li><a href="/hivedesk/zh-Hans/" hreflang="zh-Hans" lang="zh-Hans" translate="no">简体中文</a></li>
+        <li><a href="/hivedesk/ru/" hreflang="ru" lang="ru" translate="no">Русский</a></li>
+      </ul>
+    </details>
+    <a class="btn primary sm" href="#download">Download</a>
   </div>
 </header>
 
 <main id="main">
 
-<!-- ================= HERO ================= -->
-<section class="hd-hero" aria-labelledby="hero-h">
-  <div class="wrap hero-in">
-    <div class="hero-copy">
-      <a class="eyebrow" href="#how"><span class="eb-tag">1.0</span><span>Agents, GPUs and screens, shared peer to peer</span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg></a>
-      <h1 id="hero-h" class="display display-caps" aria-label="Your agents. Your machines. Your city." data-i18n-h1>
-        <span class="w" style="--i:0" aria-hidden="true">Your</span> <span class="w" style="--i:1" aria-hidden="true">agents.</span><br>
-        <span class="w" style="--i:2" aria-hidden="true">Your</span> <span class="w" style="--i:3" aria-hidden="true">machines.</span><br>
-        <span class="w hl" style="--i:4" aria-hidden="true">Your</span> <span class="w hl" style="--i:5" aria-hidden="true">city.</span>
-      </h1>
-      <p class="lede">A peer-to-peer workspace where AI agents collaborate across your computers.</p>
-      <div class="cta-row">
-        <a class="b b-honey b-lg" href="#download"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-city"/></svg><span>Build your City</span></a>
-        <a class="b b-ghost b-lg" href="#how"><span>See how it works</span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg></a>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">New in 1.5.0</p>
+      <h1 id="hero-title">An AI chat for every day.<br><span class="soft">A coding agent when you need one.</span></h1>
+      <p class="lead">hivedesk runs open models on your own computer and phone. Ask anything, study, write, make files, pictures and video, or just talk. Switch to Dev mode and it builds, tests and ships software. No account, no subscription, and nothing leaves your machine.</p>
+      <div class="cta">
+        <a class="btn primary" href="#download"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for free</a>
+        <a class="btn" href="#chat">See what is new</a>
       </div>
-      <p class="hero-rec"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-star"/></svg><span><b>The desktop app is the full experience:</b> models on your GPU, lending from the tray and remote control. <a href="#compare">What works in a browser tab</a></span></p>
+      <p class="fine">Free and open source (MIT). Windows, macOS, Linux and Android.</p>
     </div>
-    <figure class="hero-art" data-anim role="img" aria-label="Your PC and a friend's PC as two buildings on floating islands of your City, joined by a bridge that carries encrypted tasks, with the friend's GPU lending turns.">
-      <svg class="ax" viewBox="0 0 720 640" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="ax-sun" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style="stop-color:var(--ax-sun-a)"/>
-            <stop offset=".55" style="stop-color:var(--ax-sun-b)"/>
-            <stop offset="1" style="stop-color:var(--ax-sun-c)"/>
-          </linearGradient>
-          <mask id="ax-bands" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="640">
-            <rect width="720" height="640" fill="#fff"/>
-            <rect x="0" y="250" width="720" height="5" fill="#000"/>
-            <rect x="0" y="274" width="720" height="8" fill="#000"/>
-            <rect x="0" y="300" width="720" height="11" fill="#000"/>
-            <rect x="0" y="328" width="720" height="14" fill="#000"/>
-            <rect x="0" y="357" width="720" height="18" fill="#000"/>
-          </mask>
-          <pattern id="ax-stip" width="6" height="6" patternUnits="userSpaceOnUse">
-            <circle cx="1.5" cy="1.5" r=".9" style="fill:var(--ax-stip)"/>
-            <circle cx="4.5" cy="4.5" r=".6" style="fill:var(--ax-stip)"/>
-          </pattern>
-          <linearGradient id="ax-glass" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" style="stop-color:var(--ax-glass-a)"/>
-            <stop offset="1" style="stop-color:var(--ax-glass-b)"/>
-          </linearGradient>
-          <linearGradient id="ax-glass-side" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style="stop-color:var(--ax-glass-c)"/>
-            <stop offset="1" style="stop-color:var(--ax-glass-d)"/>
-          </linearGradient>
-          <linearGradient id="ax-rock" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" style="stop-color:var(--ax-rock-a)"/>
-            <stop offset="1" style="stop-color:var(--ax-rock-b)"/>
-          </linearGradient>
-          <radialGradient id="ax-core" cx=".5" cy=".5" r=".5">
-            <stop offset="0" style="stop-color:var(--ax-core-a)"/>
-            <stop offset=".6" style="stop-color:var(--ax-core-b)"/>
-            <stop offset="1" style="stop-color:var(--ax-core-b);stop-opacity:0"/>
-          </radialGradient>
-          <g id="ax-glider">
-            <path d="M-11 -3 L-2 -11 L3 -11 L-3 -3 Z" class="ax-wing"/>
-            <path d="M-11 3 L-2 11 L3 11 L-3 3 Z" class="ax-wing"/>
-            <path d="M-7 -6.5 L0 -6.5 M-8 -4.5 L-1 -4.5" class="ax-wing-l"/>
-            <ellipse rx="8" ry="4.2" class="ax-bee"/>
-            <path d="M-3 -4 V4 M1 -4.1 V4.1" class="ax-bee-s"/>
-            <circle cx="7" cy="0" r="2.6" class="ax-bee-h"/>
-          </g>
-        </defs>
-      
-        <!-- the banded sun (a moon at night) -->
-        <g class="ax-sky">
-          <circle cx="452" cy="250" r="176" fill="url(#ax-sun)" mask="url(#ax-bands)"/>
-          <circle cx="452" cy="250" r="176" fill="url(#ax-stip)" mask="url(#ax-bands)" opacity=".55"/>
-          <circle cx="452" cy="250" r="176" class="ax-sun-rim" mask="url(#ax-bands)"/>
-        </g>
-      
-        <!-- long paperback clouds -->
-        <g class="ax-clouds">
-          <rect x="18" y="118" width="210" height="18" rx="9"/>
-          <rect x="70" y="146" width="132" height="12" rx="6"/>
-          <rect x="520" y="420" width="190" height="16" rx="8"/>
-          <rect x="566" y="444" width="110" height="10" rx="5"/>
-          <rect x="300" y="72" width="120" height="10" rx="5"/>
-        </g>
-      
-        <!-- night stars (shown in the dark theme) -->
-        <g class="ax-stars">
-          <circle cx="40" cy="60" r="1.6"/><circle cx="150" cy="30" r="1.2"/><circle cx="260" cy="96" r="1.4"/><circle cx="330" cy="40" r="1"/>
-          <circle cx="640" cy="40" r="1.6"/><circle cx="690" cy="120" r="1.1"/><circle cx="596" cy="70" r="1"/><circle cx="96" cy="180" r="1.2"/>
-          <path d="M210 52 l 2 5 l 5 2 l -5 2 l -2 5 l -2 -5 l -5 -2 l 5 -2 Z"/><path d="M670 200 l 1.6 4 l 4 1.6 l -4 1.6 l -1.6 4 l -1.6 -4 l -4 -1.6 l 4 -1.6 Z"/>
-        </g>
-        <!-- a far island, for depth -->
-        <g class="ax-far">
-          <path class="ax-far-u" d="M22 292 Q 70 302 124 290 L 112 304 Q 92 316 84 340 Q 70 318 48 308 Z"/>
-          <path class="ax-far-g" d="M20 288 Q 30 276 70 274 Q 112 274 126 288 Q 70 302 20 288 Z"/>
-          <path class="ax-far-t" d="M62 214 L 70 210 L 86 210 L 94 214 L 94 280 L 86 284 L 70 284 L 62 280 Z"/>
-          <path class="ax-far-d" d="M64 213 Q 78 190 92 213 Z"/>
-          <path class="ax-far-w" d="M70 226 h 6 v 8 h -6 Z M 80 246 h 6 v 8 h -6 Z M 70 262 h 6 v 8 h -6 Z"/>
-        </g>
-      
-        <!-- the task cable between the two towers -->
-        <path id="ax-cable" class="ax-cable" d="M232 152 Q 392 262 556 112"/>
-        <path class="ax-cable-flow" d="M232 152 Q 392 262 556 112"/>
-      
-        <!-- ISLAND A: your PC -->
-        <g class="ax-isle ax-isle-a">
-          <path class="ax-under" d="M58 440 Q 214 470 380 438 L 362 470 Q 316 500 292 540 Q 262 560 248 610 Q 226 572 196 556 Q 150 520 120 498 Q 84 478 58 440 Z"/>
-          <path d="M58 440 Q 214 470 380 438 L 362 470 Q 316 500 292 540 Q 262 560 248 610 Q 226 572 196 556 Q 150 520 120 498 Q 84 478 58 440 Z" fill="url(#ax-stip)" opacity=".7"/>
-          <path class="ax-facet" d="M150 470 L 196 556 M 250 476 L 248 610 M 320 468 L 292 540"/>
-          <path class="ax-root" d="M150 506 q -6 30 4 52 M 214 520 q 4 34 -6 64 M 300 520 q 8 22 2 46"/>
-          <path class="ax-soil" d="M54 426 Q 214 458 384 424 L 380 440 Q 214 474 58 442 Z"/>
-          <path class="ax-grass" d="M54 426 Q 66 404 120 398 Q 214 388 316 396 Q 372 402 384 424 Q 214 458 54 426 Z"/>
-          <!-- hex paving -->
-          <path class="ax-pave" d="M168 420 l 12 -6 l 12 6 l -12 6 Z M 194 424 l 12 -6 l 12 6 l -12 6 Z M 220 422 l 12 -6 l 12 6 l -12 6 Z M 181 431 l 12 -6 l 12 6 l -12 6 Z M 207 432 l 12 -6 l 12 6 l -12 6 Z"/>
-          <!-- trees -->
-          <g class="ax-tree"><path d="M96 418 V 402"/><circle cx="96" cy="394" r="12"/><circle cx="104" cy="400" r="8" class="ax-tree-l"/></g>
-          <g class="ax-tree"><path d="M352 414 V 398"/><circle cx="352" cy="388" r="14"/><circle cx="342" cy="394" r="8" class="ax-tree-l"/></g>
-          <g class="ax-tree"><path d="M128 428 V 416"/><circle cx="128" cy="410" r="8"/></g>
-          <!-- solar panels -->
-          <g class="ax-panel"><path d="M262 418 l 26 -10 l 18 6 l -26 10 Z"/><path d="M270 415 l 26 -10 M 278 418 l 26 -10" class="ax-panel-l"/></g>
-      
-          <!-- the main glasshouse tower -->
-          <g class="ax-tower">
-            <path class="ax-side-l" d="M174 170 L 197 184 L 197 408 L 174 394 Z"/>
-            <path class="ax-front" d="M197 184 L 243 184 L 243 408 L 197 408 Z"/>
-            <path class="ax-side-r" d="M243 184 L 266 170 L 266 394 L 243 408 Z"/>
-            <path class="ax-mull" d="M174 202 L 197 216 L 243 216 L 266 202 M 174 234 L 197 248 L 243 248 L 266 234 M 174 266 L 197 280 L 243 280 L 266 266 M 174 298 L 197 312 L 243 312 L 266 298 M 174 330 L 197 344 L 243 344 L 266 330 M 174 362 L 197 376 L 243 376 L 266 362 M 220 184 V 408"/>
-            <g class="ax-win">
-              <rect x="200" y="220" width="18" height="24"/><rect x="222" y="252" width="18" height="24" class="w2"/>
-              <rect x="200" y="284" width="18" height="24" class="w3"/><rect x="222" y="316" width="18" height="24"/>
-              <rect x="200" y="348" width="18" height="24" class="w2"/><rect x="222" y="380" width="18" height="24" class="w4"/>
-              <path d="M177 240 l 17 10 v 22 l -17 -10 Z" class="w3"/><path d="M246 314 l 17 -10 v 22 l -17 10 Z" class="w4"/>
-            </g>
-            <path class="ax-top" d="M174 170 L 197 156 L 243 156 L 266 170 L 243 184 L 197 184 Z"/>
-            <!-- honeycomb dome -->
-            <path class="ax-dome" d="M180 168 Q 182 112 220 104 Q 258 112 260 168 Q 220 182 180 168 Z"/>
-            <path class="ax-dome-l" d="M192 128 L 248 128 M 184 148 L 256 148 M 205 112 L 200 170 M 220 104 V 176 M 235 112 L 240 170"/>
-            <path class="ax-mast" d="M220 104 V 82"/><circle cx="220" cy="80" r="4" class="ax-beacon"/>
-            <!-- the label plate -->
-            <rect x="190" y="190" width="60" height="16" rx="3" class="ax-plate"/>
-            <text x="220" y="202" class="ax-plate-t">YOU</text>
-          </g>
-          <!-- a small glasshouse -->
-          <g class="ax-tower ax-small">
-            <path class="ax-side-l" d="M296 334 L 310 342 L 310 418 L 296 410 Z"/>
-            <path class="ax-front" d="M310 342 L 338 342 L 338 418 L 310 418 Z"/>
-            <path class="ax-side-r" d="M338 342 L 352 334 L 352 410 L 338 418 Z"/>
-            <path class="ax-mull" d="M296 360 L 310 368 L 338 368 L 352 360 M 296 386 L 310 394 L 338 394 L 352 386 M 324 342 V 418"/>
-            <g class="ax-win"><rect x="313" y="372" width="9" height="18" class="w4"/><rect x="327" y="348" width="9" height="16"/></g>
-            <path class="ax-top" d="M296 334 L 310 326 L 338 326 L 352 334 L 338 342 L 310 342 Z"/>
-            <path class="ax-dome" d="M300 333 Q 324 300 348 333 Q 324 342 300 333 Z"/>
-          </g>
-        </g>
-      
-        <!-- ISLAND B: a friend's PC with a GPU -->
-        <g class="ax-isle ax-isle-b">
-          <path class="ax-under" d="M452 352 Q 560 372 676 350 L 662 376 Q 620 400 606 430 Q 588 448 578 490 Q 560 456 536 440 Q 498 412 470 384 Q 456 370 452 352 Z"/>
-          <path d="M452 352 Q 560 372 676 350 L 662 376 Q 620 400 606 430 Q 588 448 578 490 Q 560 456 536 440 Q 498 412 470 384 Q 456 370 452 352 Z" fill="url(#ax-stip)" opacity=".7"/>
-          <path class="ax-facet" d="M520 372 L 536 440 M 600 370 L 578 490"/>
-          <path class="ax-root" d="M512 400 q -4 24 4 40 M 626 392 q 6 20 0 38"/>
-          <path class="ax-soil" d="M448 340 Q 560 364 680 338 L 676 352 Q 560 378 452 354 Z"/>
-          <path class="ax-grass" d="M448 340 Q 460 322 506 318 Q 570 312 636 318 Q 672 324 680 338 Q 560 364 448 340 Z"/>
-          <g class="ax-tree"><path d="M652 334 V 320"/><circle cx="652" cy="312" r="11"/><circle cx="644" cy="318" r="7" class="ax-tree-l"/></g>
-          <g class="ax-tree"><path d="M472 336 V 324"/><circle cx="472" cy="318" r="8"/></g>
-          <g class="ax-tower">
-            <path class="ax-side-l" d="M516 138 L 536 150 L 536 334 L 516 322 Z"/>
-            <path class="ax-front" d="M536 150 L 576 150 L 576 334 L 536 334 Z"/>
-            <path class="ax-side-r" d="M576 150 L 596 138 L 596 322 L 576 334 Z"/>
-            <path class="ax-mull" d="M516 166 L 536 178 L 576 178 L 596 166 M 516 196 L 536 208 L 576 208 L 596 196 M 516 286 L 536 298 L 576 298 L 596 286 M 556 150 V 216 M 556 290 V 334"/>
-            <!-- the GPU core, glowing in the middle floors -->
-            <rect x="536" y="214" width="40" height="72" class="ax-gpu-bay"/>
-            <circle cx="556" cy="250" r="44" fill="url(#ax-core)" class="ax-glow"/>
-            <path class="ax-gpu" d="M556 230 L 573 240 L 573 260 L 556 270 L 539 260 L 539 240 Z"/>
-            <path class="ax-gpu-l" d="M548 244 h 16 M 548 250 h 16 M 548 256 h 16"/>
-            <g class="ax-win"><rect x="539" y="182" width="14" height="22" class="w3"/><rect x="559" y="302" width="14" height="24" class="w2"/><rect x="539" y="302" width="14" height="24"/></g>
-            <path class="ax-top" d="M516 138 L 536 126 L 576 126 L 596 138 L 576 150 L 536 150 Z"/>
-            <path class="ax-dome" d="M522 136 Q 524 92 556 86 Q 588 92 590 136 Q 556 148 522 136 Z"/>
-            <path class="ax-dome-l" d="M530 104 L 582 104 M 524 120 L 588 120 M 556 86 V 144"/>
-            <path class="ax-mast" d="M556 86 V 70"/><circle cx="556" cy="68" r="3.5" class="ax-beacon b2"/>
-            <rect x="526" y="156" width="60" height="16" rx="3" class="ax-plate"/>
-            <text x="556" y="168" class="ax-plate-t">ANA</text>
-          </g>
-        </g>
-      
-        <!-- gliders on the cable, and loose bees -->
-        <g class="ax-ride"><use href="#ax-glider"/></g>
-        <g class="ax-ride r2"><use href="#ax-glider"/></g>
-        <g class="ax-ride r3"><use href="#ax-glider"/></g>
-        <g class="ax-free" transform="translate(120 250) rotate(-12)"><use href="#ax-glider"/></g>
-        <g class="ax-free f2" transform="translate(640 230) rotate(8) scale(.8)"><use href="#ax-glider"/></g>
-      
-        <!-- pollen hex cells -->
-        <g class="ax-pollen">
-          <path d="M300 300 l 6 -3.5 l 6 3.5 v 7 l -6 3.5 l -6 -3.5 Z"/>
-          <path class="p2" d="M420 330 l 5 -3 l 5 3 v 6 l -5 3 l -5 -3 Z"/>
-          <path class="p3" d="M640 270 l 4 -2.4 l 4 2.4 v 4.8 l -4 2.4 l -4 -2.4 Z"/>
-          <path class="p2" d="M86 200 l 4 -2.4 l 4 2.4 v 4.8 l -4 2.4 l -4 -2.4 Z"/>
-          <path d="M470 470 l 5 -3 l 5 3 v 6 l -5 3 l -5 -3 Z"/>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 520 400" aria-hidden="true">
+        <rect class="bg2" x="0" y="0" width="150" height="400" rx="12"/>
+        <rect class="bg2" x="138" y="0" width="12" height="400"/>
+        <circle class="ac" cx="28" cy="30" r="8"/>
+        <rect class="tx" x="44" y="26" width="58" height="8" rx="4"/>
+        <rect class="aca" x="16" y="58" width="118" height="26" rx="6"/>
+        <rect class="tx" x="26" y="67" width="76" height="8" rx="4"/>
+        <rect class="tx2" x="26" y="101" width="90" height="7" rx="3.5"/>
+        <rect class="tx2" x="26" y="125" width="70" height="7" rx="3.5"/>
+        <rect class="tx2" x="26" y="149" width="96" height="7" rx="3.5"/>
+        <rect class="tx2" x="26" y="173" width="60" height="7" rx="3.5"/>
+        <rect class="ln" x="16.5" y="344.5" width="117" height="35" rx="17.5"/>
+        <rect class="ac" x="20" y="348" width="56" height="28" rx="14"/>
+        <path class="ink" d="M38 356.5h12a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3h-7l-4 3v-3h-1a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3z" transform="translate(5 -1)"/>
+        <path d="m94 357-5 5 5 5m10-10 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".45"/>
+        <rect class="ac" x="300" y="36" width="190" height="40" rx="12"/>
+        <rect class="ink" x="316" y="50" width="120" height="7" rx="3.5" opacity=".85"/>
+        <rect class="ink" x="316" y="62" width="80" height="6" rx="3" opacity=".6"/>
+        <circle class="acb" cx="184" cy="112" r="14"/>
+        <circle class="ac m-breathe" cx="184" cy="112" r="7"/>
+        <rect class="tx m-type" x="208" y="102" width="260" height="8" rx="4"/>
+        <rect class="tx m-type d1" x="208" y="118" width="230" height="8" rx="4"/>
+        <rect class="tx m-type d2" x="208" y="134" width="248" height="8" rx="4"/>
+        <rect class="bg2" x="208" y="156" width="270" height="92" rx="8"/>
+        <rect class="ac" x="222" y="172" width="4" height="60" rx="2" opacity=".6"/>
+        <rect class="tx2 m-type d1" x="236" y="174" width="200" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d2" x="236" y="192" width="170" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d3" x="236" y="210" width="214" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d3" x="236" y="226" width="120" height="7" rx="3.5"/>
+        <rect class="tx m-type d2" x="208" y="266" width="210" height="8" rx="4"/>
+        <circle class="ac m-blink" cx="214" cy="292" r="3"/>
+        <circle class="ac m-blink d1" cx="226" cy="292" r="3"/>
+        <circle class="ac m-blink d2" cx="238" cy="292" r="3"/>
+        <rect class="bg" x="170" y="326" width="330" height="54" rx="12"/>
+        <rect class="ln" x="170.5" y="326.5" width="329" height="53" rx="12"/>
+        <rect class="tx2" x="188" y="350" width="130" height="7" rx="3.5"/>
+        <rect class="aca" x="378" y="341" width="70" height="24" rx="12"/>
+        <circle class="ac" cx="392" cy="353" r="4"/>
+        <rect class="ac" x="402" y="350" width="34" height="6" rx="3" opacity=".7"/>
+        <circle class="ac" cx="474" cy="353" r="14"/>
+        <path d="M474 360v-13m-5 5 5-5 5 5" fill="none" class="acs" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--accent-ink)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="chat" class="sec" aria-labelledby="chat-h">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Chat</p>
+      <h2 id="chat-h">Type, get a great answer. Choose how hard it thinks.</h2>
+      <p class="sub">The everyday chat is the first thing you see: open the app and ask. Answers stream in as they are written, with clean formatting, code and math. Your conversations stay on your computer, with search, rename and delete.</p>
+      <ul class="points">
+        <li><b>Thinking effort next to the input:</b> Auto, Fast, Balanced, Think more and Maximum. Auto picks by how hard the question is.</li>
+        <li><b>More effort, better answers:</b> a bigger model, a reasoning pass you can open, tools like a calculator, a code runner and your own documents, and a self check before it answers.</li>
+        <li><b>Stop thinking at any time</b> and get the answer now. The choice is kept per chat, and a shortcut cycles it.</li>
+        <li><b>Plain answers:</b> it understands short or misspelled requests, and writes like a person, without filler.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 480 340" aria-hidden="true">
+        <rect class="bg2" x="24" y="28" width="432" height="52" rx="10"/>
+        <g class="m-slide" style="--dx:84px"><rect class="bg" x="30" y="34" width="80" height="40" rx="8"/><rect class="ln" x="30.5" y="34.5" width="79" height="39" rx="8"/></g>
+        <g class="ac"><circle cx="70" cy="54" r="4"/></g>
+        <g class="ac"><circle cx="146" cy="54" r="4"/><circle cx="160" cy="54" r="4" opacity=".35"/></g>
+        <g class="ac"><circle cx="226" cy="54" r="4"/><circle cx="240" cy="54" r="4"/><circle cx="254" cy="54" r="4" opacity=".35"/></g>
+        <g class="ac"><circle cx="306" cy="54" r="4"/><circle cx="320" cy="54" r="4"/><circle cx="334" cy="54" r="4"/><circle cx="348" cy="54" r="4" opacity=".35"/></g>
+        <g class="ac"><circle cx="384" cy="54" r="4"/><circle cx="398" cy="54" r="4"/><circle cx="412" cy="54" r="4"/><circle cx="426" cy="54" r="4"/></g>
+        <rect class="bg2" x="24" y="104" width="432" height="96" rx="10"/>
+        <circle class="ac m-breathe" cx="50" cy="128" r="7"/>
+        <rect class="tx" x="68" y="124" width="90" height="8" rx="4"/>
+        <rect class="acb" x="380" y="121" width="56" height="14" rx="7"/>
+        <rect class="ac m-fill" x="380" y="121" width="56" height="14" rx="7" opacity=".7"/>
+        <rect class="tx2 m-type" x="44" y="152" width="320" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d1" x="44" y="168" width="280" height="7" rx="3.5"/>
+        <rect class="tx2 m-type d2" x="44" y="184" width="210" height="7" rx="3.5"/>
+        <rect class="tx m-type d2" x="24" y="226" width="400" height="9" rx="4.5"/>
+        <rect class="tx m-type d3" x="24" y="244" width="360" height="9" rx="4.5"/>
+        <rect class="bg2" x="24" y="268" width="210" height="46" rx="8"/>
+        <text x="40" y="296" class="ac" style="font: 600 15px var(--mono)">x = (-b ± √Δ) / 2a</text>
+        <rect class="bg2" x="246" y="268" width="210" height="46" rx="8"/>
+        <rect class="ac" x="262" y="284" width="40" height="6" rx="3" opacity=".7"/>
+        <rect class="tx2" x="308" y="284" width="70" height="6" rx="3"/>
+        <rect class="tx2" x="262" y="298" width="120" height="6" rx="3"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="voice" class="sec alt" aria-labelledby="voice-h">
+  <div class="wrap split rev">
+    <div>
+      <p class="kicker">Voice</p>
+      <h2 id="voice-h">Just talk. It answers out loud, like a person.</h2>
+      <p class="sub">A hands-free conversation with natural local voices. It starts speaking while the rest of the answer is still being written, and stops the moment you interrupt.</p>
+      <ul class="points">
+        <li><b>Low latency and natural turn taking,</b> with voice activity detection and barge-in.</li>
+        <li><b>Several voices and styles:</b> friendly, funny, serious or motivating. Short spoken replies, no lectures.</li>
+        <li><b>Speech recognition and speech run on your device,</b> on the computer, the floating widget and Android.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art" viewBox="0 0 480 320" aria-hidden="true">
+        <circle class="acb m-ring" cx="240" cy="150" r="80"/>
+        <circle class="acb m-ring d1" cx="240" cy="150" r="80"/>
+        <circle class="aca" cx="240" cy="150" r="78"/>
+        <circle class="ac m-breathe" cx="240" cy="150" r="46"/>
+        <circle class="ink" cx="226" cy="138" r="10" opacity=".25"/>
+        <g class="ac">
+          <rect class="m-wave" x="158" y="270" width="8" height="34" rx="4"/>
+          <rect class="m-wave d1" x="176" y="262" width="8" height="50" rx="4"/>
+          <rect class="m-wave d2" x="194" y="266" width="8" height="42" rx="4"/>
+          <rect class="m-wave d3" x="212" y="258" width="8" height="58" rx="4"/>
+          <rect class="m-wave d4" x="230" y="264" width="8" height="46" rx="4"/>
+          <rect class="m-wave" x="248" y="258" width="8" height="58" rx="4"/>
+          <rect class="m-wave d1" x="266" y="266" width="8" height="42" rx="4"/>
+          <rect class="m-wave d2" x="284" y="262" width="8" height="50" rx="4"/>
+          <rect class="m-wave d3" x="302" y="270" width="8" height="34" rx="4"/>
+          <rect class="m-wave d4" x="320" y="274" width="8" height="26" rx="4"/>
         </g>
       </svg>
-      <figcaption class="ha-labels" aria-hidden="true">
-      <span class="ha-l l-a"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-screen"/></svg>Your PC</span>
-      <span class="ha-l l-p"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg>Encrypted P2P</span>
-      <span class="ha-l l-b"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-gpu"/></svg>Friend's PC with a GPU</span>
-      <span class="ha-l l-c"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-city"/></svg>Your City</span>
-    </figcaption>
-    </figure>
-  </div>
-</section>
-
-<!-- ================= FILM ================= -->
-<section id="film" class="sec film is-paused" aria-labelledby="film-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <h2 id="film-h" class="h2">The 1.0 film</h2>
-      <p class="head-sub">Everything in 1.0 in under four minutes, recorded from the real app. The on-screen text is in Portuguese.</p>
-    </header>
-    <div class="film-frame reveal" data-film>
-      <video width="1280" height="720" poster="media/hivedesk-1.0-poster.webp" preload="none" playsinline aria-label="Watch the hivedesk 1.0 launch film">
-        <source src="media/hivedesk-1.0.mp4" type="video/mp4">
-      </video>
-      <button type="button" class="film-play" data-film-play aria-label="Watch the hivedesk 1.0 launch film"><span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-play"/></svg>3:50</span></button>
-      <div class="film-bar" role="group" aria-label="Film">
-        <button type="button" class="fb-play" data-fb="play" aria-label="Play"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-play"/></svg></button>
-        <button type="button" class="fb-pause" data-fb="pause" aria-label="Pause"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-pause"/></svg></button>
-        <div class="hx-slider" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="230" aria-valuenow="0" aria-valuetext="0:00" data-fb-seek><span class="hx-fill"></span><span class="hx-thumb"></span></div>
-        <span class="film-time" data-fb-time translate="no">0:00 / 3:50</span>
-        <button type="button" class="fb-mute" data-fb="mute" aria-label="Mute"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-volume"/></svg></button>
-        <button type="button" class="fb-unmute" data-fb="unmute" aria-label="Unmute"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-mute"/></svg></button>
-        <button type="button" data-fb="full" aria-label="Full screen"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-expand"/></svg></button>
-      </div>
     </div>
   </div>
 </section>
 
-<!-- ================= HOW ================= -->
-<section id="how" class="sec how" aria-labelledby="how-h">
+<section id="study" class="sec" aria-labelledby="study-h">
   <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">How it works</p>
-      <h2 id="how-h" class="h2">One City.<br><span>Every machine you trust.</span></h2>
-      <p class="head-sub">Your PC is the first building. Friends bring theirs. Agents live in the rooms, take the tasks and think on whichever machine the scheduler picks, always within what the owner allowed.</p>
-    </header>
-    <ol class="steps4 reveal">
-      <li class="hd-card"><span class="step-n">1</span><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-city"/></svg><h3>Create your City</h3><p>Start hivedesk. Your PC becomes a building with rooms where agents work: Design, Code, Review, Test, Ops and Library.</p></li>
-      <li class="hd-card"><span class="step-n">2</span><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-words"/></svg><h3>Invite a friend</h3><p>Choose what they may do and share six words. Your friend pastes them, and their machine rises next to yours.</p></li>
-      <li class="hd-card"><span class="step-n">3</span><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-plan"/></svg><h3>Agents take the tasks</h3><p>An Architect designs, a Developer writes, QA runs the tests and a Reviewer reads the diff. A failure loops back to the author, at most 3 times.</p></li>
-      <li class="hd-card"><span class="step-n">4</span><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-gpu"/></svg><h3>Borrow a GPU</h3><p>When a model does not fit on your machine, the scheduler asks a friend's GPU for a lease, says why, and stops the moment either of you says so.</p></li>
-    </ol>
-  </div>
-</section>
-
-<!-- ================= CITY ================= -->
-<section id="city" class="sec sec-line city" aria-labelledby="city-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">The City</p>
-      <h2 id="city-h" class="h2">The City is the system.<br><span>Nothing on it is decoration.</span></h2>
-      <p class="head-sub">Buildings are machines, rooms are places with their own tools, and every task walks through the rooms on its way to done. Every number is measured, or the panel says it is not measured.</p>
-    </header>
-
-    <div class="city-show reveal" data-city>
-      <div class="tabs tabs-boxed city-tabs" role="tablist" aria-label="The City">
-        <button type="button" class="tab" role="tab" aria-selected="true" aria-controls="cp-0" id="ct-0" data-i="0">The City</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-1" id="ct-1" data-i="1" tabindex="-1">Inside a room</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-2" id="ct-2" data-i="2" tabindex="-1">The Office</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-3" id="ct-3" data-i="3" tabindex="-1">Machines</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-4" id="ct-4" data-i="4" tabindex="-1">Code editor</button>
-        <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="cp-5" id="ct-5" data-i="5" tabindex="-1">Remote screen</button>
-      </div>
-      <div class="city-stage">
-        <div class="city-slide is-on" role="tabpanel" id="cp-0" aria-labelledby="ct-0">
-          <img src="media/1.0/city-1920.webp" srcset="media/1.0/city-1440.webp 1440w, media/1.0/city-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="The City in demo mode: your building on a floating island with the Design, Code, Review, Test, Ops, Library and Lobby rooms, a friend's tower across a bridge, the task board and the event feed.">
-          <p class="city-cap"><b>Rooms with rules.</b> While an agent works in a room, its tools are cut to that room's. The task board shows every task, its state and the loop it is on.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-1" aria-labelledby="ct-1" hidden>
-          <img src="media/1.0/city-room-1920.webp" srcset="media/1.0/city-room-1440.webp 1440w, media/1.0/city-room-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="Inside the Code room: the room panel with its rules, the tools allowed inside and the agent working there.">
-          <p class="city-cap"><b>Every room says what it allows.</b> The panel lists the tools allowed inside, who is there now and the tasks in the room.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-2" aria-labelledby="ct-2" hidden>
-          <img src="media/1.0/office-1920.webp" srcset="media/1.0/office-1440.webp 1440w, media/1.0/office-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="The Office view: the crew at their desks around Mel, the current job and its progress.">
-          <p class="city-cap"><b>The same events, indoors.</b> The Office shows the crew at work, the current job and a count of finished tasks.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-3" aria-labelledby="ct-3" hidden>
-          <img src="media/1.0/machines-1920.webp" srcset="media/1.0/machines-1440.webp 1440w, media/1.0/machines-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="The Machines panel next to the City: GPU, VRAM, CPU and RAM of this PC, each with the source of its number.">
-          <p class="city-cap"><b>Every number has a source.</b> Live samples say when they were taken, and what was not measured says not measured.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-4" aria-labelledby="ct-4" hidden>
-          <img src="media/1.0/editor-1920.webp" srcset="media/1.0/editor-1440.webp 1440w, media/1.0/editor-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="The code editor with the explorer, an open file and the run log.">
-          <p class="city-cap"><b>A real workbench.</b> Explorer, tabs, format and save, and the commands the crew runs in the run log.</p>
-        </div>
-        <div class="city-slide" role="tabpanel" id="cp-5" aria-labelledby="ct-5" hidden>
-          <img src="media/1.0/remote-1920.webp" srcset="media/1.0/remote-1440.webp 1440w, media/1.0/remote-1920.webp 1920w" sizes="(max-width: 1200px) 100vw, 1120px" width="1920" height="1080" loading="lazy" decoding="async" alt="The Remote screen window: how it works, your address, the partner address and what to ask for.">
-          <p class="city-cap"><b>Nothing is allowed until it is ticked.</b> The computer being reached always decides, and a red bar with Stop stays on top while someone is connected.</p>
-        </div>
-      </div>
-      <p class="caption caption-center">Screenshots of hivedesk 1.0 in demo mode, where every scripted event is labeled.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= INVITE ================= -->
-<section id="invite" class="sec sec-line" aria-labelledby="invite-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">Invite a friend</p>
-      <h2 id="invite-h" class="h2">Six words.<br><span>Paste them. That is it.</span></h2>
-      <p class="head-sub">You choose what your friend may do before you make the words. They find each other through a relay, set up an encrypted session and let your friend in with exactly that. Nothing to compare, nothing to accept.</p>
-    </header>
-
-    <div class="demo inv reveal" data-invite>
-      <div class="demo-bar">
-        <ol class="demo-steps" aria-label="Steps">
-          <li data-s="0">Permissions</li><li data-s="1">Invite</li><li data-s="2">Join</li><li data-s="3">Handshake</li><li data-s="4">Welcome</li>
-        </ol>
-        <div class="demo-act">
-          <button type="button" class="b b-ghost b-sm" data-inv-reset>Start over</button>
-          <button type="button" class="b b-honey b-sm" data-inv-next>Next step</button>
-        </div>
-      </div>
-      <div class="inv-grid">
-        <article class="inv-pc">
-          <p class="inv-who"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-screen"/></svg>Your screen</p>
-          <div class="inv-panel" data-pane="you">
-            <div class="inv-v" data-v="0">
-              <p class="inv-lbl">What Ana may do</p>
-              <ul class="perm">
-                <li><button type="button" class="hx-check" role="checkbox" data-perm="view" aria-checked="true" :aria-checked="HDC.perm.view ? 'true' : 'false'" @click="HDC.toggle('view')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>See the City</span></button></li>
-                <li><button type="button" class="hx-check" role="checkbox" data-perm="member" aria-checked="false" :aria-checked="HDC.perm.member ? 'true' : 'false'" @click="HDC.toggle('member')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>Bring a building and agents</span></button></li>
-                <li><button type="button" class="hx-check" role="checkbox" data-perm="gpu" aria-checked="false" :aria-checked="HDC.perm.gpu ? 'true' : 'false'" @click="HDC.toggle('gpu')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>Use my GPU for jobs</span></button></li>
-                <li><button type="button" class="hx-check" role="checkbox" data-perm="read" aria-checked="false" :aria-checked="HDC.perm.read ? 'true' : 'false'" @click="HDC.toggle('read')" data-replay><span class="hx-box" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-check"/></svg></span><span>Read the workspace</span></button></li>
-              </ul>
-            </div>
-            <div class="inv-v" data-v="1 2 3"><p class="inv-lbl">Invite words</p><p class="words" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-note">Works once, for 10 minutes.</p></div>
-            <div class="inv-v" data-v="3"><p class="inv-status"><span class="spin" aria-hidden="true"></span>Checking keys</p></div>
-            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg>Ana joined your City</p><p class="inv-log" data-inv-log translate="no">p2p.join accepted, grants: city.view</p></div>
-          </div>
-        </article>
-        <div class="inv-mid" aria-hidden="true"><span class="inv-wire"></span><span class="inv-lock"><svg class="i"><use href="assets/icons.svg#i-lock"/></svg></span></div>
-        <article class="inv-pc">
-          <p class="inv-who"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-screen"/></svg>Ana's screen</p>
-          <div class="inv-panel" data-pane="ana">
-            <div class="inv-v" data-v="0 1"><p class="inv-status dim">Waiting for the words</p></div>
-            <div class="inv-v" data-v="2 3"><p class="inv-lbl">Join with words</p><p class="words words-typed" translate="no"><span>honey</span><span>orbit</span><span>lamp</span><span>river</span><span>garden</span><span>copper</span></p><p class="inv-status" data-v-only="2"><span class="spin" aria-hidden="true"></span>Finding each other through the relay</p></div>
-            <div class="inv-v" data-v="4"><p class="inv-status ok"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg>You are in the City</p></div>
-          </div>
-        </article>
-        <div class="inv-city" aria-hidden="true">
-          <svg viewBox="0 0 380 170" focusable="false">
-            <path class="ax-cable" d="M128 48 Q 190 92 252 40"/>
-            <g><path class="ic-under" d="M40 128 Q 120 140 196 126 L 180 146 Q 140 160 120 168 Q 90 152 60 142 Z"/><path class="ic-base" d="M36 122 Q 60 108 116 106 Q 180 108 200 122 Q 120 140 36 122 Z"/>
-              <path class="ic-glass-2" d="M104 58 L 114 64 L 114 120 L 104 114 Z"/><path class="ic-glass" d="M114 64 L 142 64 L 142 120 L 114 120 Z"/><path class="ic-glass-2" d="M142 64 L 152 58 L 152 114 L 142 120 Z"/><path class="ic-top" d="M104 58 L 114 52 L 142 52 L 152 58 L 142 64 L 114 64 Z"/><rect class="ic-win" x="118" y="74" width="9" height="12"/><rect class="ic-win" x="129" y="96" width="9" height="12"/></g>
-            <g class="inv-rise"><path class="ic-under" d="M200 112 Q 270 122 340 110 L 326 128 Q 290 140 274 152 Q 248 136 222 126 Z"/><path class="ic-base" d="M196 106 Q 220 92 268 90 Q 324 92 344 106 Q 270 124 196 106 Z"/>
-              <path class="ic-glass-2" d="M232 46 L 244 52 L 244 104 L 232 98 Z"/><path class="ic-glass" d="M244 52 L 276 52 L 276 104 L 244 104 Z"/><path class="ic-glass-2" d="M276 52 L 288 46 L 288 98 L 276 104 Z"/><path class="ic-top" d="M232 46 L 244 40 L 276 40 L 288 46 L 276 52 L 244 52 Z"/><rect class="ic-win" x="249" y="60" width="9" height="12"/><rect class="ic-win" x="262" y="82" width="9" height="12"/></g>
-          </svg>
-        </div>
-      </div>
-      <p class="demo-fine">A simulation in this page: nothing is sent. In the app the invite is burned by the first handshake that starts on it, right or wrong, and a wrong word means a new invite.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= BORROW ================= -->
-<section id="borrow" class="sec sec-line" aria-labelledby="borrow-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">Borrow a GPU</p>
-      <h2 id="borrow-h" class="h2">A lease, a limit<br><span>and a Stop button.</span></h2>
-      <p class="head-sub">Sharing is off until the owner turns it on, separately for the GPU and the CPU, with limits for memory, jobs and time. A lent job holds a 15 second lease that renews while tokens flow, and the owner's own turns always go first.</p>
-    </header>
-
-    <div class="demo bor reveal" data-borrow>
-      <div class="demo-bar">
-        <div class="seg-row">
-          <span class="seg-lbl" aria-hidden="true">The task needs</span>
-          <div class="hx-seg" role="radiogroup" aria-label="Model the task needs" @keydown="HDC.segKey($event)">
-            <button type="button" role="radio" data-model="3" aria-checked="true" tabindex="0" :aria-checked="HDC.model === 3 ? 'true' : 'false'" :tabindex="HDC.model === 3 ? 0 : -1" @click="HDC.setModel(3)" data-replay><span>3B model</span></button>
-            <button type="button" role="radio" data-model="7" aria-checked="false" tabindex="-1" :aria-checked="HDC.model === 7 ? 'true' : 'false'" :tabindex="HDC.model === 7 ? 0 : -1" @click="HDC.setModel(7)" data-replay><span>7B model</span></button>
-            <button type="button" role="radio" data-model="14" aria-checked="false" tabindex="-1" :aria-checked="HDC.model === 14 ? 'true' : 'false'" :tabindex="HDC.model === 14 ? 0 : -1" @click="HDC.setModel(14)" data-replay><span>14B model</span></button>
-          </div>
-        </div>
-        <div class="demo-act">
-          <button type="button" class="b b-honey b-sm" data-bor-run><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-plan"/></svg>Run a task</button>
-          <button type="button" class="b b-ghost b-sm" data-bor-stop disabled><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-stop"/></svg>Ana stops it</button>
-        </div>
-      </div>
-      <div class="bor-grid">
-        <article class="mach" data-mach="you">
-          <header><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-screen"/></svg><h3>Your PC</h3><span class="mach-tag">6 GB GPU</span></header>
-          <div class="meter"><span class="m-lbl">GPU memory</span><span class="m-bar"><i data-m="vram" style="--v:.30"></i></span><span class="m-val" data-mv="vram" translate="no">1.8 of 6.0 GB</span></div>
-          <div class="meter"><span class="m-lbl">GPU load</span><span class="m-bar"><i data-m="util" style="--v:.06"></i></span><span class="m-val" data-mv="util" translate="no">6%</span></div>
-          <div class="meter"><span class="m-lbl">CPU load</span><span class="m-bar"><i data-m="cpu" style="--v:.12"></i></span><span class="m-val" data-mv="cpu" translate="no">12%</span></div>
-          <div class="meter"><span class="m-lbl">Free RAM</span><span class="m-bar"><i style="--v:.56"></i></span><span class="m-val" translate="no">9.0 of 16 GB</span></div>
-          <p class="mach-src">Measured on this machine</p>
-        </article>
-        <article class="sched" aria-live="polite">
-          <header><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-compass"/></svg><h3>The scheduler</h3></header>
-          <ul class="cands" data-cands></ul>
-          <p class="reason" data-reason>Pick what the task needs and run it.</p>
-          <div class="lease" data-lease hidden>
-            <span class="lease-row"><span>Lease</span><b data-lease-left translate="no">15 s</b></span>
-            <span class="lease-row"><span>Tokens</span><b data-tok translate="no">0</b></span>
-            <span class="lease-row"><span>Heartbeat</span><b data-hb>every 5 s</b></span>
-          </div>
-          <div class="choices" data-choices hidden>
-            <p data-choice-msg>Ana stopped the job. The 112 tokens written so far are kept.</p>
-            <div class="b-row"><button type="button" class="b b-ghost b-xs" data-bor-reset>Retry locally</button><button type="button" class="b b-ghost b-xs" data-bor-reset>Use partial</button><button type="button" class="b b-ghost b-xs" data-bor-reset>Cancel</button></div>
-          </div>
-        </article>
-        <article class="mach" data-mach="ana">
-          <header><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-gpu"/></svg><h3>Ana's PC</h3><span class="mach-tag">12 GB GPU</span></header>
-          <div class="meter"><span class="m-lbl">GPU memory</span><span class="m-bar"><i data-m="vram" style="--v:.13"></i><b class="m-cap" style="--c:.67" title="The most Ana shares"></b></span><span class="m-val" data-mv="vram" translate="no">1.6 of 12 GB</span></div>
-          <div class="meter"><span class="m-lbl">GPU load</span><span class="m-bar"><i data-m="util" style="--v:.03"></i></span><span class="m-val" data-mv="util" translate="no">3%</span></div>
-          <div class="meter"><span class="m-lbl">CPU load</span><span class="m-bar"><i data-m="cpu" style="--v:.08"></i></span><span class="m-val" data-mv="cpu" translate="no">8%</span></div>
-          <ul class="share-set">
-            <li><span>GPU sharing</span><b class="on">On</b></li>
-            <li><span>Most GPU memory</span><b translate="no">8 GB</b></li>
-            <li><span>Jobs at once</span><b translate="no">1</b></li>
-            <li><span>Longest job</span><b translate="no">120 s</b></li>
-            <li><span>CPU sharing</span><b>Off</b></li>
-          </ul>
-          <p class="mach-src">Reported by Ana's PC</p>
-        </article>
-      </div>
-      <p class="demo-fine">A simulation with example numbers. In the app every number comes from a probe on that machine (the GPU vendor's tool, Windows performance counters or the Linux kernel), a friend's numbers are labeled as reported by them, and a value that cannot be read says not measured.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ================= WORKBENCH ================= -->
-<section id="workbench" class="sec sec-line" aria-labelledby="wb-h">
-  <div class="wrap">
-    <header class="head reveal">
-      <p class="kicker">The workbench</p>
-      <h2 id="wb-h" class="h2">A real code workbench.<br><span>Files, search, terminal and git.</span></h2>
-      <p class="head-sub">Open the folders you choose, next to the crew's workspace. Each folder is a grant you can remove, and the crew writes only where you allow it.</p>
-    </header>
-    <div class="grid-3 wb-grid reveal">
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-folder"/></svg><h3>Explorer and editors</h3><p>Create, rename, move and delete. Tabs in up to three split groups, diagnostics, go to definition and symbols for JavaScript and TypeScript. Deleting a folder asks you to confirm how many files it holds.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg><h3>Search and replace</h3><p>Across every file, with regular expressions, case, whole word and include or exclude patterns. Replace shows a diff per file first, and skips a file that changed since.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-terminal"/></svg><h3>Terminal</h3><p>A real terminal on Windows and macOS. On Linux it needs a build of its native part, otherwise a basic terminal over pipes, labeled as such. Agents never get a terminal.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-branch"/></svg><h3>Source control</h3><p>Status, diff, stage, unstage, discard, commit, branches, checkout, stashes and the log, in one panel.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-words"/></svg><h3>Share a terminal</h3><p>Let a friend watch or type for 5, 15 or 60 minutes. The tab shows a shared badge and a kill button, and the audit log counts the bytes, never the text.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-code"/></svg><h3>Code together</h3><p>Shared documents with both cursors over the same encrypted session. A friend's edits wait for your approval, new files included.</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= REMOTE ================= -->
-<section id="remote" class="sec sec-line" aria-labelledby="remote-h">
-  <div class="wrap">
-    <div class="split reveal">
-      <header class="head">
-        <p class="kicker">Remote screen</p>
-        <h2 id="remote-h" class="h2">See a friend's screen.<br><span>Control only when they tick it.</span></h2>
-        <p class="head-sub">A 10 digit address finds a machine, but it is not a password: the owner sees who is calling, with their check words, and every box starts unticked.</p>
-      </header>
-      <div class="rem-card" aria-hidden="true">
-        <p class="rem-top"><span class="rem-dot"></span>Ana wants to see your screen <b class="rem-count" data-countdown translate="no">0:58</b></p>
-        <p class="rem-addr" translate="no">482 913 507 6</p>
-        <ul class="rem-boxes">
-          <li><span class="cb on"></span>See the screen</li>
-          <li><span class="cb"></span>Control the mouse and keyboard</li>
-          <li><span class="cb"></span>Clipboard</li>
-          <li><span class="cb"></span>Send files</li>
+    <div class="split">
+      <div>
+        <p class="kicker">Study</p>
+        <h2 id="study-h">From school to PhD, in every field.</h2>
+        <p class="sub">Pick your level and your area, and the assistant adapts its language, depth, tools and templates. It explains, quizzes you, corrects essays and teaches step by step when you ask it to, instead of just giving the answer.</p>
+        <ul class="points">
+          <li><b>Study kits for more than 30 areas:</b> medicine, nursing, law, engineering, computer science, economics, psychology, languages and many more, plus a kit built for any field you name.</li>
+          <li><b>Flashcards with spaced repetition,</b> mock exams, a study planner and progress per subject.</li>
+          <li><b>Academic writing:</b> papers, theses and dissertations, outline first, with citation styles from the open CSL collection, references, BibTeX and RIS, and statistics computed for real.</li>
+          <li><b>Answers that cite your own PDFs,</b> with the document and the page.</li>
         </ul>
-        <p class="rem-dur"><span>For</span><b>5 min</b><b class="on">15 min</b><b>60 min</b></p>
-        <p class="rem-btns"><span class="rb">Refuse</span><span class="rb rb-ok">Accept and choose a screen</span></p>
+      </div>
+      <div class="media">
+        <svg class="art" viewBox="0 0 480 340" aria-hidden="true">
+          <rect class="bg" x="40" y="40" width="250" height="160" rx="12" transform="rotate(-5 165 120)"/>
+          <rect class="ln" x="40.5" y="40.5" width="249" height="159" rx="12" transform="rotate(-5 165 120)"/>
+          <g class="m-float">
+            <rect class="bg" x="70" y="70" width="250" height="160" rx="12"/>
+            <rect class="ln" x="70.5" y="70.5" width="249" height="159" rx="12"/>
+            <rect class="acb" x="94" y="94" width="40" height="16" rx="8"/>
+            <rect class="tx" x="94" y="128" width="190" height="10" rx="5"/>
+            <rect class="tx" x="94" y="146" width="150" height="10" rx="5"/>
+            <rect class="tx2" x="94" y="194" width="60" height="18" rx="9"/>
+            <rect class="ac" x="236" y="194" width="60" height="18" rx="9"/>
+          </g>
+          <g transform="translate(330 120)">
+            <rect class="bg" x="0" y="0" width="130" height="190" rx="12"/>
+            <rect class="ln" x=".5" y=".5" width="129" height="189" rx="12"/>
+            <rect class="tx" x="16" y="18" width="60" height="8" rx="4"/>
+            <rect class="acb" x="20" y="134" width="14" height="36" rx="3"/>
+            <rect class="acb" x="42" y="112" width="14" height="58" rx="3"/>
+            <rect class="acb" x="64" y="94" width="14" height="76" rx="3"/>
+            <rect class="ac m-wave" x="86" y="62" width="14" height="108" rx="3" style="transform-origin:center bottom"/>
+            <path d="M18 178h96" class="ln" stroke-width="1"/>
+          </g>
+          <g class="ac" opacity=".9">
+            <circle cx="60" cy="290" r="6"/><circle cx="130" cy="290" r="6"/><circle cx="200" cy="290" r="6"/><circle cx="270" cy="290" r="6" class="m-breathe"/>
+          </g>
+          <path d="M66 290h58M136 290h58M206 290h58" class="acs" stroke-width="2"/>
+        </svg>
       </div>
     </div>
-    <ul class="rem-list reveal">
-      <li><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><span><b>Off until you allow it.</b> A machine answers its address only while "Let partners reach this computer" is on, and that is off by default.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-clock"/></svg><span><b>Every grant expires.</b> 5, 15 or 60 minutes, view only unless control is ticked, with a 60 second countdown on the question.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-stop"/></svg><span><b>A kill switch.</b> A banner with Stop while shared, and <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Shift</kbd> <kbd>K</kbd> ends everything on Windows.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-offline"/></svg><span><b>No input on a locked screen.</b> While the screen is locked, the viewer sees a card and every key is dropped.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-screen"/></svg><span><b>Several screens, quality presets and chat.</b> Clipboard text and images, and files up to 2 GB that resume where they stopped.</span></li>
-      <li><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-key"/></svg><span><b>Unattended access, if you set it.</b> For known peers with a password; 5 wrong tries lock it for 15 minutes.</span></li>
+    <ul class="levels" style="margin-top:40px">
+      <li><b>School</b>Every subject, explained simply, with exercises</li>
+      <li><b>Exams</b>Entrance and public exams, in the style of each board</li>
+      <li><b>College</b>Papers, summaries, quizzes and slides</li>
+      <li><b>Master's and PhD</b>Theses, literature review, methods, statistics</li>
+      <li><b>Professionals</b>Bar and licensing exams, technical courses</li>
+      <li><b>Languages</b>Conversation by voice, levels A1 to C2</li>
     </ul>
-    <p class="note-line reveal"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-phone-remote"/></svg><span><b>From your phone, too.</b> Pair a phone with the QR code in the hivedesk window, then approve, chat and follow jobs from it. Each phone has its own grants.</span></p>
-    <p class="note-line reveal"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-approval"/></svg><span><b>Where control works in 1.0:</b> Windows, and Linux on X11 with xdotool and loginctl installed. macOS is view only, because control needs a signed app and the downloads are not signed yet. Wayland is view only too.</span></p>
   </div>
 </section>
 
-<!-- ================= MODELS ================= -->
-<section id="models" class="sec sec-line" aria-labelledby="models-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">Models</p>
-      <h2 id="models-h" class="h2">The right model for each machine.<br><span>And a meter for the giant ones.</span></h2>
-      <p class="head-sub">A catalog of 57 open source models from 0.5B to 72B parameters, for coding, reasoning and chat, each in quantized files from 2 to 8 bits. hivedesk recommends one for your hardware and asks before any download, with its size, license and source.</p>
-    </header>
-    <div class="pool reveal" data-pool>
-      <div class="pool-head">
-        <div>
-          <h3>Pool a giant model with friends</h3>
-          <p>A 70B model at 4 bits needs about 45 GB with its context. No single consumer PC has that, but a City might.</p>
-        </div>
-        <span class="hd-chip chip-exp">Experimental, off by default</span>
-      </div>
-      <div class="pool-ctl">
-        <span id="pool-l">Friends sharing a GPU</span>
-        <div class="hx-slider" role="slider" tabindex="0" aria-labelledby="pool-l" aria-valuemin="0" aria-valuemax="4" aria-valuenow="1" style="--p:.25" data-pool-n @pointerdown="HDC.poolDown($event)" @keydown="HDC.poolKey($event)"><span class="hx-fill"></span><span class="hx-thumb"></span></div>
-        <output data-pool-out translate="no" aria-hidden="true">1</output>
-      </div>
-      <div class="pool-bar" aria-hidden="true"><i class="pv" data-pool-vram></i><i class="pr" data-pool-ram></i><b class="pool-need"></b></div>
-      <p class="pool-legend"><span class="lg lg-v">Shared GPU memory</span><span class="lg lg-r">Shared RAM</span><span class="lg lg-n">What the model needs</span></p>
-      <p class="pool-read" data-pool-read aria-live="polite">27 GB pooled, 45 GB needed: 18 GB missing.</p>
-      <p class="demo-fine">The meter is real math in the app: GPU memory and RAM counted apart, the speed of CPU memory and one network round trip per remote machine per token, and it unlocks only at 1 token per second or more. Pooling is in 1.0 as an experimental switch, off by default: one model runs across the machines of friends who granted it, over the encrypted p2p link, and its speed depends on the network link between them.</p>
+<section id="files" class="sec alt" aria-labelledby="files-h">
+  <div class="wrap split rev">
+    <div>
+      <p class="kicker">Files</p>
+      <h2 id="files-h">Documents, slides and spreadsheets that look designed.</h2>
+      <p class="sub">Ask for a report, a resume, a deck or a budget and get a real file, previewed in the chat and ready to download. Then refine it in editors that work like the office apps you know.</p>
+      <ul class="points">
+        <li><b>PDF, DOCX, XLSX, PPTX, CSV, Markdown, HTML and ZIP,</b> with real formulas, tables and charts.</li>
+        <li><b>A template gallery</b> for reports, papers, resumes, invoices, slides, flyers, certificates and letters, or a new design from one sentence.</li>
+        <li><b>Slide, document and spreadsheet editors</b> with themes, layouts, formatting, formulas and charts. They open and save PPTX, DOCX, XLSX, ODF and CSV.</li>
+      </ul>
     </div>
-  </div>
-</section>
-
-<!-- ================= PLAYBOOKS ================= -->
-<section id="playbooks" class="sec sec-line" aria-labelledby="pb-h">
-  <div class="wrap">
-    <div class="split split-rev reveal">
-      <header class="head">
-        <p class="kicker">Playbooks</p>
-        <h2 id="pb-h" class="h2">About 670 expert playbooks.<br><span>The closest ones, for each task.</span></h2>
-        <p class="head-sub">Landing pages, forms with validation, READMEs, test plans, accessible components, git messages and many more, each with steps, a quality bar, pitfalls and checks. Before a task starts, the closest playbooks are picked by keyword relevance, the role and the room, and their checks run in QA.</p>
-        <p class="pb-cats" translate="no"><span>app-types 55</span><span>practices 65</span><span>ui-components 55</span><span>web-pages 51</span><span>stacks 50</span><span>review-qa 42</span><span>design 42</span><span>data 40</span><span>roles 35</span><span>planning 32</span><span>git-docs 30</span><span>backend 25</span><span>desktop 25</span><span>devops 25</span><span>games 25</span><span>mobile 25</span><span>security 25</span><span>tools 25</span></p>
-      </header>
-      <div class="pb-demo" data-playbooks>
-        <label class="pb-in"><span class="sr">Describe a task</span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-search"/></svg><input type="text" data-pb-q placeholder="Describe a task, for example a booking page" autocomplete="off" spellcheck="false"></label>
-        <ol class="pb-list" data-pb-list aria-live="polite">
-          <li><span class="pb-t">Type a task to see what would be picked</span></li>
-        </ol>
-        <p class="pb-count" data-pb-count></p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ================= SECURITY ================= -->
-<section id="security" class="sec sec-line" aria-labelledby="sec-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">Security</p>
-      <h2 id="sec-h" class="h2">Default deny.<br><span>Every power is named, granted, timed and logged.</span></h2>
-      <p class="head-sub">The engine of the machine that owns a resource decides, not a browser tab. A guest cannot pick your model, open a shell or see a file you did not share.</p>
-    </header>
-    <figure class="art-fig reveal" role="img" aria-label="An identity per install in a shield, every grant off by default except seeing the City, and an audit log where each line is chained to the last.">
-      <svg class="sx" viewBox="0 0 1120 400" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="sx-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ax-glass-a);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--ax-glass-b);stop-opacity:.25"/></linearGradient>
-          <linearGradient id="sx-shield" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--ac-teal)"/><stop offset="1" style="stop-color:var(--ax-glass-d)"/></linearGradient>
-        </defs>
-        <path class="sx-arch" d="M40 384 V170 Q40 36 200 36 H920 Q1080 36 1080 170 V384 Z"/>
-        <path class="sx-mull" d="M380 52 V384 M740 52 V384 M40 172 H1080 M210 36 V60 M560 36 V60 M910 36 V60"/>
-        <rect class="sx-shelf" x="40" y="356" width="1040" height="14" rx="3"/>
-        <g class="sx-id">
-          <path class="sx-shield" d="M210 96 L292 136 V218 Q292 292 210 330 Q128 292 128 218 V136 Z"/>
-          <path class="sx-finger" d="M178 222 Q178 180 210 180 Q242 180 242 222 M190 236 Q190 196 210 196 Q230 196 230 236 M210 210 V252 M196 254 Q200 262 198 276 M224 254 Q220 266 222 280"/>
-          <circle class="sx-key" cx="210" cy="140" r="10"/>
-          <path class="sx-glint" d="M146 150 L 160 142 M 146 168 L 152 164"/>
+    <div class="media">
+      <svg class="art" viewBox="0 0 480 340" aria-hidden="true">
+        <g transform="translate(36 30)">
+          <rect class="bg" width="170" height="226" rx="8"/><rect class="ln" x=".5" y=".5" width="169" height="225" rx="8"/>
+          <rect class="ac" x="0" y="0" width="170" height="64" rx="8"/><rect class="ac" x="0" y="40" width="170" height="24"/>
+          <rect class="ink" x="18" y="22" width="96" height="10" rx="5" opacity=".9"/>
+          <rect class="ink" x="18" y="38" width="60" height="7" rx="3.5" opacity=".6"/>
+          <rect class="tx m-type" x="18" y="84" width="130" height="7" rx="3.5"/>
+          <rect class="tx2 m-type d1" x="18" y="100" width="120" height="6" rx="3"/>
+          <rect class="tx2 m-type d2" x="18" y="114" width="134" height="6" rx="3"/>
+          <rect class="aca" x="18" y="134" width="134" height="40" rx="6"/>
+          <rect class="ac" x="18" y="134" width="3" height="40"/>
+          <rect class="tx2" x="18" y="190" width="100" height="6" rx="3"/>
+          <text x="128" y="214" class="ac">PDF</text>
         </g>
-        <g class="sx-pots">
-          <g transform="translate(414 0)"><path class="sx-stem" d="M22 316 V256"/><path class="sx-leaf" d="M22 290 Q2 280 0 262 Q18 266 22 290 Z M22 276 Q42 266 46 248 Q26 252 22 276 Z"/><path class="sx-bloom" d="M22 230 l 12 7 v 14 l -12 7 l -12 -7 v -14 Z"/><path class="sx-pot sx-on" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(470 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(526 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(582 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(638 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g transform="translate(694 0)"><path class="sx-seed" d="M22 300 l 6 4 v 7 l -6 4 l -6 -4 v -7 Z"/><path class="sx-pot" d="M2 316 H42 L36 356 H8 Z"/></g>
-          <g class="sx-can" transform="translate(560 120)"><path d="M-46 40 H10 V86 H-46 Z"/><path d="M10 50 L 52 26 L 56 32 L 14 62" class="sx-spout"/><path d="M-46 50 Q -70 60 -46 78" class="sx-handle"/><circle cx="56" cy="40" r="3" class="sx-drop"/><circle cx="62" cy="54" r="2.4" class="sx-drop d2"/></g>
+        <g transform="translate(176 92)" class="m-float">
+          <rect class="bg" width="270" height="152" rx="8"/><rect class="ln" x=".5" y=".5" width="269" height="151" rx="8"/>
+          <rect class="tx" x="20" y="22" width="120" height="10" rx="5"/>
+          <rect class="tx2" x="20" y="44" width="90" height="6" rx="3"/>
+          <rect class="tx2" x="20" y="58" width="70" height="6" rx="3"/>
+          <rect class="acb" x="150" y="100" width="18" height="34" rx="2"/>
+          <rect class="acb" x="176" y="80" width="18" height="54" rx="2"/>
+          <rect class="ac" x="202" y="56" width="18" height="78" rx="2"/>
+          <rect class="acb" x="228" y="70" width="18" height="64" rx="2"/>
+          <text x="20" y="136" class="ac">PPTX</text>
         </g>
-        <g class="sx-chain">
-          <g transform="translate(790 300)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <g transform="translate(850 238)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <g transform="translate(910 176)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <g transform="translate(970 114)"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <g transform="translate(1030 300)" class="sx-new"><path class="sx-tile" d="M0 -26 L 30 -13 V 13 L 0 26 L -30 13 V -13 Z"/><path class="sx-line" d="M-14 -4 H 14 M -14 6 H 6"/></g>
-          <path class="sx-link" d="M812 276 L 828 262 M 872 214 L 888 200 M 932 152 L 948 138"/>
-          <path class="sx-link sx-link-new" d="M990 136 Q 1040 200 1030 274"/>
+        <g transform="translate(250 250)">
+          <rect class="bg" width="200" height="74" rx="8"/><rect class="ln" x=".5" y=".5" width="199" height="73" rx="8"/>
+          <path d="M0 24.5h200M0 49.5h200M60.5 0v74M120.5 0v74" class="ln"/>
+          <rect class="aca" x="121" y="25" width="79" height="24"/>
+          <text x="128" y="41" class="ac" style="font-family:var(--mono)">=SUM()</text>
+          <text x="10" y="66">XLSX</text>
         </g>
       </svg>
-    </figure>
-    <div class="grid-3 sec-grid reveal">
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-key"/></svg><h3>An identity per install</h3><p>An Ed25519 key, shown to people as six fingerprint words. A key that cannot be read is an error, never a silent new identity.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-words"/></svg><h3>Invites that burn</h3><p>Six words, 66 bits, one use, 10 minutes, burned by the first handshake that starts. Whoever completes it gets exactly what you chose, and you can revoke it at any time.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-shield"/></svg><h3>Grants, chosen up front</h3><p>You tick what an invite grants before you make the words, and the friend gets only that. GPU, CPU, RAM, storage, terminal, screen, clipboard and files are separate grants with limits; screen and terminal grants end within 60 minutes.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-clock"/></svg><h3>Leases with deadlines</h3><p>A lent job holds a 15 second lease renewed by heartbeats, a hard deadline and a token limit. It runs only on the lender's local model, never on their cloud key.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-log"/></svg><h3>A hash chained audit log</h3><p>Joins, grants, revokes, jobs and remote sessions, month by month, each line chained to the last. It never stores words, keys, prompts or answers.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><h3>Encrypted end to end</h3><p>X25519 and HKDF for the keys, ChaCha20-Poly1305 for every frame, rekeyed every 60 minutes. Relays only ever carry ciphertext.</p></div>
     </div>
-    <p class="note-line reveal"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-approval"/></svg><span><b>Answers from another machine are untrusted.</b> Any tool call that comes from a turn a friend's GPU served needs your approval in every approval mode, new files included.</span></p>
   </div>
 </section>
 
-<!-- ================= COMPARE ================= -->
-<section id="compare" class="sec sec-line" aria-labelledby="cmp-h">
-  <div class="wrap">
-    <header class="head head-center reveal">
-      <p class="kicker">Desktop app or browser</p>
-      <h2 id="cmp-h" class="h2">What works where.<br><span>No surprises.</span></h2>
-      <p class="head-sub">The desktop app and <code>npx hivedesk</code> run the same engine on your machine; the difference is the window. A web page on its own runs inside the browser's sandbox, so it cannot do any of this.</p>
-    </header>
-    <div class="tbl-wrap reveal">
-      <table class="tbl cmp">
-        <thead><tr><th scope="col">Feature</th><th scope="col"><span class="cmp-h cmp-app">Desktop app</span></th><th scope="col"><span class="cmp-h">Browser tab with <code>npx hivedesk</code></span></th><th scope="col"><span class="cmp-h">Browser only, nothing installed</span></th></tr></thead>
-        <tbody>
-          <tr><th scope="row">The local model on your GPU</th><td class="y">Yes</td><td class="y">Yes. The engine runs in Node.js on your machine; the tab only shows it.</td><td class="n">No. A web page cannot start a native program or load a model file of several GB from your disk.</td></tr>
-          <tr><th scope="row">Sharing your GPU and CPU</th><td class="y">Yes, also with the window closed: it keeps running in the tray.</td><td class="p">Yes, while the tab stays open. The peer link runs in the window, and browsers slow down or freeze background tabs.</td><td class="n">No. There is no engine to share.</td></tr>
-          <tr><th scope="row">Remote control</th><td class="p">Windows, and Linux on X11. macOS is view only until the app is signed.</td><td class="p">Viewing works in Chromium based browsers. Control, the native clipboard and pasted files come from the input helper, the same as in the app.</td><td class="n">No. A page cannot move the mouse or press keys on your system.</td></tr>
-          <tr><th scope="row">Switching monitors</th><td class="y">Yes. The viewer asks, the host picks the screen.</td><td class="p">Yes, but the browser asks the host to pick the screen in its own dialog each time: a page may never choose a screen by itself.</td><td class="n">No</td></tr>
-          <tr><th scope="row">Terminal (PTY)</th><td class="y">Yes on Windows and macOS. On Linux when its native part builds, else a basic labeled terminal.</td><td class="y">The same: the terminal runs in the engine.</td><td class="n">No. A page cannot start a shell.</td></tr>
-          <tr><th scope="row">File system access</th><td class="y">The folders you add, with a native folder picker.</td><td class="p">The same folders. You type the path, because a page gets no native folder picker.</td><td class="n">Only files you pick or drop one at a time, as the browser rules say.</td></tr>
-          <tr><th scope="row"><kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>Del</kbd></th><td class="n">Never sent to a remote machine. Windows reserves it for the secure sign in screen, so hivedesk drops it, and Win+L, on purpose.</td><td class="n">Never sent. Your own system also catches it before any page sees it.</td><td class="n">No</td></tr>
-          <tr><th scope="row">Notifications</th><td class="y">System notifications from the app.</td><td class="p">After you allow them in the browser, and only while the tab is open; otherwise in the page.</td><td class="n">No</td></tr>
-          <tr><th scope="row">Running in the background</th><td class="y">Yes. Close the window and it stays in the tray, with Open, Pause and Quit.</td><td class="p">The engine keeps running in its terminal, but peers need the tab open, and a sleeping tab may stall a lent job.</td><td class="n">No. Closing the tab ends it.</td></tr>
-        </tbody>
-      </table>
+<section id="images" class="sec" aria-labelledby="images-h">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Images and video</p>
+      <h2 id="images-h">Make pictures, edit them like a pro, turn them into video.</h2>
+      <p class="sub">Image models run on your own graphics card and download when you first use them. Describe a picture, then change only what you select, in plain words.</p>
+      <ul class="points">
+        <li><b>An image editor:</b> brush, lasso and rectangle selections, generative fill, remove object, expand the canvas, variations, upscale, crop, layers, undo and export.</li>
+        <li><b>Conversational edits</b> like "now make the background blue" that keep everything else the same.</li>
+        <li><b>Video from the chat:</b> short clips on a capable graphics card, and on any computer a video made from pictures with motion, captions and narration, exported as MP4 with an honest time estimate.</li>
+      </ul>
     </div>
-    <p class="caption caption-center">The desktop app is recommended for the full experience. The app's window uses the system web view, and on macOS and Linux a screen share opens in your Chromium based browser, because those web views cannot capture the screen reliably.</p>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 480 340" aria-hidden="true">
+        <rect class="bg2" x="0" y="0" width="48" height="340" rx="12"/><rect class="bg2" x="36" y="0" width="12" height="340"/>
+        <rect class="aca" x="10" y="20" width="28" height="28" rx="6"/>
+        <rect class="tx2" x="16" y="68" width="16" height="16" rx="4"/>
+        <rect class="tx2" x="16" y="100" width="16" height="16" rx="8"/>
+        <rect class="tx2" x="16" y="132" width="16" height="16" rx="4"/>
+        <g transform="translate(72 22)">
+          <rect class="bg2" width="388" height="232" rx="8"/>
+          <circle class="acb" cx="300" cy="66" r="30"/>
+          <path d="M0 232V170l70-62 60 50 80-86 90 96 88-52v116z" class="acb"/>
+          <path d="M0 232v-30l100-46 90 40 110-58 88 44v50z" class="ac" opacity=".55"/>
+          <ellipse cx="210" cy="118" rx="56" ry="42" fill="none" class="acs" stroke-width="2" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" from="0" to="-24" dur="1.2s" repeatCount="indefinite"/></ellipse>
+          <g class="m-point" style="--dx:-40px;--dy:-20px"><circle cx="250" cy="140" r="14" fill="none" class="acs" stroke-width="2"/><circle class="ac" cx="250" cy="140" r="3"/></g>
+        </g>
+        <rect class="bg" x="72" y="272" width="388" height="46" rx="10"/><rect class="ln" x="72.5" y="272.5" width="387" height="45" rx="10"/>
+        <rect class="tx m-type" x="90" y="291" width="210" height="8" rx="4"/>
+        <rect class="ac" x="392" y="281" width="56" height="28" rx="8"/>
+        <path d="M413 289l12 6-12 6z" class="ink"/>
+      </svg>
+    </div>
   </div>
 </section>
 
-<!-- ================= DOWNLOAD ================= -->
-<section id="download" class="sec download" aria-labelledby="dl-h">
+<section id="live" class="sec alt" aria-labelledby="live-h">
+  <div class="wrap split rev">
+    <div>
+      <p class="kicker">Live screen tutor</p>
+      <h2 id="live-h">It looks at your screen and shows you where to click.</h2>
+      <p class="sub">Turn on live mode and ask out loud, "how do I make a pivot table?". The assistant orb glides to the right button, circles it, numbers the steps and waits for you to do each one before the next.</p>
+      <ul class="points">
+        <li><b>Draws on your screen:</b> arrows, circles, highlights and short labels that fade after each step.</li>
+        <li><b>A floating widget</b> stays on top when the window is closed: drag it, ask by voice or text, take a screenshot, start or stop live mode. A global shortcut shows and hides it.</li>
+        <li><b>Ask about any screen,</b> a screenshot or a short recording: explain an error, summarize a video lesson, find what is wrong.</li>
+        <li><b>A clear live indicator</b> and one key that stops it at once. Frames stay on your computer.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 480 340" aria-hidden="true">
+        <rect class="bg2" x="0" y="0" width="480" height="40" rx="12"/><rect class="bg2" x="0" y="28" width="480" height="12"/>
+        <circle cx="20" cy="20" r="5" class="tx2"/><circle cx="36" cy="20" r="5" class="tx2"/><circle cx="52" cy="20" r="5" class="tx2"/>
+        <rect class="bg" x="20" y="52" width="58" height="22" rx="5"/><rect class="tx" x="30" y="60" width="38" height="6" rx="3"/>
+        <rect class="bg" x="86" y="52" width="58" height="22" rx="5"/><rect class="tx" x="96" y="60" width="38" height="6" rx="3"/>
+        <rect class="bg" x="152" y="52" width="58" height="22" rx="5"/><rect class="tx" x="162" y="60" width="38" height="6" rx="3"/>
+        <rect class="bg" x="218" y="52" width="58" height="22" rx="5"/><rect class="tx" x="228" y="60" width="38" height="6" rx="3"/>
+        <path d="M20 96.5h440M20 126.5h440M20 156.5h440M20 186.5h440M20 216.5h440M120.5 86v140M220.5 86v140M320.5 86v140" class="ln"/>
+        <rect class="m-pop" x="146" y="46" width="70" height="34" rx="8" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+        <g class="m-pop"><circle class="ac" cx="216" cy="46" r="10"/><text x="212.5" y="50" class="ink">1</text></g>
+        <g class="m-point" style="--dx:-110px;--dy:-128px"><circle class="acb" cx="300" cy="200" r="22"/><circle class="ac m-breathe" cx="300" cy="200" r="11"/></g>
+        <g transform="translate(330 252)">
+          <rect class="bg" width="132" height="70" rx="12"/><rect class="ln" x=".5" y=".5" width="131" height="69" rx="12"/>
+          <circle class="acb" cx="32" cy="35" r="18"/><circle class="ac m-breathe" cx="32" cy="35" r="9"/>
+          <rect class="tx2" x="60" y="26" width="56" height="7" rx="3.5"/>
+          <rect class="tx2" x="60" y="40" width="40" height="7" rx="3.5"/>
+        </g>
+        <circle class="okf m-blink" cx="30" cy="312" r="5"/>
+        <rect class="tx2" x="42" y="308" width="40" height="8" rx="4"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="control" class="sec" aria-labelledby="control-h">
   <div class="wrap">
-    <header class="head head-center reveal">
+    <div class="head">
+      <p class="kicker">Hands-free</p>
+      <h2 id="control-h">It can do the task for you, by voice if you like.</h2>
+      <p class="sub">Say "do it for me" and the assistant uses your mouse and keyboard, looks at the screen after each step and carries on. The orb shows where it will click before it clicks.</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-cursor"/></svg></div>
+        <h3>Computer control</h3>
+        <p>Opens apps and files, clicks, types, scrolls and uses shortcuts on Windows, macOS and Linux. A visible indicator is on the whole time, and Esc or a hard mouse move stops it at once.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-mic"/></svg></div>
+        <h3>Voice control</h3>
+        <p>"Open the browser and search flights to Lisbon", "write an email to my teacher and show it to me before sending". It narrates what it does in short sentences.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+        <h3>You confirm what matters</h3>
+        <p>Deleting files, sending messages, payments, installs and system settings always wait for your yes, by click or by voice.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="browser" class="sec alt" aria-labelledby="browser-h">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Agent browser</p>
+      <h2 id="browser-h">Watch it browse for you, live.</h2>
+      <p class="sub">A built-in browser the assistant drives on its own: it searches, opens pages, fills forms, reads tables and downloads files, while you watch every move in a live panel.</p>
+      <ul class="points">
+        <li><b>A live view</b> with its cursor, the element it targets, the address bar and a step log.</li>
+        <li><b>Take over at any moment,</b> then hand it back. When a captcha, a login or a second factor shows up, it stops and asks you.</li>
+        <li><b>Privacy built in:</b> a separate clean profile, ads and trackers blocked with open filter lists, third-party cookies and fingerprinting limited, HTTPS first.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art frame" viewBox="0 0 480 340" aria-hidden="true">
+        <rect class="bg2" x="0" y="0" width="480" height="44" rx="12"/><rect class="bg2" x="0" y="30" width="480" height="14"/>
+        <rect class="bg" x="60" y="10" width="300" height="24" rx="12"/>
+        <path d="M74 19.5a3.5 3.5 0 0 1 7 0V22m-8 0h9v6h-9z" fill="none" class="acs" stroke-width="1.5"/>
+        <rect class="tx2" x="90" y="18" width="160" height="8" rx="4"/>
+        <circle class="tx2" cx="22" cy="22" r="6"/><circle class="tx2" cx="42" cy="22" r="6"/>
+        <rect class="bg2" x="20" y="62" width="300" height="44" rx="6"/>
+        <rect class="tx" x="20" y="124" width="180" height="9" rx="4.5"/>
+        <rect class="tx2" x="20" y="142" width="280" height="7" rx="3.5"/>
+        <rect class="tx2" x="20" y="156" width="240" height="7" rx="3.5"/>
+        <rect class="bg2" x="20" y="182" width="140" height="34" rx="6"/>
+        <rect class="m-pop" x="176" y="180" width="120" height="38" rx="8" fill="none" stroke="var(--accent)" stroke-width="2"/>
+        <rect class="ac" x="180" y="184" width="112" height="30" rx="6"/>
+        <rect class="ink" x="206" y="196" width="60" height="6" rx="3" opacity=".8"/>
+        <rect class="tx2" x="20" y="240" width="300" height="7" rx="3.5"/>
+        <rect class="tx2" x="20" y="254" width="260" height="7" rx="3.5"/>
+        <g class="m-point" style="--dx:-120px;--dy:-80px"><path d="M356 280 372 288l-7 2-3 7z" class="ac"/></g>
+        <path d="M340.5 44v296" class="ln"/>
+        <g transform="translate(356 64)">
+          <circle class="okf" cx="6" cy="6" r="5"/><rect class="tx2" x="18" y="2" width="80" height="8" rx="4"/>
+          <circle class="okf" cx="6" cy="34" r="5"/><rect class="tx2" x="18" y="30" width="66" height="8" rx="4"/>
+          <circle class="okf" cx="6" cy="62" r="5"/><rect class="tx2" x="18" y="58" width="90" height="8" rx="4"/>
+          <circle class="ac m-blink" cx="6" cy="90" r="5"/><rect class="tx" x="18" y="86" width="74" height="8" rx="4"/>
+          <rect class="tx2" x="0" y="118" width="100" height="7" rx="3.5" opacity=".5"/>
+          <rect class="tx2" x="0" y="132" width="84" height="7" rx="3.5" opacity=".5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="mcp" class="sec" aria-labelledby="mcp-h">
+  <div class="wrap">
+    <div class="head">
+      <p class="kicker">Tools and missions</p>
+      <h2 id="mcp-h">Connect it to your tools. Give it a long task.</h2>
+    </div>
+    <div class="split">
+      <article class="card">
+        <svg class="art" viewBox="0 0 400 170" aria-hidden="true">
+          <rect class="bg2" x="0" y="0" width="400" height="34" rx="8"/>
+          <circle cx="20" cy="17" r="6" fill="none" class="acs" stroke-width="2"/><path d="m24.5 21.5 5 5" class="acs" stroke-width="2" stroke-linecap="round"/>
+          <rect class="tx2" x="40" y="13" width="120" height="8" rx="4"/>
+          <g transform="translate(0 48)">
+            <rect class="bg2" width="124" height="54" rx="8"/><rect class="tx" x="14" y="14" width="60" height="7" rx="3.5"/><rect class="tx2" x="14" y="30" width="80" height="6" rx="3"/>
+            <rect class="bg2" x="138" width="124" height="54" rx="8"/><rect class="tx" x="152" y="14" width="50" height="7" rx="3.5"/><rect class="tx2" x="152" y="30" width="86" height="6" rx="3"/>
+            <rect class="aca" x="276" width="124" height="54" rx="8"/><rect class="tx" x="290" y="14" width="64" height="7" rx="3.5"/><rect class="acb" x="350" y="31" width="34" height="14" rx="7"/><circle class="ac m-slide" style="--dx:-2px" cx="377" cy="38" r="5"/>
+            <rect class="bg2" y="66" width="124" height="54" rx="8"/><rect class="tx" x="14" y="80" width="70" height="7" rx="3.5"/><rect class="tx2" x="14" y="96" width="60" height="6" rx="3"/>
+            <rect class="aca" x="138" y="66" width="124" height="54" rx="8"/><rect class="tx" x="152" y="80" width="56" height="7" rx="3.5"/><rect class="acb" x="212" y="97" width="34" height="14" rx="7"/><circle class="ac" cx="239" cy="104" r="5"/>
+            <rect class="bg2" x="276" y="66" width="124" height="54" rx="8"/><rect class="tx" x="290" y="80" width="48" height="7" rx="3.5"/><rect class="tx2" x="290" y="96" width="76" height="6" rx="3"/>
+          </g>
+        </svg>
+        <h3 style="margin-top:18px">MCP store</h3>
+        <p>More than a thousand MCP servers from the public registry, plus a recommended list. Search, install in one click, fill in keys that stay on your computer, and turn each one on or off. Tools that only read run freely; tools that write or send ask first.</p>
+      </article>
+      <article class="card">
+        <svg class="art" viewBox="0 0 400 170" aria-hidden="true">
+          <circle class="ac m-breathe" cx="30" cy="30" r="10"/>
+          <rect class="tx" x="50" y="25" width="140" height="9" rx="4.5"/>
+          <path d="M30 40v110M30 70h30M30 110h30M30 150h30" class="ln" stroke-width="1.5"/>
+          <g transform="translate(66 58)"><rect class="tx2" width="110" height="7" rx="3.5"/><rect class="acb" x="160" y="-2" width="160" height="10" rx="5"/><rect class="ac" x="160" y="-2" width="160" height="10" rx="5"/></g>
+          <g transform="translate(66 98)"><rect class="tx2" width="90" height="7" rx="3.5"/><rect class="acb" x="160" y="-2" width="160" height="10" rx="5"/><rect class="ac m-fill" x="160" y="-2" width="160" height="10" rx="5"/></g>
+          <g transform="translate(66 138)"><rect class="tx2" width="124" height="7" rx="3.5"/><rect class="acb" x="160" y="-2" width="160" height="10" rx="5"/><rect class="ac m-blink" x="160" y="-2" width="24" height="10" rx="5"/></g>
+        </svg>
+        <h3 style="margin-top:18px">Missions</h3>
+        <p>Give a goal, like "plan my semester" or "research and write the market report". It splits the work into steps, runs helpers in parallel with tools and shows everything in a mission view, with pause, resume, cancel and optional daily or weekly runs.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="dev" class="sec alt" aria-labelledby="dev-h">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="kicker">Dev mode</p>
+        <h2 id="dev-h">A coding agent that writes, runs and fixes until it works.</h2>
+        <p class="sub">One click switches to Dev mode, with its own history. It plans, writes real multi-file code, runs it in the terminal, reads the errors and fixes them, then shows the preview. Inside the project folder it works without asking for every edit.</p>
+        <ul class="points">
+          <li><b>Any stack:</b> web, mobile, backend, desktop, games and scripts, with the official starters and the latest stable versions checked before it builds.</li>
+          <li><b>Existing code too:</b> open a folder or a repository, ask questions, review diffs per hunk, undo any step.</li>
+          <li><b>A live build canvas:</b> watch each agent's cursor lay out the page as the real files are written, and click an element to ask for a change.</li>
+          <li><b>Git built in:</b> automatic commits after each passing step, optional automatic push, and pull requests with a written description. It never force pushes.</li>
+        </ul>
+      </div>
+      <div class="media">
+        <svg class="art frame" viewBox="0 0 480 360" aria-hidden="true">
+          <rect class="bg2" x="0" y="0" width="200" height="360" rx="12"/><rect class="bg2" x="188" y="0" width="12" height="360"/>
+          <g transform="translate(18 24)" style="font-family:var(--mono)">
+            <rect class="ac" x="0" y="0" width="34" height="7" rx="3.5"/><rect class="tx" x="40" y="0" width="70" height="7" rx="3.5"/>
+            <rect class="tx2" x="14" y="18" width="110" height="7" rx="3.5"/>
+            <rect class="tx2" x="14" y="36" width="90" height="7" rx="3.5"/>
+            <rect class="okf" x="14" y="54" width="130" height="7" rx="3.5" opacity=".6"/>
+            <rect class="okf" x="14" y="72" width="100" height="7" rx="3.5" opacity=".6"/>
+            <rect class="tx2" x="0" y="90" width="40" height="7" rx="3.5"/>
+            <rect class="ac" x="0" y="120" width="20" height="7" rx="3.5"/><rect class="tx" x="26" y="120" width="96" height="7" rx="3.5"/>
+            <rect class="tx2 m-type" x="0" y="138" width="150" height="7" rx="3.5"/>
+            <rect class="tx2 m-type d1" x="0" y="156" width="120" height="7" rx="3.5"/>
+            <rect class="okf m-type d2" x="0" y="174" width="80" height="7" rx="3.5"/>
+          </g>
+          <g transform="translate(18 250)">
+            <path d="M8 10v70" class="ln" stroke-width="2"/>
+            <path d="M8 40c0 12 40 6 40 22v18" class="acs" stroke-width="2" fill="none"/>
+            <circle class="tx2" cx="8" cy="10" r="6"/><circle class="tx2" cx="8" cy="40" r="6"/><circle class="ac" cx="48" cy="62" r="6"/><circle class="ac m-breathe" cx="48" cy="88" r="7"/>
+            <rect class="tx2" x="66" y="58" width="80" height="7" rx="3.5"/>
+            <rect class="tx" x="66" y="84" width="96" height="7" rx="3.5"/>
+          </g>
+          <g transform="translate(222 22)">
+            <rect class="bg2" width="238" height="54" rx="6"/>
+            <rect class="tx" x="16" y="18" width="110" height="9" rx="4.5"/><rect class="ac" x="168" y="16" width="54" height="22" rx="6"/>
+            <rect class="m-pop" x="-4" y="70" width="246" height="102" rx="6" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="5 4"/>
+            <rect class="aca" y="74" width="238" height="94" rx="6"/>
+            <rect class="tx" x="16" y="98" width="150" height="12" rx="6"/>
+            <rect class="tx2" x="16" y="120" width="110" height="7" rx="3.5"/>
+            <rect class="bg2" y="186" width="114" height="80" rx="6"/><rect class="bg2" x="124" y="186" width="114" height="80" rx="6"/>
+            <rect class="bg2" y="276" width="238" height="40" rx="6"/>
+            <g class="m-point" style="--dx:-90px;--dy:90px"><path d="M160 130 174 137l-6 2-2 6z" class="ac"/><rect class="ac" x="174" y="142" width="46" height="14" rx="7"/></g>
+            <g class="m-point" style="--dx:80px;--dy:-120px;animation-delay:-2s"><path d="M40 230 54 237l-6 2-2 6z" fill="var(--ok)"/><rect x="54" y="242" width="40" height="14" rx="7" fill="var(--ok)"/></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="models" class="sec" aria-labelledby="models-h">
+  <div class="wrap split rev">
+    <div>
+      <p class="kicker">Local models</p>
+      <h2 id="models-h">Bigger models than you would expect, on the computer you have.</h2>
+      <p class="sub">hivedesk picks open models by your memory and graphics card, downloads them only when you say yes, checks each file with SHA-256, and tunes itself on your machine.</p>
+      <ul class="points">
+        <li><b>Mixture-of-experts models</b> with the experts in system memory and the rest on the graphics card.</li>
+        <li><b>Smart quantization, a compressed context cache, memory mapped weights</b> and a small draft model that speeds up writing.</li>
+        <li><b>An auto tuner</b> that measures real speed on first run and keeps the fastest setup that fits.</li>
+        <li><b>Search any open model</b> from the app, see the memory it needs and the expected speed before downloading, and pause or resume very large downloads.</li>
+      </ul>
+    </div>
+    <div class="media">
+      <svg class="art" viewBox="0 0 480 320" aria-hidden="true">
+        <g transform="translate(30 30)">
+          <rect class="bg" width="420" height="120" rx="12"/><rect class="ln" x=".5" y=".5" width="419" height="119" rx="12"/>
+          <g transform="translate(22 22)">
+            <rect class="aca" width="20" height="20" rx="4"/><rect class="aca" x="26" width="20" height="20" rx="4"/><rect class="ac m-blink" x="52" width="20" height="20" rx="4"/><rect class="aca" x="78" width="20" height="20" rx="4"/><rect class="aca" x="104" width="20" height="20" rx="4"/><rect class="aca" x="130" width="20" height="20" rx="4"/><rect class="ac m-blink d2" x="156" width="20" height="20" rx="4"/><rect class="aca" x="182" width="20" height="20" rx="4"/>
+            <rect class="aca" y="26" width="20" height="20" rx="4"/><rect class="ac m-blink d1" x="26" y="26" width="20" height="20" rx="4"/><rect class="aca" x="52" y="26" width="20" height="20" rx="4"/><rect class="aca" x="78" y="26" width="20" height="20" rx="4"/><rect class="aca" x="104" y="26" width="20" height="20" rx="4"/><rect class="ac m-blink" x="130" y="26" width="20" height="20" rx="4"/><rect class="aca" x="156" y="26" width="20" height="20" rx="4"/><rect class="aca" x="182" y="26" width="20" height="20" rx="4"/>
+            <rect class="tx2" y="62" width="120" height="8" rx="4"/>
+          </g>
+          <path d="M246 60h40" class="acs" stroke-width="2" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="0" to="-16" dur="1s" repeatCount="indefinite"/></path>
+          <g transform="translate(296 22)">
+            <rect class="ac" width="102" height="46" rx="6"/>
+            <path d="M14 14h74M14 24h74M14 34h50" stroke="var(--accent-ink)" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+            <rect class="tx2" y="62" width="80" height="8" rx="4"/>
+          </g>
+        </g>
+        <g transform="translate(30 176)">
+          <rect class="bg" width="420" height="110" rx="12"/><rect class="ln" x=".5" y=".5" width="419" height="110" rx="12"/>
+          <rect class="tx" x="22" y="22" width="90" height="8" rx="4"/>
+          <rect class="bg2" x="22" y="46" width="376" height="14" rx="7"/>
+          <rect class="ac m-fill" x="22" y="46" width="290" height="14" rx="7"/>
+          <rect class="tx2" x="22" y="78" width="60" height="8" rx="4"/><rect class="tx2" x="160" y="78" width="70" height="8" rx="4"/><rect class="okf" x="330" y="78" width="68" height="8" rx="4" opacity=".7"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" class="sec alt" aria-labelledby="privacy-h">
+  <div class="wrap">
+    <div class="head center">
+      <p class="kicker">Privacy</p>
+      <h2 id="privacy-h">No account. No cloud. Yours.</h2>
+      <p class="sub">There is nothing to sign up for. The models, your chats, files, voice and screen stay on your devices. A cloud model is only used if you add your own key.</p>
+    </div>
+    <div class="grid">
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-shield"/></svg></div>
+        <h3>Local by default</h3>
+        <p>Answers, pictures, speech and screen vision are computed on your computer. Downloads of models and runtimes happen on demand and are checked with SHA-256.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-chip"/></svg></div>
+        <h3>It learns, under your control</h3>
+        <p>Thumbs up, thumbs down and your edits make later answers better. One page shows everything it learned about you, to edit, export or erase.</p>
+      </article>
+      <article class="card">
+        <div class="ic"><svg aria-hidden="true"><use href="#i-term"/></svg></div>
+        <h3>Open source</h3>
+        <p>MIT licensed, on GitHub. Signed updates: the app checks the Ed25519 signature of every update before it installs it.</p>
+      </article>
+    </div>
+    <p class="policy"><b>Content policy, in one line:</b> no extra refusals or lectures, with two hard limits no setting can remove: no sexual content involving minors, and no sexual or nude images of real people.</p>
+  </div>
+</section>
+
+<section id="android" class="sec" aria-labelledby="android-h">
+  <div class="wrap split">
+    <div>
+      <p class="kicker">Android</p>
+      <h2 id="android-h">The same chat in your pocket.</h2>
+      <p class="sub">A chat-only app for Android: fast streaming, history, voice conversation, pictures and the image editor adapted to touch, files with the share sheet, the study tools and a camera to ask about a page of homework.</p>
+      <ul class="points">
+        <li><b>On the phone:</b> a local model chosen by your phone's memory and tuned on the device, with a heat and battery guard.</li>
+        <li><b>Connected:</b> pair with hivedesk on your computer and use its bigger model.</li>
+        <li><b>Light and dark,</b> edge to edge, with haptics and updates offered inside the app.</li>
+      </ul>
+      <p class="note">Install the APK from the download section. The first time, allow your browser to install apps.</p>
+    </div>
+    <div class="media">
+      <svg class="art" viewBox="0 0 480 360" aria-hidden="true">
+        <g transform="translate(150 14)">
+          <rect class="bg" width="180" height="332" rx="28"/><rect class="ln" x=".5" y=".5" width="179" height="331" rx="28" stroke-width="2"/>
+          <rect class="tx2" x="70" y="14" width="40" height="6" rx="3"/>
+          <rect class="ac" x="66" y="44" width="98" height="40" rx="12"/>
+          <rect class="ink" x="78" y="56" width="70" height="6" rx="3" opacity=".8"/><rect class="ink" x="78" y="68" width="46" height="6" rx="3" opacity=".6"/>
+          <circle class="ac m-breathe" cx="26" cy="108" r="7"/>
+          <rect class="tx m-type" x="40" y="104" width="120" height="7" rx="3.5"/>
+          <rect class="tx2 m-type d1" x="40" y="118" width="110" height="7" rx="3.5"/>
+          <rect class="tx2 m-type d2" x="40" y="132" width="90" height="7" rx="3.5"/>
+          <rect class="bg2" x="40" y="150" width="120" height="70" rx="8"/>
+          <circle class="acb" cx="128" cy="174" r="12"/>
+          <path d="M40 220v-26l30-20 30 22 30-18 30 16v26z" class="acb"/>
+          <rect class="bg2" x="14" y="280" width="152" height="36" rx="18"/>
+          <rect class="tx2" x="30" y="294" width="70" height="7" rx="3.5"/>
+          <circle class="ac" cx="148" cy="298" r="12"/>
+          <g class="ink"><rect x="145" y="291" width="6" height="10" rx="3"/></g>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="download" class="sec alt" aria-labelledby="download-h">
+  <div class="wrap">
+    <div class="head center">
       <p class="kicker">Download</p>
-      <h2 id="dl-h" class="h2">Build your City.<br><span>Free, open source, on your machines.</span></h2>
-      <p class="head-sub">The desktop app is the full hivedesk: models on your GPU, lending from the tray, remote control and system notifications. Each download carries its own Node.js, so there is nothing to install first.</p>
-    </header>
-
-    <div class="os-grid">
-      <article class="os-card reveal" data-os="win">
-        <span class="hd-chip chip-you">Your system</span>
-        <div class="os-mark" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-windows"/></svg></div>
-        <h3><span class="os-ic"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-windows"/></svg></span>Windows</h3>
-        <p class="os-meta"><code>hivedesk-setup.exe</code><span class="os-size" data-size="hivedesk-setup.exe">Windows 10 and 11, x64</span></p>
-        <a class="b b-honey b-lg os-dl" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup.exe" rel="noopener" target="_blank"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-download"/></svg><span>Download for Windows</span></a>
-        <p class="os-note">Run it: it installs for your user, without administrator rights, and downloads the app. For a machine without a network, take the <a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup-offline.exe" rel="noopener">offline installer</a>. It is not code signed with a paid certificate, so SmartScreen says &ldquo;Windows protected your PC&rdquo;: choose <b>More info</b>, then <b>Run anyway</b>.</p>
-        <div class="os-thanks" role="status" hidden>
-          <p class="thanks-h">Thanks! Follow these steps.</p>
-          <ol class="thanks-steps"><li>Run <code>hivedesk-setup.exe</code>.</li><li>SmartScreen says &ldquo;Windows protected your PC&rdquo;: choose <b>More info</b>, then <b>Run anyway</b>.</li><li>Follow the installer: it downloads the app, then opens hivedesk.</li><li>Name your City, then pick a model or look around the demo first.</li></ol>
-          <button type="button" class="b b-ghost b-sm" data-thanks-close>Back</button>
-        </div>
+      <h2 id="download-h">Free for every system.</h2>
+      <p class="sub">The app is small: models download when you choose them. Installed apps update themselves after checking the signature.</p>
+    </div>
+    <div class="dl">
+      <article class="os" data-os="win">
+        <h3 translate="no"><svg aria-hidden="true"><use href="#i-win"/></svg>Windows</h3>
+        <p>Windows 10 and 11, 64-bit. Installs for your user, without administrator rights.</p>
+        <a class="btn primary" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup.exe" rel="noopener"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for Windows</a>
+        <ul class="files" translate="no">
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup.exe" rel="noopener">hivedesk-setup.exe</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-setup-offline.exe" rel="noopener">hivedesk-setup-offline.exe</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-windows-x64.zip" rel="noopener">hivedesk-windows-x64.zip</a></li>
+        </ul>
+        <p>If SmartScreen says "Windows protected your PC", choose More info, then Run anyway.</p>
       </article>
-      <article class="os-card reveal" data-os="mac">
-        <span class="hd-chip chip-you">Your system</span>
-        <div class="os-mark" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-macos"/></svg></div>
-        <h3><span class="os-ic"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-macos"/></svg></span>macOS</h3>
-        <p class="os-meta"><code>hivedesk-macos.dmg</code><span class="os-size" data-size="hivedesk-macos.dmg">Apple Silicon and Intel</span></p>
-        <a class="b b-honey b-lg os-dl" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-macos.dmg" rel="noopener" target="_blank"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-download"/></svg><span>Download for macOS</span></a>
-        <p class="os-note">Open the dmg and drag <code>hivedesk.app</code> to Applications. It is not notarized with a paid certificate: the first time, open <b>System Settings, Privacy and Security</b> and click <b>Open Anyway</b>.</p>
-        <div class="os-thanks" role="status" hidden>
-          <p class="thanks-h">Thanks! Follow these steps.</p>
-          <ol class="thanks-steps"><li>Open the dmg and drag <code>hivedesk.app</code> to Applications.</li><li>Open it. macOS says it cannot verify the app.</li><li>Open <b>System Settings, Privacy and Security</b> and click <b>Open Anyway</b> next to hivedesk.</li><li>Name your City, then pick a model or look around the demo first.</li></ol>
-          <button type="button" class="b b-ghost b-sm" data-thanks-close>Back</button>
-        </div>
+      <article class="os" data-os="mac">
+        <h3 translate="no"><svg aria-hidden="true"><use href="#i-mac"/></svg>macOS</h3>
+        <p>Apple silicon and Intel. Open the disk image and drag hivedesk to Applications.</p>
+        <a class="btn primary" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-macos.dmg" rel="noopener"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for macOS</a>
+        <ul class="files" translate="no">
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-macos.dmg" rel="noopener">hivedesk-macos.dmg</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-macos-universal.zip" rel="noopener">hivedesk-macos-universal.zip</a></li>
+        </ul>
+        <p>The first time, open System Settings, Privacy and Security, and click Open Anyway.</p>
       </article>
-      <article class="os-card reveal" data-os="linux">
-        <span class="hd-chip chip-you">Your system</span>
-        <div class="os-mark" aria-hidden="true"><svg class="i"><use href="assets/icons.svg#i-linux"/></svg></div>
-        <h3><span class="os-ic"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-linux"/></svg></span>Linux</h3>
-        <p class="os-meta"><code>hivedesk-linux-x86_64.AppImage</code><span class="os-size" data-size="hivedesk-linux-x86_64.AppImage">x64, or a package</span></p>
-        <a class="b b-honey b-lg os-dl" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-x86_64.AppImage" rel="noopener" target="_blank"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-download"/></svg><span>Download for Linux</span></a>
-        <p class="os-note">Run <code>chmod +x</code> on it, then start it. Or use the <a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-install.sh" rel="noopener">install script</a>, which checks the SHA-256 and installs into <code>~/.local</code>, or the <code>.deb</code> and <code>.rpm</code> on the <a href="https://github.com/kwy404/hivedesk/releases/latest" rel="noopener">releases page</a>. The window needs WebKitGTK; without it, hivedesk opens in your browser.</p>
-        <div class="os-thanks" role="status" hidden>
-          <p class="thanks-h">Thanks! Follow these steps.</p>
-          <ol class="thanks-steps"><li>Run <code>chmod +x hivedesk-linux-x86_64.AppImage</code>.</li><li>Start <code>./hivedesk-linux-x86_64.AppImage</code> (or run <code>sh hivedesk-linux-install.sh</code>).</li><li>Name your City, then pick a model or look around the demo first.</li></ol>
-          <button type="button" class="b b-ghost b-sm" data-thanks-close>Back</button>
-        </div>
+      <article class="os" data-os="linux">
+        <h3 translate="no"><svg aria-hidden="true"><use href="#i-linux"/></svg>Linux</h3>
+        <p>x64. One file that updates itself, a system package, or the install script.</p>
+        <a class="btn primary" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-x86_64.AppImage" rel="noopener"><svg aria-hidden="true"><use href="#i-down"/></svg>Download for Linux</a>
+        <ul class="files" translate="no">
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-x86_64.AppImage" rel="noopener">hivedesk-linux-x86_64.AppImage</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/download/v1.5.0/hivedesk_1.5.0_amd64.deb" rel="noopener">hivedesk_1.5.0_amd64.deb</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/download/v1.5.0/hivedesk-1.5.0-1.x86_64.rpm" rel="noopener">hivedesk-1.5.0-1.x86_64.rpm</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-x64.tar.gz" rel="noopener">hivedesk-linux-x64.tar.gz</a></li>
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-linux-install.sh" rel="noopener">hivedesk-linux-install.sh</a></li>
+        </ul>
+        <p>The install script checks the SHA-256 and installs into your home folder, without root.</p>
+      </article>
+      <article class="os" data-os="android">
+        <h3 translate="no"><svg aria-hidden="true"><use href="#i-phone"/></svg>Android</h3>
+        <p>The chat app for phones and tablets, as an APK signed by the project.</p>
+        <a class="btn primary" href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-android.apk" rel="noopener"><svg aria-hidden="true"><use href="#i-down"/></svg>Download the APK</a>
+        <ul class="files" translate="no">
+          <li><a href="https://github.com/kwy404/hivedesk/releases/latest/download/hivedesk-android.apk" rel="noopener">hivedesk-android.apk</a></li>
+        </ul>
+        <p>Open the file and, the first time, allow your browser to install unknown apps. The app offers its own updates.</p>
       </article>
     </div>
-
-    <div class="dl-alt reveal">
-      <span>or run</span>
-      <div class="pill pill-sm" role="group" aria-label="Install command">
-        <span class="pill-p" aria-hidden="true">$</span><code>npx hivedesk</code>
-        <button class="pill-copy" type="button" data-copy v-copy="npx hivedesk" v-copy-label="Copied" aria-label="Copy the command npx hivedesk"><svg class="i ic-copy" aria-hidden="true"><use href="assets/icons.svg#i-copy"/></svg><svg class="i ic-ok" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg><span class="copied-tip" aria-hidden="true">Copied</span></button>
+    <div class="verify">
+      <div>
+        <h3>Check the files</h3>
+        <p class="sub" style="font-size:15px;margin-top:8px">Every file of the release is listed with its SHA-256 in <a href="https://github.com/kwy404/hivedesk/releases/latest/download/SHA256SUMS.txt" rel="noopener">SHA256SUMS.txt</a>. Compare it with the hash of the file you downloaded.</p>
+        <p class="sub" style="font-size:15px;margin-top:12px">With Node.js 20 or newer you can also run <code>npx hivedesk</code>, which opens in your browser. Coming from 1.1.0 or older? Download 1.5.0 once by hand: the update signing key changed, and updates are automatic again after that. <a href="https://github.com/kwy404/hivedesk/releases" rel="noopener">All versions</a></p>
       </div>
-      <a class="dl-all" href="https://github.com/kwy404/hivedesk/releases" rel="noopener"><span>See all versions</span><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg></a>
-    </div>
-    <p class="caption caption-center">Installed apps update themselves: they check the Ed25519 signature of the update manifest first, then ask: Update now, When I close or Remind me later. The installers are not code signed with paid certificates, so SmartScreen and Gatekeeper ask once; a model is downloaded only after you say yes. With <code>npx hivedesk</code> you need Node.js 20 or newer, and the window opens in your browser.</p>
-
-    <div class="grid-2">
-      <article class="hd-card reveal">
-        <div class="card-head"><span class="ic"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-terminal"/></svg></span><h3>From a terminal</h3></div>
-        <p>Every part of the City has a command: <code>hivedesk invite</code>, <code>hivedesk join</code>, <code>hivedesk peers</code>, <code>hivedesk share</code>, <code>hivedesk city</code> and <code>hivedesk doctor --p2p</code>, which checks the relays, your ports and your network type.</p>
-        <div class="pill pill-block pill-sm" role="group" aria-label="Global install command"><span class="pill-p" aria-hidden="true">$</span><code>npm i -g hivedesk</code><button class="pill-copy" type="button" data-copy v-copy="npm i -g hivedesk" v-copy-label="Copied" aria-label="Copy the command npm i -g hivedesk"><svg class="i ic-copy" aria-hidden="true"><use href="assets/icons.svg#i-copy"/></svg><svg class="i ic-ok" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg><span class="copied-tip" aria-hidden="true">Copied</span></button></div>
-      </article>
-      <article class="hd-card reveal">
-        <div class="card-head"><span class="ic"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-github"/></svg></span><h3>Source</h3></div>
-        <p>Read every line, open issues, send pull requests. A star helps other people find it.</p>
-        <div class="b-row">
-          <a class="b b-light" href="https://github.com/kwy404/hivedesk" rel="noopener"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-star"/></svg>Star on GitHub</a>
-          <a class="b b-ghost" href="https://www.npmjs.com/package/hivedesk" rel="noopener"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-npm"/></svg>hivedesk on npm</a>
-        </div>
-      </article>
+      <pre translate="no"><code># Windows (PowerShell)
+Get-FileHash hivedesk-setup.exe -Algorithm SHA256
+# macOS
+shasum -a 256 hivedesk-macos.dmg
+# Linux
+sha256sum -c SHA256SUMS.txt --ignore-missing
+# Android APK (on a computer)
+sha256sum hivedesk-android.apk</code></pre>
     </div>
   </div>
 </section>
 
-<!-- ================= LIMITS ================= -->
-<section id="limits" class="sec sec-line" aria-labelledby="limits-h">
+<section id="changelog" class="sec" aria-labelledby="changelog-h">
   <div class="wrap">
-    <header class="head reveal">
-      <p class="kicker kicker-warn">Honest about the limits</p>
-      <h2 id="limits-h" class="h2">What 1.0 does not do.<br><span>Yet, or on purpose.</span></h2>
-      <p class="head-sub">Each item is marked in the app too. Nothing here is faked to look finished.</p>
-    </header>
-    <div class="grid-3 reveal">
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-screen"/></svg><h3>Peers need a window</h3><p>Across the internet the peer link runs in the app window or a browser tab. A headless peer needs a native WebRTC part that is not built yet; on the same network, <code>hivedesk invite --lan</code> works from a terminal.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-offline"/></svg><h3>No TURN relay</h3><p>Two very strict networks may not connect. <code>hivedesk doctor --p2p</code> tells which side is the problem, and both peers on one network can use the LAN.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><h3>Not signed yet</h3><p>The downloads are not code signed or notarized. That is why macOS remote control is view only, and why your system warns before the first run.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-model"/></svg><h3>One model per lender</h3><p>A friend's machine serves only the model it has loaded. It never swaps the owner's model and never downloads one for a peer.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-gpu"/></svg><h3>Giant models are experimental</h3><p>Pooling one model across friends' machines over the encrypted p2p link is in 1.0, but off by default, and its speed depends on the network link between the machines.</p></div>
-      <div class="hd-card"><svg class="i ic-lg" aria-hidden="true"><use href="assets/icons.svg#i-queue"/></svg><h3>Small models are slow</h3><p>Workers take turns on one model, so a job takes minutes. On the CPU only, a model writes a few tokens per second. Big apps in one go are out of reach.</p></div>
+    <div class="head">
+      <p class="kicker">Changelog</p>
+      <h2 id="changelog-h">What changed</h2>
+      <p class="sub">The full history is in <a href="https://github.com/kwy404/hivedesk/blob/main/CHANGELOG.md" rel="noopener">CHANGELOG.md</a>.</p>
     </div>
-
-    <h3 class="h3 reveal">What your hardware can do</h3>
-    <div class="tbl-wrap reveal">
-      <table class="tbl tbl-hw">
-        <thead><tr><th scope="col">Hardware</th><th scope="col">Model it runs</th><th scope="col">Speed</th><th scope="col">Good for</th></tr></thead>
-        <tbody>
-          <tr><th scope="row">No GPU</th><td>A 0.5B or 1.5B coding model, or 3B with 16 GB of RAM</td><td><span class="lvl l1" aria-hidden="true"></span>Slow, a few tokens per second</td><td>Small, single file tasks. Expect to wait.</td></tr>
-          <tr><th scope="row">GPU with 4 to 7 GB</th><td>A 3B coding model, fully on the GPU</td><td><span class="lvl l2" aria-hidden="true"></span>Usable</td><td>Small tasks, components, scripts, copy.</td></tr>
-          <tr><th scope="row">GPU with 7 to 10 GB, or a friend's</th><td>A 7B coding model</td><td><span class="lvl l3" aria-hidden="true"></span>Good</td><td>Small and medium tasks, with you steering.</td></tr>
-          <tr><th scope="row">10 GB or more, or a key</th><td>A 14B coding model, a bigger one in a local runtime you already use, or a cloud model with your own API key</td><td><span class="lvl l4" aria-hidden="true"></span>Faster</td><td>Bigger jobs and longer plans.</td></tr>
-        </tbody>
-      </table>
-    </div>
-
-    <p class="note-line reveal"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-lock"/></svg><span><b>Your files stay on your machine.</b> A friend's GPU sees only the prompts and answers of the jobs you send it, never your files, tools or memory. The network is used only for what you turn on: friends and their grants, GitHub, cloud providers with your own key, extensions from a URL, and the browser's speech recognition in voice mode.</span></p>
-  </div>
-</section>
-
-<!-- ================= FAQ ================= -->
-<section id="faq" class="sec sec-line" aria-labelledby="faq-h">
-  <div class="wrap faq-wrap">
-    <header class="head reveal">
-      <p class="kicker">FAQ</p>
-      <h2 id="faq-h" class="h2">Questions,<br><span>answered plainly.</span></h2>
-    </header>
-    <div class="faq accordion accordion-flush collapse-arrow reveal">
-      <details class="collapse" name="faq" open><summary class="collapse-title">Do I need an account or an API key?</summary><div class="collapse-content"><p>No. The default is a model that runs on your own machine, and friends connect to you directly. Keys are optional, only to use your own API key for a cloud model; they stay in a key store on your machine.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">Can a friend see my files?</summary><div class="collapse-content"><p>Only if you tick Read the workspace for them. When a friend joins, only See the City is on. Edits they propose wait for your approval, new files included.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">What does a friend's GPU see when I borrow it?</summary><div class="collapse-content"><p>The prompts and answers of the jobs sent to it, nothing else: no files, tools or memory. Its owner can stop any job, and any tool call that comes from its answer needs your approval.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">Do I need the desktop app?</summary><div class="collapse-content"><p>No. <code>npx hivedesk</code> runs the same engine and opens the window in your browser. The app adds the tray, system notifications and a folder picker, and keeps lending with the window closed. The table above lists every difference.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">Can someone take over my screen?</summary><div class="collapse-content"><p>Not without your click. Remote screen is off until you allow your address, every request needs your Accept, view only is the default, every grant expires, a locked screen takes no input, and one hotkey or the Stop button ends it all.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">Will it run on a laptop without a GPU?</summary><div class="collapse-content"><p>Yes, on the CPU with a small model, slowly: a few tokens per second. Small tasks work. A friend's GPU, with their permission, makes bigger models possible.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">What if two networks cannot connect?</summary><div class="collapse-content"><p>Run <code>hivedesk doctor --p2p</code>. It checks the relays, your ports and your network type and says which side blocks the link. There is no TURN relay built in; on one network, use the LAN option.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">Can I look around without downloading a model?</summary><div class="collapse-content"><p>Yes: <code>npx hivedesk --demo</code> plays a City in its own temporary folder, and every scripted event is labeled as a demo. It never touches your projects.</p></div></details>
-      <details class="collapse" name="faq"><summary class="collapse-title">How do I remove it?</summary><div class="collapse-content"><p>Delete <code>~/.hivedesk/</code> (your identity, known peers, the runtime, the models and your settings) and the <code>.hivedesk/</code> folder in your project. If you installed it with npm, also run <code>npm rm -g hivedesk</code>.</p></div></details>
+    <div class="log">
+      <details open>
+        <summary>1.5.0 <span>The everyday chat release</span></summary>
+        <ul>
+          <li>A simple everyday chat is now the default, with a thinking effort selector, history, files and study tools. Programming moves to Dev mode, one click away.</li>
+          <li>Voice conversation with natural local voices, barge-in and several styles.</li>
+          <li>Study kits for more than 30 areas, every level from school to PhD, flashcards with spaced repetition and academic writing with open citation styles.</li>
+          <li>Designed PDF, DOCX, XLSX and PPTX files with a template gallery, and slide, document and spreadsheet editors.</li>
+          <li>Local image generation, an image editor with generative fill, and video from the chat.</li>
+          <li>The live screen tutor with the assistant orb and a floating widget, computer control and voice control with confirmations.</li>
+          <li>An agent browser with a live view, the MCP store and long-running missions.</li>
+          <li>Dev mode as a coding agent: any stack, a live build canvas, automatic commits and pull requests.</li>
+          <li>Bigger models on modest hardware, an auto tuner and large model downloads with pause and resume.</li>
+          <li>The Android app, a new serious look everywhere, and a new update signing key.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>1.1.0 <span>December 2026</span></summary>
+        <ul>
+          <li>Lending a computer and inviting a friend work with the six words alone, with exactly the access the lender chose.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>1.0.2 <span>December 2026</span></summary>
+        <ul>
+          <li>A new website look, fixes for downloads and network checks, and current CI actions.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>1.0.1 <span>October 2026</span></summary>
+        <ul>
+          <li>Model downloads in the desktop app work again and recover from crashes, a full disk and server errors.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>1.0.0 <span>October 2026</span></summary>
+        <ul>
+          <li>The first major version: AI workers, people and machines working together peer to peer, end to end encrypted.</li>
+        </ul>
+      </details>
     </div>
   </div>
 </section>
 
-<!-- ================= CTA BAND ================= -->
-<section class="band" aria-labelledby="band-h">
+<section id="faq" class="sec alt" aria-labelledby="faq-h">
   <div class="wrap">
-    <div class="band-in reveal">
-      <div class="band-copy">
-        <h2 id="band-h" class="h2">Your City is one command away.</h2>
-        <p>Start with your own PC. Invite a friend when you are ready.</p>
-      </div>
-      <img class="band-art" src="assets/art/arcology/band.svg" width="220" height="200" alt="" loading="lazy" decoding="async">
-      <div class="band-act">
-        <div class="pill" role="group" aria-label="Install command">
-          <span class="pill-p" aria-hidden="true">$</span><code>npx hivedesk</code>
-          <button class="pill-copy" type="button" data-copy v-copy="npx hivedesk" v-copy-label="Copied" aria-label="Copy the command npx hivedesk"><svg class="i ic-copy" aria-hidden="true"><use href="assets/icons.svg#i-copy"/></svg><svg class="i ic-ok" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg><span class="copied-tip" aria-hidden="true">Copied</span></button>
-        </div>
-        <a class="b b-light b-lg" href="#download">Build your City</a>
-      </div>
+    <div class="head">
+      <p class="kicker">Questions</p>
+      <h2 id="faq-h">Asked often</h2>
+    </div>
+    <div class="faq">
+      <details><summary class="collapse-title">Is it really free?</summary><div class="collapse-content">Yes. hivedesk is open source under the MIT license, with no account, no subscription and no ads. The models are open models that run on your own hardware.</div></details>
+      <details><summary class="collapse-title">Do I need a powerful computer?</summary><div class="collapse-content">No. It picks a model that fits your memory and graphics card and tunes itself on first run. A stronger computer runs bigger models faster, and your phone can use your computer's model when they are paired.</div></details>
+      <details><summary class="collapse-title">Is it as capable as the big cloud chats?</summary><div class="collapse-content">A local model is not as capable as the largest cloud models. hivedesk closes part of the gap with thinking effort, tools like a calculator, a code runner and search with sources, a self check before answering, and bigger models on the hardware you have.</div></details>
+      <details><summary class="collapse-title">Does anything leave my computer?</summary><div class="collapse-content">Not by default. Chats, files, voice and screen frames stay on your devices. The app only goes online to download what you ask for, to check for updates and when you ask it to search the web.</div></details>
+      <details><summary class="collapse-title">Why does my system warn me about the installer?</summary><div class="collapse-content">The installers are not signed with paid certificates, so Windows and macOS ask once. Each file's SHA-256 is published with the release, and updates are signed.</div></details>
     </div>
   </div>
 </section>
 
 </main>
 
-<dialog id="palette" class="modal modal-top" aria-label="Jump to a section" v-data="{ }" @close="PAL.closed()" @click="PAL.backdrop($event)">
-  <div class="command-palette">
-    <label class="command-palette-search"><span class="sr">Search the page</span><input class="command-palette-input" type="search" placeholder="Jump to a section" autocomplete="off" spellcheck="false" :value="PAL.q" @input="PAL.setQ($event.target.value)" @keydown="PAL.key($event)" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list"></label>
-    <div id="pal-list" class="command-palette-list" role="listbox" aria-label="Sections">
-      <p class="command-palette-heading">Sections</p>
-        <a class="command-palette-item" href="#how" data-keywords="steps city invite agents gpu" role="option" v-show="PAL.match('#how')" :aria-selected="PAL.sel === '#how' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#how'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>How it works</a>
-        <a class="command-palette-item" href="#city" data-keywords="buildings rooms agents tasks" role="option" v-show="PAL.match('#city')" :aria-selected="PAL.sel === '#city' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#city'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>The City</a>
-        <a class="command-palette-item" href="#invite" data-keywords="friend six words join" role="option" v-show="PAL.match('#invite')" :aria-selected="PAL.sel === '#invite' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#invite'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>Invite a friend</a>
-        <a class="command-palette-item" href="#borrow" data-keywords="gpu share lease scheduler" role="option" v-show="PAL.match('#borrow')" :aria-selected="PAL.sel === '#borrow' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#borrow'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>Borrow a GPU</a>
-        <a class="command-palette-item" href="#workbench" data-keywords="editor terminal search git" role="option" v-show="PAL.match('#workbench')" :aria-selected="PAL.sel === '#workbench' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#workbench'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>The workbench</a>
-        <a class="command-palette-item" href="#remote" data-keywords="screen control view address" role="option" v-show="PAL.match('#remote')" :aria-selected="PAL.sel === '#remote' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#remote'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>Remote screen</a>
-        <a class="command-palette-item" href="#models" data-keywords="catalog pool giant" role="option" v-show="PAL.match('#models')" :aria-selected="PAL.sel === '#models' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#models'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>Models</a>
-        <a class="command-palette-item" href="#playbooks" data-keywords="library expert" role="option" v-show="PAL.match('#playbooks')" :aria-selected="PAL.sel === '#playbooks' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#playbooks'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>Playbooks</a>
-        <a class="command-palette-item" href="#security" data-keywords="identity grants audit encryption" role="option" v-show="PAL.match('#security')" :aria-selected="PAL.sel === '#security' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#security'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>Security</a>
-        <a class="command-palette-item" href="#compare" data-keywords="desktop app browser table" role="option" v-show="PAL.match('#compare')" :aria-selected="PAL.sel === '#compare' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#compare'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>Desktop app or browser</a>
-        <a class="command-palette-item" href="#download" data-keywords="windows macos linux npx install" role="option" v-show="PAL.match('#download')" :aria-selected="PAL.sel === '#download' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#download'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>Download</a>
-        <a class="command-palette-item" href="#limits" data-keywords="hardware speed not shipped" role="option" v-show="PAL.match('#limits')" :aria-selected="PAL.sel === '#limits' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#limits'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>Honest about the limits</a>
-        <a class="command-palette-item" href="#faq" data-keywords="questions" role="option" v-show="PAL.match('#faq')" :aria-selected="PAL.sel === '#faq' ? 'true' : 'false'" @click="PAL.hide()" @pointermove="PAL.sel = '#faq'"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-arrow"/></svg>FAQ</a>
-      <p class="command-palette-empty" v-show="PAL.none()">Nothing matches.</p>
-    </div>
-    <div class="command-palette-footer"><span><kbd>&uarr;</kbd> <kbd>&darr;</kbd> to move</span><span><kbd>Enter</kbd> to jump</span><span><kbd>Esc</kbd> to close</span></div>
-  </div>
-</dialog>
-
-<div class="toast toast-bottom toast-center" aria-live="polite" role="status" v-data="{ }">
-  <div class="toast-item hd-toast" v-for="t in TOAST.list" :key="t.id" v-transition="pop">
-    <svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-check"/></svg>
-    <div><p class="toast-title" v-text="t.title"></p><p class="toast-description" v-text="t.text"></p></div>
-  </div>
-</div>
-
 <footer class="foot">
-  <div class="wrap foot-grid">
-    <div class="foot-brand">
-      <a class="brand" href="./"><img src="assets/art/logo.svg" width="28" height="28" alt=""><span>hivedesk</span></a>
-      <p>Your agents. Your machines. Your city.</p>
-      <div class="author">
-        <span>Made by <b>Alexandre Kohler</b></span>
-        <span class="author-links">
-          <a href="https://github.com/kwy404" rel="me noopener"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-github"/></svg>GitHub</a>
-          <a href="https://www.linkedin.com/in/alexandre-silva-173687256/" rel="me noopener"><svg class="i" aria-hidden="true"><use href="assets/icons.svg#i-linkedin"/></svg>LinkedIn</a>
-        </span>
-      </div>
-    </div>
+  <div class="wrap">
     <div>
-      <h2 class="foot-h">Product</h2>
-      <ul class="foot-list"><li><a href="#how">How it works</a></li><li><a href="#city">The City</a></li><li><a href="#invite">Invite a friend</a></li><li><a href="#borrow">Borrow a GPU</a></li><li><a href="#security">Security</a></li><li><a href="#compare">App or browser</a></li><li><a href="#download">Download</a></li></ul>
+      <a class="brand" href="./"><svg aria-hidden="true"><use href="#i-orb"/></svg><span translate="no">hivedesk</span></a>
+      <p class="mono" translate="no">hivedesk 1.5.0</p>
     </div>
-    <div>
-      <h2 class="foot-h">Project</h2>
-      <ul class="foot-list"><li><a href="https://github.com/kwy404/hivedesk" rel="noopener">GitHub</a></li><li><a href="https://www.npmjs.com/package/hivedesk" rel="noopener">npm</a></li><li><a href="https://github.com/kwy404/hivedesk/releases/latest" rel="noopener">Releases</a></li><li><a href="https://github.com/kwy404/hivedesk/blob/main/CHANGELOG.md" rel="noopener">Changelog</a></li><li><a href="https://github.com/kwy404/hivedesk/blob/main/SECURITY.md" rel="noopener">Security policy</a></li><li><a href="https://github.com/kwy404/hivedesk/blob/main/i18n/README.pt-BR.md" rel="noopener" lang="pt-BR">Português</a></li></ul>
-    </div>
-    <div>
-      <h2 class="foot-h">More from kwy404</h2>
-      <ul class="foot-list foot-more" translate="no"><li><a href="https://kwy404.github.io/monsoon/" rel="noopener">Monsoon</a></li><li><a href="https://kwy404.github.io/Voodoo.js/" rel="noopener">Voodoo.js</a></li><li><a href="https://kwy404.github.io/kastor/" rel="noopener">kastor</a></li><li><a href="https://kwy404.github.io/fontsketch/" rel="noopener">fontsketch</a></li><li><a href="https://kwy404.github.io/filefinch/" rel="noopener">filefinch</a></li><li><a href="https://kwy404.github.io/howlden/" rel="noopener">howlden</a></li><li><a href="https://kwy404.github.io/installkite/" rel="noopener">installkite</a></li><li><a href="https://kwy404.github.io/a11ymedic/" rel="noopener">a11ymedic</a></li><li><a href="https://kwy404.github.io/cookieowl/" rel="noopener">cookieowl</a></li></ul>
-    </div>
-  </div>
-  <div class="wrap foot-legal">
-    <p>MIT License. No tracking. Built with <a href="https://github.com/kwy404/monsoon" rel="noopener">Monsoon</a>, <a href="https://github.com/kwy404/Voodoo.js" rel="noopener">Voodoo.js</a> and <a href="https://github.com/kwy404/glyphfox" rel="noopener">glyphfox</a>.</p>
-    <p class="mono" translate="no">hivedesk 1.1.0</p>
+    <ul>
+      <li><a href="https://github.com/kwy404/hivedesk" rel="noopener" translate="no">GitHub</a></li>
+      <li><a href="https://github.com/kwy404/hivedesk/releases" rel="noopener">Releases</a></li>
+      <li><a href="https://github.com/kwy404/hivedesk/blob/main/SECURITY.md" rel="noopener">Security</a></li>
+      <li><a href="/hivedesk/beta/">Beta preview</a></li>
+    </ul>
+    <p>Made by <a href="https://github.com/kwy404" rel="noopener">Alexandre Kohler</a>. MIT license.</p>
   </div>
 </footer>
 </body>

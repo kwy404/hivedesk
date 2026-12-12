@@ -47,9 +47,11 @@ def write(p, s):
 def js_strings():
     """English strings of the page scripts: t('key', 'text') and P('key', 'text') (P adds the try.plan. prefix)."""
     out = {}
+    page = read(os.path.join(DOCS, 'index.html'))
     for name in ('site.js', 'v1.js'):
         path = os.path.join(DOCS, 'assets', name)
-        if not os.path.exists(path):
+        # only the scripts the home page loads have strings on it
+        if not os.path.exists(path) or f'assets/{name}' not in page:
             continue
         src = read(path)
         for m in re.finditer(r"""\b([tP])\('([\w.]+)', (?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")\)""", src):
@@ -101,10 +103,10 @@ def seo_block(doc, lang):
         faq.append({'@type': 'Question', 'name': plain(q), 'acceptedAnswer': {'@type': 'Answer', 'text': plain(a)}})
     graph = [
         {'@type': 'SoftwareApplication', '@id': BASE + '#app', 'name': 'hivedesk', 'url': url_of(lang), 'description': desc,
-         'inLanguage': lang, 'applicationCategory': 'DeveloperApplication', 'operatingSystem': 'Windows, macOS, Linux',
+         'inLanguage': lang, 'applicationCategory': 'UtilitiesApplication', 'operatingSystem': 'Windows, macOS, Linux, Android',
          'softwareVersion': VERSION, 'license': 'https://opensource.org/licenses/MIT', 'isAccessibleForFree': True,
          'downloadUrl': 'https://github.com/kwy404/hivedesk/releases/latest', 'installUrl': 'https://www.npmjs.com/package/hivedesk',
-         'image': BASE + 'og.png', 'screenshot': BASE + 'media/1.0/city-1920.webp',
+         'image': BASE + 'og.png',
          'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'author': {'@id': BASE + '#author'}},
         {'@type': 'SoftwareSourceCode', '@id': BASE + '#code', 'name': 'hivedesk', 'codeRepository': 'https://github.com/kwy404/hivedesk',
          'programmingLanguage': 'JavaScript', 'runtimePlatform': 'Node.js', 'license': 'https://opensource.org/licenses/MIT',
