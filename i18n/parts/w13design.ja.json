@@ -1,0 +1,8 @@
+{
+  "cx.model.chip": "モデル",
+  "cx.model.loading": "このコンピューターのモデルを探しています...",
+  "cx.model.manage": "モデルを管理",
+  "cx.model.none": "このコンピューターにはまだ他のモデルがありません。",
+  "cx.model.switching": "{name} に切り替えています...",
+  "cx.model.failed": "モデルを切り替えられませんでした。"
+}

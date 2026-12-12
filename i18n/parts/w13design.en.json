@@ -1,0 +1,8 @@
+{
+  "cx.model.chip": "Model",
+  "cx.model.loading": "Looking for the models on this computer...",
+  "cx.model.manage": "Manage models",
+  "cx.model.none": "No other model is on this computer yet.",
+  "cx.model.switching": "Switching to {name}...",
+  "cx.model.failed": "Could not switch the model."
+}

@@ -1,0 +1,8 @@
+{
+  "cx.model.chip": "模型",
+  "cx.model.loading": "正在查找这台电脑上的模型...",
+  "cx.model.manage": "管理模型",
+  "cx.model.none": "这台电脑上还没有其他模型。",
+  "cx.model.switching": "正在切换到 {name}...",
+  "cx.model.failed": "无法切换模型。"
+}

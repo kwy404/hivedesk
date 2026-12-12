@@ -5,6 +5,7 @@ import { h } from '../js/dom.js';
 import { t, locale, fmtKeys } from '../js/i18n.js';
 import { renderMarkdown } from './markdown.js';
 import { ic } from './icons.js';
+import { place } from '../js/position.js';
 
 export const QUICK_ACTIONS = ['explain', 'translate', 'summarize', 'rewrite'];
 
@@ -58,8 +59,8 @@ export function createQuickAsk(o) {
       if (s.length < 3 || inField) { bar.hidden = true; return; }
       const r = globalThis.getSelection().getRangeAt(0).getBoundingClientRect();
       bar.hidden = false;
-      bar.style.left = `${Math.max(8, Math.min(window.innerWidth - bar.offsetWidth - 8, r.left + r.width / 2 - bar.offsetWidth / 2))}px`;
-      bar.style.top = `${Math.max(8, r.top - bar.offsetHeight - 8)}px`;
+      // The shared placement: above the selection, below it when there is no room, always on screen.
+      place(bar, r, { placement: 'top', offset: 8 });
     }, 0);
   };
   const onDown = (e) => { if (!bar.contains(e.target)) bar.hidden = true; };

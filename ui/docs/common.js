@@ -3,6 +3,7 @@
 import { h, icon } from '../js/dom.js';
 import { t } from '../js/i18n.js';
 import * as net from '../js/net.js';
+import { place } from '../js/position.js';
 
 /** A toolbar button with an icon and a translated label (tooltip and screen readers). */
 export function tb(glyph, key, run, o = {}) {
@@ -72,12 +73,10 @@ export function popMenu(anchor, items) {
   for (const it of items) {
     box.append(h('button', { type: 'button', role: 'menuitem', class: 'dc-mi', on: { mousedown: (e) => e.preventDefault(), click: () => { close(); it.run(); } } }, it.glyph ? icon(it.glyph) : null, h('span', { text: it.label })));
   }
-  const host = anchor.closest('.dc') || document.body;
-  host.append(box);
-  const a = anchor.getBoundingClientRect();
-  const hb = host.getBoundingClientRect();
-  box.style.left = `${Math.max(0, Math.min(a.left - hb.left, hb.width - 220))}px`;
-  box.style.top = `${a.bottom - hb.top + 4}px`;
+  // On the page, placed by the shared helper: it flips above the button near the bottom edge, shifts inside
+  // the screen and scrolls inside when taller than the room left (it used to overflow a small window).
+  document.body.append(box);
+  place(box, anchor, { placement: 'bottom-start', offset: 4 });
   setTimeout(() => { document.addEventListener('pointerdown', away, true); document.addEventListener('keydown', esc, true); });
   box.querySelector('button')?.focus();
   return close;

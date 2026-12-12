@@ -1,0 +1,8 @@
+{
+  "cx.model.chip": "모델",
+  "cx.model.loading": "이 컴퓨터의 모델을 찾는 중...",
+  "cx.model.manage": "모델 관리",
+  "cx.model.none": "이 컴퓨터에 아직 다른 모델이 없습니다.",
+  "cx.model.switching": "{name}(으)로 바꾸는 중...",
+  "cx.model.failed": "모델을 바꾸지 못했습니다."
+}
