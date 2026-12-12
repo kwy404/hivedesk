@@ -1,4 +1,10 @@
-// The app's icons: 24 px stroke icons drawn inline (no sprite request, crisp at any density).
+// The app's icons: 24 px stroke icons drawn inline (no sprite request, crisp at any density), 1.5 px lines in
+// currentColor. One icon system with the desktop and the chat: a name glyphfox draws (ui/js/icons.js GLYPHS,
+// js/icons.js in the app) uses that drawing; the paths below stay only for the names glyphfox lacks.
+import { GLYPHS } from '../js/icons.js';
+
+/** Phone names drawn from glyphfox: phone name to glyph name. */
+export const FROM_GLYPHS = { plus: 'plus', stop: 'stop', mic: 'mic', camera: 'camera', image: 'image', share: 'share', copy: 'copy', check: 'check', close: 'x', download: 'download', trash: 'trash', wand: 'wand', book: 'book', sparkle: 'sparkle', chat: 'chat', link: 'link', qr: 'qr', play: 'play', mute: 'mute', mouse: 'mouse', undo: 'undo', settings: 'settings' };
 
 const PATHS = {
   menu: 'M4 7h16M4 12h16M4 17h10',
@@ -55,12 +61,14 @@ export function svgIcon(name, cls = '') {
   svg.setAttribute('height', '20');
   svg.setAttribute('fill', 'none');
   svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '1.7');
+  svg.setAttribute('stroke-width', '1.5');
   svg.setAttribute('stroke-linecap', 'round');
   svg.setAttribute('stroke-linejoin', 'round');
   svg.setAttribute('class', `ic ad-ic ${cls}`.trim());
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
+  const glyph = FROM_GLYPHS[name] && GLYPHS[FROM_GLYPHS[name]];
+  if (glyph) { svg.innerHTML = glyph; return svg; }
   const p = document.createElementNS(ns, 'path');
   p.setAttribute('d', PATHS[name] || PATHS.chat);
   svg.append(p);

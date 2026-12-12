@@ -1,5 +1,14 @@
-// Inline line icons of the chat (24 px grid, 1.6 stroke), so the chat works without the desktop sprite
-// (the Android app loads only the chat). Each is a trusted constant string.
+// Inline line icons of the chat (24 px grid, 1.5 stroke, currentColor), so the chat works without the desktop
+// sprite (the Android app loads only the chat). One icon system: a name glyphfox draws (ui/js/icons.js GLYPHS,
+// copied into the Android app as js/icons.js) uses that drawing, so the chat, the desktop and the phone show the
+// same shapes; the chat keeps its own drawing only for the names glyphfox lacks or means differently (phone is a
+// mobile here, a handset there). Each is a trusted constant string.
+import { GLYPHS } from '../js/icons.js';
+
+/** Chat names drawn from glyphfox (same meaning in both sets). */
+export const SHARED = ['plus', 'stop', 'copy', 'check', 'trash', 'more', 'search', 'mic', 'x', 'download', 'folder', 'clock', 'chevronL', 'canvas', 'chart', 'share', 'people', 'book', 'globe', 'code', 'music', 'cube', 'image'];
+const FROM_GLYPHS = new Set(SHARED);
+
 const P = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   send: '<path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/>',
@@ -53,9 +62,9 @@ export function ic(name, cls = '') {
   svg.setAttribute('viewBox', '0 0 24 24');
   // Presentation attributes as well as the cx-ic rule: the icon stays a line in the text color even where
   // chat.css is not loaded or loads late (an attribute loses to any stylesheet rule, so CSS still wins).
-  for (const [k, v] of [['width', '18'], ['height', '18'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '1.6'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['focusable', 'false']]) svg.setAttribute(k, v);
+  for (const [k, v] of [['width', '18'], ['height', '18'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '1.5'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['focusable', 'false']]) svg.setAttribute(k, v);
   svg.setAttribute('class', `cx-ic ${cls}`.trim());
   svg.setAttribute('aria-hidden', 'true');
-  svg.innerHTML = P[name] || P.spark;
+  svg.innerHTML = (FROM_GLYPHS.has(name) && GLYPHS[name]) || P[name] || P.spark;
   return svg;
 }
