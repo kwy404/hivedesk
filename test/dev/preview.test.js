@@ -123,6 +123,7 @@ describe('the preview root', () => {
     const p = createPreviewServer({ workspace: () => root });
     await p.listen(0);
     try {
+      expect(p.info()).toMatchObject({ needsBuild: true, hasPage: true });
       const missing = await get(p.port, '/');
       expect(missing.status).toBe(200);
       expect(missing.body.toString()).toContain('needs a build');
@@ -136,7 +137,7 @@ describe('the preview root', () => {
       expect(js.headers['content-type']).toContain('text/javascript');
       // A single page app route answers with its index.
       expect((await get(p.port, '/settings')).body.toString()).toContain('/assets/index-1.js');
-      expect(p.info()).toMatchObject({ root: 'dist', needsBuild: false });
+      expect(p.info()).toMatchObject({ root: 'dist', needsBuild: false, hasPage: true });
     } finally {
       await p.close();
     }

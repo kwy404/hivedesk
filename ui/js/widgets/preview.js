@@ -11,7 +11,7 @@ import { t } from '../i18n.js';
 import { track, stateBox } from './util.js';
 import { skeleton } from '../fx.js';
 import * as net from '../net.js';
-import { previewSource } from '../../editor/preview-source.js';
+import { previewSource, showAfterJob } from '../../editor/preview-source.js';
 
 const V = window.V;
 const pv = V.reactive({ path: '', device: 'desktop', auto: true, nonce: 0, origin: null, root: '', devServer: null, useDev: true });
@@ -26,7 +26,18 @@ net.on('live', (f) => {
   if (f.type !== 'dev.processes') return;
   const list = Array.isArray(f.data?.processes) ? f.data.processes : [];
   const srv = list.filter((p) => p.background && p.url).pop();
+  const started = srv?.url && srv.url !== pv.devServer;
   pv.devServer = srv?.url || null;
+  // The crew just started a dev server: show its page, as the last step of the build.
+  if (started && devMode() && showAfterJob({ devServer: srv.url, remote: net.isRemote() })) wm.open('preview');
+});
+const devMode = () => { try { return (window.hivedeskChat?.mode?.() || 'dev') === 'dev'; } catch { return true; } };
+// A finished job in Dev mode ends on its page: the preview opens by itself when there is one to show.
+onEvent((ev) => {
+  if (ev.type !== 'job.done' || !devMode()) return;
+  refreshInfo().then((info) => {
+    if (showAfterJob({ info, devServer: pv.devServer, remote: net.isRemote() })) { pv.path = ''; pv.nonce++; wm.open('preview'); }
+  });
 });
 async function refreshInfo() {
   try {
@@ -34,7 +45,8 @@ async function refreshInfo() {
     if (i.origin) pv.origin = i.origin;
     pv.root = i.root || '';
     pv.devServer = i.devServer || null;
-  } catch { /* an older engine: the /preview/ route */ }
+    return i;
+  } catch { return null; /* an older engine: the /preview/ route */ }
 }
 
 export function previewPath(path) {

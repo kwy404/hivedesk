@@ -55,3 +55,16 @@ export function previewSource(o = {}) {
   const shown = `/preview/${rel}`;
   return { src: bust(shown), shown, sandbox: SANDBOX_FALLBACK, kind: 'route' };
 }
+
+/**
+ * Whether the preview opens by itself when a job ends: only when there is something to show (a running dev
+ * server on this machine, or a page that needs no build) and the user did not turn the automatic preview off.
+ * @param {{ info?: { hasPage?: boolean, needsBuild?: boolean, devServer?: string | null } | null, devServer?: string | null,
+ *   auto?: boolean, remote?: boolean }} o
+ */
+export function showAfterJob(o) {
+  if (!o || o.auto === false || o.remote) return false;
+  const dev = o.devServer || o.info?.devServer;
+  if (dev && isLoopbackUrl(dev)) return true;
+  return !!(o.info?.hasPage && !o.info.needsBuild);
+}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { previewSource, isLoopbackUrl, SANDBOX_OWN_ORIGIN, SANDBOX_FALLBACK } from '../../ui/editor/preview-source.js';
+import { previewSource, isLoopbackUrl, showAfterJob, SANDBOX_OWN_ORIGIN, SANDBOX_FALLBACK } from '../../ui/editor/preview-source.js';
 
 const ORIGIN = 'http://127.0.0.1:41234';
 
@@ -47,5 +47,22 @@ describe('where the preview loads the page from', () => {
     expect(isLoopbackUrl('http://[::1]:3000/')).toBe(true);
     expect(isLoopbackUrl('file:///etc/passwd')).toBe(false);
     expect(isLoopbackUrl('not a url')).toBe(false);
+  });
+});
+
+describe('the preview at the end of a job', () => {
+  it('opens for a page that needs no build or a dev server on this machine, and not for a missing build', () => {
+    expect(showAfterJob({ info: { hasPage: true, needsBuild: false } })).toBe(true);
+    expect(showAfterJob({ info: { hasPage: true, needsBuild: true } })).toBe(false);
+    expect(showAfterJob({ info: { hasPage: false, needsBuild: false } })).toBe(false);
+    expect(showAfterJob({ info: { hasPage: true, needsBuild: true }, devServer: 'http://localhost:5173/' })).toBe(true);
+    expect(showAfterJob({ info: null, devServer: 'http://192.168.0.9:5173/' })).toBe(false);
+    // A command line tool or a backend job has no page: nothing opens.
+    expect(showAfterJob({ info: null })).toBe(false);
+  });
+
+  it('stays closed when the automatic preview is off or on a guest desktop', () => {
+    expect(showAfterJob({ info: { hasPage: true }, auto: false })).toBe(false);
+    expect(showAfterJob({ info: { hasPage: true }, remote: true })).toBe(false);
   });
 });

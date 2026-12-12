@@ -217,7 +217,8 @@ export function createPreviewServer(opts) {
     /** What the desktop needs: the origin, the root folder, whether a build is missing, a running dev server. */
     info() {
       const r = previewRoot(opts.workspace());
-      return { origin: this.origin(), url: this.url(), root: r.rel, project: r.project, needsBuild: r.needsBuild, devServer: opts.devServer?.() || null };
+      const hasPage = isFile(path.join(r.dir, 'index.html'));
+      return { origin: this.origin(), url: this.url(), root: r.rel, project: r.project, needsBuild: r.needsBuild, hasPage, devServer: opts.devServer?.() || null };
     },
     listen(p = 0) {
       return new Promise((resolve, reject) => {
