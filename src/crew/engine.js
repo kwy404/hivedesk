@@ -915,7 +915,9 @@ Change asked by the user: ${String(text || '').slice(0, 2000)}` } : {};
    */
   async _starterFallback(job, task, worker, st, res) {
     const files = webStarter({ request: job.request, lang: job.lang });
-    const want = starterFilesFor(task).filter((f) => !this.toolbox.ws.exists(f));
+    // a file still exactly as the starting template seeded it is not the person's work: the starter page may replace it
+    const untouchedSeed = (f) => { if (!st.seeded?.has(f)) return false; try { return this.toolbox.ws.read(f) === st.seeded.get(f); } catch { return false; } };
+    const want = starterFilesFor(task).filter((f) => !this.toolbox.ws.exists(f) || untouchedSeed(f));
     if (!want.length) return null;
     const wrote = [];
     for (const f of want) {
