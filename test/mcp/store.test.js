@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { normalizeServer, categorize, compareVersions, dedupe, fetchRegistry, searchCatalog, loadRecommended, createCatalog, CATEGORIES } from '../../src/mcp/store.js';
+import { normalizeServer, categorize, compareVersions, dedupe, fetchRegistry, searchCatalog, loadRecommended, createCatalog, cleanRegistryUrl, REGISTRY_URL, CATEGORIES } from '../../src/mcp/store.js';
 import { fakeRegistry, regItem } from './fakes.js';
 
 let home;
@@ -131,5 +131,38 @@ describe('createCatalog', () => {
     const st2 = await again.refresh();
     expect(st2.offline).toBe(false); // the cache is fresh: no fetch at all
     expect(fs.existsSync(path.join(home, 'mcp', 'catalog.json'))).toBe(true);
+  });
+});
+
+describe('registry source', () => {
+  it('reads another registry when set, drops the old cache, keeps the choice and goes back to the public one', async () => {
+    const pub = fakeRegistry([regItem('io.test/public-one')]);
+    const mirror = fakeRegistry([regItem('io.test/mirror-one')]);
+    const f = (url) => (String(url).startsWith('http://127.0.0.1:9/') ? mirror(url) : pub(url));
+    const cat = createCatalog({ home, fetch: f });
+    await cat.refresh();
+    expect(cat.get('io.test/public-one')).toBeTruthy();
+    expect(cat.status()).toMatchObject({ source: REGISTRY_URL, customSource: false });
+    let st = cat.setSource('http://127.0.0.1:9/reg/');
+    expect(st).toMatchObject({ source: 'http://127.0.0.1:9/reg', customSource: true, registry: 0 });
+    expect(cat.get('io.test/public-one')).toBeNull();
+    st = await cat.refresh();
+    expect(st.offline).toBe(false);
+    expect(mirror.urls[0]).toMatch(/^http:\/\/127\.0\.0\.1:9\/reg\/v0\/servers\?/);
+    expect(cat.get('io.test/mirror-one')).toBeTruthy();
+    // a new catalog on the same home keeps the mirror and its cache
+    const again = createCatalog({ home, fetch: f });
+    expect(again.status().source).toBe('http://127.0.0.1:9/reg');
+    expect(again.get('io.test/mirror-one')).toBeTruthy();
+    again.setSource('');
+    expect(again.status()).toMatchObject({ source: REGISTRY_URL, customSource: false });
+    expect(again.get('io.test/mirror-one')).toBeNull();
+  });
+  it('refuses addresses that are not http or carry a password', () => {
+    expect(cleanRegistryUrl('')).toBe('');
+    expect(cleanRegistryUrl(' https://reg.example.org/ ')).toBe('https://reg.example.org');
+    expect(() => cleanRegistryUrl('file:///etc/passwd')).toThrow(/http/);
+    expect(() => cleanRegistryUrl('https://u:p@reg.example.org')).toThrow(/password/);
+    expect(() => cleanRegistryUrl('not a url')).toThrow(/web address/);
   });
 });

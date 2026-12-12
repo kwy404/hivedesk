@@ -21,6 +21,7 @@
 //   mcp.store.categories {}                                  { categories: [{ id, count }] }
 //   mcp.store.get       { id }                               { entry, options, installed }
 //   mcp.store.refresh   { force? }                           status
+//   mcp.store.source    { url }                              status   another registry with the v0 API ('' = the public one)
 //   mcp.store.install   { id, option?, values?, permission? } { server }
 //   mcp.store.update    { id }                               { server }   id: the installed server
 //   mcp.store.updates   {}                                   { updates: [{ id, version, newer }] }
@@ -114,6 +115,7 @@ export function createMcp(o) {
       if (!e) throw new McpError('not_found', 'That server is not in the catalog.');
       return { entry: e, options: installOptions(e), installed: installedIds().get(e.id) || null };
     },
+    storeSource: (d = {}) => catalog.setSource(d.url ?? ''),
     async storeRefresh(d = {}) {
       live('mcp.store.progress', { state: 'start' });
       const st = await catalog.refresh({ force: d.force === true });
@@ -177,7 +179,8 @@ function localOnly(type, fn) {
 
 /** The plug-in entry. Returns the engine object so Matrix, the chat and voice can call tools. */
 export default function mcpPlugin({ bus, server, config = {}, fetch: f, spawn } = {}) {
-  const mcp = createMcp({ home: config.home, bus, fetch: f, spawn, registryUrl: config.registryUrl });
+  // HIVEDESK_MCP_REGISTRY: an organization mirror of the registry as the default source (mcp.store.source overrides it)
+  const mcp = createMcp({ home: config.home, bus, fetch: f, spawn, registryUrl: config.registryUrl || process.env.HIVEDESK_MCP_REGISTRY || undefined });
   const cmd = (type, fn) => server.command(type, localOnly(type, fn), { local: true });
   cmd('mcp.list', () => mcp.list());
   cmd('mcp.add', (d) => mcp.add(d));
@@ -198,6 +201,7 @@ export default function mcpPlugin({ bus, server, config = {}, fetch: f, spawn } 
   cmd('mcp.store.categories', () => mcp.storeCategories());
   cmd('mcp.store.get', (d) => mcp.storeGet(d));
   cmd('mcp.store.refresh', (d) => mcp.storeRefresh(d));
+  cmd('mcp.store.source', (d) => mcp.storeSource(d));
   cmd('mcp.store.install', (d) => mcp.storeInstall(d));
   cmd('mcp.store.update', (d) => mcp.storeUpdate(d));
   cmd('mcp.store.updates', () => mcp.storeUpdates());
