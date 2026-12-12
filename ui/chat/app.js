@@ -127,7 +127,7 @@ export function mountChat(o) {
   try { const v = localStorage.getItem('hivedesk.chat.side'); if (v && o.mode !== 'mobile') S.sideOpen = v !== '0'; } catch {}
 
   /* ---------- layout ---------- */
-  const list = h('nav', { class: 'cx-list', 'aria-label': t('cx.side.list') });
+  const list = h('nav', { class: 'cx-list', ta: 'cx.side.list' });
   const search = h('input', { class: 'cx-search', type: 'search', tp: 'cx.side.search', ta: 'cx.side.search', on: { input: () => { S.query = search.value; paintList(); } } });
   const side = h('aside', { class: 'cx-side' },
     h('div', { class: 'cx-side-top' },

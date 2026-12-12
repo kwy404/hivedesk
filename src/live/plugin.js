@@ -161,16 +161,21 @@ export function createLiveEngine(o) {
     return vision;
   }
 
+  // Bumps on every stop: a start still loading the vision model when the person stops does not come back on.
+  let stopGen = 0;
   async function start(d = {}) {
     if (LANGS.includes(d.lang)) lang = d.lang;
     if (session && session.state !== 'off') return status();
+    const gen = stopGen;
     const v = await ensureVision();
+    if (gen !== stopGen) return status();
     const p = pace(o.hardware || { cpus: os.cpus().length, ramBytes: os.totalmem() });
     session = createLiveSession({
       capture, vision: v, overlay, speak, stopSpeaking, lang, weak: p.weak, fps: p.fps,
       emit: live, timers: o.timers, log
     });
     await session.start();
+    if (gen !== stopGen) { session.stop(); return status(); }
     if (settings.hotkeys) overlay.setHotkeys?.(settings.hotkeys)?.catch?.(() => {});
     badge();
     return status();
@@ -184,6 +189,7 @@ export function createLiveEngine(o) {
   }
 
   function stop() {
+    stopGen++;
     control?.stop();
     session?.stop();
     stopSpeaking();

@@ -67,11 +67,24 @@ export function extractJson(text) {
 }
 
 /**
+ * An answer that was cut off in the middle of its JSON (the token limit, a small model repeating a step):
+ * only its "say" is kept, so the person never reads raw JSON. Plain text that is not JSON returns null.
+ */
+function cutJson(text) {
+  const s = String(text || '').trim();
+  if (!/^\{|^```/.test(s) && !/"say"\s*:/.test(s)) return null;
+  const m = /"say"\s*:\s*"((?:[^"\\]|\\.)*)"/.exec(s);
+  let say = '';
+  if (m) { try { say = JSON.parse(`"${m[1]}"`); } catch { say = m[1]; } }
+  return { say, steps: [] };
+}
+
+/**
  * The model's answer, checked: steps with valid coordinates only, numbered in order, at most 8.
  * @returns {{ say: string, steps: any[], wait_for_change: boolean, done: boolean }}
  */
 export function normalizeAnswer(raw) {
-  const a = raw && typeof raw === 'object' ? raw : extractJson(raw) || { say: String(raw || '').slice(0, 400) };
+  const a = raw && typeof raw === 'object' ? raw : extractJson(raw) || cutJson(raw) || { say: String(raw || '').slice(0, 400) };
   const steps = (Array.isArray(a.steps) ? a.steps : [])
     .filter((s) => s && fin(s.x) && fin(s.y))
     .slice(0, 8)

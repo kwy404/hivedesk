@@ -33,6 +33,14 @@ export default async function stage(ctx) {
   page.on('pageerror', (e) => errors.push(String(e.message || e).slice(0, 200)));
   await page.setViewportSize({ width: 380, height: 560 });
   await ctx.client.connect();
+  // Stages share one engine: a live tutor session left on by an earlier stage would send the plain question to
+  // the screen tutor. The session found on is recorded (with its last lines, to find the stage that left it)
+  // and stopped, so this stage checks the plain answer path it is about.
+  const liveBefore = await ctx.client.command('live.status', {}, { timeoutMs: 20000 }).catch(() => null);
+  if (liveBefore && (liveBefore.state && liveBefore.state !== 'off' || liveBefore.control)) {
+    detail.liveLeftOn = { state: liveBefore.state, control: liveBefore.control, transcript: (liveBefore.transcript || []).slice(-4) };
+    await ctx.client.command('live.stop', {}, { timeoutMs: 20000 }).catch(() => {});
+  }
   const frames = collect(ctx.client, (type, data) => (type === 'assist.token' || type === 'assist.phase' ? { type, reqId: data?.reqId, at: Date.now() } : null));
   try {
     await page.goto(url, { waitUntil: 'domcontentloaded' });
