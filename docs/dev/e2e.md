@@ -96,7 +96,7 @@ The job `e2e` of `.github/workflows/android.yml` builds an x86_64 debug APK, ins
 offline, and drives the real app through its WebView over the DevTools protocol (`test/android/e2e/drive.mjs`
 for the engine, `test/android/e2e/journeys.mjs` for the screens, tapped like a person would). The job summary
 lists every check; the artifact `android-e2e` has the results, logcat, the spoken reply, the picture and a
-screenshot of every screen at 360 px in light and dark and in the pseudo-locale. Numbers are from an emulated
+screenshot of every screen in light and dark and in the pseudo-locale. Numbers are from an emulated
 x86_64 CPU, not from a phone.
 
 | Journey | Check | Android emulator (offline) |

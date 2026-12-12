@@ -9,7 +9,7 @@
 //                   pair page and "look at this screen"
 //   layout          every screen at 320, 360, 390, 412 and 480 px, light and dark: no sideways scroll, no text cut
 //                   at the screen edge, no column box that scrolls sideways, every line icon readable (never the SVG
-//                   default black); a screenshot of each at 360 px
+//                   default black); a screenshot of each at the emulator's own width
 //   pseudo-locale   the accented, longer test locale (scripts/pseudo-i18n.mjs) on every screen at 320 and 412 px:
 //                   no raw keys, no plain English, no sideways scroll
 import fs from 'node:fs';
@@ -264,9 +264,9 @@ export async function runJourneys(ctx) {
     else adbTry('shell', 'wm', 'size', 'reset');
     await sleep(500);
   }
+  // the emulator's own screen (DevTools screenshots under device metrics come out tiled in a WebView)
   async function screenshot(name) {
-    const r = await send('Page.captureScreenshot', { format: 'png' }, 30000).catch(() => null);
-    if (r?.result?.data) fs.writeFileSync(path.join(shots, `${name.replace(/[^a-z0-9-]+/gi, '-')}.png`), Buffer.from(r.result.data, 'base64'));
+    try { fs.writeFileSync(path.join(shots, `${name.replace(/[^a-z0-9-]+/gi, '-')}.png`), execFileSync('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 64 << 20 })); } catch { /* no screen */ }
   }
   const setTheme = (theme) => page(`document.documentElement.dataset.theme = ${JSON.stringify(theme)}; await wait(200); return document.documentElement.dataset.theme;`);
   const scan = (pseudo = false) => page(`return window.__e2eScan(${JSON.stringify({ pageBg: PAGE_BG, userSel: USER_CONTENT, pseudo })});`);
@@ -292,10 +292,10 @@ export async function runJourneys(ctx) {
         const at = `${theme} ${w}${got !== w ? `(${got})` : ''}`;
         if (r.sideways) problems.push(`${at}: the page scrolls sideways`);
         for (const k of ['cut', 'wideBoxes', 'icons']) for (const s of r[k]) problems.push(`${at} ${k}: ${s}`);
-        if (w === 360) await screenshot(`${name}-${theme}-360`);
       }
+      await resetWidth();
+      await screenshot(`${name}-${theme}`);
     }
-    await resetWidth();
     await setTheme(await page('return localStorage.getItem("e2e.theme") || "light";'));
     const unique = [...new Set(problems)];
     record(`layout: ${name}`, unique.length === 0, { icons, problems: unique.slice(0, 20), count: unique.length, sizeVia, ms: Date.now() - t0 });
@@ -417,14 +417,14 @@ export async function runJourneys(ctx) {
   });
   await step('light Chirp offline: a direct message gets an answer', async () => {
     const r = await page(`await closeSheets(); await (async () => { ${OPEN['light message']} })();
-      const s = topSheet();
+      const s = await until(() => $('.ev-dm')?.closest('.ad-sheet'));
       const input = $('.ad-row input', s);
       input.value = ${JSON.stringify(MY_DM)};
       [...s.querySelectorAll('.ad-row .cx-btn')].pop().click(); await wait(300);
       const mine = $$('.ev-msg.me', s).length;
       const real = window.__e2eRealNow || Date.now;
       Date.now = () => real.call(Date) + 9 * 60000;
-      s.querySelector('.ad-sheet-h .cx-ib').click(); await wait(400);
+      s.querySelector('.ad-sheet-h .cx-ib').click(); await wait(500);
       (await until(() => $('.ev-light .ev-person'))).click();
       await until(() => $('.ev-dm'));
       const thread = $$('.ev-dm .ev-msg').map((m) => ({ me: m.classList.contains('me'), text: m.textContent.trim() }));
@@ -486,10 +486,10 @@ export async function runJourneys(ctx) {
         const at = `${name} ${w}${got !== w ? `(${got})` : ''}`;
         if (r.sideways) problems.push(`${at}: the page scrolls sideways`);
         for (const k of ['rawKeys', 'english', 'cut', 'wideBoxes']) for (const s of r[k]) problems.push(`${at} ${k}: ${s}`);
-        if (w === 320) await screenshot(`pseudo-${name}-320`);
       }
+      await resetWidth();
+      await screenshot(`pseudo-${name}`);
     }
-    await resetWidth();
     await page(`await closeSheets(); await i18n.setLocale('en', { save: false }); if (window.__e2eFetch) window.fetch = window.__e2eFetch; return true;`, 120000);
     const unique = [...new Set(problems)];
     record('pseudo-locale on every screen', unique.length === 0, { problems: unique.slice(0, 30), count: unique.length, screens: seen, ms: Date.now() - t0 });
