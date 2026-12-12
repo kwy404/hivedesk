@@ -24,6 +24,24 @@ export function projectContext(p, max = MAX_CONTEXT) {
   return parts.join('\n\n');
 }
 
+/**
+ * The words around the first match of a side list search inside a chat's messages, so the person sees why the chat
+ * was found. Null when the title already matches or nothing does.
+ */
+export function searchSnippet(conv, q, width = 70) {
+  const fold = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const words = fold(q).split(/\s+/).filter(Boolean);
+  if (!words.length || words.every((w) => fold(conv?.title).includes(w))) return null;
+  for (const m of conv?.messages || []) {
+    const text = String(m.content || '').replace(/\s+/g, ' ');
+    const at = fold(text).indexOf(words.find((w) => !fold(conv.title).includes(w)) || words[0]);
+    if (at < 0) continue;
+    const a = Math.max(0, at - Math.floor(width / 3));
+    return `${a > 0 ? '... ' : ''}${text.slice(a, a + width).trim()}${a + width < text.length ? ' ...' : ''}`;
+  }
+  return null;
+}
+
 /** Chats of a project (or every chat outside projects with null). */
 export const inProject = (convs, id) => convs.filter((c) => (id ? c.projectId === id : true));
 

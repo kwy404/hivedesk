@@ -14,7 +14,7 @@ import { enhanceLive, LIVE_HINT } from './live-results.js';
 import { createCanvas, canvasWorthy, autoOpenWorthy } from './canvas.js';
 import { readAloud, stopReading } from './readaloud.js';
 import { recordVoiceNote, transcribeWav, HOLD_MS } from './voicenote.js';
-import { createProjects, projectContext } from './projects.js';
+import { createProjects, projectContext, searchSnippet } from './projects.js';
 import { createAgents } from './agents.js';
 import { createQuickAsk, isQuickKey } from './quick.js';
 
@@ -424,6 +424,9 @@ export function mountPower(X) {
       row.addEventListener('dragend', () => row.classList.remove('cx-dragging'));
       if (!P.scope.project && c.projectId) { const p = projects.byId(c.projectId); if (p) row.querySelector('.cx-item-b')?.prepend(h('span', { class: 'cx-item-tag', title: p.name }, ic('folder'))); }
       if (!P.scope.agent && c.agentId) { const a = agents?.byId(c.agentId); if (a) row.querySelector('.cx-item-b')?.prepend(h('span', { class: 'cx-item-tag', title: a.name }, ic(a.icon || 'spark'))); }
+      // a search across chats shows the words that matched inside the messages
+      const snip = X.S.query ? searchSnippet(c, X.S.query) : null;
+      if (snip) row.querySelector('.cx-item-b')?.append(h('span', { class: 'cx-item-snip', text: snip }));
     },
     itemMenu(c) { return [projects.menuItem(c), { label: t('cx.sh.title'), icon: 'share', run: async () => shareDialog(await store.get(c.id)) }]; },
     empty() { return P.scope.agent ? agents?.empty(P.scope.agent) : null; },

@@ -4,7 +4,7 @@
 // device. Assistant storage is covered in test/agents/agents.test.js.
 import { describe, it, expect } from 'vitest';
 import { partialRewrite, mergeStream, addVersion, autoOpenWorthy, cleanRewrite, createCanvas } from '../../ui/chat/canvas.js';
-import { projectContext } from '../../ui/chat/projects.js';
+import { projectContext, searchSnippet } from '../../ui/chat/projects.js';
 import * as store from '../../ui/chat/store.js';
 
 describe('selection rewrite merge', () => {
@@ -98,6 +98,8 @@ describe('project storage', () => {
     expect(got.projectId).toBe('p1');
     expect(store.search([got], 'PAO queijo').length).toBe(1);
     expect(store.search([got], 'pizza').length).toBe(0);
+    expect(searchSnippet(got, 'queijo')).toContain('p\u00e3o de queijo');
+    expect(searchSnippet(got, 'bolo')).toBeNull();
     await store.remove(c.id);
   });
 });

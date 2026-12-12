@@ -188,3 +188,6 @@ textarea.cx-field { resize: vertical; }
 
 @media (prefers-reduced-motion: reduce) { .cx-ib.cx-rec { animation: none; } .cx-w { transition: none; } }
 @media (forced-colors: active) { .cx-w.on { outline: 2px solid Highlight; } .cx-cmp-col, .cx-canvas, .cx-qa, .cx-ag-card { border: 1px solid CanvasText; } }
+
+/* ---------- search across chats ---------- */
+.cx-item-snip { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--cx-muted); }
