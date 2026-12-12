@@ -196,6 +196,17 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .vm-styles { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .vm-style { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line-3); background: none; font-size: 14px; color: var(--text-2); }
 .vm-style[aria-checked=true] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.vm-hint { display: block; margin-top: 4px; font-size: 12px; color: var(--muted-t); }
+/* The offline voice reports the microphone level: the outer ring follows the voice while listening. */
+.vm[data-engine=local][data-state=listening] .vm-orb i:nth-child(2) { animation: none; transform: scale(calc(1 + var(--vm-level, 0) * .18)); transition: transform 90ms linear; }
+.ad-progress { display: block; width: 100%; height: 4px; margin-top: 6px; border: 0; border-radius: 2px; background: var(--line); accent-color: var(--accent); }
+.ad-progress::-webkit-progress-bar { background: var(--line); border-radius: 2px; }
+.ad-progress::-webkit-progress-value { background: var(--accent); border-radius: 2px; transition: width 200ms linear; }
+.ad-speed { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; margin: 0; font-size: 13px; }
+.ad-speed dt { color: var(--text-2); min-width: 0; overflow-wrap: anywhere; }
+.ad-speed dd { margin: 0; text-align: right; color: var(--text); }
+.ad-kind { display: block; font-size: 11px; color: var(--muted-t); }
+.ad-kind-measured { color: var(--ok); }
 .vm-end { width: 64px; height: 64px; border-radius: 50%; border: 0; background: #C2413A; color: #fff; display: grid; place-items: center; }
 .vm-end svg { width: 26px; height: 26px; }
 
@@ -314,5 +325,5 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .ad-scrim, .ad-sheet, .vm, .ed, .cx-mobile .cx-side { transition: none !important; }
-  .ad-wave i, .vm-orb i, .ad-mic.on::after, .cx-mobile .cx-msg:last-child, .ad-boot-dot { animation: none !important; }
+  .ad-wave i, .vm-orb i, .ad-mic.on::after, .ad-progress::-webkit-progress-value, .cx-mobile .cx-msg:last-child, .ad-boot-dot { animation: none !important; }
 }

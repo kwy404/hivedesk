@@ -5,6 +5,10 @@
 //   hold to talk and the hands free voice mode, the camera, pictures made by the computer and the touch
 //   picture editor, files from answers through the share sheet, the thinking effort, light and dark,
 //   haptics, the back button and the in-app update. No developer features.
+//   v1.5.0: the offline voice on the phone (voice-local.js: Whisper, voice activity, Piper voices, barge-in,
+//   Bluetooth, the lock screen), pictures made on the phone (image-local.js) with the computer as the
+//   fallback for weak phones or the best quality, the speed options found by the tuner (speed.js) and a
+//   speed report per phone, and the motion tiers of the desktop (ui/js/perf.js), lowered on a hot phone.
 
 import { init as initI18n, t, locale, onLocale, setLocale, LOCALES, fmtBytes } from '../js/i18n.js';
 import { h } from '../js/dom.js';
@@ -25,6 +29,14 @@ import { followViewport } from './viewport.js';
 import { runTune, profileValid, recordSpeed, markBad } from './tuner.js';
 import { createWatch } from './thermal.js';
 import { createDownloads } from './download.js';
+import { createLocalVoice } from './voice-local.js';
+import { createLocalImage } from './image-local.js';
+import { imageRoute, imageSeconds, imageSize, draftFor, chooseVoice } from './ondevice.js';
+import { tuneExtras, speedReport } from './speed.js';
+import PHONE from './phone-models.js';
+import { buildSdArgs } from '../src/image/args.js';
+import { createProgressParser } from '../src/image/progress.js';
+import { initPerf, setCap } from '../js/perf.js';
 import * as chatStore from '../chat/store.js';
 import { createContinuity, sendFile, receiveFile } from '../chat/continuity.js';
 import { defaultEffort, rememberEffort } from '../chat/effort-picker.js';
@@ -43,7 +55,9 @@ const S = {
   dlError: null, // the last download error, shown with a "Try again" button until it works
   tune: null, // the auto-tuner's profile for this phone (android/web/tuner.js), saved as the pref 'tune'
   tuning: false,
-  linkState: 'off'
+  linkState: 'off',
+  imageWant: 'auto', // where pictures are made: 'auto' | 'phone' | 'computer' (Settings)
+  speedExtra: {} // the last measured picture and voice timings, for the speed report
 };
 
 const statusListeners = new Set();
@@ -58,6 +72,8 @@ let link;
 let downloads;
 let heat;
 let continuity;
+let localVoice;
+let localImage;
 
 // ---------------------------------------------------------------- start
 
@@ -79,6 +95,12 @@ async function boot() {
   S.tune = await N.getPref('tune', null);
   if (!profileValid(S.tune, S.info)) S.tune = null;
   downloads = createDownloads({ hive: N.hive, info: N.deviceInfo, url: M.modelUrl });
+  localVoice = createLocalVoice({ hive: N.hive, info: () => N.deviceInfo(), locale });
+  localImage = createLocalImage({ hive: N.hive, info: () => N.deviceInfo(), buildSdArgs, createProgressParser, threads: () => heat?.state.threads || 0 });
+  [S.imageWant, S.speedExtra] = await Promise.all([N.getPref('imageWant', 'auto'), N.getPref('speedExtra', {})]);
+  // The speed options the tuner kept (KV cache, GPU layers, draft model) apply to every load of the chat model.
+  if (S.tune?.extras && N.isNative()) N.hive.setLoadOptions(loadOptions(S.tune.extras)).catch(() => {});
+  initPerf().catch(() => {});
   // Fewer threads while the phone is hot or saving battery; the tuned count (or the plugin's default) otherwise.
   heat = createWatch({ read: N.power, best: () => S.tune?.threads || Math.max(2, Math.min(4, (Number(S.info?.cores) || 4) - 2)), onChange: onHeat });
   backend = createAndroidBackend({
@@ -321,9 +343,23 @@ async function tunePhone(manual) {
       hive: N.hive, info, model, catalog: M.CATALOG, have,
       onProgress: (p) => setStatus({ ready: false, label: t('android.tune.running', { n: p.i + 1, total: p.n }) })
     });
+    // Then the speed options on the best thread count: quantized KV cache, GPU, draft model (when downloaded).
+    try {
+      const entry = phoneEntry(model.file);
+      const draft = entry ? draftFor({ ...entry, params: entry.params }, PHONE) : null;
+      profile.extras = await tuneExtras({
+        hive: N.hive, model, threads: profile.threads, info, draft: draft && have.has(draft.file) ? draft : null,
+        onProgress: (p) => setStatus({ ready: false, label: t('android.tune.extra', { n: p.i + 1, total: p.n }) })
+      });
+      const base = profile.extras.tried.find((x) => x.id === profile.extras.best);
+      if (base?.tps > profile.ref.tps) profile.measured[model.id] = base.tps;
+    } catch {
+      profile.extras = null;
+      N.hive.setLoadOptions({ kv: 1, gpuLayers: 0, draft: '', draftMax: 0 }).catch(() => {});
+    }
     S.tune = profile;
     await N.setPref('tune', profile);
-    toast(t('android.tune.done', { words: words(profile.ref.tps) }));
+    toast(t('android.tune.done', { words: words(profile.measured[model.id] || profile.ref.tps) }));
     offerPick(profile, model);
   } catch {
     toast(t('android.tune.failed'));
@@ -360,8 +396,15 @@ function noteSpeed(id, tps) {
 
 function onHeat(st) {
   if (st.heat === 'hot' || st.heat === 'critical') toast(t(st.notice));
+  // A hot phone or battery saver also gets calmer animations (the motion tier of ui/js/perf.js).
+  setCap(st.heat === 'critical' ? 'minimal' : st.heat === 'hot' || st.battery !== 'ok' ? 'light' : null);
   refreshStatus();
 }
+
+const loadOptions = (x) => ({ kv: x.kv, gpuLayers: x.gpuLayers || 0, draft: x.draft || '', draftMax: x.draftMax || 0 });
+
+/** The phone catalog entry of a model file (family and role, for the draft model). */
+const phoneEntry = (file) => PHONE.find((e) => e.file === file) || null;
 
 // ---------------------------------------------------------------- around the chat
 
@@ -433,31 +476,113 @@ async function makePicture({ prompt, text, chat: api }) {
     S.pendingImage = true; // the next message is the description (routePicture)
     return;
   }
-  if (backend.mode !== 'computer') {
-    await api.addAssistant({ content: t('android.image.needComputer') });
+  // The same two hard rules as everywhere, before anything is made (on the phone or the computer).
+  const policy = checkContent(prompt, { kind: 'image' });
+  if (policy.blocked) {
+    const key = `policy.refusal.${policy.rule}`;
+    await api.addAssistant({ content: t(key) !== key ? t(key) : policy.message || t('android.image.failed') });
     return;
   }
+  const where = await pictureRoute();
+  if (where.where === 'none') {
+    await api.addAssistant({ content: t(where.reason === 'too_small' ? 'android.image.tooSmall' : 'android.image.needComputer') });
+    return;
+  }
+  if (where.where === 'phone' && !(await ensurePictureModel(where.model))) return;
   const ctrl = new AbortController();
   const started = Date.now();
-  const label = h('span', { text: t('android.image.making') });
-  const card = h('div', { class: 'ad-making', role: 'status' }, h('span', { class: 'ad-spin', 'aria-hidden': 'true' }), label,
+  const label = h('span', { text: t(where.where === 'phone' ? 'android.image.makingPhone' : 'android.image.making') });
+  const bar = h('progress', { class: 'ad-progress', max: 1, value: 0, 'aria-label': t('android.image.making') });
+  const card = h('div', { class: 'ad-making', role: 'status' }, h('span', { class: 'ad-spin', 'aria-hidden': 'true' }), h('div', { class: 'ad-grow' }, label, where.where === 'phone' ? bar : null),
     h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.cancel', on: { click: () => ctrl.abort() } }));
   chatUi.el.querySelector('.cx-foot')?.prepend(card);
-  const tick = setInterval(() => { label.textContent = t('android.image.makingFor', { s: Math.round((Date.now() - started) / 1000) }); }, 1000);
+  let phase = where.where === 'phone' ? 'loading' : '';
+  const tick = setInterval(() => {
+    const s = Math.round((Date.now() - started) / 1000);
+    label.textContent = phase ? t(`android.image.phase.${phase}`, { s }) : t('android.image.makingFor', { s });
+  }, 1000);
   try {
-    const r = await backend.image({ prompt, signal: ctrl.signal });
+    let r;
+    if (where.where === 'phone') {
+      N.keepAwake(true);
+      r = await localImage.generate({
+        prompt, model: where.model, signal: ctrl.signal,
+        onProgress: (p) => { bar.value = p.fraction || 0; phase = p.phase || phase; }
+      });
+      S.speedExtra = { ...S.speedExtra, imageMs: r.ms, imageModel: r.model, imageSize: imageSize(where.model, S.info) };
+      N.setPref('speedExtra', S.speedExtra);
+    } else {
+      r = await backend.image({ prompt, signal: ctrl.signal });
+    }
     await api.addAssistant({ content: '', images: [{ url: r.url, prompt }] });
     N.haptic('success');
   } catch (err) {
-    if (ctrl.signal.aborted) return;
+    if (ctrl.signal.aborted || err?.code === 'cancelled') return;
     const content = err?.code === 'policy'
       ? (t(`policy.refusal.${err.rule}`) !== `policy.refusal.${err.rule}` ? t(`policy.refusal.${err.rule}`) : err.message)
       : describe(err) || err?.message || t('android.image.failed');
     await api.addAssistant({ content });
   } finally {
     clearInterval(tick);
+    N.keepAwake(false);
     card.remove();
   }
+}
+
+/** Where the next picture is made: on this phone, on the paired computer, or nowhere (with the reason). */
+async function pictureRoute() {
+  const st = await localImage.status().catch(() => ({ runtime: false }));
+  const have = new Set(((await N.hive.assets().catch(() => null))?.image || []).map((x) => x.name));
+  return imageRoute({ info: S.info, runtime: st.runtime, paired: link.paired && backend.mode === 'computer', want: S.imageWant, have });
+}
+
+/** Asks before the picture model is downloaded the first time (its size and license), then downloads it. */
+async function ensurePictureModel(model) {
+  const have = new Set(((await N.hive.assets().catch(() => null))?.image || []).map((x) => x.name));
+  const missing = model.files.filter((f) => !have.has(f.file));
+  if (!missing.length) return true;
+  const size = missing.reduce((n, f) => n + f.size, 0);
+  const ok = await confirmSheet('android.image.get.title', t('android.image.get.text', { model: model.name, size: fmtBytes(size), license: model.license.name, s: imageSeconds(model, { size: imageSize(model, S.info), tps: S.tune?.ref?.tps }) }), 'android.image.get.yes');
+  if (!ok) return false;
+  return runDownload((o) => localImage.download(model, o), 'android.image.get.done');
+}
+
+/** A download with the status line's progress and pause button (voice pack, picture model, draft model). */
+async function runDownload(fn, doneKey) {
+  const ctrl = new AbortController();
+  N.keepAwake(true);
+  try {
+    await fn({
+      signal: ctrl.signal,
+      onProgress: (p) => setStatus({ ready: false, label: t('android.dl.progress', { done: fmtBytes(p.received || 0), total: fmtBytes(p.total || 0) }), progress: p.total ? p.received / p.total : null,
+        action: { label: t('android.dl.pause'), run: () => ctrl.abort() } })
+    });
+    N.haptic('success');
+    toast(t(doneKey));
+    return true;
+  } catch (err) {
+    N.haptic('error');
+    toast(err?.code === 'cancelled' ? t('android.dl.paused') : err?.code === 'no_space' ? t('android.err.space') : describe(err) || t('android.err.download'));
+    return false;
+  } finally {
+    N.keepAwake(false);
+    refreshStatus();
+  }
+}
+
+/** A yes or no sheet: resolves true for yes. */
+function confirmSheet(titleKey, text, yesKey) {
+  return new Promise((resolve) => {
+    let answered = false;
+    const done = (v) => { if (answered) return; answered = true; s.close(); resolve(v); };
+    const s = sheet(titleKey, [
+      h('p', { class: 'ad-lead', text }),
+      h('button', { type: 'button', class: 'cx-btn cx-btn-q ad-wide', tx: yesKey, on: { click: () => done(true) } }),
+      h('button', { type: 'button', class: 'cx-btn ad-wide', tx: 'android.update.later', on: { click: () => done(false) } })
+    ]);
+    const close = s.close;
+    s.close = () => { close(); if (!answered) { answered = true; resolve(false); } };
+  });
 }
 
 /** After "Create an image" with an empty box, the next message describes the picture. */
@@ -474,10 +599,23 @@ async function editPicture(src) {
     src, t, icon: ic, haptic: N.haptic,
     onUse: (url) => attach(url, `edit-${Date.now()}.jpg`),
     onShare: (url) => shareDataUrl(url),
-    onAi: backend.mode === 'computer'
-      ? async (prompt) => (await backend.image({ prompt })).url
-      : null
+    onAi: await editRoute(src)
   });
+}
+
+/** The editor's "change with words": on the phone (img2img) when it can, else on the computer, else none. */
+async function editRoute(src) {
+  const where = await pictureRoute().catch(() => ({ where: 'none' }));
+  if (where.where === 'phone') {
+    return async (prompt) => {
+      const pol = checkContent(prompt, { kind: 'image', withPhoto: true });
+      if (pol.blocked) throw Object.assign(new Error(t(`policy.refusal.${pol.rule}`)), { code: 'policy', rule: pol.rule });
+      if (!(await ensurePictureModel(where.model))) throw Object.assign(new Error('cancelled'), { code: 'cancelled' });
+      return (await localImage.generate({ prompt, model: where.model, init: src, strength: where.model.defaults?.strength })).url;
+    };
+  }
+  if (backend.mode === 'computer') return async (prompt) => (await backend.image({ prompt })).url;
+  return null;
 }
 
 async function openPictureEditor() {
@@ -518,11 +656,37 @@ function fileCard(f) {
 
 // ---------------------------------------------------------------- voice
 
+/**
+ * The voice to use: the phone's own offline voice (Whisper and Piper) when its pack is here, else the system
+ * recognizer and voice. The first time, when the engine is in the app but the pack is not, asks once to
+ * download it (its size), so talking works without the internet from then on.
+ * @returns {Promise<{ kind: 'local'|'system'|'none', speech?: any, tts?: any, hold?: any }>}
+ */
+async function pickVoice() {
+  let st = await localVoice.status().catch(() => ({ runtime: false, ready: false }));
+  if (st.runtime && !st.ready && !(await N.getPref('voiceAsked', false))) {
+    await N.setPref('voiceAsked', true);
+    const ok = await confirmSheet('android.voice.get.title', t('android.voice.get.text', { size: fmtBytes(st.pack.bytes) }), 'android.voice.get.yes');
+    if (ok && await runDownload((o) => localVoice.download(o), 'android.voice.get.done')) st = await localVoice.status().catch(() => st);
+  }
+  const kind = chooseVoice({ localReady: !!st.ready, systemAvailable: await N.speech.available() });
+  if (kind === 'local') {
+    try { await localVoice.load(); } catch { return { kind: 'system', speech: N.speech, tts: systemTts() }; }
+    return { kind, speech: localVoice.speech, tts: localVoice.tts, hold: localVoice.hold };
+  }
+  return { kind, speech: N.speech, tts: systemTts() };
+}
+
+function systemTts() {
+  return { speak: (text) => N.voice.speak(text, { lang: locale() }), stop: () => N.voice.stop() };
+}
+
 /** Press and hold: speak, let go: it sends. A short tap opens the hands free voice mode. */
 function holdToTalk(btn) {
   let timer = null;
   let listening = null;
   let pill = null;
+  let held = null;
   btn.addEventListener('contextmenu', (e) => e.preventDefault());
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
@@ -530,19 +694,27 @@ function holdToTalk(btn) {
     timer = setTimeout(async () => {
       timer = null;
       if (!(await N.speech.permission())) { toast(t('android.voice.noPermission')); return; }
+      const st = await localVoice.status().catch(() => ({ ready: false }));
       N.haptic('medium');
       btn.classList.add('on');
       pill = h('div', { class: 'ad-pill', role: 'status' }, h('span', { class: 'ad-wave', 'aria-hidden': 'true' }, h('i'), h('i'), h('i')), h('span', { class: 'ad-pill-t', tx: 'android.voice.listening' }));
       chatUi.el.querySelector('.cx-foot')?.prepend(pill);
-      listening = N.speech.listen({ lang: locale(), onPartial: (s) => { const tx = pill?.querySelector('.ad-pill-t'); if (tx && s) tx.textContent = s; } });
+      if (st.ready) {
+        held = localVoice.hold;
+        listening = held.start().then(() => null).catch(() => { held = null; return ''; });
+      } else {
+        held = null;
+        listening = N.speech.listen({ lang: locale(), onPartial: (s) => { const tx = pill?.querySelector('.ad-pill-t'); if (tx && s) tx.textContent = s; } });
+      }
     }, 280);
   });
   const release = async () => {
     if (timer) { clearTimeout(timer); timer = null; voiceMode(); return; }
     if (!listening) return;
-    await N.speech.stop();
-    const text = await listening;
+    let text;
+    if (held) { await listening; text = await held.stop(); } else { await N.speech.stop(); text = await listening; }
     listening = null;
+    held = null;
     btn.classList.remove('on');
     pill?.remove();
     pill = null;
@@ -553,8 +725,10 @@ function holdToTalk(btn) {
 }
 
 async function voiceMode() {
-  if (!(await N.speech.available())) { toast(t('android.voice.unavailable')); return; }
   if (!(await N.speech.permission())) { toast(t('android.voice.noPermission')); return; }
+  const v = await pickVoice();
+  if (v.kind === 'none') { toast(t('android.voice.unavailable')); return; }
+  const local = v.kind === 'local';
   S.talk = { style: S.talkStyle, langName: langName(locale()) };
   talkTurns = [];
   N.keepAwake(true);
@@ -565,15 +739,16 @@ async function voiceMode() {
     TALK_STYLES.map((s) => h('button', { type: 'button', role: 'radio', class: 'vm-style', 'aria-checked': String(s === S.talkStyle), dataset: { s }, tx: `android.voice.style.${s}`,
       on: { click: () => { S.talkStyle = s; S.talk.style = s; N.setPref('talkStyle', s); N.haptic('select'); for (const b of styles.children) b.setAttribute('aria-checked', String(b.dataset.s === s)); } } })));
   const end = h('button', { type: 'button', class: 'vm-end', ta: 'android.voice.end', on: { click: () => close() } }, ic('close'));
-  const box = h('div', { class: 'vm', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('android.voice.title'), dataset: { state: 'listening' } },
-    h('div', { class: 'vm-top' }, h('span', { class: 'vm-where', text: backend.mode === 'computer' ? t('android.voice.onComputer') : t('android.voice.onPhone') })),
+  const where = h('span', { class: 'vm-where', text: backend.mode === 'computer' ? t('android.voice.onComputer') : t(local ? 'android.voice.offline' : 'android.voice.onPhone') });
+  const box = h('div', { class: 'vm', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('android.voice.title'), dataset: { state: 'listening', engine: v.kind } },
+    h('div', { class: 'vm-top' }, where, local ? h('span', { class: 'vm-hint', tx: 'android.voice.bargeHint' }) : null),
     orb, stateEl, said, styles, end);
   document.body.append(box);
   requestAnimationFrame(() => box.classList.add('in'));
 
   const conv = createConversation({
-    speech: N.speech,
-    tts: { speak: (text) => N.voice.speak(text, { lang: locale() }), stop: () => N.voice.stop() },
+    speech: v.speech,
+    tts: v.tts,
     lang: locale(),
     ask: talkAsk,
     onState: (state, text) => {
@@ -582,12 +757,24 @@ async function voiceMode() {
       if (state === 'idle' && box.isConnected) close();
     }
   });
-  orb.addEventListener('click', () => { if (box.dataset.state === 'speaking' || box.dataset.state === 'thinking') { N.haptic('light'); conv.interrupt(); } });
+  const interrupt = () => { if (box.dataset.state === 'speaking' || box.dataset.state === 'thinking') { N.haptic('light'); conv.interrupt(); } };
+  orb.addEventListener('click', interrupt);
+  // The offline voice also stops the answer when the person starts talking over it, or presses the headset button,
+  // keeps running with the screen off (a notification with End), and follows a Bluetooth headset.
+  const offs = [];
+  if (local) {
+    offs.push(localVoice.on('barge', interrupt), localVoice.on('button', interrupt), localVoice.on('end', () => close()),
+      localVoice.on('level', (ev) => box.style.setProperty('--vm-level', String(Math.max(0, Math.min(1, Number(ev.level) || 0))))),
+      localVoice.on('route', (ev) => { where.textContent = ['bluetooth', 'wired', 'speaker', 'earpiece'].includes(ev.device) ? t(`android.voice.route.${ev.device}`) : t('android.voice.offline'); }));
+    localVoice.start({ title: t('android.voice.note.title'), text: t('android.voice.note.text'), end: t('android.voice.end') });
+  }
   let closed = false;
   function close() {
     if (closed) return;
     closed = true;
     conv.stop();
+    for (const off of offs) off();
+    if (local) localVoice.end();
     S.talk = null;
     N.keepAwake(false);
     box.classList.remove('in');
@@ -769,12 +956,71 @@ async function settingsSheet() {
       { id: 'system', icon: 'contrast', title: t('android.theme.system') }, { id: 'light', icon: 'sun', title: t('android.theme.light') }, { id: 'dark', icon: 'contrast', title: t('android.theme.dark') }
     ], S.theme, (id) => { S.theme = id; N.setPref('theme', id); applyTheme(); })),
     section('android.settings.language', lang),
-    section('android.settings.voice', choice(TALK_STYLES.map((x) => ({ id: x, title: t(`android.voice.style.${x}`) })), S.talkStyle, (id) => { S.talkStyle = id; N.setPref('talkStyle', id); })),
+    section('android.settings.voice', choice(TALK_STYLES.map((x) => ({ id: x, title: t(`android.voice.style.${x}`) })), S.talkStyle, (id) => { S.talkStyle = id; N.setPref('talkStyle', id); }),
+      await phoneVoiceRow(() => s.close())),
+    section('android.settings.pictures', await picturesRows(() => s.close())),
+    section('android.settings.speed', ...(await speedRows(() => s.close()))),
     section('android.settings.update',
       h('div', { class: 'ad-row' }, h('span', { class: 'ad-grow', text: t('android.update.version', { version: S.version }) }),
         h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.update.check', on: { click: () => checkUpdates(true) } }))),
     h('p', { class: 'ad-note', tx: 'android.settings.privacy' })
   ], { full: true });
+}
+
+/** Settings: the offline voice pack for this language (download or remove). */
+async function phoneVoiceRow(closeSheet) {
+  const st = await localVoice.status().catch(() => ({ runtime: false }));
+  if (!st.runtime) return h('p', { class: 'ad-note', tx: 'android.voice.pack.none' });
+  const text = st.pack.ready ? t('android.voice.pack.ready') : t('android.voice.pack.missing', { size: fmtBytes(st.pack.bytes) });
+  const btn = st.pack.ready
+    ? h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.remove', on: { click: async () => { await localVoice.remove(); closeSheet(); toast(t('android.voice.pack.removed')); } } })
+    : h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'android.dl.start', on: { click: () => { closeSheet(); runDownload((o) => localVoice.download(o), 'android.voice.get.done'); } } });
+  return h('div', { class: 'ad-row' }, h('span', { class: 'ad-grow', text }), btn);
+}
+
+/** Settings: where pictures are made, and the picture model on the phone. */
+async function picturesRows(closeSheet) {
+  const st = await localImage.status().catch(() => ({ runtime: false }));
+  const where = choice([
+    { id: 'auto', title: t('android.image.where.auto'), text: t('android.image.where.auto.d') },
+    { id: 'phone', icon: 'phone', title: t('android.image.where.phone'), text: st.runtime ? '' : t('android.image.where.phone.none') },
+    { id: 'computer', icon: 'computer', title: t('android.image.where.computer') }
+  ], S.imageWant, (id) => { S.imageWant = id; N.setPref('imageWant', id); });
+  const have = ((await N.hive.assets().catch(() => null))?.image || []);
+  const bytes = have.reduce((n, x) => n + (Number(x.size) || 0), 0);
+  const row = have.length
+    ? h('div', { class: 'ad-row' }, h('span', { class: 'ad-grow', text: t('android.image.model.here', { size: fmtBytes(bytes) }) }),
+      h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.remove', on: { click: async () => { await localImage.remove(); closeSheet(); toast(t('android.image.model.removed')); } } }))
+    : h('p', { class: 'ad-note', tx: 'android.image.model.none' });
+  return [where, row];
+}
+
+/** Settings: this phone's speed report (measured and estimated numbers), to read or share; and the draft model. */
+async function speedRows(closeSheet) {
+  const label = (k) => t(`android.speed.${k}`);
+  const rep = speedReport({ profile: S.tune, info: S.info, catalog: M.CATALOG, extra: S.speedExtra || {}, label });
+  const list = h('dl', { class: 'ad-speed' }, rep.rows.flatMap((r) => [
+    h('dt', { text: r.name || label(r.key) }),
+    h('dd', {}, h('span', { text: r.value }), r.kind === 'info' ? null : h('small', { class: `ad-kind ad-kind-${r.kind}`, text: label(r.kind) }))
+  ]));
+  const out = [rep.rows.length > 1 ? list : h('p', { class: 'ad-note', tx: 'android.tune.never' }),
+    h('div', { class: 'ad-row' }, h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.speed.share', on: { click: () => N.shareText(rep.text, t('android.speed.title')) } }))];
+  // The draft model makes answers faster on bigger models (speculative decoding): offered when it is not here yet.
+  if (backend.mode === 'local') {
+    const model = await backend.currentModel().catch(() => null);
+    const entry = model ? phoneEntry(model.file) : null;
+    const draft = entry ? draftFor(entry, PHONE) : null;
+    const have = new Set(((await N.hive.models().catch(() => null))?.models || []).filter((x) => !x.partial).map((x) => x.file));
+    if (draft && !have.has(draft.file)) {
+      out.push(h('div', { class: 'ad-row' }, h('span', { class: 'ad-grow', text: t('android.speed.draft.offer', { model: draft.name, size: fmtBytes(draft.size) }) }),
+        h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'android.dl.start', on: { click: async () => {
+          closeSheet();
+          const ok = await runDownload((o) => { o.signal.addEventListener('abort', () => downloads.cancel(), { once: true }); return downloads.get(draft, { onProgress: (p) => { if (p.phase === 'download') o.onProgress(p); } }); }, 'android.speed.draft.done');
+          if (ok) tunePhone(true);
+        } } })));
+    }
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- update

@@ -34,6 +34,8 @@ export const MAP = [
   ['src/files', 'src/files', false],
   ['src/chat/prompts.js', 'src/chat/prompts.js', true],
   ['src/policy/content.js', 'src/policy/content.js', true],
+  ['src/image/args.js', 'src/image/args.js', true],
+  ['src/image/progress.js', 'src/image/progress.js', true],
   ['desktop/update/pubkey.js', 'update/pubkey.js', true],
   ['desktop/update/version.js', 'update/version.js', true],
   ['assets/icons', 'assets/icons', false],
