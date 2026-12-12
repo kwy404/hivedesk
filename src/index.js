@@ -269,6 +269,7 @@ export async function startHive(opts) {
   const load = async (name, fn) => { try { extra[name] = await fn(); } catch (err) { log(`${name} plug-in failed to load: ${err.message}`); } };
   await load('image', async () => (await import('./image/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('video', async () => (extra.image ? (await import('./video/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, image: extra.image, voice }) : null));
+  await load('files', async () => (await import('./files/plugin.js')).default({ server: plug, config: { home } }));
   await load('study', async () => (await import('./study/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
   await load('kits', async () => (await import('./kits/index.js')).default({ bus, scheduler, server: plug, config: { home }, log }));
   await load('browser', async () => (await import('./browser/plugin.js')).default({ bus, scheduler, server: plug, config: { home } }));
