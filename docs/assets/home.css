@@ -470,3 +470,33 @@ p { margin: 0; }
   .m-wipe { clip-path: inset(0 0 0 50%); }
   .m-knob { transform: translateX(calc(var(--w) / 2)); }
 }
+
+/* The simulated world: two threads that play one post at a time, and the map of the population */
+.wt-tabs { gap: 6px; justify-content: flex-start; flex-wrap: wrap; }
+.wt-tabs button { font: 600 13px var(--font); color: var(--muted); background: none; border: 1px solid transparent; border-radius: 6px; padding: 4px 10px; cursor: pointer; min-height: 32px; }
+.wt-tabs button[aria-pressed="true"] { color: var(--text); border-color: var(--line-2); background: var(--surface-2, var(--accent-a)); }
+.wt-tabs span { margin-left: auto; }
+.wt-body { display: grid; }
+.wt-body > .thr { grid-area: 1 / 1; height: auto; min-height: 440px; visibility: hidden; }
+.wt-body > .thr.on { visibility: visible; }
+.thr .post { transition: opacity .35s, transform .35s; }
+.js [data-demo="world"].anim .thr > li:not(.on) { opacity: 0; transform: translateY(8px); }
+.thr .note { display: flex; gap: 10px; align-items: flex-start; padding: 12px 16px; border-bottom: 1px solid var(--line); font-size: 13.5px; color: var(--text); background: var(--accent-a); flex: none; transition: opacity .35s, transform .35s; }
+.thr .note svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--accent); }
+.glitch { display: grid; gap: 4px; margin: 6px 0 4px; }
+.glitch span { font: 12.5px var(--mono); color: var(--text-2); border: 1px dashed var(--line-2); border-radius: 6px; padding: 4px 8px; overflow-wrap: anywhere; }
+.wmap { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 64px; align-items: center; margin-top: 72px; padding-top: 56px; border-top: 1px solid var(--line); }
+.wmap-art { width: 100%; height: auto; }
+.wmap-art .crowd circle { fill: var(--muted); opacity: .5; }
+.wmap-art .ext circle { fill: var(--text-2); opacity: .8; }
+.wmap-art .core circle { fill: var(--accent); }
+.wmap h3 { margin: 0 0 20px; font-size: 22px; letter-spacing: -.01em; }
+.wlist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.wlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.wlist b { font-weight: 600; }
+.wlist .mo { font: 13px var(--mono); color: var(--accent); }
+.wlist p { grid-column: 1 / -1; margin: 0; color: var(--text-2); font-size: 15px; }
+@media (max-width: 900px) {
+  .wmap { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 48px; padding-top: 40px; }
+  .wmap-art { max-width: 260px; margin: 0 auto; }
+}

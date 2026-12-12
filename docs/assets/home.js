@@ -248,6 +248,43 @@ function demo(root) {
     return;
   }
 
+  // the simulated world: a truther thread and a prayer thread, one post at a time, then the other thread.
+  // The tabs switch threads by hand; reduced motion shows each thread complete.
+  if (kind === 'world') {
+    const tabs = [...root.querySelectorAll('[data-t]')];
+    const thr = [...root.querySelectorAll('[data-thr]')];
+    const who = [...root.querySelectorAll('[data-who]')];
+    const typing = root.querySelector('.typing');
+    const select = (i) => {
+      tabs.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+      thr.forEach((l, k) => l.classList.toggle('on', k === i));
+      who.forEach((w, k) => { w.hidden = k !== i; });
+    };
+    const anim = !(reduce || !IO);
+    let started = false, id = 0;
+    const play = async (i, run) => {
+      for (;;) {
+        select(i);
+        const items = [...thr[i].children];
+        for (const li of items) li.classList.remove('on');
+        for (const li of items) {
+          typing.style.visibility = 'visible';
+          if (!(await c.sleep(li.classList.contains('note') ? 900 : 1500, run))) return;
+          li.classList.add('on');
+        }
+        typing.style.visibility = 'hidden';
+        if (!(await c.sleep(5200, run))) return;
+        i = (i + 1) % thr.length;
+      }
+    };
+    for (const b of tabs) b.addEventListener('click', () => { const i = +b.dataset.t; if (anim) { id = c.next(); play(i, id); } else select(i); });
+    if (!anim) { cap && cap.classList.add('idle'); return; }
+    root.classList.add('anim');
+    for (const l of thr) for (const li of l.children) li.classList.remove('on');
+    watch(root, (v) => { visible = v; if (v && !started) { started = true; id = c.next(); play(0, id); } });
+    return;
+  }
+
   // the routine: the tray clock reaches 10:00, the routine runs and its notice slides in
   if (kind === 'routine') {
     const clockEl = root.querySelector('[data-clock]');
