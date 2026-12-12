@@ -8,6 +8,7 @@ import path from 'node:path';
 import { makePlan } from './plan.js';
 import { runStep } from './agent.js';
 import { checkContent } from '../policy/content.js';
+import { cutTitle } from '../libs/text.js';
 
 const MAX_LOGS = 600;
 const MAX_MISSIONS = 200;
@@ -334,7 +335,7 @@ export function createMissions(o) {
       const t = now();
       const id = `m${t.toString(36)}${(++seq).toString(36)}`;
       const m = {
-        id, goal, title: goal.slice(0, 80), state: 'planning', createdAt: t, startedAt: t, endedAt: null, pausedMs: 0, pausedAt: null,
+        id, goal, title: cutTitle(goal, 80), state: 'planning', createdAt: t, startedAt: t, endedAt: null, pausedMs: 0, pausedAt: null,
         scheduleId: d.scheduleId || null, steps: [], logs: [], files: [], resources: { turns: 0, tokens: 0, toolCalls: 0, peakMemory: 0 }, pending: 0
       };
       missions.set(id, m);
