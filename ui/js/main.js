@@ -369,42 +369,42 @@ const dockFor = (id, label, glyph, run) => dock.addDockItem({ id, label, content
 feature('pictures', '/imagine/index.js', (m) => m.install());
 feature('live mode', '/live/index.js', (m) => m.install());
 feature('matrix', '/matrix/index.js', (m) => m.install());
-feature('build canvas', '/canvas/canvas.js', (m) => dockFor('canvas', t('canvas.title'), 'preview', () => m.openCanvas()));
-feature('mcp', '/mcp/index.js', (m) => { m.install(); dockFor('mcp', t('wiring.mcp.title'), 'link', () => m.open()); });
-feature('talk', '/talk/index.js', (m) => { m.install(); dockFor('talk', t('wiring.talk.title'), 'mic', () => m.open()); });
-feature('study', '/study/index.js', (m) => { m.install(); dockFor('study', t('wiring.study.title'), 'cap', () => m.open()); });
-feature('learned', '/learn/index.js', (m) => { m.install(); dockFor('learned', t('wiring.learn.title'), 'user', () => m.open()); });
-feature('knowledge', '/knowledge/index.js', (m) => { m.install(); dockFor('knowledge', t('kn.zim.title'), 'offline', () => m.open()); });
-feature('second brain', '/brain/index.js', (m) => { m.install(); dockFor('brain', t('kn.brain.title'), 'notes', () => m.open()); });
-feature('captions', '/captions/index.js', (m) => { m.install(); dockFor('captions', t('captions.title'), 'words', () => m.open()); });
-feature('notes', '/notes/index.js', (m) => { m.install(); dockFor('notes', t('notes.title'), 'playbook', () => m.open()); });
-feature('music studio', '/music/index.js', (m) => { m.install(); dockFor('music', t('music.title'), 'music', () => m.open()); });
-feature('3d models', '/three/index.js', (m) => { m.install(); dockFor('three', t('three.title'), 'cube', () => m.open()); });
-feature('groups', '/groups/index.js', (m) => { m.install(); dockFor('groups', t('groups.title'), 'people', () => m.open()); });
+feature('build canvas', '/canvas/canvas.js', (m) => dockFor('canvas', () => t('canvas.title'), 'preview', () => m.openCanvas()));
+feature('mcp', '/mcp/index.js', (m) => { m.install(); dockFor('mcp', () => t('wiring.mcp.title'), 'link', () => m.open()); });
+feature('talk', '/talk/index.js', (m) => { m.install(); dockFor('talk', () => t('wiring.talk.title'), 'mic', () => m.open()); });
+feature('study', '/study/index.js', (m) => { m.install(); dockFor('study', () => t('wiring.study.title'), 'cap', () => m.open()); });
+feature('learned', '/learn/index.js', (m) => { m.install(); dockFor('learned', () => t('wiring.learn.title'), 'user', () => m.open()); });
+feature('knowledge', '/knowledge/index.js', (m) => { m.install(); dockFor('knowledge', () => t('kn.zim.title'), 'offline', () => m.open()); });
+feature('second brain', '/brain/index.js', (m) => { m.install(); dockFor('brain', () => t('kn.brain.title'), 'notes', () => m.open()); });
+feature('captions', '/captions/index.js', (m) => { m.install(); dockFor('captions', () => t('captions.title'), 'words', () => m.open()); });
+feature('notes', '/notes/index.js', (m) => { m.install(); dockFor('notes', () => t('notes.title'), 'playbook', () => m.open()); });
+feature('music studio', '/music/index.js', (m) => { m.install(); dockFor('music', () => t('music.title'), 'music', () => m.open()); });
+feature('3d models', '/three/index.js', (m) => { m.install(); dockFor('three', () => t('three.title'), 'cube', () => m.open()); });
+feature('groups', '/groups/index.js', (m) => { m.install(); dockFor('groups', () => t('groups.title'), 'people', () => m.open()); });
 // Chirp (ui/chirp): the living social network of AI characters; also a link in the chat side list.
-feature('chirp', '/chirp/index.js', (m) => { m.install(); dockFor('chirp', t('chirp.title'), 'chat', () => m.open()); });
+feature('chirp', '/chirp/index.js', (m) => { m.install(); dockFor('chirp', () => t('chirp.title'), 'chat', () => m.open()); });
 feature('chirp social', '/chirp/social/index.js', (m) => m.install());
-feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', t('wiring.browser.title'), 'globe', () => m.open()); });
-feature('code project', '/devpro/index.js', (m) => { m.install(); dockFor('dev-pro', t('devpro.title'), 'code', () => m.open()); });
+feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', () => t('wiring.browser.title'), 'globe', () => m.open()); });
+feature('code project', '/devpro/index.js', (m) => { m.install(); dockFor('dev-pro', () => t('devpro.title'), 'code', () => m.open()); });
 // Dev mode opens as a chat ("What do you want to create?") with the result beside it (ui/devchat).
 feature('dev chat', '/devchat/index.js', (m) => m.install({ app }));
-feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-models', t('wiring.hf.title'), 'model', () => m.open()); });
-feature('documents', '/docs/index.js', (m) => { m.install(); dockFor('docs', t('docs.title'), 'doc', () => m.open()); });
-feature('video editor', '/video-studio/index.js', (m) => { m.install(); dockFor('video-studio', t('vs.title'), 'film', () => m.open()); });
+feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-models', () => t('wiring.hf.title'), 'model', () => m.open()); });
+feature('documents', '/docs/index.js', (m) => { m.install(); dockFor('docs', () => t('docs.title'), 'doc', () => m.open()); });
+feature('video editor', '/video-studio/index.js', (m) => { m.install(); dockFor('video-studio', () => t('vs.title'), 'film', () => m.open()); });
 feature('video player', '/player/index.js', (m) => m.install());
-feature('gif studio', '/gif/index.js', (m) => { m.install(); dockFor('gif-studio', t('gif.title'), 'film', () => m.open()); });
-feature('svg studio', '/svg/index.js', (m) => { m.install(); dockFor('svg-studio', t('svg.title'), 'pen', () => m.open()); });
-feature('wow features', '/wow/index.js', (m) => { m.install(); dockFor('wow', t('wow.group'), 'sparkle', () => m.openHub()); });
-feature('big helpers', '/absurd/index.js', (m) => { m.install(); dockFor('absurd', t('ab.group'), 'star', () => m.openHub()); });
-feature('look at my screen', '/look/index.js', (m) => { m.install(); dockFor('look', t('screenlook.title'), 'eye', () => m.open()); });
-feature('self-improvement', '/evolve/index.js', (m) => { m.install(); dockFor('evolve', t('evolve.title'), 'sparkle', () => m.open()); });
-feature('fast code', '/fastcode/index.js', (m) => { m.install(); dockFor('fastcode', t('fastcode.title'), 'code', () => m.open()); });
+feature('gif studio', '/gif/index.js', (m) => { m.install(); dockFor('gif-studio', () => t('gif.title'), 'film', () => m.open()); });
+feature('svg studio', '/svg/index.js', (m) => { m.install(); dockFor('svg-studio', () => t('svg.title'), 'pen', () => m.open()); });
+feature('wow features', '/wow/index.js', (m) => { m.install(); dockFor('wow', () => t('wow.group'), 'sparkle', () => m.openHub()); });
+feature('big helpers', '/absurd/index.js', (m) => { m.install(); dockFor('absurd', () => t('ab.group'), 'star', () => m.openHub()); });
+feature('look at my screen', '/look/index.js', (m) => { m.install(); dockFor('look', () => t('screenlook.title'), 'eye', () => m.open()); });
+feature('self-improvement', '/evolve/index.js', (m) => { m.install(); dockFor('evolve', () => t('evolve.title'), 'sparkle', () => m.open()); });
+feature('fast code', '/fastcode/index.js', (m) => { m.install(); dockFor('fastcode', () => t('fastcode.title'), 'code', () => m.open()); });
 feature('terms and privacy', '/legal/index.js', (m) => m.install());
 feature('live info and location', '/world/index.js', (m) => m.install());
-feature('markets', '/markets/index.js', (m) => { m.install(); dockFor('markets', t('mk.title'), 'chart', () => m.open()); });
-feature('routines', '/routines/index.js', (m) => { m.install(); dockFor('routines', t('rt.title'), 'clock', () => m.open()); });
-feature('phone control', '/phonectl/index.js', (m) => { m.install(); dockFor('phone-control', t('phonectl.title'), 'phone', () => m.open()); });
-feature('areas', '/kits/index.js', (m) => { m.install(); dock.addDockItem({ id: 'kits', label: t('kits.title'), content: h('span', { class: 'dk-hex' }, icon('compass')), onClick: () => m.open() }); });
+feature('markets', '/markets/index.js', (m) => { m.install(); dockFor('markets', () => t('mk.title'), 'chart', () => m.open()); });
+feature('routines', '/routines/index.js', (m) => { m.install(); dockFor('routines', () => t('rt.title'), 'clock', () => m.open()); });
+feature('phone control', '/phonectl/index.js', (m) => { m.install(); dockFor('phone-control', () => t('phonectl.title'), 'phone', () => m.open()); });
+feature('areas', '/kits/index.js', (m) => { m.install(); dock.addDockItem({ id: 'kits', label: () => t('kits.title'), content: h('span', { class: 'dk-hex' }, icon('compass')), onClick: () => m.open() }); });
 initOffice({ desk, barRight: bar.querySelector('.bar-right'), addDockItem: dock.addDockItem });
 initCity({ desk, addDockItem: dock.addDockItem, office: { addView, setMode, getMode } });
 menu.provide(desk, (target) => {
@@ -424,7 +424,7 @@ import('/remote/index.js').then(async (m) => {
   m.install();
   const { tr } = await import('/remote/common.js');
   dock.addDockItem({
-    id: 'remote-home', label: tr('remote.home.title'),
+    id: 'remote-home', label: () => tr('remote.home.title'),
     content: h('span', { class: 'dk-hex', html: '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>' }),
     onClick: () => window.hivedeskRemote?.openHome(),
   });
@@ -434,9 +434,9 @@ import('/remote/index.js').then(async (m) => {
 import('/phone/desktop.js').then(async (m) => {
   m.install();
   const { EN } = await import('/phone/strings.js').catch(() => ({ EN: {} }));
-  const label = t('phone.button');
+  const label = () => { const l = t('phone.button'); return l && l !== 'phone.button' ? l : EN['phone.button'] || 'Control from your phone'; };
   dock.addDockItem({
-    id: 'phone', label: label && label !== 'phone.button' ? label : EN['phone.button'] || 'Control from your phone',
+    id: 'phone', label,
     content: h('span', { class: 'dk-hex', html: '<svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>' }),
     onClick: () => window.hivedeskPhone?.open(),
   });
