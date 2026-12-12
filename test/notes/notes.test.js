@@ -77,6 +77,14 @@ describe('notes by rules', () => {
     expect(n.flashcards[0].front).toContain('_____');
     expect(sentences('Um. Dois! Três?').length).toBe(3);
   });
+
+  it('a sentence heard twice counts once', () => {
+    const n = rulesNotes([...SAID, ...SAID].map((text) => ({ text })), { lang: 'pt-BR' });
+    const said = n.summary.split(/(?<=[.!?])\s+/);
+    expect(new Set(said).size).toBe(said.length);
+    expect(n.tasks.length).toBe(1);
+    expect(n.decisions.length).toBe(1);
+  });
 });
 
 describe('notes by the model', () => {

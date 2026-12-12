@@ -170,7 +170,7 @@ async function exportAs(n, format) {
   const md = await call('notes.get', { id: n.id, format: 'md', labels: labels() });
   if (!md) return;
   if (format === 'md') { saveText(md.name, md.text, 'text/markdown'); return; }
-  const f = await call('files.make', { format, name: md.name.replace(/\.md$/, ''), title: n.title || t('notes.untitled'), content: md.text }, { timeout: 120000 });
+  const f = await call('files.make', { format, name: md.name.replace(/\.md$/, `.${format}`), title: n.title || t('notes.untitled'), content: md.text }, { timeout: 120000 });
   if (!f?.url) return;
   const a = h('a', { href: net.withToken(f.url), download: f.name });
   document.body.append(a);

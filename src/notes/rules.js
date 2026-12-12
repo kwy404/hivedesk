@@ -56,7 +56,16 @@ export function rulesNotes(transcript, { maxSummary = 6, maxTerms = 10, lang = '
   const lines = typeof transcript === 'string' ? [{ text: transcript }] : (transcript || []);
   const text = lines.map((l) => l.text).join(' ');
   const sents = [];
-  for (const l of lines) for (const s of sentences(l.text)) sents.push({ s, speaker: l.speaker || '' });
+  const seen = new Set();
+  for (const l of lines) {
+    for (const s of sentences(l.text)) {
+      // a sentence said twice (or read twice across two pieces of audio) counts once
+      const key = fold(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      sents.push({ s, speaker: l.speaker || '' });
+    }
+  }
   const { freq, best } = frequencies(text);
   const score = (s) => {
     const ws = wordsOf(s).map(fold).filter((w) => freq.has(w));
