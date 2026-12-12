@@ -390,6 +390,9 @@ export class BrainManager {
   async _load(runtime, file, name, gpu, model) {
     this.status('loading', { backend: 'local', model: name, detail: gpu ? 'GPU' : 'CPU' });
     const known = model ? asPick(model) : resolvePick(String(file).split(/[\\/]/).pop());
+    // The context size and the model pool read the hardware: a model given by path (--model, the smoke test)
+    // reached here before it was measured and the pool failed on a null. Measure first, never wait forever.
+    if (!this.hardware) await Promise.race([this.hw().catch(() => null), new Promise((r) => setTimeout(r, 20000).unref?.())]);
     try {
       this.currentPick = known;
       let lastPct = -1;
@@ -810,7 +813,7 @@ export class BrainManager {
   _rotating(brain, gpu, ctx) {
     if (!this.router.data.auto || !this.currentPick?.quant) { this.pool = null; return brain; }
     const pool = new ModelPool({
-      hw: this.hardware, bus: this.bus, log: this.log, maxResident: () => this.router.data.maxResident,
+      hw: this.hardware || {}, bus: this.bus, log: this.log, maxResident: () => this.router.data.maxResident,
       load: (p, o) => this._loadPick(p, o)
     });
     pool.adopt(this.currentPick, brain, { where: gpu ? 'gpu' : 'cpu', ctx: ctx || this.flags.ctx || contextFor(this.hardware, null, gpu) });
@@ -818,7 +821,7 @@ export class BrainManager {
     let cache = null;
     let cacheAt = 0;
     return createAutoBrain({
-      pool, settings: this.router, bus: this.bus, hw: this.hardware, log: this.log,
+      pool, settings: this.router, bus: this.bus, hw: this.hardware || {}, log: this.log,
       defaultCtx: this.flags.ctx || contextFor(this.hardware, null, gpu),
       installed: () => {
         if (!cache || Date.now() - cacheAt > 5000) { cache = this.installedPicks().map((p) => p.id); cacheAt = Date.now(); }

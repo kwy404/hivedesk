@@ -52,6 +52,7 @@ export function cpuComputeCap(hw, activeParamsB) {
 
 /** What part of the memory can hold a model. */
 export function budgets(hw) {
+  hw = hw || {};
   const ram = hw.ramBytes || 0;
   const gpu = hw.gpu && (hw.gpu.vramBytes || 0) >= 1.5e9 && hw.useGpu !== false ? hw.gpu : null;
   const unified = !!gpu?.unified;

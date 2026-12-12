@@ -229,3 +229,23 @@ describe('a stalled download', () => {
     expect(Date.now() - t0).toBeLessThan(1500);
   });
 });
+
+describe('a model given by path', () => {
+  it('loads before the hardware was measured (the Windows smoke run failed on a null in the model pool)', async () => {
+    const dir = tmp();
+    const file = path.join(dir, 'qwen2.5-0.5b-instruct-q4_k_m.gguf');
+    fs.writeFileSync(file, 'GGUF');
+    const { m, bus } = manager({
+      hardware: null,
+      flags: { model: file, brain: 'local' },
+      createLocal: async (o) => {
+        if (o.gpu) throw Object.assign(new Error('no GPU backend (CUDA, Vulkan or Metal) could be loaded'), { code: 'no_gpu' });
+        return fakeBrain(o.name);
+      }
+    });
+    await m.start();
+    expect(bus.state.brain.detail || '').not.toMatch(/ramBytes/);
+    expect(bus.state.brain.state).toBe('ready');
+    expect(m.hardware).toBeTruthy();
+  });
+});

@@ -73,7 +73,7 @@ export class ModelPool {
 
   budget() {
     const b = budgets(this.hw);
-    return { vram: b.vram, ram: b.unified ? Math.max(0, (this.hw.ramBytes || 0) - 4e9) : b.cpuRam };
+    return { vram: b.vram, ram: b.unified ? Math.max(0, (this.hw?.ramBytes || 0) - 4e9) : b.cpuRam };
   }
 
   list() {
