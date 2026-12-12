@@ -16,6 +16,11 @@
 //   study.refs.import { id, text }                     BibTeX, RIS or plain lines (model) -> { added, references }
 //   study.refs.export { id, format: 'bibtex'|'ris'|'text', style? } -> { text, files }
 //   study.refs.update { id, ref } / study.refs.remove { id, key }
+//   study.refs.format { refs? | text?, style, lang? }   any CSL style -> { formatted, cites, narrative, style, attribution }
+//   study.refs.styled { id, style?, lang? }             a project's references in a CSL style (style saved as citeStyle)
+//   study.cite.styles {}                               the styles in the picker, the cached ones, the CSL credit
+//   study.cite.search { query, limit? }                every CSL style (journal, university) -> { results, full }
+//   study.cite.get { style }                           fetches and caches one style -> { style }
 //   study.docs.add { id, name, text } / study.docs.remove { id, docId }
 //   study.docs.ask { id, question }                    -> { text, cited, invalid, hits }
 //   study.matrix { id }                                -> { rows, markdown, files }
@@ -53,9 +58,11 @@ import { LEVELS, CEFR, levelPrompt, editalMessages, editalSubjects, EDITAL_SCHEM
 import { splitPages, passages, search, askDocuments, summarize, buildMatrix, matrixMarkdown, matrixSheets, buildResearch, sampleSize, writeAbstract, toneChecks, toneMessages, defesaDeck } from './research.js';
 import { studyProgress, resultRecord, weakest } from './progress.js';
 import { workbookXlsx } from '../files/xlsx.js';
+import { createCite } from '../cite/index.js';
+import { styledRefs, citeTexts, legacyStyle, CSL_ATTRIBUTION, STYLE_PICKS } from '../cite/study.js';
 import { utf8 } from '../files/util.js';
 
-const PASS = ['bad_request', 'not_found', 'conflict', 'forbidden', 'timeout', 'unavailable'];
+const PASS = ['bad_request', 'not_found', 'conflict', 'forbidden', 'timeout', 'unavailable', 'offline', 'too_large', 'fetch_failed'];
 const str = (v, max = 200000) => String(v ?? '').slice(0, max);
 const bad = (msg) => Object.assign(new Error(msg), { code: 'bad_request' });
 const MIME = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation', md: 'text/markdown; charset=utf-8', bib: 'application/x-bibtex; charset=utf-8', ris: 'application/x-research-info-systems; charset=utf-8', txt: 'text/plain; charset=utf-8', zip: 'application/zip' };
@@ -87,9 +94,10 @@ export function fileShelf(max = 30) {
 
 /**
  * Registers the study commands.
- * @param {{ server: { command: Function, route: Function }, store: ReturnType<typeof createStudyStore>, ask?: Function|null, live?: (type: string, data: object) => void, now?: () => number }} o
+ * @param {{ server: { command: Function, route: Function }, store: ReturnType<typeof createStudyStore>, ask?: Function|null, live?: (type: string, data: object) => void, now?: () => number, cite?: ReturnType<typeof createCite> }} o
+ *   cite: the citation service (src/cite); without it a service without a cache (bundled styles, fetch on demand).
  */
-export function registerStudy({ server, store, ask = null, live = () => {}, now = () => Date.now() }) {
+export function registerStudy({ server, store, ask = null, live = () => {}, now = () => Date.now(), cite = createCite() }) {
   const shelf = fileShelf();
   const model = () => {
     if (!ask) throw Object.assign(new Error('no model is ready yet'), { code: 'unavailable' });
@@ -121,7 +129,11 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
   /* ---------- projects ---------- */
   cmd('study.projects', () => ({ projects: store.projects.list().map(P.projectSummary) }));
   cmd('study.project.create', (d) => {
-    const p = P.newProject({ ...d, title: str(d.title, 300), authors: Array.isArray(d.authors) ? d.authors.map((a) => str(a, 200)) : [] }, now());
+    const style = legacyStyle(d.style) ? legacyStyle(d.style) : PAPER_STYLES.includes(d.style) ? d.style : 'abnt';
+    const p = P.newProject({ ...d, style, title: str(d.title, 300), authors: Array.isArray(d.authors) ? d.authors.map((a) => str(a, 200)) : [] }, now());
+    // any other CSL style (Vancouver, IEEE, a journal) formats the citations and references; the page layout is ABNT
+    const csl = d.citeStyle || (d.style && !PAPER_STYLES.includes(d.style) && !legacyStyle(d.style) ? d.style : '');
+    if (csl) p.citeStyle = cite.repo.styleName(str(csl, 200));
     return view(save(p));
   });
   cmd('study.project.get', (d) => view(project(d.id)));
@@ -132,7 +144,8 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
         if (typeof d.patch[k] === 'string' || typeof d.patch[k] === 'number') p[k] = str(d.patch[k], 4000);
       }
       if (Array.isArray(d.patch.authors)) p.authors = d.patch.authors.map((a) => str(a, 200)).filter(Boolean);
-      if (!PAPER_STYLES.includes(p.style)) p.style = 'abnt';
+      if (typeof d.patch.citeStyle === 'string') p.citeStyle = cite.repo.styleName(str(d.patch.citeStyle, 200)) || undefined;
+      if (!PAPER_STYLES.includes(p.style)) p.style = legacyStyle(p.style) || 'abnt';
     }
     if (d.add) P.addChapter(p, str(d.add.title, 300) || '...', d.add.after);
     if (d.move) P.moveChapter(p, d.move.id, d.move.dir);
@@ -173,8 +186,9 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
   cmd('study.project.export', async (d) => {
     const p = project(d.id);
     const formats = Array.isArray(d.formats) && d.formats.length ? d.formats : ['pdf', 'docx'];
-    const files = await paperFiles(P.projectToPaper(p), formats);
-    if (formats.includes('md')) files.push({ name: `${slug(p.title)}.md`, mime: MIME.md, bytes: utf8(projectMarkdown(p)) });
+    const paper = await citedPaper(p);
+    const files = await paperFiles(paper, formats);
+    if (formats.includes('md')) files.push({ name: `${slug(p.title)}.md`, mime: MIME.md, bytes: utf8(projectMarkdown(p, paper.referenceLines)) });
     return { files: shelve(files) };
   });
 
@@ -195,10 +209,10 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
     save(p);
     return { added: lib.items.length - before, references: p.references, formatted: R.formatList(p.references, p.style) };
   });
-  cmd('study.refs.export', (d) => {
+  cmd('study.refs.export', async (d) => {
     const p = project(d.id);
     const fmt = d.format === 'ris' ? 'ris' : d.format === 'text' ? 'text' : 'bibtex';
-    const text = fmt === 'ris' ? R.toRis(p.references || []) : fmt === 'text' ? R.formatList(p.references || [], d.style || p.style).map(R.plainRef).join('\n\n') : R.toBibtex(p.references || []);
+    const text = fmt === 'ris' ? R.toRis(p.references || []) : fmt === 'text' ? (await formatIn(p.references || [], d.style || p.citeStyle || p.style, p.lang)).formatted.map(R.plainRef).join('\n\n') : R.toBibtex(p.references || []);
     const ext = fmt === 'ris' ? 'ris' : fmt === 'text' ? 'txt' : 'bib';
     return { text, files: shelve([{ name: `${slug(p.title)}.${ext}`, mime: MIME[ext], bytes: utf8(text) }]) };
   });
@@ -217,10 +231,60 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
     save(p);
     return { references: p.references };
   });
-  cmd('study.refs.format', (d) => {
+  cmd('study.refs.format', async (d) => {
     const list = (Array.isArray(d.refs) ? d.refs : R.importReferences(str(d.text))).map(R.normalize);
-    return { formatted: R.formatList(list, d.style || 'abnt'), cites: list.map((r) => R.cite(r, { style: d.style || 'abnt' })) };
+    return { ...(await formatIn(list, str(d.style, 200) || 'abnt', d.lang)), records: list };
   });
+  cmd('study.refs.styled', async (d) => {
+    const p = project(d.id);
+    if (typeof d.style === 'string') { p.citeStyle = d.style ? cite.repo.styleName(str(d.style, 200)) : undefined; save(p); }
+    return formatIn(p.references || [], p.citeStyle || p.style, d.lang || p.lang);
+  });
+
+  /* ---------- citation styles (src/cite) ---------- */
+  cmd('study.cite.styles', () => ({ picks: STYLE_PICKS, cached: cite.repo.cached().styles.map((s) => s.name), attribution: CSL_ATTRIBUTION }));
+  cmd('study.cite.search', async (d) => {
+    const r = await cite.search(str(d.query, 200), { limit: Math.min(60, Number(d.limit) || 30) });
+    return { ...r, attribution: CSL_ATTRIBUTION };
+  });
+  cmd('study.cite.get', async (d) => {
+    const st = await cite.repo.style(str(d.style, 300));
+    return { style: { id: st.journal?.name || st.name, name: st.name, title: st.journal?.title || st.title, format: st.format, journal: st.journal, license: st.license }, attribution: CSL_ATTRIBUTION };
+  });
+
+  /**
+   * References in any CSL style (the study formatter of refs.js only when the citation service fails for ABNT,
+   * APA or MLA, for example a broken cache).
+   */
+  async function formatIn(list, style, lang) {
+    try {
+      const r = await styledRefs(cite, list, { style, lang: lang || undefined });
+      const order = new Map(r.entries.map((e, i) => [e.key, i]));
+      return {
+        formatted: r.entries.map((e) => e.text),
+        cites: list.map((x) => r.cites[x.key] || ''), narrative: list.map((x) => r.narrative[x.key] || ''),
+        order: list.map((x) => order.get(x.key) ?? -1),
+        style: { id: cite.repo.styleName(style), ...r.style }, lang: r.lang, attribution: CSL_ATTRIBUTION
+      };
+    } catch (err) {
+      const old = legacyStyle(style) || (['abnt', 'apa', 'mla'].includes(style) ? style : null);
+      if (!old) throw err;
+      return { formatted: R.formatList(list, old), cites: list.map((r) => R.cite(r, { style: old })), narrative: list.map((r) => R.cite(r, { style: old, narrative: true })), style: { id: old, name: old }, attribution: CSL_ATTRIBUTION };
+    }
+  }
+
+  /** The paper of a project, with citations and references in its CSL style when one was chosen. */
+  async function citedPaper(p) {
+    const paper = P.projectToPaper(p);
+    if (!p.citeStyle || !(p.references || []).length) return paper;
+    try {
+      const r = await citeTexts(cite, paper.sections.map((x) => x.markdown), p.references, { style: p.citeStyle, lang: p.lang });
+      paper.sections = paper.sections.map((x, i) => ({ ...x, markdown: r.texts[i] }));
+      if (r.notes.length) paper.sections.push({ title: /^pt/.test(p.lang || 'pt') ? 'Notas' : 'Notes', level: 1, markdown: r.notes.map((n, i) => `${i + 1}. ${n}`).join('\n\n') });
+      paper.referenceLines = r.referenceLines;
+    } catch { /* the paper's own style */ }
+    return paper;
+  }
 
   /* ---------- documents ---------- */
   cmd('study.docs.add', (d) => {
@@ -440,10 +504,10 @@ const docInfo = (d) => ({ id: d.id, name: d.name, pages: d.pages.length, added: 
 const searchDocs = (p, q) => search(passages(p.docs), q, 4);
 
 /** The whole project as one Markdown file (for any editor). */
-export function projectMarkdown(p) {
+export function projectMarkdown(p, lines = null) {
   const head = [`# ${p.title || ''}`, (p.authors || []).join(', ')].filter(Boolean).join('\n\n');
   const body = p.chapters.map((c) => `## ${c.title}\n\n${String(c.markdown || '').replace(/^(#{2,5}) /gm, '#$1 ')}`).join('\n\n');
-  const refs = (p.references || []).length ? `\n\n## ${/^pt/.test(p.lang || 'pt') ? 'Referências' : 'References'}\n\n${R.formatList(p.references, p.style).join('\n\n')}` : '';
+  const refs = (p.references || []).length ? `\n\n## ${/^pt/.test(p.lang || 'pt') ? 'Referências' : 'References'}\n\n${(lines || R.formatList(p.references, p.style)).join('\n\n')}` : '';
   return `${head}\n\n${body}${refs}\n`;
 }
 
@@ -455,5 +519,5 @@ function deckMarkdown(deck) {
 export default function studyPlugin({ bus, scheduler, server, config = {} }) {
   if (!config.home || !server) return null;
   const store = createStudyStore(config.home);
-  return registerStudy({ server, store, ask: studyAsk(scheduler), live: (type, data) => bus?.live?.(type, data) });
+  return registerStudy({ server, store, ask: studyAsk(scheduler), live: (type, data) => bus?.live?.(type, data), cite: createCite({ home: config.home }) });
 }

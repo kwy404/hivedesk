@@ -9,8 +9,9 @@ import { t, onLocale, fmtNumber, locale } from '../js/i18n.js';
 import { notify } from '../js/notify.js';
 import { definePanel, openPanel, call, ask } from '../js/panel.js';
 import { renderMarkdown } from '../chat/markdown.js';
+import { paintRefs } from './refs.js';
 
-const TABS = ['review', 'cards', 'quiz', 'essay', 'plan', 'projects', 'progress'];
+const TABS = ['review', 'cards', 'quiz', 'essay', 'plan', 'projects', 'refs', 'progress'];
 const LONG = { timeout: 180000 };
 const GRADE_KEYS = { 1: 'again', 2: 'hard', 3: 'good', 4: 'easy' };
 
@@ -35,10 +36,10 @@ function build(host, ctx, opts = {}) {
 
   function paint() {
     clear(tabs);
-    for (const id of TABS) tabs.append(h('button', { type: 'button', role: 'tab', class: 'wp-tab', 'aria-selected': String(S.tab === id), tx: `wiring.study.tab.${id}`, on: { click: () => go(id) } }));
+    for (const id of TABS) tabs.append(h('button', { type: 'button', role: 'tab', class: 'wp-tab', 'aria-selected': String(S.tab === id), tx: id === 'refs' ? 'kn.refs.tab' : `wiring.study.tab.${id}`, on: { click: () => go(id) } }));
     clear(body);
     if (S.busy) body.append(h('div', { class: 'wp-empty', role: 'status', tx: 'wiring.working' }));
-    else ({ review: paintReview, cards: paintCards, quiz: paintQuiz, essay: paintEssay, plan: paintPlan, projects: paintProjects, progress: paintProgress })[S.tab]();
+    else ({ review: paintReview, cards: paintCards, quiz: paintQuiz, essay: paintEssay, plan: paintPlan, projects: paintProjects, refs: () => paintRefs(body, S, paint), progress: paintProgress })[S.tab]();
   }
 
   function go(id) {
@@ -249,6 +250,14 @@ function build(host, ctx, opts = {}) {
         if (await call('study.project.remove', { id: p.id })) { S.project = null; loadProjects(); }
       } } }, icon('x'))));
     if (pr) body.append(h('p', { class: 'wp-muted', text: t('wiring.study.projProgress', { pct: pr.pct ?? 0, words: fmtNumber(pr.words || 0) }) }));
+    // the citation style of the project (any CSL style; the page layout stays ABNT, APA or MLA)
+    const cs = h('select', { class: 'wp-sel', 'aria-label': t('kn.refs.projStyle'), on: { change: async () => {
+      const r = await call('study.refs.styled', { id: p.id, style: cs.value, lang: locale() });
+      if (r) { p.citeStyle = r.style?.id || cs.value; notify({ title: t('kn.refs.projSet', { name: r.style?.title || cs.value }), tone: 'ok' }); }
+    } } }, h('option', { value: '', text: p.style.toUpperCase() }),
+    ...[['nlm-citation-sequence', 'Vancouver'], ['ieee', 'IEEE'], ['harvard-cite-them-right', 'Harvard'], ['chicago-author-date', 'Chicago'], ['iso690-author-date-en', 'ISO 690'], ...(S.refs?.mine || []).map((m) => [m.id, m.title])]
+      .map(([v, l]) => h('option', { value: v, text: l, selected: p.citeStyle === v })));
+    body.append(h('div', { class: 'wp-row' }, h('label', { class: 'wp-muted', tx: 'kn.refs.projStyle' }), cs));
     const stats = new Map((pr?.chapters || []).map((c) => [c.id, c]));
     for (const c of p.chapters || []) {
       const s = stats.get(c.id);
@@ -310,7 +319,7 @@ function build(host, ctx, opts = {}) {
 
 definePanel({ id: 'study', titleKey: 'wiring.study.title', icon: 'cap', size: [760, 620], build });
 
-/** Opens Study on a tab: review | cards | quiz | essay | plan | projects | progress. */
+/** Opens Study on a tab: review | cards | quiz | essay | plan | projects | refs | progress. */
 export const open = (tab) => openPanel('study', { tab });
 
 let installed = false;
@@ -324,8 +333,9 @@ export function install() {
       { group, label: t('wiring.study.pal.review'), icon: 'cap', chat: true, run: () => open('review') },
       { group, label: t('wiring.study.pal.quiz'), icon: 'qa', chat: true, run: () => open('quiz') },
       { group, label: t('wiring.study.pal.projects'), icon: 'playbook', chat: true, run: () => open('projects') },
+      { group, label: t('kn.refs.pal'), icon: 'book', chat: true, run: () => open('refs') },
     ];
   });
-  window.hivedeskChat?.addFeatures?.({ studyReview: () => open('review'), paper: () => open('projects') });
+  window.hivedeskChat?.addFeatures?.({ studyReview: () => open('review'), paper: () => open('projects'), citations: () => open('refs') });
   window.hivedeskStudy = { open };
 }

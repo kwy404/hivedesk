@@ -26,6 +26,7 @@ const DATA = {
   'models.hf.jobs': { jobs: [] },
   'models.hf.search': { models: [] },
   'kits.list': { categories: ['saude', 'direito'], kits: [], hasModel: true },
+  'study.cite.styles': { picks: [{ id: 'associacao-brasileira-de-normas-tecnicas', label: 'ABNT', short: 'abnt' }, { id: 'apa', label: 'APA 7', short: 'apa' }], cached: [], attribution: { text: 'CSL' } },
 };
 const calls = [];
 
@@ -39,7 +40,7 @@ vi.mock('../../ui/js/net.js', async (importOriginal) => {
 });
 vi.mock('../../ui/js/store.js', () => ({ ui: {}, rev: {}, onLive: () => () => {} }));
 
-const RAW = /(?:wiring|kits|cx)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
+const RAW = /(?:wiring|kits|cx|kn)\.[a-zA-Z]+(?:\.[a-zA-Z0-9]+)*/;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 /** Text and the translated attributes of everything on the page. */
@@ -77,7 +78,7 @@ const PANELS = [
     // the tabs the chat tools lead to: the flashcard review, quizzes, the essay, the plan and the ABNT paper projects
     const labels = [...document.querySelectorAll('.wp-tab')].map((b) => b.textContent);
     for (const k of ['review', 'quiz', 'essay', 'plan', 'projects']) expect(labels).toContain(EN[`wiring.study.tab.${k}`]);
-    return 7;
+    return 8;
   }],
   ['what I learned', '../../ui/learn/index.js', async (m) => { m.open(); await tick(); await tick(); return 5; }],
   ['mcp servers and store', '../../ui/mcp/index.js', async (m) => { m.open('servers'); await tick(); await tick(); return 0; }],

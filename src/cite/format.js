@@ -313,7 +313,11 @@ export function toText(runs) {
 /** Markdown: **bold**, *italic*, the markers kept off the spaces. */
 export function toMarkdown(runs) {
   const merged = [];
-  for (const r of runs) {
+  // the number of a numbered list ("1." or "[1]") sits apart from the reference text, like in plain text
+  const blocks = groupBlocks(runs);
+  const gap = new Set(blocks.filter((g, i) => g.display === 'left-margin' && blocks[i + 1]?.display === 'right-inline' && !/\s$/.test(g.runs.map((r) => r.text).join(''))).map((g) => g.runs[g.runs.length - 1]));
+  for (const r0 of runs) {
+    const r = gap.has(r0) ? { ...r0, text: `${r0.text} ` } : r0;
     const prev = merged[merged.length - 1];
     if (prev && !!prev.italic === !!r.italic && !!prev.bold === !!r.bold && prev.block === r.block) prev.text += r.text;
     else merged.push({ ...r });

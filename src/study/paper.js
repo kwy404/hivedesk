@@ -9,7 +9,8 @@
 //   faculty?, course?, discipline?, program?, area?, degree?, advisor?, coadvisor?, instructor?, city?, year?,
 //   date? (YYYY-MM-DD), nature?, dedication?, acknowledgments?, epigraph?, abstract?: { text, keywords: [] },
 //   abstractEn?: { text, keywords: [] }, sections: [{ title, level?: 1..5, markdown, numbered?: boolean }],
-//   references?: object[] (src/study/refs.js records), appendices?: [{ title, markdown }], annexes?: [{ title, markdown }]
+//   references?: object[] (src/study/refs.js records), referenceLines?: string[] (the list already formatted in
+//   another citation style, src/cite/study.js), appendices?: [{ title, markdown }], annexes?: [{ title, markdown }]
 // }
 // Section text is Markdown. Citations in the text: [@key], [@key, p. 12], [@a; @b] become in text citations
 // in the paper's style from the references.
@@ -243,7 +244,7 @@ function abntDoc(p, refs, ctx) {
   blocks.push(...sectionBlocks(p.sections, 'abnt', refs, ctx));
   if (refs.length) {
     blocks.push(titleHead(L.refs, { toc: true, pageBreak: !article }));
-    for (const line of formatList(refs, 'abnt')) blocks.push(P(line, { indentFirst: 0, align: 'left', lineSpacing: 1, after: 12 }));
+    for (const line of p.referenceLines || formatList(refs, 'abnt')) blocks.push(P(line, { indentFirst: 0, align: 'left', lineSpacing: 1, after: 12 }));
   }
   (p.appendices || []).forEach((a, i) => blocks.push(titleHead(`${L.appendix} ${LETTERS[i % 26]} - ${upper(clean(a.title))}`, { toc: true }), ...parseMarkdown(a.markdown || '').blocks));
   (p.annexes || []).forEach((a, i) => blocks.push(titleHead(`${L.annex} ${LETTERS[i % 26]} - ${upper(clean(a.title))}`, { toc: true }), ...parseMarkdown(a.markdown || '').blocks));
@@ -269,7 +270,7 @@ function apaDoc(p, refs, ctx) {
   blocks.push(...sectionBlocks(p.sections, 'apa', refs, ctx));
   if (refs.length) {
     blocks.push(titleHead(L.apaRefs));
-    for (const line of formatList(refs, 'apa')) blocks.push(P(line, { hanging: 1.27 }));
+    for (const line of p.referenceLines || formatList(refs, 'apa')) blocks.push(P(line, { hanging: 1.27 }));
   }
   return blocks;
 }
@@ -284,7 +285,7 @@ function mlaDoc(p, refs, ctx) {
   blocks.push(...sectionBlocks(p.sections, 'mla', refs, ctx));
   if (refs.length) {
     blocks.push({ type: 'heading', level: 1, text: L.mlaRefs, align: 'center', toc: false, pageBreak: true });
-    for (const line of formatList(refs, 'mla')) blocks.push(P(line, { hanging: 1.27 }));
+    for (const line of p.referenceLines || formatList(refs, 'mla')) blocks.push(P(line, { hanging: 1.27 }));
   }
   return blocks;
 }
