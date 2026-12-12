@@ -33,7 +33,11 @@ export function registerLook({ server, engine, bus }) {
     try { return await engine.look(d); } finally { busy = false; }
   };
   server.command('look.screen', wrap(async (d) => {
-    const r = await look({ target: d.target, region: d.region, question: d.question, lang: d.lang, draw: d.draw });
+    let r;
+    try { r = await look({ target: d.target, region: d.region, question: d.question, lang: d.lang, draw: d.draw }); } catch (err) {
+      if (d.announce) bus?.live?.('look.done', { error: { code: err.code || 'failed', message: String(err.message || err) }, via: 'tray' });
+      throw err;
+    }
     // a look started from the tray reaches the main window as a frame too
     if (d.announce) bus?.live?.('look.done', { result: r, via: 'tray' });
     return r;

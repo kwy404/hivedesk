@@ -52,6 +52,7 @@ function build() {
   const btn = (key, fn, cls = '') => h('button', { type: 'button', class: `lv-btn ${cls}`.trim(), tx: key, on: { click: fn } });
   const askScreen = btn('live.widget.screen', () => askAboutScreen(input.value));
   const shot = btn('live.widget.shot', () => mainDo('screenshot'));
+  const opinion = btn('screenlook.widget', () => opinionOnScreen(input.value));
   const liveBtn = btn('live.widget.live', () => toggleLive(), 'primary');
   const doBtn = btn('live.widget.do', () => { const v = input.value.trim(); if (v) { input.value = ''; send(v, 'do'); } else input.focus(); });
   const openMain = btn('live.widget.openMain', () => shell('openMain'));
@@ -60,11 +61,11 @@ function build() {
   const card = h('div', { class: 'lv-fl-card', hidden: true },
     h('div', { class: 'lv-fl-top' }, h('b', { tx: 'live.widget.label' }), hide),
     status, said, form,
-    h('div', { class: 'lv-fl-row' }, askScreen, shot),
+    h('div', { class: 'lv-fl-row' }, askScreen, opinion, shot),
     h('div', { class: 'lv-fl-row' }, liveBtn, doBtn),
     h('div', { class: 'lv-fl-row' }, openMain));
   clear(root).append(handle, card);
-  Object.assign(el, { orb, dot, handle, said, input, mic, card, liveBtn, askScreen, status });
+  Object.assign(el, { orb, dot, handle, said, input, mic, card, liveBtn, askScreen, opinion, status });
 
   // drag the orb (moves the window), a click without moving opens the card
   const drag = widgetDrag({
@@ -108,6 +109,7 @@ function paint() {
   el.liveBtn.textContent = t(active ? 'live.ui.stop' : 'live.widget.live');
   el.liveBtn.className = `lv-btn ${active ? 'stop' : 'primary'}`;
   el.askScreen.disabled = busy;
+  el.opinion.disabled = busy;
   const line = S.control.running ? (S.control.say || t('live.ctl.working'))
     : S.error ? t('live.ui.error', { reason: S.error.message || S.error.code })
       : S.step ? t('live.ui.step', { n: S.step.n, label: S.step.label })
@@ -197,6 +199,34 @@ async function askAboutScreen(question) {
     line.remove();
     failed(err);
   } finally {
+    busy = false;
+    paint();
+  }
+}
+
+/** "Olha essa tela" from here: an opinion by kind (src/look), with marks drawn on the screen; this window hides while the picture is taken. */
+async function opinionOnScreen(question) {
+  if (busy) return;
+  busy = true;
+  paint();
+  const q = String(question || '').trim();
+  if (q) { el.input.value = ''; say(q, 'user'); }
+  const line = say('...');
+  const show = () => { document.body.style.opacity = ''; };
+  const off = net.on('live', (f) => { if (f?.type === 'look.state' && f.data?.phase !== 'capture') show(); });
+  const safety = setTimeout(show, 5000);
+  try {
+    document.body.style.opacity = '0';
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120))));
+    const r = await net.command('look.screen', { target: 'screen', question: q, lang: locale() }, { timeout: 240000 });
+    line.textContent = r.refused ? (r.message || t('live.say.refused')) : [r.opinion, r.verdict].filter(Boolean).join(' ') || t('live.widget.noAnswer');
+  } catch (err) {
+    line.remove();
+    failed(err);
+  } finally {
+    off();
+    clearTimeout(safety);
+    show();
     busy = false;
     paint();
   }

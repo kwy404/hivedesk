@@ -254,6 +254,7 @@ export async function openDesktop(o) {
     return [
       ...(remoteSharing() ? [{ id: 'remoteStop', text: S.t('cli.desktop.tray.remoteStop') }, { id: 'sep0', text: '-' }] : []),
       { id: 'open', text: S.t('cli.desktop.tray.open') },
+      { id: 'look', text: S.t('cli.desktop.tray.look') },
       ...(widget ? [{ id: 'widget', text: S.t(widget.visible ? 'cli.desktop.tray.widgetHide' : 'cli.desktop.tray.widgetShow') }] : []),
       ...(liveOn ? [{ id: 'liveStop', text: S.t('cli.desktop.tray.liveStop') }] : []),
       { id: 'pause', text: S.t(crewPaused() ? 'cli.desktop.tray.resume' : 'cli.desktop.tray.pause') },
@@ -581,6 +582,7 @@ export async function openDesktop(o) {
         const id = item?.id;
         if (id === 'remoteStop') { try { o.app.remote?.stopAll?.('tray'); } catch { /* nothing shared */ } updateTray(); }
         else if (id === 'open') show();
+        else if (id === 'look') { server.runCommand('look.screen', { target: 'screen', announce: true }, null).catch((err) => log(`look: ${err.message}`)).then(() => show()); }
         else if (id === 'widget') { widget?.toggle().then(() => updateTray()).catch((err) => log(`widget: ${err.message}`)); }
         else if (id === 'liveStop') { Promise.allSettled([server.runCommand('live.stop', {}, null), server.runCommand('control.stop', {}, null)]).then(() => updateTray()); }
         else if (id === 'pause') setCrewPaused(!crewPaused());
