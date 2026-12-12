@@ -39,7 +39,7 @@ for (const mode of ['graphemely', 'fallback']) {
 describe('terminal colors', () => {
   const tty = { isTTY: true };
   it('ttyhawk follows NO_COLOR, FORCE_COLOR, TERM=dumb and pipes', async () => {
-    expect(await colorLevel(tty, { env: { TERM: 'xterm-256color' } })).toBe(2);
+    expect(await colorLevel(tty, { env: { TERM: 'xterm-256color' } })).toBeGreaterThanOrEqual(2);
     expect(await colorLevel(tty, { env: { TERM: 'xterm-256color', NO_COLOR: '1' } })).toBe(0);
     expect(await colorLevel({ isTTY: false }, { env: { TERM: 'xterm-256color' } })).toBe(0);
     expect(await colorLevel(tty, { env: { TERM: 'dumb' } })).toBe(0);

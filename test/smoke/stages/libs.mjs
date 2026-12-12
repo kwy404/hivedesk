@@ -251,7 +251,8 @@ export default async function stage(ctx) {
   detail.text = { cutOk: lc.cut === lc.expect, colorOn: lc.colorOn, colorOff: lc.colorOff, uses: lc.uses };
   if (lc.cut !== lc.expect) fail('cutTitle split an emoji', lc);
   if (!(lc.uses['@kwy404/graphemely'] > 0)) fail('cutTitle did not use graphemely', lc);
-  if (lc.colorOn !== 2 || lc.colorOff !== 0 || !(lc.uses.ttyhawk > 0)) fail('colorLevel did not follow the terminal through ttyhawk', lc);
+  // 256 colors or more: Windows 10 and later terminals report truecolor (3) for the same TERM
+  if (!(lc.colorOn >= 2) || lc.colorOff !== 0 || !(lc.uses.ttyhawk > 0)) fail('colorLevel did not follow the terminal through ttyhawk', lc);
 
   return { ok: true, detail };
 }

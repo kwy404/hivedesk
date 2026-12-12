@@ -17,7 +17,7 @@ const write = (rel, text) => { const p = path.join(dir, rel); fs.mkdirSync(path.
 const read = (rel) => fs.readFileSync(path.join(dir, rel), 'utf8');
 
 beforeEach(() => {
-  dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hd-devpro-')));
+  dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'hd-devpro-')));
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'hd-devpro-home-'));
   write('main.js', "console.log('hello from ' + require('./name.js'));\n");
   write('name.js', "module.exports = 'the project';\n");
@@ -36,7 +36,7 @@ afterEach(() => {
 describe('the project window commands', () => {
   it('opens a folder and lists its tree', async () => {
     const o = await call('code.open', {});
-    expect(o.root).toBe(dir);
+    expect(fs.realpathSync.native(o.root)).toBe(fs.realpathSync.native(dir));
     expect(o.stats.files).toBe(3);
     const tree = await call('code.tree', { depth: 4 });
     expect(tree.children.map((c) => c.name).sort()).toEqual(['main.js', 'name.js', 'src']);

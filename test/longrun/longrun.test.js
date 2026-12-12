@@ -13,7 +13,7 @@ import { createFakeBrain } from '../../src/brain/fake.js';
 let root;
 let home;
 beforeEach(() => {
-  root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hd-longrun-')));
+  root = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'hd-longrun-')));
   home = fs.mkdtempSync(path.join(os.tmpdir(), 'hd-longrun-home-'));
 });
 afterEach(() => { fs.rmSync(root, { recursive: true, force: true }); fs.rmSync(home, { recursive: true, force: true }); });

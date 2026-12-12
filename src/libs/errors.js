@@ -109,8 +109,8 @@ export function errorLog(o) {
 
 // Locations in tool output that are not JS stack lines: compilers, linters and other languages.
 const LOCATION_PATTERNS = [
-  /(?:^|[\s(\[])(?:file:\/\/)?((?:[A-Za-z]:)?[\w./\\@+-]+\.[A-Za-z0-9]{1,6}):(\d+)(?::(\d+))?/g, // a.ts:12:5, file:///x/a.js:3
-  /(?:^|[\s])((?:[A-Za-z]:)?[\w./\\@+-]+\.[A-Za-z0-9]{1,6})\((\d+),(\d+)\)/g, // tsc: a.ts(12,5)
+  /(?:^|[\s(\[])(?:file:\/\/)?((?:[A-Za-z]:)?[\w./\\@+~-]+\.[A-Za-z0-9]{1,6}):(\d+)(?::(\d+))?/g, // a.ts:12:5, file:///x/a.js:3
+  /(?:^|[\s])((?:[A-Za-z]:)?[\w./\\@+~-]+\.[A-Za-z0-9]{1,6})\((\d+),(\d+)\)/g, // tsc: a.ts(12,5)
   /File "([^"]+)", line (\d+)/g // Python tracebacks
 ];
 
