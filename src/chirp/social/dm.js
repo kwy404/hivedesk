@@ -25,6 +25,8 @@ export function createDms(ctx) {
   const { chirp, live } = ctx;
   const box = stateBox(chirp, 'social.dms', () => ({ threads: {} }));
   const pending = new Map(); // threadId -> promise of the reply being written
+  // threadId -> ids of the user's messages read while a reply was being written: answered right after it
+  const held = new Map();
   const typing = new Set();
 
   const S = () => box.get() || { threads: {} };
@@ -110,15 +112,41 @@ export function createDms(ctx) {
     return null;
   }
 
+  /** Marks the user's unread messages as read now (receipt frame); returns them. */
+  function readNow(th) {
+    const fresh = th.messages.filter((m) => m.from === ME && !m.readAt);
+    if (!fresh.length) return fresh;
+    const at = ctx.now();
+    for (const m of fresh) m.readAt = at;
+    live('chirp.dm.read', { threadId: th.id, readAt: at, ids: fresh.map((m) => m.id) });
+    return fresh;
+  }
+
   async function replyTo(th) {
-    if (pending.has(th.id)) return pending.get(th.id);
+    if (pending.has(th.id)) {
+      // the character is still writing: it reads the new message now and answers it right after this reply
+      // (before, a message sent meanwhile stayed unread and unanswered until the user wrote again)
+      if (!th.blockedByThem) {
+        const fresh = readNow(th);
+        if (fresh.length) {
+          const ids = held.get(th.id) || new Set();
+          for (const m of fresh) ids.add(m.id);
+          held.set(th.id, ids);
+          await box.save();
+        }
+      }
+      return pending.get(th.id);
+    }
     const run = (async () => {
       await ctx.wait(600);
-      const unread = th.messages.filter((m) => m.from === ME && !m.readAt);
+      const waiting = held.get(th.id);
+      held.delete(th.id);
+      const unread = th.messages.filter((m) => m.from === ME && (!m.readAt || waiting?.has(m.id)));
       if (th.blockedByThem) return null;
+      const fresh = unread.filter((m) => !m.readAt);
       const at = ctx.now();
-      for (const m of unread) m.readAt = at;
-      live('chirp.dm.read', { threadId: th.id, readAt: at, ids: unread.map((m) => m.id) });
+      for (const m of fresh) m.readAt = at;
+      live('chirp.dm.read', { threadId: th.id, readAt: at, ids: fresh.map((m) => m.id) });
       const text = unread.map((m) => m.text || '').join(' ');
       const land = landing(text);
       const c = sheetOf(chirp, th.id);
@@ -134,7 +162,10 @@ export function createDms(ctx) {
       const f = feel(chirp, th.id, ME);
       if (f.affection < 15 && f.irritation > 50 && chance(0.4, ctx.r)) return null;
       return characterWrites(th, 'reply', 'The user just messaged you. Answer honestly in character: agree or disagree, joke, be sarcastic, roast or swear if it fits how you feel and the tone setting.', { voice: chance(0.08, ctx.r) });
-    })().finally(() => pending.delete(th.id));
+    })().finally(() => {
+      pending.delete(th.id);
+      if (held.has(th.id)) ctx.later(() => replyTo(th));
+    });
     pending.set(th.id, run);
     return run;
   }
