@@ -63,3 +63,15 @@ describe('beta channel', () => {
     expect((await checkForUpdate('1.5.0-beta.1', async () => ({ status: 0 }))).reason).toBe('offline');
   });
 });
+
+describe('a failed check says why', () => {
+  it('the network error or the HTTP status is kept for the screen', async () => {
+    const down = async () => ({ status: 0, bytes: new Uint8Array(), error: 'cannot find api.github.com (no internet)' });
+    const r = await checkForUpdate('1.5.0', down);
+    expect(r).toMatchObject({ offer: null, reason: 'offline', detail: 'cannot find api.github.com (no internet)' });
+    const limited = async () => ({ status: 403, bytes: new Uint8Array() });
+    expect((await checkForUpdate('1.5.0-beta.1', limited)).detail).toBe('HTTP 403 from api.github.com');
+    const throws = async () => { throw new Error('boom'); };
+    expect((await checkForUpdate('1.5.0-beta.1', throws)).detail).toBe('boom');
+  });
+});

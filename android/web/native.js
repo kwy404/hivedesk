@@ -23,8 +23,7 @@ const P = {
   tts: registerPlugin('TextToSpeech'),
   awake: registerPlugin('KeepAwake'),
   scanner: registerPlugin('BarcodeScanner'),
-  splash: registerPlugin('SplashScreen'),
-  http: registerPlugin('CapacitorHttp')
+  splash: registerPlugin('SplashScreen')
 };
 
 export const hive = P.hive;
@@ -295,24 +294,45 @@ export async function power() {
 const fromBase64 = (s) => Uint8Array.from(atob(String(s || '')), (c) => c.charCodeAt(0));
 
 /**
- * GET a https URL as bytes: { status, bytes }. In the app through the native HTTP of Capacitor
- * (follows the GitHub release redirects, no CORS); in a browser through fetch.
+ * A request to an outside site through the app's own network path: in the app HiveNative.request (native
+ * HTTP on the phone, so sites that do not allow the app's page (CORS) answer too, redirects followed, a
+ * timeout); in a browser fetch. Resolves { status, url, headers, text } (or base64 with as: 'base64') for any
+ * HTTP status; rejects with code 'network' and the exact cause (the host, what failed) when nothing answers.
+ * @param {string} url https only
+ * @param {{ method?: string, headers?: Record<string, string>, body?: string, timeout?: number, maxBytes?: number, as?: 'text'|'base64' }} [o]
  */
-export async function httpGet(url) {
+export async function request(url, o = {}) {
   if (!isNative()) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), o.timeout || 20000);
     try {
-      const r = await fetch(url, { cache: 'no-store' });
-      return { status: r.status, bytes: new Uint8Array(await r.arrayBuffer()) };
-    } catch {
-      return { status: 0, bytes: new Uint8Array() };
+      const r = await fetch(url, { method: o.method || 'GET', headers: o.headers, body: o.body, cache: 'no-store', signal: ctrl.signal });
+      const buf = new Uint8Array(await r.arrayBuffer());
+      const headers = Object.fromEntries([...r.headers].map(([k, v]) => [k.toLowerCase(), v]));
+      return o.as === 'base64' ? { status: r.status, url: r.url, headers, base64: toBase64(buf) } : { status: r.status, url: r.url, headers, text: new TextDecoder().decode(buf) };
+    } catch (e) {
+      throw Object.assign(new Error(`${new URL(url).host}: ${e?.name === 'AbortError' ? 'no answer in time' : e?.message || 'failed'}`), { code: 'network' });
+    } finally {
+      clearTimeout(timer);
     }
   }
   try {
-    const r = await P.http.request({ url, method: 'GET', responseType: 'arraybuffer', headers: { accept: '*/*', 'user-agent': 'hivedesk-android' }, connectTimeout: 15000, readTimeout: 20000 });
-    const data = typeof r.data === 'string' ? fromBase64(r.data) : new TextEncoder().encode(JSON.stringify(r.data ?? ''));
-    return { status: r.status, bytes: data };
-  } catch {
-    return { status: 0, bytes: new Uint8Array() };
+    return await P.hive.request({ url, ...o });
+  } catch (e) {
+    throw Object.assign(new Error(e?.message || 'the request failed'), { code: e?.code || 'network' });
+  }
+}
+
+/**
+ * GET a https URL as bytes: { status, bytes, error? } (request above, so the GitHub release redirects work
+ * without CORS). Never rejects: a failure is status 0 with the exact cause in error.
+ */
+export async function httpGet(url) {
+  try {
+    const r = await request(url, { as: 'base64', headers: { accept: '*/*' }, timeout: 20000, maxBytes: 16 << 20 });
+    return { status: r.status, bytes: r.base64 != null ? fromBase64(r.base64) : new TextEncoder().encode(r.text || '') };
+  } catch (e) {
+    return { status: 0, bytes: new Uint8Array(), error: e?.message || 'failed' };
   }
 }
 

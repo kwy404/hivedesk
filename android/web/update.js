@@ -74,6 +74,12 @@ export function newestWithApk(list, current) {
   return best;
 }
 
+/** Why a check could not be made, in the words shown on screen: the network error, or "HTTP 403 from host". */
+export function failText(r, host) {
+  if (r?.error) return String(r.error);
+  return r?.status ? `HTTP ${r.status} from ${host}` : `no answer from ${host}`;
+}
+
 /**
  * Looks for a newer APK. get(url) resolves { status, bytes: Uint8Array } (native HTTP in the app, so
  * the GitHub redirects work without CORS). Resolves { offer, verified } or { offer: null }.
@@ -82,8 +88,8 @@ export async function checkForUpdate(current, get) {
   if (onBeta(current)) {
     // Betas are prereleases, which releases/latest never returns: read the list, then the signed manifest
     // of the chosen release when it has one (a bad signature refuses the offer).
-    const r = await get(`https://api.github.com/repos/${REPO}/releases?per_page=15`).catch(() => ({ status: 0 }));
-    if (r.status !== 200) return { offer: null, reason: 'offline' };
+    const r = await get(`https://api.github.com/repos/${REPO}/releases?per_page=15`).catch((e) => ({ status: 0, error: e?.message }));
+    if (r.status !== 200) return { offer: null, reason: 'offline', detail: failText(r, 'api.github.com') };
     const best = newestWithApk(JSON.parse(new TextDecoder().decode(r.bytes)), current);
     if (!best) return { offer: null, reason: 'none' };
     const tag = best.r.tag_name;
@@ -111,7 +117,7 @@ export async function checkForUpdate(current, get) {
   } catch {
     /* fall back to the API */
   }
-  const r = await get(`https://api.github.com/repos/${REPO}/releases/latest`);
-  if (r.status !== 200) return { offer: null, reason: 'offline' };
+  const r = await get(`https://api.github.com/repos/${REPO}/releases/latest`).catch((e) => ({ status: 0, error: e?.message }));
+  if (r.status !== 200) return { offer: null, reason: 'offline', detail: failText(r, 'api.github.com') };
   return { offer: offerFromRelease(JSON.parse(new TextDecoder().decode(r.bytes)), current), verified: false };
 }
