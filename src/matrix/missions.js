@@ -15,6 +15,14 @@ const MAX_MISSIONS = 200;
 const SAVE_MS = 400;
 const FRAME_MS = 250;
 const ACTIVE = ['planning', 'running', 'paused'];
+/**
+ * Time limits, so a mission always ends: a slow or busy model used to keep a mission "planning" or "running"
+ * for good. The plan turn falls back to the simple plan, a turn or a step that runs out fails that step with
+ * the reason, and the mission ends at its deadline with what is done (partial) or failed with the reason.
+ * Paused time does not count for the step and the mission limits.
+ */
+export const LIMITS = Object.freeze({ planMs: 4 * 60_000, turnMs: 8 * 60_000, stepMs: 12 * 60_000, missionMs: 22 * 60_000 });
+const minutes = (ms) => `${Math.max(1, Math.round(ms / 60_000))} min`;
 
 export class MatrixError extends Error {
   constructor(code, message) { super(message); this.code = code; }
@@ -36,6 +44,8 @@ export function createMissions(o) {
   const now = o.now || Date.now;
   const live = (type, data) => { try { o.live?.(type, data); } catch { /* a viewer must not break a mission */ } };
   const memory = o.memory || (() => process.memoryUsage().rss);
+  const limits = { ...LIMITS, ...(o.limits || {}) };
+  const tickMs = o.tickMs ?? 2000;
   const missions = new Map();
   const runs = new Map(); // id -> { ctrl, paused: Promise|null, release: Function|null }
   const saveTimers = new Map();
@@ -163,9 +173,40 @@ export function createMissions(o) {
     return out;
   }
 
-  async function turnFor(m, role, messages, options) {
+  /** Why a turn stopped early, as the step and the mission say it; null when it was not a time limit. */
+  function overText(r, step, timedOut, ms) {
+    if (r.deadline.signal.aborted) return `the mission reached its time limit (${minutes(limits.missionMs)})`;
+    if (step?.ctrl?.signal.aborted) return `the step took longer than its time limit (${minutes(limits.stepMs)})`;
+    if (timedOut) return `the model did not answer within ${minutes(ms)}`;
+    return null;
+  }
+
+  async function turnFor(m, role, messages, options, step = null) {
     const r = runs.get(m.id);
-    const res = await o.turn({ workerId: `matrix-${role}`, messages, options: { ...options, signal: r.ctrl.signal }, signal: r.ctrl.signal });
+    const ms = role === 'planner' ? limits.planMs : limits.turnMs;
+    // One signal for the turn: a cancel, the mission deadline, the step limit or this turn's own limit.
+    const ctrl = new AbortController();
+    const sources = [r.ctrl.signal, r.deadline.signal, step?.ctrl?.signal].filter(Boolean);
+    const stop = () => ctrl.abort();
+    for (const x of sources) { if (x.aborted) ctrl.abort(); else x.addEventListener('abort', stop, { once: true }); }
+    let timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; ctrl.abort(); }, ms);
+    timer.unref?.();
+    let res;
+    try {
+      // The race makes the limit hold even when a brain does not stop at the abort.
+      const stopped = new Promise((_, reject) => { const fail = () => reject(new MatrixError('timeout', 'stopped')); if (ctrl.signal.aborted) fail(); else ctrl.signal.addEventListener('abort', fail, { once: true }); });
+      stopped.catch(() => {});
+      res = await Promise.race([o.turn({ workerId: `matrix-${role}`, messages, options: { ...options, signal: ctrl.signal }, signal: ctrl.signal }), stopped]);
+    } catch (err) {
+      if (r.ctrl.signal.aborted) throw err;
+      const why = overText(r, step, timedOut, ms);
+      if (why) throw new MatrixError('timeout', why);
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      for (const x of sources) x.removeEventListener('abort', stop);
+    }
     m.resources.turns++;
     m.resources.tokens += (res?.promptTokens || 0) + (res?.completionTokens || 0);
     m.resources.peakMemory = Math.max(m.resources.peakMemory || 0, memory());
@@ -178,13 +219,18 @@ export function createMissions(o) {
     step.state = 'running';
     step.startedAt = now();
     step.attempt = (step.attempt || 0) + 1;
+    // The step limit counts the mission's running time (elapsed() leaves pauses out); the tick checks it.
+    const own = { ctrl: new AbortController(), from: elapsed(m) };
+    r.steps.set(step.id, own);
+    const over = new Promise((_, reject) => own.ctrl.signal.addEventListener('abort', () => reject(new MatrixError('timeout', overText(r, own, false, 0) || 'stopped')), { once: true }));
+    over.catch(() => {});
     pushLog(m, { step: step.id, role: step.role, kind: 'start', text: step.title });
     changed(m);
     const inputs = step.needs.map((id) => m.steps.find((s) => s.id === id)).filter(Boolean).map((s) => ({ title: s.title, role: s.role, output: s.output, files: s.fileNames }));
     try {
-      const res = await runStep({
+      const res = await Promise.race([runStep({
         goal: m.goal, step, inputs, notes: step.notes || '',
-        turn: (messages, options) => turnFor(m, step.role, messages, options),
+        turn: (messages, options) => turnFor(m, step.role, messages, options, own),
         tools,
         callTool: o.mcp ? (id, args) => {
           m.resources.toolCalls++;
@@ -198,7 +244,7 @@ export function createMissions(o) {
         log: (kind, text, extra) => { pushLog(m, { step: step.id, role: step.role, kind, text, ...(extra?.args ? { args: JSON.stringify(extra.args).slice(0, 300) } : {}) }); changed(m); },
         signal: r.ctrl.signal,
         maxTurns: o.maxTurns
-      });
+      }), over]);
       step.output = res.output;
       step.fileNames = writeFiles(m, step, res.files);
       step.verdict = res.verdict;
@@ -213,6 +259,8 @@ export function createMissions(o) {
       step.state = 'failed';
       step.error = String(err?.message || err).slice(0, 500);
       pushLog(m, { step: step.id, role: step.role, kind: 'error', text: step.error });
+    } finally {
+      r.steps.delete(step.id);
     }
     changed(m);
   }
@@ -254,6 +302,7 @@ export function createMissions(o) {
         changed(m, { flush: true });
         pushLog(m, { kind: 'plan', text: 'Planning the steps' });
         const plan = await makePlan({ goal: m.goal, turn: (messages, options) => turnFor(m, 'planner', messages, options), signal: r.ctrl.signal });
+        if (r.deadline.signal.aborted) throw new MatrixError('timeout', overText(r, null, false, 0));
         m.title = plan.title || m.title;
         m.fallbackPlan = plan.fallback;
         m.steps = plan.steps.map((s) => ({ ...s, state: 'pending', output: '', fileNames: [], turns: 0, toolCalls: 0 }));
@@ -268,6 +317,12 @@ export function createMissions(o) {
       for (;;) {
         await gate(m);
         for (const s of m.steps) {
+          if (s.state === 'pending' && r.deadline.signal.aborted) {
+            s.state = 'skipped';
+            pushLog(m, { step: s.id, role: s.role, kind: 'skipped', text: overText(r, null, false, 0) });
+            changed(m);
+            continue;
+          }
           if (s.state !== 'pending' || active.size >= limit) continue;
           const deps = s.needs.map((id) => m.steps.find((x) => x.id === id));
           if (deps.some((d) => d && ['failed', 'skipped', 'cancelled'].includes(d.state))) {
@@ -293,7 +348,7 @@ export function createMissions(o) {
       // Some steps done is still a result (marked partial); nothing done is a failure.
       m.state = done.length ? 'done' : 'failed';
       m.partial = failed.length > 0 && done.length > 0;
-      if (!done.length) m.error = failed[0]?.error || 'No step finished.';
+      if (!done.length) m.error = (r.deadline.signal.aborted ? overText(r, null, false, 0) : null) || failed[0]?.error || 'No step finished.';
       const last = [...m.steps].reverse().find((s) => s.state === 'done' && s.role !== 'reviewer') || done[done.length - 1];
       m.summary = String(last?.output || '').slice(0, 4000);
       pushLog(m, { kind: m.state, text: m.state === 'done' ? `${done.length} of ${m.steps.length} steps done${m.files.length ? `, ${m.files.length} files` : ''}` : m.error });
@@ -308,6 +363,7 @@ export function createMissions(o) {
         pushLog(m, { kind: 'failed', text: m.error });
       }
     } finally {
+      clearInterval(r.tick);
       if (m.pausedAt) { m.pausedMs = (m.pausedMs || 0) + (now() - m.pausedAt); m.pausedAt = null; }
       m.endedAt = now();
       runs.delete(m.id);
@@ -317,8 +373,21 @@ export function createMissions(o) {
   }
 
   function launch(m) {
-    runs.set(m.id, { ctrl: new AbortController(), paused: null, release: null });
     m.endedAt = null;
+    const r = { ctrl: new AbortController(), deadline: new AbortController(), steps: new Map(), paused: null, release: null, from: elapsed(m), tick: null };
+    runs.set(m.id, r);
+    // The limits are checked on a clock that ignores pauses (a resumed mission gets its full time again).
+    r.tick = setInterval(() => {
+      if (r.paused) return;
+      const t = elapsed(m);
+      if (!r.deadline.signal.aborted && t - r.from >= limits.missionMs) {
+        pushLog(m, { kind: 'error', text: overText({ deadline: { signal: { aborted: true } } }, null, false, 0) });
+        r.deadline.abort();
+        for (const st of r.steps.values()) st.ctrl.abort();
+      }
+      for (const st of r.steps.values()) if (!st.ctrl.signal.aborted && t - st.from >= limits.stepMs) st.ctrl.abort();
+    }, tickMs);
+    r.tick.unref?.();
     execute(m).catch(() => { /* reported in the mission */ });
   }
 
