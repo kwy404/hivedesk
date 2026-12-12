@@ -35,15 +35,30 @@ const PATHS = {
   contrast: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18'
 };
 
-/** An inline SVG icon. */
+/**
+ * An inline SVG icon. Size, stroke and color are attributes on the element itself, so the icon draws as a
+ * line in the text color (currentColor) even where no stylesheet styles it: without them an SVG path is
+ * filled black and an SVG without a size grows to 300 by 150 px, which is what made icons black blobs and
+ * pushed the page sideways in the Android app before 1.5.0-beta.2.
+ */
 export function svgIcon(name, cls = '') {
   const ns = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('class', `ic ${cls}`.trim());
+  svg.setAttribute('width', '20');
+  svg.setAttribute('height', '20');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '1.7');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  svg.setAttribute('class', `ic ad-ic ${cls}`.trim());
   svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
   const p = document.createElementNS(ns, 'path');
   p.setAttribute('d', PATHS[name] || PATHS.chat);
   svg.append(p);
   return svg;
 }
+
+export const ICON_NAMES = Object.keys(PATHS);

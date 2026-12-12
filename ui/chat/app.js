@@ -233,7 +233,9 @@ export function mountChat(o) {
 
   function emptyState() {
     const p = profile();
-    const cards = (STARTERS[p] || STARTERS.all).map((k) => h('button', { type: 'button', class: 'cx-card', on: { click: () => starter(k) } },
+    // Without developer features (the Android app, Chat mode only) the coding starters give way to everyday ones.
+    const keys = (STARTERS[p] || STARTERS.all).map((k) => (o.devFeatures === false && STARTERS.dev.includes(k) ? 'explain' : k));
+    const cards = [...new Set(keys)].map((k) => h('button', { type: 'button', class: 'cx-card', on: { click: () => starter(k) } },
       h('span', { class: 'cx-card-t', tx: `cx.start.${k}.title` }), h('span', { class: 'cx-card-d', tx: `cx.start.${k}.text` })));
     return h('div', { class: 'cx-empty' },
       h('div', { class: 'cx-mark', html: MARK }),
@@ -786,4 +788,4 @@ function readAs(file, how) {
 }
 
 // The brand mark of the empty state: a calm abstract orb (the assistant), not a character.
-const MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="cxg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="var(--cx-accent-2)"/><stop offset="1" stop-color="var(--cx-accent)"/></radialGradient></defs><circle cx="32" cy="32" r="22" fill="url(#cxg)"/><circle cx="32" cy="32" r="28.5" fill="none" stroke="var(--cx-accent)" stroke-opacity=".28"/></svg>';
+const MARK = '<svg viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="cxg" cx="38%" cy="32%" r="70%"><stop offset="0" style="stop-color:var(--cx-accent-2)"/><stop offset="1" style="stop-color:var(--cx-accent)"/></radialGradient></defs><circle cx="32" cy="32" r="22" fill="url(#cxg)"/><circle cx="32" cy="32" r="28.5" fill="none" style="stroke:var(--cx-accent)" stroke-opacity=".28"/></svg>';

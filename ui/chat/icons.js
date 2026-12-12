@@ -39,6 +39,9 @@ const P = {
 export function ic(name, cls = '') {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
+  // Presentation attributes as well as the cx-ic rule: the icon stays a line in the text color even where
+  // chat.css is not loaded or loads late (an attribute loses to any stylesheet rule, so CSS still wins).
+  for (const [k, v] of [['width', '18'], ['height', '18'], ['fill', 'none'], ['stroke', 'currentColor'], ['stroke-width', '1.6'], ['stroke-linecap', 'round'], ['stroke-linejoin', 'round'], ['focusable', 'false']]) svg.setAttribute(k, v);
   svg.setAttribute('class', `cx-ic ${cls}`.trim());
   svg.setAttribute('aria-hidden', 'true');
   svg.innerHTML = P[name] || P.spark;
