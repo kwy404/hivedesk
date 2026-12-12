@@ -32,7 +32,8 @@ export function articleText(html) {
 
 /**
  * @param {{ home: string, fetch?: typeof fetch, live?: (type: string, data: object) => void, now?: () => number,
- *   freeBytes?: () => number|null, download?: typeof downloadModel }} o
+ *   freeBytes?: () => number|null, download?: typeof downloadModel, onRead?: (article: object) => void }} o
+ *   onRead: an article the person opened (the second brain keeps it when reading is on)
  */
 export function createKnowledge(o) {
   const dir = path.join(o.home, 'knowledge');
@@ -103,6 +104,7 @@ export function createKnowledge(o) {
   const api = {
     dir,
     ready,
+    onRead: o.onRead || null,
     async state() {
       await ready;
       return { packs: lib.map((p) => ({ ...p, file: undefined })), downloads: [...jobs.values()].map(jobView), free: free(), dir };
@@ -247,9 +249,9 @@ export function createKnowledge(o) {
 }
 
 /** The plug-in entry: registers the commands. */
-export default function knowledgePlugin({ bus, server, config = {}, fetch: f }) {
+export default function knowledgePlugin({ bus, server, config = {}, fetch: f, onRead }) {
   if (!config.home || !server) return null;
-  const k = createKnowledge({ home: config.home, fetch: f, live: (type, data) => bus?.live?.(type, data) });
+  const k = createKnowledge({ home: config.home, fetch: f, live: (type, data) => bus?.live?.(type, data), onRead });
   registerKnowledge(server, k);
   return k;
 }
@@ -269,5 +271,9 @@ export function registerKnowledge(server, k) {
   cmd('knowledge.add', (d) => k.add(d));
   cmd('knowledge.remove', (d) => k.remove(d));
   cmd('knowledge.search', (d) => k.search(d));
-  cmd('knowledge.read', (d) => k.read(d));
+  cmd('knowledge.read', async (d) => {
+    const r = await k.read(d);
+    try { k.onRead?.(r); } catch { /* the timeline is optional */ }
+    return r;
+  });
 }

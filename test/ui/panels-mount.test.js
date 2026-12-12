@@ -26,6 +26,11 @@ const DATA = {
   'models.hf.jobs': { jobs: [] },
   'models.hf.search': { models: [] },
   'kits.list': { categories: ['saude', 'direito'], kits: [], hasModel: true },
+  'knowledge.state': { packs: [{ id: 'wikipedia_pt_mini', title: 'Wikipedia', lang: 'por', bytes: 1200000, articles: 50, creator: 'Wikipedia', license: 'CC BY-SA 4.0' }], downloads: [{ id: 'w2', title: 'Wiktionary', received: 10, total: 100, state: 'running' }], free: 5e9 },
+  'knowledge.catalog': { total: 1, free: 5e9, items: [{ name: 'wikipedia_pt_all', title: 'Wikipedia', summary: 'A enciclopedia livre', lang: 'por', category: 'wikipedia', license: 'CC BY-SA 4.0', flavours: [{ flavour: 'mini', size: 1e9, fits: true, meta4: 'https://x/a.zim.meta4' }, { flavour: 'maxi', size: 5e10, fits: false, meta4: 'https://x/b.zim.meta4' }] }] },
+  'brain.state': { settings: { enabled: true, study: true, reading: true, chats: true }, stats: { entries: 2, byKind: { study: 1, note: 1 } }, topics: [{ topic: 'bioquimica', count: 2 }] },
+  'brain.timeline': { total: 1, entries: [{ id: 't1', kind: 'study', title: 'Flashcards: Bioquimica (3)', text: 'Ciclo de Krebs', at: 1765000000000, topics: ['bioquimica', 'krebs'] }] },
+  'brain.graph': { nodes: [{ id: 'bioquimica', label: 'bioquimica', count: 2, last: 1765000000000, kinds: { study: 2 } }, { id: 'krebs', label: 'krebs', count: 1, last: 1765000000000, kinds: { study: 1 } }], edges: [{ a: 'bioquimica', b: 'krebs', w: 1 }] },
   'study.cite.styles': { picks: [{ id: 'associacao-brasileira-de-normas-tecnicas', label: 'ABNT', short: 'abnt' }, { id: 'apa', label: 'APA 7', short: 'apa' }], cached: [], attribution: { text: 'CSL' } },
   'captions.status': { stt: { ready: true, model: 'base' }, translate: true, languages: ['en', 'pt-BR'] },
   'captions.list': { sessions: [{ id: 'cap_abc123', title: 'Aula de biologia', started: 1, lines: 12, lang: 'pt-BR', to: 'en', preview: 'Bom dia' }] },
@@ -92,6 +97,8 @@ const PANELS = [
   ['agent browser', '../../ui/browser/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['model search', '../../ui/models/hf.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['areas of study', '../../ui/kits/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
+  ['offline knowledge', '../../ui/knowledge/index.js', async (m) => { m.open('mine'); await tick(); await tick(); return 2; }],
+  ['second brain', '../../ui/brain/index.js', async (m) => { m.open('timeline'); await tick(); await tick(); return 3; }],
   ['live captions', '../../ui/captions/index.js', async (m) => { m.open(); await tick(); await tick(); return 0; }],
   ['classes and meetings', '../../ui/notes/index.js', async (m) => {
     m.open();
