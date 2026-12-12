@@ -101,9 +101,10 @@ describe('worldinfo smoke stage', () => {
     expect(r.detail.ask.promptClock.weekday).toBe(r.detail.clock.parsed.weekday);
   }, 60000);
 
-  it('fails when the model does not know the weekday', async () => {
+  it('reports, without failing, a tiny model that does not read back the weekday it was given', async () => {
     const wrong = (m) => { const w = parseClock(m.map((x) => x.content).join('\n'))?.weekday; return w === 'Monday' ? 'Tuesday' : 'Monday'; };
-    await expect(run(worldinfo, fakeClient({ respond: wrong }))).rejects.toThrow(/weekday/);
+    const { r } = await run(worldinfo, fakeClient({ respond: wrong }));
+    expect(r.detail.ask.modelNamedWeekday).toBe(false);
   }, 60000);
 
   it('helpers', () => {
