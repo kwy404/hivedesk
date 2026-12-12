@@ -98,5 +98,6 @@
   "people.crowdLine": "{views} views, {likes} likes and {reposts} reposts from the crowd",
   "people.crowdOpen": "Crowd and why you see this",
   "people.answer": "Answer",
-  "people.audience": "{n} followers in the crowd"
+  "people.audience": "{n} followers in the crowd",
+  "people.algo.seeAs": "See as"
 }

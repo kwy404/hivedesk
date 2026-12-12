@@ -227,7 +227,12 @@ export function createPeople(o) {
     'chirp.people.bubble.reset': () => bubble.reset(),
     'chirp.people.bubble.mute': (d) => bubble.mute(String(d.id || ''), d.on !== false),
     'chirp.people.bubble.boost': (d) => bubble.boost(String(d.id || ''), d.on !== false),
-    'chirp.people.bubble.lens': (d) => bubble.lens(d.id || null, Number(d.minutes) || 30),
+    // d.characterId: see the world as that character does (their bubble), else one of the lenses
+    'chirp.people.bubble.lens': (d) => {
+      const c = d.characterId ? chirp.characters.get(d.characterId) : null;
+      if (c) return bubble.lens(`char:${c.id}`, Number(d.minutes) || 30, tribesOf(c), c.name);
+      return bubble.lens(d.id || null, Number(d.minutes) || 30);
+    },
     'chirp.people.character': (d) => {
       const c = chirp.characters.get(d.id);
       if (!c) throw fail('not_found', 'No such character.');

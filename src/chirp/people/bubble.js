@@ -86,7 +86,7 @@ export function createBubble({ store, key = 'people.bubble', now = () => Date.no
    */
   function rank(posts, ctx) {
     const lens = lensOn();
-    const weights = lens ? { topics: {}, tribes: Object.fromEntries((LENSES[lens.id] || []).map((x) => [x, 10])) } : null;
+    const weights = lens ? { topics: {}, tribes: Object.fromEntries((lens.tribes || LENSES[lens.id] || []).map((x) => [x, 10])) } : null;
     const scored = [];
     for (const p of posts) {
       const author = ctx.person(p.authorId);
@@ -100,7 +100,7 @@ export function createBubble({ store, key = 'people.bubble', now = () => Date.no
       const near = (follow ? 3 : 0) + (p.authorId === 'me' ? 2 : 0) + (mention ? 4 : 0);
       const score = ((1 + eng + near) * (1 + af.score * 3)) / (age + 2) ** 1.3;
       const why = [...af.reasons];
-      if (lens) why.unshift({ code: 'lens', id: lens.id });
+      if (lens) why.unshift({ code: 'lens', id: lens.id, name: lens.name || undefined });
       if (follow) why.push({ code: 'follow' });
       if (mention) why.push({ code: 'mention' });
       if (crowd?.viral) why.push({ code: 'viral', n: crowd.likes });
@@ -119,7 +119,7 @@ export function createBubble({ store, key = 'people.bubble', now = () => Date.no
     return {
       tribes: shares(B.tribes, 12).map((x) => ({ ...x, name: tribe(x.id)?.pt || x.id, en: tribe(x.id)?.en || x.id })),
       topics: shares(B.topics, 12), authors: shares(B.authors, 6), muted: B.muted, boosted: B.boosted, events: B.events,
-      lens: lens ? { id: lens.id, until: lens.until } : null, lenses: Object.keys(LENSES)
+      lens: lens ? { id: lens.id, until: lens.until, custom: !!lens.tribes } : null, lenses: Object.keys(LENSES)
     };
   }
 
@@ -136,7 +136,13 @@ export function createBubble({ store, key = 'people.bubble', now = () => Date.no
     reset() { B = empty(); save(); return map(); },
     mute(id, on = true) { const s = new Set(B.muted); if (on) s.add(fold(id)); else s.delete(fold(id)); B.muted = [...s].slice(-60); save(); return map(); },
     boost(id, on = true) { const s = new Set(B.boosted); if (on) s.add(fold(id)); else s.delete(fold(id)); B.boosted = [...s].slice(-60); save(); return map(); },
-    lens(id, minutes = 30) { B.lens = id && LENSES[id] ? { id, until: realNow() + Math.max(5, Math.min(240, minutes)) * 60e3 } : null; save(); return map(); },
+    /** See the world as a lens (gamer, investidor, gotico...) or as a character (tribes given) for a while. */
+    lens(id, minutes = 30, tribes = null, name = null) {
+      const custom = Array.isArray(tribes) && tribes.length ? tribes.slice(0, 6) : null;
+      B.lens = id && (LENSES[id] || custom) ? { id, tribes: custom, name, until: realNow() + Math.max(5, Math.min(240, minutes)) * 60e3 } : null;
+      save();
+      return map();
+    },
     state: () => B,
     tribesKnown: () => TRIBES.map((t) => ({ id: t.id, name: t.pt, en: t.en, family: t.family }))
   };

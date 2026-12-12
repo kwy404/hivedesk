@@ -56,10 +56,12 @@ function media(p) {
 
 function poll(p) {
   if (!p.poll) return null;
-  const total = p.poll.options.reduce((n, o) => n + o.votes.length, 0);
+  // votes of the cast plus the crowd's votes (src/chirp/people), when the feed carries them
+  const votes = (o, i) => o.votes.length + (p.crowd?.poll?.[i] || 0);
+  const total = p.poll.options.reduce((n, o, i) => n + votes(o, i), 0);
   const mine = p.poll.options.findIndex((o) => o.votes.includes(ME));
   return h('div', { class: 'chp-poll' }, p.poll.options.map((o, i) => {
-    const pct = total ? Math.round((o.votes.length / total) * 100) : 0;
+    const pct = total ? Math.round((votes(o, i) / total) * 100) : 0;
     return h('button', { type: 'button', class: `chp-poll-o ${mine === i ? 'on' : ''}`, on: { click: async (e) => { e.stopPropagation(); const r = await run('chirp.vote', { id: p.id, option: i }); if (r) update(r); } } },
       h('span', { class: 'chp-poll-bar', style: { width: `${mine === -1 ? 0 : pct}%` } }), h('span', { class: 'chp-poll-l', text: o.label }), mine === -1 ? null : h('span', { class: 'chp-poll-p', text: `${pct}%` }));
   }), h('span', { class: 'chp-muted', tx: 'chirp.poll.votes', txArgs: { n: total } }));
@@ -156,6 +158,8 @@ function fill(el, p, o) {
     media(p), poll(p),
     p.quoteOf ? quoteBox(p.quoteOf) : null,
     p.deleted ? null : h('div', { class: 'chp-acts' }, action('reply', p), action('repost', p), action('quote', p), action('like', p), crowdAct(p, el),
+      // buttons other parts add to every card (Denunciar from src/chirp/society)
+      ...(globalThis.hivedeskChirp?.postActions || []).map((fn) => { try { return fn(p); } catch { return null; } }),
       p.authorId === ME && !p.deleted ? h('button', { type: 'button', class: 'chp-act chp-act-del', ta: 'chirp.act.delete', title: t('chirp.act.delete'), on: { click: async (e) => { e.stopPropagation(); const r = await run('chirp.delete', { id: p.id }); if (r) update({ ...p, deleted: true, text: '' }); } } }, icon('trash')) : null));
   el.append(avatar(p.authorId, 'md'), body);
   if (el._crowdBox) { body.append(el._crowdBox); el._crowdBox = null; }

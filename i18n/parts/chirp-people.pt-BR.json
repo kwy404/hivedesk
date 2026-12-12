@@ -98,5 +98,6 @@
   "people.crowdLine": "{views} visualizações, {likes} curtidas e {reposts} reposts da multidão",
   "people.crowdOpen": "Multidão e por que você vê isto",
   "people.answer": "Responder",
-  "people.audience": "{n} seguidores na multidão"
+  "people.audience": "{n} seguidores na multidão",
+  "people.algo.seeAs": "Ver como"
 }

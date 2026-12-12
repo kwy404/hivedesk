@@ -12,6 +12,8 @@ export const DEFAULT_IPCA_MONTHLY = 0.004;
 
 /** Salary of a character by what the sheet says (F$ per month). */
 export function salaryFor(c = {}, rng = Math.random) {
+  // people from src/chirp/people carry the fair pay of their occupation, city and seniority
+  if (Number(c.salary) > 0) return round2(Number(c.salary) * (0.95 + rng() * 0.1));
   const s = `${c.job || ''} ${c.archetype || ''}`.toLowerCase();
   const base = /financ|trader|bro/.test(s) ? 14000 : /program|dev|engineer|rust/.test(s) ? 12500
     : /design/.test(s) ? 6800 : /chef|cook/.test(s) ? 5200 : /music/.test(s) ? 3900 : /student|estud/.test(s) ? 1621

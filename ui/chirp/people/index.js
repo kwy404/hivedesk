@@ -110,12 +110,14 @@ async function peopleView(host, args = {}) {
   list.append(h('h3', { class: 'chp-h3', tx: 'people.near' }), ...(near?.list || []).map(personRow));
 }
 
+/** One reason in plain words. */
+const why = (w) => t(`people.why.${w.code}`, { id: w.code === 'lens' && !w.name ? t(`people.lens.${w.id}`) : w.name || w.id || '', pct: w.pct || 0, n: num(w.n || 0) });
+
 /** The Algoritmo screen: why, bubble map, controls. */
 async function algoView(host) {
   ensureCss('/chirp/people/people.css');
   const b = await run('chirp.people.bubble', {});
   if (!b) return;
-  const why = (w) => t(`people.why.${w.code}`, { id: w.name || w.id || '', pct: w.pct || 0, n: w.n || 0 });
   const bars = (items, kind) => h('div', { class: 'ppl-bars' }, items.length ? items.map((x) => h('div', { class: 'ppl-barrow' },
     h('span', { class: 'ppl-bar-l', text: kind === 'topic' ? `#${x.id}` : String(locale() || '').startsWith('pt') ? x.name : x.en || x.name }),
     h('span', { class: 'ppl-bar-t' }, h('span', { class: 'ppl-bar-f', style: { width: `${Math.max(2, x.pct)}%` } })),
@@ -129,7 +131,7 @@ async function algoView(host) {
   host.append(h('div', { class: 'ppl' },
     h('p', { class: 'chp-muted', tx: 'people.algo.intro', txArgs: { n: b.events } }),
     h('section', { class: 'ppl-sec' }, h('h3', { class: 'chp-h3', tx: 'people.algo.map' }), bars(b.tribes, 'tribe'), b.topics.length ? bars(b.topics, 'topic') : null),
-    h('section', { class: 'ppl-sec' }, h('h3', { class: 'chp-h3', tx: 'people.algo.lens' }), h('p', { class: 'chp-muted', tx: b.lens ? 'people.algo.lensOn' : 'people.algo.lensHint', txArgs: { name: b.lens ? t(`people.lens.${b.lens.id}`) : '' } }), lensRow),
+    h('section', { class: 'ppl-sec' }, h('h3', { class: 'chp-h3', tx: 'people.algo.lens' }), h('p', { class: 'chp-muted', tx: b.lens ? 'people.algo.lensOn' : 'people.algo.lensHint', txArgs: { name: !b.lens ? '' : b.lens.id.startsWith('char:') ? b.cast.find((c) => `char:${c.id}` === b.lens.id)?.name || '' : t(`people.lens.${b.lens.id}`) } }), lensRow),
     h('section', { class: 'ppl-sec' }, h('h3', { class: 'chp-h3', tx: 'people.algo.controls' }),
       h('div', { class: 'ppl-bar' }, word,
         h('button', { type: 'button', class: 'chp-btn', tx: 'people.mute', on: { click: async () => { if (word.value.trim()) { await run('chirp.people.bubble.mute', { id: word.value.trim().replace(/^#/, '') }); rerender(); } } } }),
@@ -141,7 +143,8 @@ async function algoView(host) {
       b.recent.length ? h('div', { class: 'ppl-why-list' }, b.recent.map((x) => h('button', { type: 'button', class: 'ppl-why', on: { click: () => nav.go('thread', { id: x.id }) } },
         h('span', { class: 'ppl-why-t', text: x.text }), h('ul', { class: 'ppl-list' }, x.why.map((w) => h('li', { text: why(w) })))))) : h('p', { class: 'chp-muted', tx: 'people.algo.noRecent' })),
     h('section', { class: 'ppl-sec' }, h('h3', { class: 'chp-h3', tx: 'people.algo.others' }),
-      h('div', { class: 'ppl-why-list' }, b.cast.filter((c) => c.tribes.length).map((c) => h('div', { class: 'ppl-barrow' }, h('span', { class: 'ppl-bar-l', text: c.name }), h('span', { class: 'chp-muted', text: c.tribes.map((x) => `${x.name} ${x.pct}%`).join(', ') })))))));
+      h('div', { class: 'ppl-why-list' }, b.cast.filter((c) => c.tribes.length).map((c) => h('div', { class: 'ppl-barrow' }, h('span', { class: 'ppl-bar-l', text: c.name }), h('span', { class: 'chp-muted', text: c.tribes.map((x) => `${x.name} ${x.pct}%`).join(', ') }),
+        h('button', { type: 'button', class: `chp-chip chp-chip-btn ${b.lens?.id === `char:${c.id}` ? 'on' : ''}`, tx: 'people.algo.seeAs', on: { click: async () => { await run('chirp.people.bubble.lens', b.lens?.id === `char:${c.id}` ? { id: null } : { characterId: c.id, minutes: 30 }); rerender(); } } })))))));
 }
 
 /** On a character's profile: tier, tribes, pay and family (children only as family members, never accounts). */
@@ -167,8 +170,8 @@ export async function crowdBox(host, post) {
   run('chirp.people.view', { postId: post.id }, { quiet: true });
   host.replaceChildren();
   if (!r) return;
-  const why = r.why || post.why || [];
-  if (why.length) host.append(h('div', { class: 'ppl-whybox' }, h('b', { tx: 'people.algo.whyThis' }), h('ul', { class: 'ppl-list' }, why.map((w) => h('li', { text: t(`people.why.${w.code}`, { id: w.name || w.id || '', pct: w.pct || 0, n: w.n || 0 }) })))));
+  const reasons = r.why || post.why || [];
+  if (reasons.length) host.append(h('div', { class: 'ppl-whybox' }, h('b', { tx: 'people.algo.whyThis' }), h('ul', { class: 'ppl-list' }, reasons.map((w) => h('li', { text: why(w) })))));
   host.append(h('div', { class: 'chp-muted', tx: 'people.crowdLine', txArgs: { views: num(r.stats.views), likes: num(r.stats.likes), reposts: num(r.stats.reposts) } }));
   for (const c of r.comments) {
     // answering a crowd comment pulls that person out of the crowd: their comment becomes a real reply you can answer
