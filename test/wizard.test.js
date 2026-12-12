@@ -17,7 +17,7 @@ const facts = (over = {}) => ({
 describe('wizard state machine', () => {
   it('Enter everywhere gives the recommended defaults', () => {
     const r = runScripted(facts());
-    expect(r).toEqual({ lang: 'en', dir: facts().cwd, brain: { backend: 'local', model: 'qwen2.5-coder-3b', gpu: true }, approvalMode: true, crew: ['dev', 'designer', 'qa', 'writer'], open: true, app: true });
+    expect(r).toEqual({ lang: 'en', dir: facts().cwd, brain: { backend: 'local', model: 'qwen2.5-coder-3b', gpu: true }, approvalMode: false, crew: ['dev', 'designer', 'qa', 'writer'], open: true, app: true });
     expect(r).toEqual(defaults(facts()));
   });
 
@@ -107,6 +107,23 @@ describe('wizard state machine', () => {
     expect(toStartOptions({ ...defaults(facts()), brain: { backend: 'demo' } }).demo).toBe(true);
   });
 
+  it('recommends Full autonomy, and a reused setup never overrides the mode chosen later in Settings', () => {
+    // Before 1.5 Enter everywhere picked "approve each step", and every start applied it again.
+    const w = createWizard(facts());
+    while (w.step !== 'mode') w.answer(undefined);
+    const q = w.question();
+    expect(q.default).toBe('auto');
+    expect(q.options[0]).toMatchObject({ value: 'auto', recommended: true });
+    expect(toStartOptions(runScripted(facts())).approvalMode).toBe(false);
+    const asking = runScripted(facts(), [undefined, undefined, undefined, undefined, undefined, 'approve']);
+    expect(toStartOptions(asking).approvalMode).toBe(true);
+    expect(toStartOptions(asking, { mode: false }).approvalMode).toBeUndefined();
+    const reuse = createWizard(facts(), { saved: { ...defaults(facts()), approvalMode: true } });
+    reuse.answer(true);
+    expect(reuse.done).toBe(true);
+    expect(reuse.asked).not.toContain('mode');
+  });
+
   it('detects the language from the locale', () => {
     expect(detectLang({ LANG: 'pt_BR.UTF-8' })).toBe('pt');
     expect(detectLang({ LANG: 'en_US.UTF-8' })).toBe('en');
@@ -154,7 +171,7 @@ describe('wizard in a terminal (simulated keys)', () => {
     await press(io, Array(order.length - 1).fill('down'));
     await press(io, ['enter', 'enter']); // endpoint URL default
     await press(io, [...'m1', 'enter', ...'secret', 'enter']);
-    await press(io, ['down', 'enter', 'down', 'enter']); // auto mode, pick roles
+    await press(io, ['enter', 'down', 'enter']); // Full autonomy (preselected), pick roles
     await press(io, ['space', 'down', 'down', 'space', 'enter']); // untick dev and qa
     await press(io, ['n']);
     const r = await p;

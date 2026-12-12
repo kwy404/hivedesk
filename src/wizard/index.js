@@ -28,11 +28,13 @@ export async function wizardSetup(opts) {
   const saved = loadConfig(opts.home);
   if (opts.yes) {
     // --yes, or no terminal: the saved setup, or nothing (the engine then picks the recommended defaults).
-    return saved ? toStartOptions(saved) : null;
+    return saved ? toStartOptions(saved, { mode: false }) : null;
   }
   const facts = await gatherFacts(opts);
   const wizard = createWizard(facts, { saved });
   const answers = await runTty(wizard, opts.io);
+  // A confirmed saved setup did not ask the permission question again: keep what Settings has.
+  const askedMode = !wizard.asked || wizard.asked.includes('mode');
   const b = answers.brain || {};
   if (PROVIDERS[b.backend]) {
     // Keys live in the key store only; config.json keeps the provider and the model.
@@ -45,7 +47,7 @@ export async function wizardSetup(opts) {
   void key;
   const file = saveConfig(opts.home, { ...answers, brain: brainNoKey });
   process.stdout.write(`  saved to ${file}\n`);
-  return toStartOptions(answers);
+  return toStartOptions(answers, { mode: askedMode });
 }
 
 export { createWizard, defaults, toStartOptions };

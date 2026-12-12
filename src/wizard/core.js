@@ -34,7 +34,8 @@ export function defaults(facts) {
     lang: facts.lang,
     dir: facts.cwd,
     brain: facts.ollama?.length ? { backend: 'ollama' } : facts.lmstudio?.length ? { backend: 'lmstudio' } : { backend: 'local', model: choice.model.id, gpu: choice.gpu },
-    approvalMode: true,
+    // Full autonomy in the project folder by default (1.5): no question per edit or command inside it.
+    approvalMode: false,
     crew: [...ROLES],
     open: true,
     app: true
@@ -151,7 +152,7 @@ export function createWizard(facts, opts = {}) {
         };
       }
       case 'mode':
-        return { id: step, type: 'select', title: S.mode, options: [{ value: 'approve', label: S.modeApprove, recommended: true }, { value: 'auto', label: S.modeAuto }], default: a.approvalMode ? 'approve' : 'auto' };
+        return { id: step, type: 'select', title: S.mode, options: [{ value: 'auto', label: S.modeAuto, recommended: true }, { value: 'approve', label: S.modeApprove }], default: a.approvalMode ? 'approve' : 'auto' };
       case 'crew':
         return { id: step, type: 'select', title: S.crew, options: [{ value: 'default', label: S.crewDefault, recommended: true }, { value: 'pick', label: S.crewPick }], default: a.crew.length === ROLES.length ? 'default' : 'pick' };
       case 'crewRoles':
@@ -262,6 +263,8 @@ export function createWizard(facts, opts = {}) {
     get step() { return step; },
     get done() { return finished; },
     get lang() { return a.lang; },
+    /** The steps answered so far (the permission mode is applied only when its step was answered). */
+    get asked() { return [...history]; },
     question,
     answer,
     back,
@@ -282,8 +285,13 @@ export function runScripted(facts, answers = [], opts = {}) {
   return w.result();
 }
 
-/** Turns wizard answers into startHive options. */
-export function toStartOptions(ans) {
+/**
+ * Turns wizard answers into startHive options.
+ * @param {Answers} ans
+ * @param {{ mode?: boolean }} [opts] mode: false leaves approvalMode out, so a reused setup never overrides
+ *   the permission mode chosen later in Settings.
+ */
+export function toStartOptions(ans, opts = {}) {
   const b = ans.brain || {};
   const flags = {};
   if (b.backend === 'local') {
@@ -296,5 +304,5 @@ export function toStartOptions(ans) {
     // The key itself goes to the key store (src/brain/keys.js), never into config.json.
     Object.assign(flags, { brain: b.backend, model: b.model });
   }
-  return { dir: ans.dir, demo: b.backend === 'demo', flags, approvalMode: ans.approvalMode !== false, crew: ans.crew, open: ans.open !== false, app: ans.app !== false };
+  return { dir: ans.dir, demo: b.backend === 'demo', flags, approvalMode: opts.mode === false ? undefined : ans.approvalMode === true, crew: ans.crew, open: ans.open !== false, app: ans.app !== false };
 }
