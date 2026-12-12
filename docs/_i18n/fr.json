@@ -166,7 +166,9 @@
     "2e0ef357d0": "hivedesk 1.5.0 : une fenêtre de chat avec l'orbe de l'assistant, sur un fond sombre et calme",
     "bb52c96a50": "hivedesk, accueil",
     "62bce9422f": "Navigation principale",
-    "89b86ab0e6": "Langue"
+    "89b86ab0e6": "Langue",
+    "8a069ed1c6": "Conditions d'utilisation",
+    "69b2dad000": "En téléchargeant ou en utilisant hivedesk, vous acceptez les <x1>conditions d'utilisation</x1>. La <x2>politique de confidentialité</x2> dit ce que l'app envoie sur internet et comment tout effacer."
   },
   "js": {}
 }

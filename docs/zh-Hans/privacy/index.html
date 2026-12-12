@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>隐私 | hivedesk</title>
+<meta name="description" content="hivedesk 把你的数据保存在你的设备上。本页准确说明哪些内容会经过互联网、在什么时候，以及如何删除全部数据。">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://kwy404.github.io/hivedesk/zh-Hans/privacy/">
+<link rel="alternate" hreflang="en" href="https://kwy404.github.io/hivedesk/privacy/">
+<link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/hivedesk/pt-BR/privacy/">
+<link rel="alternate" hreflang="es" href="https://kwy404.github.io/hivedesk/es/privacy/">
+<link rel="alternate" hreflang="fr" href="https://kwy404.github.io/hivedesk/fr/privacy/">
+<link rel="alternate" hreflang="de" href="https://kwy404.github.io/hivedesk/de/privacy/">
+<link rel="alternate" hreflang="it" href="https://kwy404.github.io/hivedesk/it/privacy/">
+<link rel="alternate" hreflang="ja" href="https://kwy404.github.io/hivedesk/ja/privacy/">
+<link rel="alternate" hreflang="ko" href="https://kwy404.github.io/hivedesk/ko/privacy/">
+<link rel="alternate" hreflang="zh-Hans" href="https://kwy404.github.io/hivedesk/zh-Hans/privacy/">
+<link rel="alternate" hreflang="ru" href="https://kwy404.github.io/hivedesk/ru/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/hivedesk/privacy/">
+<style>
+:root { --bg: #fafafa; --surface: #fff; --text: #16181d; --muted: #5d636f; --line: #e4e6ea; --accent: #3b5bdb;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --surface: #161920; --text: #e9ebef; --muted: #9aa1ad; --line: #262a33; --accent: #7b93ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--font); overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+header { border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; min-height: 56px; }
+.brand { font-weight: 600; color: var(--text); text-decoration: none; }
+nav.tabs { display: flex; gap: 12px; }
+nav.tabs a[aria-current="page"] { color: var(--text); font-weight: 600; text-decoration: none; }
+main { padding: 32px 0 48px; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 12px; }
+h2 { font-size: 18px; margin: 28px 0 4px; }
+.lead { font-size: 18px; color: var(--muted); }
+.meta { color: var(--muted); font-size: 14px; }
+footer { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 14px; color: var(--muted); }
+footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../zh-Hans/" translate="no">hivedesk</a>
+<nav class="tabs" aria-label="使用条款与隐私">
+<a href="./" aria-current="page">隐私</a>
+<a href="../terms/">使用条款</a>
+</nav>
+</div></header>
+<main class="wrap">
+<h1>隐私</h1>
+<p class="lead">hivedesk 把你的数据保存在你的设备上。本页准确说明哪些内容会经过互联网、在什么时候，以及如何删除全部数据。</p>
+<section><h2>你的数据留在你身边</h2><p>聊天、文件、记忆、声音、截图和设置都保存在你设备上的 hivedesk 文件夹中（在电脑上是用户文件夹里的 .hivedesk）。没有账号、没有广告、没有跟踪、没有使用统计。</p></section>
+<section><h2>你请求的下载</h2><p>模型、运行环境和工具只在你请求或同意时，从公开来源（如 Hugging Face、GitHub 和 npm）下载，每个文件都用 SHA-256 校验。和任何下载一样，这些服务器能看到你的网络地址。</p></section>
+<section><h2>检查更新</h2><p>为了提示更新，应用会向 GitHub 查询最新版本。除普通网页请求外，不会发送任何关于你的信息。</p></section>
+<section><h2>网页搜索与实时信息</h2><p>开启网页搜索时，你的搜索词会发送到 DuckDuckGo（或你选择的 SearXNG 服务器），网页从各自的网站读取。实时信息来自免费公开服务: Open-Meteo（天气、空气）、Frankfurter（汇率）、CoinGecko（加密货币）、Nager.Date（节假日）、USGS（地震）和 Google 新闻（标题）。只发送查询所需的内容: 关键词、城市名或四舍五入到约 1 公里的坐标。你可以在设置中关闭实时信息。</p></section>
+<section><h2>位置</h2><p>位置在你开启前一直是关闭的。经你允许，应用会读取你的位置；精确位置只留在你的设备上。如果不允许，会根据你的网络地址获取大致城市（GeoJS）。你也可以输入城市，或随时关闭位置。</p></section>
+<section><h2>你的手机、朋友和群组</h2><p>手机配对、群聊、出借算力和远程屏幕会用端到端加密直接连接你的设备。公共会合服务器（MQTT 代理和 STUN 服务器）只帮助设备找到彼此，传输的是它们无法读取的加密数据。</p></section>
+<section><h2>你安装的插件</h2><p>你自己添加的 MCP 服务器、扩展和在线 AI 服务商，可能会按照它们自己的隐私政策把数据发送到它们的服务。</p></section>
+<section><h2>删除全部数据</h2><p>要清除助手学到的内容，请使用 设置、我学到的内容、清除。要删除全部数据，请关闭应用并删除用户文件夹中的 .hivedesk 文件夹。在 Android 上，清除应用存储或卸载应用。</p></section>
+<section><h2>问题</h2><p>关于隐私的问题可以在 GitHub 项目中提出（github.com/kwy404/hivedesk）。完整文本见项目中的 PRIVACY.md。</p></section>
+<p class="meta">2026-12-12 版本 &middot; <a href="https://github.com/kwy404/hivedesk/blob/main/PRIVACY.md" rel="noopener">完整文本 (PRIVACY.md)</a></p>
+</main>
+<footer><div class="wrap">
+<p><a href="../../zh-Hans/">首页</a></p>
+<ul>
+<li><a href="../../privacy/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../pt-BR/privacy/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+<li><a href="../../es/privacy/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../fr/privacy/" hreflang="fr" lang="fr">Français</a></li>
+<li><a href="../../de/privacy/" hreflang="de" lang="de">Deutsch</a></li>
+<li><a href="../../it/privacy/" hreflang="it" lang="it">Italiano</a></li>
+<li><a href="../../ja/privacy/" hreflang="ja" lang="ja">日本語</a></li>
+<li><a href="../../ko/privacy/" hreflang="ko" lang="ko">한국어</a></li>
+<li><a href="../../zh-Hans/privacy/" hreflang="zh-Hans" lang="zh-Hans" aria-current="page">简体中文</a></li>
+<li><a href="../../ru/privacy/" hreflang="ru" lang="ru">Русский</a></li>
+</ul>
+</div></footer>
+</body>
+</html>

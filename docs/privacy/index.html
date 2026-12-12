@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy | hivedesk</title>
+<meta name="description" content="hivedesk keeps your data on your devices. This page says exactly what goes over the internet, when, and how to delete everything.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://kwy404.github.io/hivedesk/privacy/">
+<link rel="alternate" hreflang="en" href="https://kwy404.github.io/hivedesk/privacy/">
+<link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/hivedesk/pt-BR/privacy/">
+<link rel="alternate" hreflang="es" href="https://kwy404.github.io/hivedesk/es/privacy/">
+<link rel="alternate" hreflang="fr" href="https://kwy404.github.io/hivedesk/fr/privacy/">
+<link rel="alternate" hreflang="de" href="https://kwy404.github.io/hivedesk/de/privacy/">
+<link rel="alternate" hreflang="it" href="https://kwy404.github.io/hivedesk/it/privacy/">
+<link rel="alternate" hreflang="ja" href="https://kwy404.github.io/hivedesk/ja/privacy/">
+<link rel="alternate" hreflang="ko" href="https://kwy404.github.io/hivedesk/ko/privacy/">
+<link rel="alternate" hreflang="zh-Hans" href="https://kwy404.github.io/hivedesk/zh-Hans/privacy/">
+<link rel="alternate" hreflang="ru" href="https://kwy404.github.io/hivedesk/ru/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/hivedesk/privacy/">
+<style>
+:root { --bg: #fafafa; --surface: #fff; --text: #16181d; --muted: #5d636f; --line: #e4e6ea; --accent: #3b5bdb;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --surface: #161920; --text: #e9ebef; --muted: #9aa1ad; --line: #262a33; --accent: #7b93ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--font); overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+header { border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; min-height: 56px; }
+.brand { font-weight: 600; color: var(--text); text-decoration: none; }
+nav.tabs { display: flex; gap: 12px; }
+nav.tabs a[aria-current="page"] { color: var(--text); font-weight: 600; text-decoration: none; }
+main { padding: 32px 0 48px; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 12px; }
+h2 { font-size: 18px; margin: 28px 0 4px; }
+.lead { font-size: 18px; color: var(--muted); }
+.meta { color: var(--muted); font-size: 14px; }
+footer { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 14px; color: var(--muted); }
+footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../" translate="no">hivedesk</a>
+<nav class="tabs" aria-label="Terms of use and privacy">
+<a href="./" aria-current="page">Privacy</a>
+<a href="../terms/">Terms of use</a>
+</nav>
+</div></header>
+<main class="wrap">
+<h1>Privacy</h1>
+<p class="lead">hivedesk keeps your data on your devices. This page says exactly what goes over the internet, when, and how to delete everything.</p>
+<section><h2>Your data stays with you</h2><p>Chats, files, memories, voice, screen pictures and settings are stored on your device, in the hivedesk folder (on a computer: .hivedesk in your user folder). There is no account, no ads, no tracking and no analytics.</p></section>
+<section><h2>Downloads you ask for</h2><p>Models, runtimes and tools are downloaded only when you ask or agree, from their public sources (such as Hugging Face, GitHub and npm), and each file is checked with SHA-256. Those servers see your internet address, as with any download.</p></section>
+<section><h2>Update check</h2><p>The app asks GitHub which version is the newest, to tell you about updates. Nothing about you is sent beyond a normal web request.</p></section>
+<section><h2>Web search and live info</h2><p>When web search is on, your search words go to DuckDuckGo (or the SearXNG server you set) and pages are read from their own sites. Live info comes from free public services: Open-Meteo (weather, air), Frankfurter (exchange rates), CoinGecko (crypto), Nager.Date (holidays), USGS (earthquakes) and Google News (headlines). Only what a lookup needs is sent: the words, a city name or coordinates rounded to about 1 km. You can turn live info off in Settings.</p></section>
+<section><h2>Location</h2><p>Location is off until you turn it on. With your permission the app reads your position; the exact position stays on your device. Without it, an approximate city comes from your internet address (GeoJS). You can also type a city, or turn location off at any time.</p></section>
+<section><h2>Your phone, friends and groups</h2><p>Pairing a phone, group chats, lending computing power and remote screens connect your devices directly, encrypted end to end. Public meeting servers (MQTT brokers and STUN servers) only help devices find each other and carry encrypted data they cannot read.</p></section>
+<section><h2>Add-ons you install</h2><p>MCP servers, extensions and online AI providers that you add yourself may send data to their own services, under their own privacy policies.</p></section>
+<section><h2>Delete everything</h2><p>To erase what the assistant learned, use Settings, What I learned, Erase. To delete everything, close the app and delete the .hivedesk folder in your user folder. On Android, clear the app&#x27;s storage or uninstall it.</p></section>
+<section><h2>Questions</h2><p>Questions about privacy can be asked in the project on GitHub (github.com/kwy404/hivedesk). The full text is in PRIVACY.md in the project.</p></section>
+<p class="meta">Version of 2026-12-12 &middot; <a href="https://github.com/kwy404/hivedesk/blob/main/PRIVACY.md" rel="noopener">Full text (PRIVACY.md)</a></p>
+</main>
+<footer><div class="wrap">
+<p><a href="../">Home page</a></p>
+<ul>
+<li><a href="../privacy/" hreflang="en" lang="en" aria-current="page">English</a></li>
+<li><a href="../pt-BR/privacy/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+<li><a href="../es/privacy/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../fr/privacy/" hreflang="fr" lang="fr">Français</a></li>
+<li><a href="../de/privacy/" hreflang="de" lang="de">Deutsch</a></li>
+<li><a href="../it/privacy/" hreflang="it" lang="it">Italiano</a></li>
+<li><a href="../ja/privacy/" hreflang="ja" lang="ja">日本語</a></li>
+<li><a href="../ko/privacy/" hreflang="ko" lang="ko">한국어</a></li>
+<li><a href="../zh-Hans/privacy/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+<li><a href="../ru/privacy/" hreflang="ru" lang="ru">Русский</a></li>
+</ul>
+</div></footer>
+</body>
+</html>

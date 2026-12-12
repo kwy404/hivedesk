@@ -626,6 +626,11 @@
    "text": "With Node.js 20 or newer you can also run <c1/>, which opens in your browser. Coming from 1.1.0 or older? Download 1.5.0 once by hand: the update signing key changed, and updates are automatic again after that. <x2>All versions</x2>"
   },
   {
+   "id": "69b2dad000",
+   "kind": "html",
+   "text": "By downloading or using hivedesk you agree to the <x1>terms of use</x1>. The <x2>privacy policy</x2> says what the app sends over the internet and how to delete everything."
+  },
+  {
    "id": "7e4b91991b",
    "kind": "html",
    "text": "What changed"
@@ -794,6 +799,11 @@
    "id": "34c6fcdcda",
    "kind": "html",
    "text": "Beta preview"
+  },
+  {
+   "id": "8a069ed1c6",
+   "kind": "html",
+   "text": "Terms of use"
   },
   {
    "id": "5cfa4e1786",

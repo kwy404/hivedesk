@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개인정보 | hivedesk</title>
+<meta name="description" content="hivedesk는 데이터를 내 기기에 보관해요. 이 페이지는 무엇이 언제 인터넷으로 나가는지, 그리고 모두 지우는 방법을 정확히 알려줘요.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://kwy404.github.io/hivedesk/ko/privacy/">
+<link rel="alternate" hreflang="en" href="https://kwy404.github.io/hivedesk/privacy/">
+<link rel="alternate" hreflang="pt-BR" href="https://kwy404.github.io/hivedesk/pt-BR/privacy/">
+<link rel="alternate" hreflang="es" href="https://kwy404.github.io/hivedesk/es/privacy/">
+<link rel="alternate" hreflang="fr" href="https://kwy404.github.io/hivedesk/fr/privacy/">
+<link rel="alternate" hreflang="de" href="https://kwy404.github.io/hivedesk/de/privacy/">
+<link rel="alternate" hreflang="it" href="https://kwy404.github.io/hivedesk/it/privacy/">
+<link rel="alternate" hreflang="ja" href="https://kwy404.github.io/hivedesk/ja/privacy/">
+<link rel="alternate" hreflang="ko" href="https://kwy404.github.io/hivedesk/ko/privacy/">
+<link rel="alternate" hreflang="zh-Hans" href="https://kwy404.github.io/hivedesk/zh-Hans/privacy/">
+<link rel="alternate" hreflang="ru" href="https://kwy404.github.io/hivedesk/ru/privacy/">
+<link rel="alternate" hreflang="x-default" href="https://kwy404.github.io/hivedesk/privacy/">
+<style>
+:root { --bg: #fafafa; --surface: #fff; --text: #16181d; --muted: #5d636f; --line: #e4e6ea; --accent: #3b5bdb;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1115; --surface: #161920; --text: #e9ebef; --muted: #9aa1ad; --line: #262a33; --accent: #7b93ff; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.65 var(--font); overflow-wrap: anywhere; }
+a { color: var(--accent); }
+.wrap { max-width: 760px; margin: 0 auto; padding: 0 20px; }
+header { border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; min-height: 56px; }
+.brand { font-weight: 600; color: var(--text); text-decoration: none; }
+nav.tabs { display: flex; gap: 12px; }
+nav.tabs a[aria-current="page"] { color: var(--text); font-weight: 600; text-decoration: none; }
+main { padding: 32px 0 48px; }
+h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.15; margin: 0 0 12px; }
+h2 { font-size: 18px; margin: 28px 0 4px; }
+.lead { font-size: 18px; color: var(--muted); }
+.meta { color: var(--muted); font-size: 14px; }
+footer { border-top: 1px solid var(--line); padding: 20px 0 40px; font-size: 14px; color: var(--muted); }
+footer ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="../../ko/" translate="no">hivedesk</a>
+<nav class="tabs" aria-label="이용약관과 개인정보">
+<a href="./" aria-current="page">개인정보</a>
+<a href="../terms/">이용약관</a>
+</nav>
+</div></header>
+<main class="wrap">
+<h1>개인정보</h1>
+<p class="lead">hivedesk는 데이터를 내 기기에 보관해요. 이 페이지는 무엇이 언제 인터넷으로 나가는지, 그리고 모두 지우는 방법을 정확히 알려줘요.</p>
+<section><h2>데이터는 내 곁에 남아요</h2><p>채팅, 파일, 기억, 목소리, 스크린샷, 설정은 내 기기의 hivedesk 폴더(컴퓨터에서는 사용자 폴더의 .hivedesk)에 저장돼요. 계정, 광고, 추적, 사용 통계가 없어요.</p></section>
+<section><h2>내가 요청한 다운로드</h2><p>모델, 실행 환경, 도구는 내가 요청하거나 동의할 때만 공개된 출처(Hugging Face, GitHub, npm 등)에서 내려받고, 모든 파일은 SHA-256으로 확인해요. 다른 다운로드처럼 이 서버들은 내 인터넷 주소를 볼 수 있어요.</p></section>
+<section><h2>업데이트 확인</h2><p>업데이트를 알려 주려고 앱이 GitHub에 최신 버전을 물어봐요. 일반적인 웹 요청 외에 나에 대한 정보는 보내지 않아요.</p></section>
+<section><h2>웹 검색과 실시간 정보</h2><p>웹 검색을 켜면 검색어가 DuckDuckGo(또는 고른 SearXNG 서버)로 가고, 페이지는 각 사이트에서 읽어요. 실시간 정보는 무료 공개 서비스에서 가져와요: Open-Meteo(날씨, 대기), Frankfurter(환율), CoinGecko(암호화폐), Nager.Date(공휴일), USGS(지진), Google 뉴스(주요 뉴스). 검색에 필요한 것만 보내요: 단어, 도시 이름, 또는 약 1km로 반올림한 좌표. 실시간 정보는 설정에서 끌 수 있어요.</p></section>
+<section><h2>위치</h2><p>위치는 내가 켤 때까지 꺼져 있어요. 허락하면 앱이 위치를 읽지만 정확한 위치는 기기에만 남아요. 허락하지 않으면 인터넷 주소로 대략적인 도시를 찾아요(GeoJS). 도시를 직접 입력하거나 언제든 위치를 끌 수 있어요.</p></section>
+<section><h2>내 휴대폰, 친구, 그룹</h2><p>휴대폰 연결, 그룹 채팅, 연산 능력 빌려주기, 원격 화면은 종단 간 암호화로 기기끼리 직접 연결해요. 공개 중계 서버(MQTT 브로커와 STUN 서버)는 기기가 서로 찾도록 도울 뿐이고, 읽을 수 없는 암호화된 데이터를 전달해요.</p></section>
+<section><h2>내가 설치하는 확장 기능</h2><p>내가 직접 추가한 MCP 서버, 확장 기능, 온라인 AI 서비스는 각자의 개인정보 정책에 따라 자기 서비스로 데이터를 보낼 수 있어요.</p></section>
+<section><h2>모두 지우기</h2><p>어시스턴트가 배운 것을 지우려면 설정, 내가 배운 것, 지우기를 쓰세요. 모두 지우려면 앱을 닫고 사용자 폴더의 .hivedesk 폴더를 삭제하세요. Android에서는 앱 저장공간을 지우거나 앱을 삭제하세요.</p></section>
+<section><h2>문의</h2><p>개인정보 관련 질문은 GitHub 프로젝트(github.com/kwy404/hivedesk)에서 할 수 있어요. 전체 내용은 프로젝트의 PRIVACY.md에 있어요.</p></section>
+<p class="meta">2026-12-12 버전 &middot; <a href="https://github.com/kwy404/hivedesk/blob/main/PRIVACY.md" rel="noopener">전체 내용 (PRIVACY.md)</a></p>
+</main>
+<footer><div class="wrap">
+<p><a href="../../ko/">홈</a></p>
+<ul>
+<li><a href="../../privacy/" hreflang="en" lang="en">English</a></li>
+<li><a href="../../pt-BR/privacy/" hreflang="pt-BR" lang="pt-BR">Português</a></li>
+<li><a href="../../es/privacy/" hreflang="es" lang="es">Español</a></li>
+<li><a href="../../fr/privacy/" hreflang="fr" lang="fr">Français</a></li>
+<li><a href="../../de/privacy/" hreflang="de" lang="de">Deutsch</a></li>
+<li><a href="../../it/privacy/" hreflang="it" lang="it">Italiano</a></li>
+<li><a href="../../ja/privacy/" hreflang="ja" lang="ja">日本語</a></li>
+<li><a href="../../ko/privacy/" hreflang="ko" lang="ko" aria-current="page">한국어</a></li>
+<li><a href="../../zh-Hans/privacy/" hreflang="zh-Hans" lang="zh-Hans">简体中文</a></li>
+<li><a href="../../ru/privacy/" hreflang="ru" lang="ru">Русский</a></li>
+</ul>
+</div></footer>
+</body>
+</html>
