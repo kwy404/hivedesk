@@ -4,6 +4,18 @@ import { h, icon, clear } from '../../js/dom.js';
 import { t } from '../../js/i18n.js';
 import { cmd, run, money, pct, day, date, monthName, tone, nameOf, avatar, remember, people, section, stat, btn, empty, note, pill, simLine, field, numInput, textInput, select, sheet, row, load, bar, toast, oops } from './kit.js';
 
+/** The flat ring of the score gauge: a track and the filled part as SVG strokes (no gradients). */
+function gaugeRing(frac) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (n, a) => { const e = document.createElementNS(ns, n); for (const [k, v] of Object.entries(a)) e.setAttribute(k, String(v)); return e; };
+  const r = 45.5;
+  const len = 2 * Math.PI * r;
+  const f = Math.max(0, Math.min(1, Number(frac) || 0));
+  const g = el('svg', { class: 'fv-gauge-ring', viewBox: '0 0 100 100', 'aria-hidden': 'true' });
+  g.append(el('circle', { class: 't', cx: 50, cy: 50, r }), el('circle', { class: 'v', cx: 50, cy: 50, r, 'stroke-dasharray': `${(len * f).toFixed(2)} ${len.toFixed(2)}` }));
+  return g;
+}
+
 /** Words for a bill id of the engine (rent, sub:stream, tax:car, surprise ids...). */
 export function billName(id = '') {
   const [a, b] = String(id).split(':');
@@ -226,7 +238,7 @@ export function scoreView(host) {
     const band = s.score >= 850 ? 'great' : s.score >= 700 ? 'good' : s.score >= 500 ? 'fair' : 'low';
     return [
       h('div', { class: 'fv-score' },
-        h('div', { class: ['fv-gauge', `is-${band}`], style: { '--fv-score': String(s.score / 1000) } }, h('b', { text: String(s.score) }), h('span', { tx: `favo.score.band.${band}` })),
+        h('div', { class: ['fv-gauge', `is-${band}`], style: { '--fv-score': String(s.score / 1000) } }, gaugeRing(s.score / 1000), h('b', { text: String(s.score) }), h('span', { tx: `favo.score.band.${band}` })),
         h('div', { class: 'fv-stats' }, stat('favo.card.limit', money(s.limit)), stat('favo.score.target', money(s.target)), stat('favo.score.tier', t(`favo.tier.${s.tier}`)))),
       note('favo.score.desc'),
       section('favo.score.factors', h('div', { class: 'fv-list' }, s.factors.map((f) => row({

@@ -86,7 +86,7 @@ export function audioOf(media) {
 let playing = null;
 /** A voice note of a character: read aloud with the character's local voice (src/voice) when played. */
 export function voiceNote(text, voice) {
-  const btn = h('button', { type: 'button', class: 'cs-voice', ta: 'chirp.social.playVoice' }, icon('play'), h('span', { class: 'cs-wave', 'aria-hidden': 'true' }), h('span', { class: 'cs-vlen', text: `0:${String(Math.min(59, Math.max(2, Math.round(String(text || '').length / 14)))).padStart(2, '0')}` }));
+  const btn = h('button', { type: 'button', class: 'cs-voice', ta: 'chirp.social.playVoice' }, icon('play'), h('span', { class: 'cs-wave', 'aria-hidden': 'true' }, Array.from({ length: 16 }, () => h('i'))), h('span', { class: 'cs-vlen', text: `0:${String(Math.min(59, Math.max(2, Math.round(String(text || '').length / 14)))).padStart(2, '0')}` }));
   btn.addEventListener('click', async () => {
     if (playing) { playing.pause(); playing = null; }
     btn.classList.add('on');

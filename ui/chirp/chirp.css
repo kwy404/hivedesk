@@ -178,8 +178,9 @@
 .chp-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .chp-media-wait, .chp-media-off { display: flex; align-items: center; justify-content: center; max-height: 260px; }
 .chp-media-note { position: relative; color: var(--muted-t); font-size: var(--fs-13); }
-.chp-shimmer { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, var(--chp-amber-soft) 50%, transparent 70%); background-size: 200% 100%; animation: chp-shim 1.6s linear infinite; }
-@keyframes chp-shim { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.chp-shimmer { position: absolute; inset: 0; background: var(--panel-3); animation: chp-shim 1.4s ease-in-out infinite alternate; }
+@keyframes chp-shim { to { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .chp-shimmer { animation: none; } }
 .chp-chart { margin: 0; border: 1px solid var(--chp-line); border-radius: var(--r-lg); padding: 10px 12px 8px; max-width: 520px; }
 .chp-chart svg { width: 100%; height: 110px; display: block; color: var(--chp-ink); }
 .chp-chart.up svg { color: var(--chp-amber); }

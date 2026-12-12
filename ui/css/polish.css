@@ -108,13 +108,30 @@
 .skel { height: auto; background: none; animation: none; display: flex; flex-direction: column; gap: 9px; padding: 12px; }
 .skel-line, .skel-dot {
   display: block; height: 11px; border-radius: var(--r-ctl);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--text) 5%, transparent) 20%, color-mix(in srgb, var(--text) 10%, transparent) 40%, color-mix(in srgb, var(--text) 5%, transparent) 60%);
-  background-size: 300% 100%; animation: skelshine 1.5s linear infinite;
+  background: color-mix(in srgb, var(--text) 7%, transparent); animation: skelshine 1.4s ease-in-out infinite alternate;
 }
 .skel-row { display: flex; align-items: center; gap: 10px; }
 .skel-dot { width: 24px; height: 24px; flex: none; border-radius: var(--r-ctl); }
 .skel-row .skel-line { flex: none; }
-@keyframes skelshine { from { background-position: 100% 0; } to { background-position: -200% 0; } }
+@keyframes skelshine { to { opacity: .5; } }
+/* .sk: the shared skeleton block. A neutral flat block shaped like the content it stands for (a line, a circle for
+   an avatar, a card), softly pulsing until the data arrives; still under prefers-reduced-motion. Compose with
+   .sk-line, .sk-title, .sk-circle, .sk-card, .sk-media, and .sk-w30 .. .sk-w90 for widths. */
+.sk-wrap { display: flex; flex-direction: column; gap: 12px; padding: 12px 0; }
+.sk-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.sk-col { display: flex; flex-direction: column; gap: 7px; flex: 1; min-width: 0; }
+.sk { display: block; flex: none; border-radius: var(--r-sm, 6px); background: color-mix(in srgb, var(--text) 8%, transparent); animation: sk-pulse 1.4s ease-in-out infinite alternate; }
+.sk-line { height: 11px; width: 100%; }
+.sk-title { height: 15px; width: 45%; }
+.sk-circle { width: 40px; height: 40px; border-radius: 50%; }
+.sk-circle.sk-s { width: 28px; height: 28px; }
+.sk-card { width: 100%; height: 120px; border-radius: var(--r-lg, 10px); }
+.sk-media { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-lg, 10px); }
+.sk-num { height: 26px; width: 40%; }
+.sk-w30 { width: 30%; } .sk-w50 { width: 50%; } .sk-w70 { width: 70%; } .sk-w90 { width: 90%; }
+.sk-sep { border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+@keyframes sk-pulse { to { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .sk, .skel-line, .skel-dot, .skel { animation: none; } }
 .typing-dots { display: inline-flex; gap: 3px; }
 .typing-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--muted-t); opacity: .4; animation: tdot 1.2s infinite; }
 .typing-dots i:nth-child(2) { animation-delay: .15s; }

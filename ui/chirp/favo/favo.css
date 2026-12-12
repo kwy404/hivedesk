@@ -73,10 +73,10 @@
 .fv-alert-ok { background: var(--ok-a); color: var(--ok); border-color: var(--ok-a); }
 
 .fv-cardbox { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 14px; align-items: start; }
-.fv-plastic { position: relative; aspect-ratio: 1.586; border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; background: linear-gradient(135deg, var(--panel-3), var(--panel-4)); border: 1px solid var(--line-2); color: var(--text); overflow: hidden; }
+.fv-plastic { position: relative; aspect-ratio: 1.586; border-radius: var(--r-lg); padding: 14px; display: flex; flex-direction: column; justify-content: space-between; background: var(--panel-3); border: 1px solid var(--line-2); color: var(--text); overflow: hidden; }
 /* the card faces of the tiers: black is black in both themes, gold is the brand amber */
-.fv-plastic.fv-tier-black { background: linear-gradient(135deg, var(--media-bg), color-mix(in srgb, var(--media-bg) 82%, var(--media-ink))); border-color: var(--media-line); color: var(--media-ink); }
-.fv-plastic.fv-tier-ouro { background: linear-gradient(135deg, var(--fv-amber), var(--fv-amber-2)); border-color: transparent; color: var(--fv-amber-ink); }
+.fv-plastic.fv-tier-black { background: var(--media-bg); border-color: var(--media-line); color: var(--media-ink); }
+.fv-plastic.fv-tier-ouro { background: var(--fv-amber); border-color: transparent; color: var(--fv-amber-ink); }
 .fv-plastic.is-blocked { filter: grayscale(.85); opacity: .75; }
 .fv-plastic-brand { font-weight: var(--fw-semi); font-size: var(--fs-16); letter-spacing: var(--track-tight); }
 .fv-plastic-tier { position: absolute; top: 14px; right: 14px; font-size: var(--fs-12); opacity: .85; }
@@ -172,10 +172,15 @@
 
 .fv-score { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
 .fv-gauge { --fv-score: .5; width: 140px; height: 140px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
-  background: radial-gradient(circle at center, var(--panel) 62%, transparent 63%), conic-gradient(var(--fv-amber) calc(var(--fv-score) * 360deg), var(--panel-4) 0); }
+  position: relative; background: var(--panel); }
+.fv-gauge-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); pointer-events: none; }
+.fv-gauge-ring circle { fill: none; stroke-width: 9; }
+.fv-gauge-ring .t { stroke: var(--panel-4); }
+.fv-gauge-ring .v { stroke: var(--fv-amber); stroke-linecap: butt; }
+.fv-gauge.is-low .fv-gauge-ring .v { stroke: var(--bad); }
+.fv-gauge b, .fv-gauge span { position: relative; }
 .fv-gauge b { font-size: var(--fs-28); font-weight: var(--fw-metric); font-variant-numeric: tabular-nums; }
 .fv-gauge span { font-size: var(--fs-12); color: var(--muted-t); }
-.fv-gauge.is-low { background: radial-gradient(circle at center, var(--panel) 62%, transparent 63%), conic-gradient(var(--bad) calc(var(--fv-score) * 360deg), var(--panel-4) 0); }
 .fv-score .fv-stats { flex: 1 1 200px; }
 .fv-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
 .fv-tiercard { border: 1px solid var(--line-2); border-radius: var(--r-win); padding: 10px; display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-13); }
@@ -190,7 +195,7 @@
 .fv-tile-s { font-size: var(--fs-12); color: var(--muted-t); }
 .fv-photo { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-ctl); }
 .fv-tile .fv-photo { border-radius: 0; }
-.fv-photo-ph { display: grid; place-items: center; align-content: center; gap: 4px; background: linear-gradient(150deg, var(--panel-3), var(--panel-4)); color: var(--muted-t); font-size: var(--fs-11); }
+.fv-photo-ph { display: grid; place-items: center; align-content: center; gap: 4px; background: var(--panel-3); color: var(--muted-t); font-size: var(--fs-11); }
 .fv-photo-ph .ico { width: 28px; height: 28px; }
 
 .fv-logo { display: inline-grid; place-items: center; border-radius: var(--r-win); overflow: hidden; flex: none; background: var(--panel-3); }

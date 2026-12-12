@@ -16,7 +16,7 @@
 .hp-fs, .hp-fs .hp-main { height: 100%; border-radius: 0; }
 .hp-fs .hp-stage { flex: 1 1 auto; }
 .hp-fs .hp-video { max-height: 100vh; height: 100%; }
-.hp-err .hp-stage::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 10px, rgba(255, 255, 255, 0.04) 10px 20px); }
+.hp-err .hp-stage::after { content: ''; position: absolute; inset: 0; background: rgba(255, 255, 255, 0.03); }
 
 .hp-big {
   position: absolute; width: 56px; height: 56px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.22);
@@ -52,7 +52,7 @@
 /* the bar */
 .hp-bar {
   position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 8px 4px;
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0)); transition: opacity var(--t, 180ms) var(--ease, ease);
+  background: rgba(0, 0, 0, 0.62); transition: opacity var(--t, 180ms) var(--ease, ease);
 }
 .hp-idle .hp-bar { opacity: 0; pointer-events: none; }
 .hp-idle .hp-stage { cursor: none; }

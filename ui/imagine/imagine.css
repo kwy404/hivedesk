@@ -46,10 +46,10 @@ select.im-input { width: auto; resize: none; }
 .im-prog-t { font-size: var(--fs-13); font-weight: var(--fw-medium); }
 .im-shimmer {
   width: 44px; height: 44px; flex: none; border-radius: var(--r-sm);
-  background: linear-gradient(110deg, var(--panel-2) 30%, var(--panel-3, var(--hover)) 50%, var(--panel-2) 70%);
-  background-size: 300% 100%; animation: im-shine 1.6s linear infinite;
+  background: var(--panel-3, var(--hover)); animation: im-shine 1.4s ease-in-out infinite alternate;
 }
-@keyframes im-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes im-shine { from { opacity: 1; } to { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .im-shimmer { animation: none; } }
 html[data-motion="minimal"] .im-shimmer, html[data-motion="light"] .im-shimmer { animation: none; }
 @media (prefers-reduced-motion: reduce) { .im-shimmer { animation: none; } }
 .im-failed p { margin: 0 0 var(--s-2); font-size: var(--fs-13); }

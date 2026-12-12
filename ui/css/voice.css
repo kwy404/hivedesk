@@ -5,9 +5,9 @@
 .vo2 .vo-top { align-items: center; }
 .vo2 .vo-label { font-size: 13px; }
 .vo-engine { color: var(--text-3, var(--text-2)); margin-top: 2px; overflow-wrap: anywhere; }
-.vo-canvas { display: block; width: 100%; height: 72px; margin-top: 8px; border-radius: 12px; background: radial-gradient(120% 140% at 50% 50%, color-mix(in srgb, var(--accent, #7C8CFF) 7%, transparent), transparent 70%); }
-.vo[data-phase=listening] .vo-canvas { background: radial-gradient(120% 140% at 50% 50%, color-mix(in srgb, var(--accent, #7C8CFF) 14%, transparent), transparent 70%); }
-.vo[data-phase=speaking] .vo-canvas { background: radial-gradient(120% 140% at 50% 50%, color-mix(in srgb, var(--info, #86A9D6) 14%, transparent), transparent 70%); }
+.vo-canvas { display: block; width: 100%; height: 72px; margin-top: 8px; border-radius: 12px; background: color-mix(in srgb, var(--accent, #7C8CFF) 5%, transparent); }
+.vo[data-phase=listening] .vo-canvas { background: color-mix(in srgb, var(--accent, #7C8CFF) 9%, transparent); }
+.vo[data-phase=speaking] .vo-canvas { background: color-mix(in srgb, var(--info, #86A9D6) 9%, transparent); }
 .vo2 .vo-heard { font-style: normal; color: var(--text); }
 .vo2 .vo-heard::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--honey); margin-right: 8px; vertical-align: middle; }
 .vo2 .vo-reply { font-size: 14px; color: var(--text); max-height: 30vh; overflow: auto; }

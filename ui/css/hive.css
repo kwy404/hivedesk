@@ -168,19 +168,15 @@ button { font: inherit; color: inherit; }
 /* ---------- desktop ---------- */
 .desk {
   position: relative; overflow: hidden; isolation: isolate;
-  background:
-    radial-gradient(1400px 800px at 20% -20%, color-mix(in srgb, var(--info) 3%, transparent), transparent 60%),
-    var(--bg);
+  background: var(--bg);
 }
 .desk::before {
   content: ""; position: absolute; inset: -40px; z-index: -1; pointer-events: none;
-  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 8%, transparent) 1px, transparent 0);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='1' cy='1' r='1' fill='%23808080' fill-opacity='.22'/%3E%3C/svg%3E");
   background-size: 24px 24px;
-  -webkit-mask-image: radial-gradient(75% 70% at 50% 45%, #000 0%, rgb(0 0 0 / .45) 55%, transparent 100%);
-  mask-image: radial-gradient(75% 70% at 50% 45%, #000 0%, rgb(0 0 0 / .45) 55%, transparent 100%);
 }
 .desk[data-wall=plain]::before { display: none; }
-.desk[data-wall=dusk] { background: radial-gradient(1400px 900px at 70% 0%, color-mix(in srgb, var(--info) 6%, transparent), transparent 60%), radial-gradient(900px 600px at 0% 100%, color-mix(in srgb, var(--honey) 5%, transparent), transparent 60%), var(--bg); }
+.desk[data-wall=dusk] { background: color-mix(in srgb, var(--info) 4%, var(--bg)); }
 .desk[data-wall=fine]::before { background-size: 14px 14px; }
 .desk-empty {
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 0;
@@ -332,8 +328,8 @@ button { font: inherit; color: inherit; }
 .bar { height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--honey); border-radius: inherit; transition: width var(--t-slow) var(--ease); }
 .bar.indet i { width: 32%; animation: indet var(--loop) var(--ease) infinite; }
-.skel { border-radius: var(--r-sm); background: linear-gradient(90deg, color-mix(in srgb, var(--text) 5%, transparent), color-mix(in srgb, var(--text) 9%, transparent), color-mix(in srgb, var(--text) 5%, transparent)); background-size: 200% 100%; animation: skel 1.6s linear infinite; height: 12px; }
-@keyframes skel { to { background-position: -200% 0; } }
+.skel { border-radius: var(--r-sm); background: color-mix(in srgb, var(--text) 7%, transparent); animation: skel 1.4s ease-in-out infinite alternate; height: 12px; }
+@keyframes skel { to { opacity: .5; } }
 
 /* ---------- chat ---------- */
 .feed { display: flex; flex-direction: column; padding: 10px 6px 12px; gap: 2px; }
@@ -486,7 +482,7 @@ button { font: inherit; color: inherit; }
 .run.closed pre { display: none; }
 
 /* preview */
-.pv-wrap { flex: 1; min-height: 0; display: grid; place-items: center; background: repeating-conic-gradient(var(--bg-2) 0 25%, var(--panel) 0 50%) 0 0 / 22px 22px; padding: 0; overflow: auto; }
+.pv-wrap { flex: 1; min-height: 0; display: grid; place-items: center; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Cpath d='M0 0h1v1H0zM1 1h1v1H1z' fill='%23808080' fill-opacity='.14'/%3E%3C/svg%3E") 0 0 / 22px 22px, var(--panel); padding: 0; overflow: auto; }
 .pv-wrap iframe { /* a web page preview: white paper like a browser */ width: 100%; height: 100%; border: 0; background: var(--paper); display: block; }
 .pv-wrap[data-dev=tablet] iframe { width: 768px; max-width: 100%; height: calc(100% - 24px); border-radius: var(--r-win); box-shadow: var(--shadow-pop); }
 .pv-wrap[data-dev=phone] iframe { width: 375px; max-width: 100%; height: calc(100% - 24px); max-height: 760px; border-radius: 22px; /* check-style: ok (the rounded corners of a real phone screen) */ box-shadow: 0 0 0 6px var(--panel-3), var(--shadow-pop); }
@@ -509,7 +505,7 @@ button { font: inherit; color: inherit; }
 .scrub-track .mk[data-k=fail] { background: var(--bad); opacity: 1; }
 .scrub-track .mk[data-k=approval] { background: var(--warn); opacity: 1; }
 .scrub-track .mk[data-k=file] { background: var(--honey); opacity: .45; top: 26px; }
-.scrub-fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--honey) 3%, transparent), color-mix(in srgb, var(--honey) 10%, transparent)); pointer-events: none; }
+.scrub-fill { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--honey) 7%, transparent); pointer-events: none; }
 .scrub-head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--honey); pointer-events: none; }
 .scrub-head::after { content: ""; position: absolute; top: -1px; left: -5px; width: 12px; height: 13px; background: var(--honey); border-radius: 3px; }
 .scrub input[type=range] { width: 100%; margin-top: 10px; accent-color: var(--honey); }

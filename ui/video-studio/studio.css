@@ -96,7 +96,7 @@
 .vs-ruler-lane { position: relative; cursor: col-resize; }
 .vs-tick { position: absolute; top: 0; bottom: 0; padding: 4px 0 0 3px; border-left: 1px solid var(--line-3); font-size: 10px; color: var(--muted-t); white-space: nowrap; pointer-events: none; }
 .vs-row { border-bottom: 1px solid var(--line); }
-.vs-row.locked .vs-lane { background: repeating-linear-gradient(135deg, transparent 0 6px, var(--line) 6px 7px); }
+.vs-row.locked .vs-lane { background: var(--panel-2); outline: 1px dashed var(--line); outline-offset: -2px; }
 .vs-row.hidden .vs-clip { opacity: .45; }
 .vs-lane { position: relative; flex: 1 1 auto; }
 .vs-lane.drop { background: var(--accent-a); }
@@ -112,7 +112,7 @@
 .vs-clip-n { position: relative; z-index: 1; display: inline-block; max-width: calc(100% - 8px); margin: 2px 4px; padding: 0 4px; border-radius: 3px; background: color-mix(in srgb, var(--panel) 78%, transparent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vs-wave { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vs-wave path { stroke: color-mix(in srgb, var(--text) 55%, transparent); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
-.vs-clip-tr { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--text) 30%, transparent), transparent); pointer-events: none; }
+.vs-clip-tr { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--text) 18%, transparent); pointer-events: none; }
 .vs-kf { position: absolute; bottom: 2px; width: 7px; height: 7px; margin-left: -3px; transform: rotate(45deg); background: var(--accent); pointer-events: none; }
 .vs-h { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; z-index: 2; }
 .vs-h-l { left: 0; }
