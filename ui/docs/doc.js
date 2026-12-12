@@ -544,7 +544,7 @@ export function mountDoc(host, o) {
     exec('insertText', text);
   });
 
-  try { document.execCommand('styleWithCSS', false, false); } catch { /* fine */ }
+  try { document.execCommand('styleWithCSS', false, false); document.execCommand('defaultParagraphSeparator', false, 'p'); } catch { /* fine */ }
   clear(page);
   page.append(blocksToDom(M.blocks, t('docs.doc.tocLabel')));
   if (!page.firstChild) page.append(h('p', {}, h('br')));
