@@ -88,10 +88,10 @@ users see "npx hivedesk@latest" in the terminal and in the panel.
 
 ## Rotating the key
 
-**The key was rotated in 1.2.0.** The 1.0.x and 1.1.0 releases were published without `latest.json` (the
+**The key was rotated in 1.5.0.** The 1.0.x and 1.1.0 releases were published without `latest.json` (the
 secret was missing), and the old private key was replaced by a new one. The public key above is the new one.
-Apps installed before 1.2.0 carry the old public key, so they reject every manifest signed with the new key
-and never update themselves to 1.2.0 or later. Their users must download and install 1.2.0 once by hand from
+Apps installed before 1.5.0 carry the old public key, so they reject every manifest signed with the new key
+and never update themselves to 1.5.0 or later. Their users must download and install 1.5.0 once by hand from
 the releases page; from then on updates are automatic again. Previous public key, for reference only:
 `IOUmwMSYcKVyZeXELVHUwwH/RMC/searO2JlbByp+lY=`.
 
