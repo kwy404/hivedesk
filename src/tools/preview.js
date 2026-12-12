@@ -146,6 +146,7 @@ export function createPreviewServer(opts) {
       // /__workspace/<path>: any file of the workspace as it is, whatever the preview root is.
       let abs = null;
       let info = null;
+      let spa = false;
       if (url.pathname === LOCAL_TAILWIND_PATH) {
         const local = tailwind?.ready();
         if (local) {
@@ -170,7 +171,14 @@ export function createPreviewServer(opts) {
         if (!abs && info.project) abs = fileIn(path.join(root, info.project, 'public'), root, url.pathname) || fileIn(path.join(root, info.project), root, url.pathname);
         if (!abs) abs = fileIn(root, root, url.pathname);
         // A single page app answers its own routes (/about) with index.html.
-        if (!abs && !path.posix.extname(url.pathname)) abs = fileIn(info.dir, root, '/index.html');
+        if (!abs && !path.posix.extname(url.pathname)) { abs = fileIn(info.dir, root, '/index.html'); spa = !!abs; }
+      }
+      // A folder asked without its final slash (/blog) goes to /blog/, so the relative links of its
+      // index.html (style.css, img/a.png) resolve inside the folder, as on any web server.
+      if (abs && !spa && !url.pathname.endsWith('/') && path.basename(abs) === 'index.html' && path.posix.basename(url.pathname) !== 'index.html') {
+        res.writeHead(301, headers('text/plain; charset=utf-8', { location: `${url.pathname}/${url.search}` }));
+        res.end();
+        return;
       }
       if (!abs) {
         const body = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Not found</title></head><body style="font-family:system-ui"><p>Nothing here yet. The crew has not written this file.</p></body></html>';

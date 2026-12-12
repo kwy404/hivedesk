@@ -87,6 +87,23 @@ describe('the preview server (its own origin)', () => {
     expect(post).toBe(405);
   });
 
+  it('ignores cache busting queries, decodes file names with spaces and sends a folder to its final slash', async () => {
+    fs.writeFileSync(path.join(dir, 'img', 'my photo.png'), PNG);
+    fs.mkdirSync(path.join(dir, 'blog'), { recursive: true });
+    fs.writeFileSync(path.join(dir, 'blog', 'index.html'), '<link rel="stylesheet" href="blog.css"><p>blog</p>');
+    fs.writeFileSync(path.join(dir, 'blog', 'blog.css'), 'p { margin: 0; }');
+    const css = await get(preview.port, '/style.css?v=1734000000');
+    expect([css.status, css.headers['content-type']]).toEqual([200, 'text/css; charset=utf-8']);
+    expect((await get(preview.port, '/img/my%20photo.png')).headers['content-type']).toBe('image/png');
+    // Before: /blog answered the folder's page at once, so its blog.css resolved to /blog.css (404).
+    const bare = await get(preview.port, '/blog?x=1');
+    expect([bare.status, bare.headers.location]).toEqual([301, '/blog/?x=1']);
+    expect((await get(preview.port, '/blog/')).body.toString()).toContain('blog.css');
+    expect((await get(preview.port, '/blog/blog.css')).status).toBe(200);
+    // A route of a single page app is not a folder: it gets the page, without a redirect.
+    expect((await get(preview.port, '/about')).status).toBe(200);
+  });
+
   it('knows the content types a generated project uses', () => {
     expect(previewType('a.jsx')).toContain('javascript');
     expect(previewType('a.mjs')).toContain('javascript');
