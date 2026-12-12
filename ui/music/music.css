@@ -36,3 +36,47 @@
 .wp-music .ms-wave { display: block; height: 48px; margin-top: 1px; border-top-color: var(--text); }
 .wp-music .ms-tools { flex-wrap: wrap; align-items: center; gap: 6px; }
 .wp-music .ms-export { flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* Studio views: tabs, song analysis, piano roll, beat grid and mixer. */
+.wp-music .ms-tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line-2); padding-bottom: 6px; }
+.wp-music .ms-tabbtn { flex: 0 1 auto; min-width: 0; }
+.wp-music .ms-tabbtn.on, .wp-music .ms-tabbtn[aria-selected="true"] { border-color: var(--accent); color: var(--accent-ink, var(--text)); background: var(--accent-soft); }
+.wp-music .ms-song { padding: 10px; border: 1px solid var(--accent); border-radius: var(--r-ctl, 8px); background: var(--panel-2); }
+.wp-music .ms-song-line { margin: 0 0 8px; color: var(--text); }
+.wp-music .ms-choices, .wp-music .ms-chips { flex-wrap: wrap; gap: 6px; }
+.wp-music .ms-songview, .wp-music .ms-stepview, .wp-music .ms-roll { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.wp-music .ms-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 0; }
+.wp-music .ms-facts dt { color: var(--text-2); font-size: var(--fs-12); }
+.wp-music .ms-facts dd { margin: 0; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+.wp-music .ms-lanes { display: grid; grid-template-columns: minmax(64px, 90px) minmax(0, 1fr); align-items: center; gap: 6px; }
+.wp-music .ms-lane-name { color: var(--text-2); font-size: var(--fs-12); }
+.wp-music .ms-lane2 { position: relative; height: 26px; overflow: hidden; border: 1px solid var(--line-2); border-radius: var(--r-sm, 4px); background: var(--panel); }
+.wp-music .ms-seg { position: absolute; top: 2px; bottom: 2px; box-sizing: border-box; overflow: hidden; padding: 2px 4px; border: 1px solid var(--line); border-radius: var(--r-sm, 4px);
+  background: var(--panel-3); color: var(--text); font-size: var(--fs-11); white-space: nowrap; text-overflow: ellipsis; }
+.wp-music .ms-sections .ms-seg { border-color: var(--accent); }
+.wp-music .ms-tab { max-width: 100%; overflow: auto; margin: 0; padding: 8px; border: 1px solid var(--line-2); border-radius: var(--r-sm, 4px); background: var(--panel); color: var(--text);
+  font-family: var(--mono, monospace); font-size: var(--fs-12); line-height: 1.35; }
+.wp-music .ms-roll-head { flex-wrap: wrap; align-items: center; gap: 6px; }
+.wp-music .ms-roll-scroll { max-height: 52vh; }
+.wp-music .ms-roll-cv { display: block; cursor: crosshair; touch-action: none; color: var(--text); border-top-color: var(--accent); }
+.wp-music .ms-roll-cv:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.wp-music .ms-steps { display: grid; gap: 2px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.wp-music .ms-row-name { position: sticky; left: 0; z-index: 1; padding-right: 4px; background: var(--panel); color: var(--text); font-size: var(--fs-12); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; align-self: center; }
+.wp-music .ms-step { min-width: 14px; height: 26px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-sm, 4px); background: var(--panel-2); cursor: pointer; }
+.wp-music .ms-step.beat { background: var(--panel-3); }
+.wp-music .ms-step.on { background: var(--accent); border-color: var(--accent); }
+.wp-music .ms-step:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.wp-music .ms-mixer { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.wp-music .ms-strip { display: flex; flex-direction: column; gap: 6px; flex: 0 0 auto; width: 200px; max-width: 80vw; box-sizing: border-box; padding: 8px; border: 1px solid var(--line-2);
+  border-radius: var(--r-ctl, 8px); background: var(--panel-2); }
+.wp-music .ms-master { border-color: var(--accent); }
+.wp-music .ms-strip-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--text); }
+.wp-music .ms-fx { display: flex; flex-direction: column; gap: 6px; }
+.wp-music .ms-fx-item { display: flex; flex-direction: column; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-sm, 4px); background: var(--panel); }
+.wp-music .ms-fx-item label { display: flex; align-items: center; justify-content: space-between; gap: 6px; color: var(--text-2); font-size: var(--fs-12); }
+.wp-music .ms-fx-item input[type="range"] { flex: 1 1 auto; min-width: 0; width: 80px; }
+.wp-music .ms-auto summary { cursor: pointer; color: var(--text); font-size: var(--fs-12); }
+.wp-music .ms-auto[open] { display: flex; flex-direction: column; gap: 4px; }
+.wp-music .ms-num { width: 64px; }
+.wp-music .ms-add { flex-wrap: wrap; align-items: center; gap: 6px; }
+.wp-music .ms-add .wp-sel { min-width: 0; max-width: 100%; }

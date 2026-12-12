@@ -65,6 +65,40 @@ describe('music studio panel', () => {
   });
 });
 
+describe('music studio views', () => {
+  it('shows the song analysis, piano roll, beat grid and mixer, edits a step, no raw key', async () => {
+    const pro = { ...structuredClone(PROJECT), id: 'mp_pro12345', master: { fx: [{ type: 'limiter', on: true, ceiling: -1 }] },
+      analysis: { bpm: 120, tempoConfidence: 0.9, key: { name: 'Em' }, seconds: 8, counts: { melody: 12, bass: 8, drums: 30 }, stemMethod: 'spectral-hpss-center',
+        sections: [{ s: 0, e: 4, label: 'intro' }, { s: 4, e: 8, label: 'chorus' }], chords: [{ s: 0, e: 2, name: 'Em' }, { s: 2, e: 4, name: 'C' }] } };
+    pro.tracks.push({ id: 'tr_2', name: 'keys', kind: 'notes', instrument: 'piano', volume: 1, pan: 0, mute: false, clips: [], notes: [{ id: 'n1', b: 0, d: 1, m: 64, v: 0.8 }], fx: [{ type: 'reverb', on: true, mix: 0.3, size: 0.6 }], auto: {} },
+      { id: 'tr_3', name: 'beat', kind: 'notes', kit: '808', volume: 1, pan: 0, mute: false, clips: [], notes: [], pattern: { steps: 16, rows: { kick: [1] }, from: 0, bars: 4 }, fx: [], auto: {} });
+    DATA['music.project.get'] = { project: pro };
+    DATA['music.edit'] = { project: pro, results: [{}] };
+    const m = await import('../../ui/music/index.js');
+    m.install();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); // closes the sheet the first test left open
+    m.open({ projectId: 'mp_pro12345' });
+    for (let i = 0; i < 6; i++) await tick();
+    const tab = (k) => [...document.querySelectorAll('.ms-tabbtn')].find((b) => b.textContent === k);
+    expect(document.querySelectorAll('.ms-tabbtn')).toHaveLength(5);
+    for (const [name, sel] of [['Song', '.ms-facts'], ['Piano roll', '.ms-roll-cv'], ['Beat maker', '.ms-step'], ['Mixer', '.ms-strip']]) {
+      tab(name).click();
+      for (let i = 0; i < 3; i++) await tick();
+      expect(document.querySelector(sel), name).toBeTruthy();
+      expect(shown().match(RAW)?.[0] ?? null).toBeNull();
+    }
+    expect(document.querySelectorAll('.ms-strip')).toHaveLength(4);
+    tab('Beat maker').click();
+    for (let i = 0; i < 3; i++) await tick();
+    document.querySelectorAll('.ms-step')[1].click();
+    await tick(); await tick();
+    expect(calls.find(([t]) => t === 'music.edit')?.[1].ops[0]).toMatchObject({ op: 'step', track: 'tr_3', row: 'kick', step: 1 });
+    expect(errors).toEqual([]);
+    DATA['music.project.get'] = { project: PROJECT };
+    DATA['music.edit'] = { project: PROJECT, results: [{}] };
+  });
+});
+
 describe('3D models panel', () => {
   it('lists models with export links and says when 3D cannot show, no raw key', async () => {
     const m = await import('../../ui/three/index.js');
