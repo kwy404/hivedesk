@@ -1,28 +1,30 @@
 /* Animation tiers (ui/js/perf.js writes html[data-motion] = full | light | minimal; "reduce" is the
    older name of minimal). full: every transition as designed. light: shorter, no blur behind glass,
    no looping decoration. minimal: no decorative motion at all, state changes are instant.
-   Only transform and opacity animate anywhere, so no tier ever slows an answer down. */
+   Only transform and opacity animate anywhere, so no tier ever slows an answer down.
+   The tier values are !important: a theme writes its own durations inline on html (ui/themes/index.js), and the
+   light and minimal tiers must still win over them. */
 
 /* light: half the durations, no backdrop blur (the costliest effect on weak GPUs), no idle loops */
 :root[data-motion=light] {
-  --t-fast: 90ms;
-  --t: 130ms;
-  --t-slow: 170ms;
-  --t-panel: 200ms;
-  --blur: none;
-  --rise: 3px;
+  --t-fast: 90ms !important;
+  --t: 130ms !important;
+  --t-slow: 170ms !important;
+  --t-panel: 200ms !important;
+  --blur: none !important;
+  --rise: 3px !important;
 }
 :root[data-motion=light] *, :root[data-motion=light] *::before, :root[data-motion=light] *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 :root[data-motion=light] .orb[data-state=idle] .orb-halo { animation: none; }
 
 /* minimal: like reduced motion, everything settles at once */
 :root[data-motion=minimal] {
-  --t-fast: 0ms;
-  --t: 0ms;
-  --t-slow: 0ms;
-  --t-panel: 0ms;
-  --blur: none;
-  --rise: 0px;
+  --t-fast: 0ms !important;
+  --t: 0ms !important;
+  --t-slow: 0ms !important;
+  --t-panel: 0ms !important;
+  --blur: none !important;
+  --rise: 0px !important;
 }
 :root[data-motion=minimal] *, :root[data-motion=minimal] *::before, :root[data-motion=minimal] *::after {
   animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important;
