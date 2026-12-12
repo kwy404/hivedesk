@@ -57,9 +57,10 @@ export function parsePage(html, url) {
 
 /**
  * The fake endpoint. Hand `find`, `launch` and `connect` to createBrowserSession.
- * @param {{ fetchImpl?: typeof fetch, viewport?: { w: number, h: number } }} [o]
+ * @param {{ fetchImpl?: typeof fetch, viewport?: { w: number, h: number }, frame?: string }} [o] frame: the base64 picture every screencast frame carries
  */
 export function createFakeChrome(o = {}) {
+  const FRAME = o.frame || TINY_JPEG;
   const fetchImpl = o.fetchImpl || globalThis.fetch;
   const vp = o.viewport || { w: 1280, h: 800 };
   const log = { commands: [], blocked: [], loaded: [], navigations: [] };
@@ -117,7 +118,7 @@ export function createFakeChrome(o = {}) {
       if (push) { p.history = p.history.slice(0, p.at + 1); p.history.push(url); p.at = p.history.length - 1; }
     } finally {
       p.ready = 'complete';
-      if (p.casting) emit('Page.screencastFrame', { data: TINY_JPEG, sessionId: ++reqSeq, metadata: { deviceWidth: vp.w, deviceHeight: vp.h } }, p.sessionId);
+      if (p.casting) emit('Page.screencastFrame', { data: FRAME, sessionId: ++reqSeq, metadata: { deviceWidth: vp.w, deviceHeight: vp.h } }, p.sessionId);
     }
   }
 
@@ -198,7 +199,7 @@ export function createFakeChrome(o = {}) {
         return undefined;
       }
       case 'Page.startScreencast':
-        if (p) { p.casting = true; emit('Page.screencastFrame', { data: TINY_JPEG, sessionId: ++reqSeq, metadata: { deviceWidth: vp.w, deviceHeight: vp.h } }, p.sessionId); }
+        if (p) { p.casting = true; emit('Page.screencastFrame', { data: FRAME, sessionId: ++reqSeq, metadata: { deviceWidth: vp.w, deviceHeight: vp.h } }, p.sessionId); }
         return reply();
       case 'Page.stopScreencast': if (p) p.casting = false; return reply();
       case 'Page.navigate': {

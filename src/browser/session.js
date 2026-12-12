@@ -142,9 +142,9 @@ export function createBrowserSession(o) {
   async function onRequest(p, sessionId) {
     const t = tabs.find((x) => x.sessionId === sessionId);
     let verdict = { blocked: false };
+    const sub = !!(p.resourceType === 'Document' && t && p.frameId && p.frameId !== t.id);
     try {
       if (o.adblock?.enabled) {
-        const sub = p.resourceType === 'Document' && t && p.frameId && p.frameId !== t.id;
         verdict = o.adblock.check({ url: p.request?.url || '', type: typeOfCdp(p.resourceType, sub), pageUrl: (p.resourceType === 'Document' && !sub ? p.request?.url : t?.url) || p.request?.url || '' });
       }
     } catch { verdict = { blocked: false }; }
@@ -155,7 +155,7 @@ export function createBrowserSession(o) {
     await cdp?.send('Fetch.failRequest', { requestId: p.requestId, errorReason: 'BlockedByClient' }, sessionId).catch(() => {});
     blocked.total++;
     if (t && t === tab()) blocked.page++;
-    blockedLast = { host: hostOf(p.request?.url), kind: typeOfCdp(p.resourceType) };
+    blockedLast = { host: hostOf(p.request?.url), kind: typeOfCdp(p.resourceType, sub) };
     if (!blockedTimer) { blockedTimer = setTimeout(emitBlocked, 200); blockedTimer.unref?.(); }
   }
 
