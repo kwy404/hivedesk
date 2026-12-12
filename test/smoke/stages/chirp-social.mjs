@@ -48,12 +48,14 @@ export default async function stage(ctx) {
 
     /* ---------- a character starts a DM ---------- */
     const t0 = Date.now();
-    const opened = () => frames.list.find((f) => f.type === 'chirp.dm' && f.at >= t0 && f.d?.message && f.d.message.from !== ME && !f.d.message.meta?.econ);
+    const opened = () => frames.list.find((f) => f.type === 'chirp.dm' && f.at >= t0 && f.d?.message && f.d.message.from !== ME && !f.d.message.meta?.econ)?.d.message;
+    // without the socket: a thread whose last message is a character's, written after the stage started
+    const listed = async () => (await cmd('chirp.dm.list')).threads.map((t) => t.last).find((m) => m && m.from !== ME && m.from !== 'system' && !m.meta?.econ && m.at >= st.clock.now);
     const first = await until('a character starts a DM with the user', async () => {
-      const f = opened();
-      if (f) return f.d.message;
+      const m = opened() || await listed();
+      if (m) return m;
       await cmd('chirp.skip', { minutes: 60 }, 240000);
-      return opened()?.d.message || null;
+      return opened() || await listed();
     }, 300000, 200);
     const C = first.from;
     const shown = (await thread(C)).messages.find((m) => m.id === first.id);

@@ -60,7 +60,9 @@ export default async function stage(ctx) {
         const items = (await cmd('chirp.feed', { limit: 100, replies: true, mode: 'latest' })).items.filter((p) => p.at >= simStart && ids.has(p.authorId));
         const roots = items.filter((p) => !p.replyTo);
         const replies = items.filter((p) => p.replyTo);
-        const likes = seen('chirp.react', (d) => d.on && d.kind === 'like' && ids.has(d.who));
+        // likes: the live frames, or (without the socket) the likes kept on the posts
+        const framed = seen('chirp.react', (d) => d.on && d.kind === 'like' && ids.has(d.who));
+        const likes = framed.length ? framed : (await cmd('chirp.feed', { limit: 100, mode: 'latest' })).items.filter((p) => p.at >= simStart && (p.likes || []).some((x) => ids.has(x)));
         return roots.length >= 3 && replies.length >= 1 && likes.length >= 1 ? { roots, replies, likes } : null;
       }, 300000, 200);
     } catch (err) { problems.push(err.message); }
@@ -189,6 +191,7 @@ async function settledCode(cmd, r) {
 async function windowCheck(ctx, cmd, check) {
   const { page, why } = await openPage(ctx);
   if (!page) { check(false, `the Chirp window was not checked: ${why}`); return { checked: false, why }; }
+  await page.waitForFunction(() => typeof globalThis.hivedeskChirp?.open === 'function', null, { timeout: 20000 }).catch(() => {});
   const opened = await page.evaluate(() => { const g = globalThis.hivedeskChirp; if (!g?.open) return false; g.open(); return true; }).catch(() => false);
   if (!check(opened, 'the app page has no Chirp window (hivedeskChirp.open)')) return { checked: false };
   const cards = await page.waitForFunction(() => document.querySelectorAll('.chp .chp-card').length, null, { timeout: 30000, polling: 250 }).then((h) => h.jsonValue()).catch(() => 0);
