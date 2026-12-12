@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { target, cacheDir, BINARIES } from './platform.js';
 import { extractEntry } from './zip.js';
 
@@ -14,10 +15,43 @@ function fail(code, message) {
   return Object.assign(new Error(message), { code });
 }
 
+/** A Mach-O executable (thin or universal), the only thing a bundled macOS runtime can be. */
+function isMachO(file) {
+  try {
+    const fd = fs.openSync(file, 'r');
+    const b = Buffer.alloc(4);
+    fs.readSync(fd, b, 0, 4, 0);
+    fs.closeSync(fd);
+    const m = b.readUInt32BE(0);
+    return [0xcafebabe, 0xfeedfacf, 0xcffaedfe, 0xfeedface, 0xcefaedfe].includes(m) && fs.statSync(file).size > 100000;
+  } catch {
+    return false;
+  }
+}
+
 function verifiedFile(file, t) {
   try {
     const buf = fs.readFileSync(file);
     return buf.length === t.bytes && sha256(buf) === t.sha256;
+  } catch {
+    return false;
+  }
+}
+
+// macOS: a binary that runs on Apple Silicon must carry a code signature, so the release signs the bundled
+// runtime and a downloaded one is signed here (ad hoc). Signing changes the bytes, so the pinned checksum is
+// checked before signing and the signed file's own checksum is kept next to it in <file>.signed.
+const signedMark = (file) => `${file}.signed`;
+function signedOk(file) {
+  try { return fs.readFileSync(signedMark(file), 'utf8').trim() === sha256(fs.readFileSync(file)); } catch { return false; }
+}
+/** Ad hoc signs a macOS binary; true when it is signed (or nothing to do off macOS). */
+export function adhocSign(file, o = {}) {
+  if ((o.platform || process.platform) !== 'darwin') return true;
+  try {
+    (o.exec || execFileSync)('codesign', ['--force', '--sign', '-', file], { stdio: 'ignore', timeout: 30000 });
+    fs.writeFileSync(signedMark(file), sha256(fs.readFileSync(file)));
+    return true;
   } catch {
     return false;
   }
@@ -68,12 +102,15 @@ export async function ensureRuntime(o) {
   for (const name of [t.localName, t.file]) {
     const p = path.join(bundledDir, name);
     // The macOS package bundles the universal binary, which runs on both CPUs.
-    const ok = verifiedFile(p, t) || (t.os === 'macos' && !o.target && verifiedFile(p, BINARIES.mac_universal));
+    // A bundled macOS runtime is code signed by the release (desktop.yml), so its bytes differ from the pinned
+    // ones; the app bundle's own signature protects it. Before 1.5.0 this check refused it and the app
+    // downloaded an unsigned copy that Apple Silicon kills at once (the window opened and closed).
+    const ok = verifiedFile(p, t) || (t.os === 'macos' && !o.target && (verifiedFile(p, BINARIES.mac_universal) || isMachO(p)));
     if (fs.existsSync(p) && ok) return { path: p, source: 'bundled', target: t };
   }
   const dir = cacheDir(o.home);
   const cached = path.join(dir, t.localName);
-  if (fs.existsSync(cached) && verifiedFile(cached, t)) return { path: cached, source: 'cache', target: t };
+  if (fs.existsSync(cached) && (verifiedFile(cached, t) || (t.os === 'macos' && signedOk(cached)))) return { path: cached, source: 'cache', target: t };
 
   const fetchImpl = o.fetchImpl || globalThis.fetch;
   if (typeof fetchImpl !== 'function') throw fail('download_failed', 'this Node version has no fetch');
@@ -96,6 +133,7 @@ export async function ensureRuntime(o) {
       fs.writeFileSync(part, bin, { mode: 0o755 });
       fs.renameSync(part, cached);
       try { fs.chmodSync(cached, 0o755); } catch { /* Windows */ }
+      if (t.os === 'macos' && !adhocSign(cached, o)) o.log?.('desktop runtime: could not sign the downloaded runtime (codesign missing?)');
       return { path: cached, source: 'download', target: t };
     } catch (err) {
       errors.push(err);
