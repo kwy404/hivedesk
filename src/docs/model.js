@@ -21,7 +21,8 @@
 //     image: { src, alt? }    table: { rows: Array<Array<{ runs, fill? }>>, header? }
 //     chart: { chart: 'bar'|'col'|'line'|'pie'|'area', title?, categories: string[], series: [{ name, values: number[] }] }
 //   Para:  { runs, align?, level?, bullet?: boolean|'number', size? }
-//   Units: deck coordinates are CSS pixels of a 960 x 540 slide (1 px = 9525 EMU = 0.75 pt).
+//   Units: deck coordinates are CSS pixels of a 960 px wide slide, 540 high for 16:9 (720 for 4:3);
+//   1 px = 9525 EMU = 0.75 pt. bg: '#rrggbb' or an image data URL.
 
 export const DECK_W = 960;
 export const DECK_H = 540;
@@ -110,26 +111,58 @@ export function newDeck(o = {}) {
   return normDeck({ title: o.title || '', theme: o.theme, slides: o.slides || [titleSlide(o.title || '', o.subtitle || '')] });
 }
 
+/**
+ * Master layouts: placeholder boxes per layout (deck pixels). The PPTX writer turns them into slide layouts
+ * and the slide editor's "new slide" and "layout" menus use them.
+ */
+export const LAYOUTS = {
+  title: [
+    { role: 'title', x: 80, y: 170, w: 800, h: 110, valign: 'bottom', align: 'center', size: 40 },
+    { role: 'subtitle', x: 80, y: 295, w: 800, h: 60, valign: 'top', align: 'center', size: 20 }
+  ],
+  'title-content': [
+    { role: 'title', x: 60, y: 36, w: 840, h: 80, valign: 'middle', size: 32 },
+    { role: 'body', x: 60, y: 130, w: 840, h: 370, valign: 'top', size: 22, bullet: true }
+  ],
+  section: [
+    { role: 'title', x: 80, y: 200, w: 800, h: 90, valign: 'bottom', size: 36 },
+    { role: 'subtitle', x: 80, y: 300, w: 800, h: 50, valign: 'top', size: 18 }
+  ],
+  'two-content': [
+    { role: 'title', x: 60, y: 36, w: 840, h: 80, valign: 'middle', size: 32 },
+    { role: 'body', x: 60, y: 130, w: 410, h: 370, valign: 'top', size: 20, bullet: true },
+    { role: 'body', x: 490, y: 130, w: 410, h: 370, valign: 'top', size: 20, bullet: true }
+  ],
+  'title-only': [{ role: 'title', x: 60, y: 36, w: 840, h: 80, valign: 'middle', size: 32 }],
+  blank: []
+};
+
+/** A slide from a master layout, with optional texts per placeholder (in order). */
+export function slideFromLayout(layout, texts = [], notes = '') {
+  const boxes = LAYOUTS[layout] || LAYOUTS.blank;
+  return {
+    id: uid('s'), layout: LAYOUTS[layout] ? layout : 'blank', notes,
+    elements: boxes.map((b, i) => {
+      const t = texts[i];
+      const list = Array.isArray(t) ? t : [t ?? ''];
+      return {
+        id: uid(), type: 'text', role: b.role, x: b.x, y: b.y, w: b.w, h: b.h, valign: b.valign,
+        paras: list.map((x) => ({ runs: typeof x === 'string' ? markdownToRuns(x) : x, size: b.size, ...(b.align ? { align: b.align } : {}), ...(b.bullet && list.length > 1 ? { bullet: true } : b.bullet && x ? { bullet: true } : {}) }))
+      };
+    })
+  };
+}
+
 /** A title slide (title and subtitle placeholders). */
 export function titleSlide(title, subtitle = '') {
-  return {
-    id: uid('s'), layout: 'title', notes: '',
-    elements: [
-      { id: uid(), type: 'text', role: 'title', x: 80, y: 170, w: 800, h: 110, valign: 'bottom', paras: [{ runs: runsOf(title), align: 'center', size: 40 }] },
-      { id: uid(), type: 'text', role: 'subtitle', x: 80, y: 295, w: 800, h: 60, valign: 'top', paras: [{ runs: runsOf(subtitle), align: 'center', size: 20 }] }
-    ]
-  };
+  return slideFromLayout('title', [title, subtitle]);
 }
 
 /** A title and bullets slide. */
 export function contentSlide(title, bullets = [], notes = '') {
-  return {
-    id: uid('s'), layout: 'title-content', notes,
-    elements: [
-      { id: uid(), type: 'text', role: 'title', x: 60, y: 36, w: 840, h: 80, valign: 'middle', paras: [{ runs: runsOf(title), size: 32 }] },
-      { id: uid(), type: 'text', role: 'body', x: 60, y: 130, w: 840, h: 370, valign: 'top', paras: (bullets.length ? bullets : ['']).map((b) => ({ runs: typeof b === 'string' ? markdownToRuns(b) : b, bullet: true, size: 22 })) }
-    ]
-  };
+  const s = slideFromLayout('title-content', [title, bullets.length ? bullets : ['']], notes);
+  for (const p of s.elements[1].paras) p.bullet = true;
+  return s;
 }
 
 const num = (v, d) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -211,7 +244,7 @@ export function normDeck(d = {}) {
     kind: 'deck',
     title: String(d.title || ''),
     theme: d.theme || 'classic',
-    size: { w: DECK_W, h: DECK_H },
+    size: { w: DECK_W, h: Math.round(Math.min(1400, Math.max(300, num(d.size?.h, DECK_H)))) },
     slides: (d.slides?.length ? d.slides : [titleSlide(d.title || '')]).map((s) => ({
       id: s.id || uid('s'),
       layout: s.layout || 'blank',
