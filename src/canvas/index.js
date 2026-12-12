@@ -51,11 +51,17 @@ export function askText({ text, path: page, target, targets, area }) {
 export function suggestWorker(steps, target, crewIds = []) {
   const css = target?.css;
   if (css) {
-    for (let i = steps.length - 1; i >= 0; i--) {
-      const s = steps[i];
-      if (s.kind !== 'write' || !s.workerId || s.workerId === 'user') continue;
-      const hit = [...(s.targets || []), ...(s.pops || [])].some((t) => t.css === css && (t.n === undefined || target.n === undefined || t.n === target.n));
-      if (hit && crewIds.includes(s.workerId)) return s.workerId;
+    // a change asked on the page is about how it looks: the agent who styled or laid out the element
+    // comes first, then whoever touched it last (a script)
+    const looks = new Set(['style', 'page', 'component']);
+    for (const pass of [true, false]) {
+      for (let i = steps.length - 1; i >= 0; i--) {
+        const s = steps[i];
+        if (s.kind !== 'write' || !s.workerId || s.workerId === 'user') continue;
+        if (pass && !looks.has(s.fileKind)) continue;
+        const hit = [...(s.targets || []), ...(s.pops || [])].some((t) => t.css === css && (t.n === undefined || target.n === undefined || t.n === target.n));
+        if (hit && crewIds.includes(s.workerId)) return s.workerId;
+      }
     }
   }
   if (crewIds.includes('designer')) return 'designer';
