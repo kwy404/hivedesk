@@ -1,0 +1,31 @@
+/* The absurd panels (ui/absurd): overnight queue, watch and learn, phone agent, examiners, notebook photo, debate,
+   game maker, site to app and the nightly check. Theme tokens only, light and dark, fits 320px. */
+.ab-lead { color: var(--text-2); font-size: var(--fs-13, 13px); line-height: 1.5; }
+.ab-honest { display: flex; gap: var(--s-2, 8px); align-items: flex-start; padding: var(--s-2, 8px) var(--s-3, 12px); color: var(--text-2); font-size: var(--fs-12, 12px); background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); }
+.ab-honest .ico { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.ab-needs { border-color: var(--accent-line); }
+.ab-state { flex: none; padding: 1px 8px; font-size: var(--fs-11, 11px); color: var(--text-2); background: var(--panel-3); border: 1px solid var(--line); border-radius: 999px; }
+.ab-state.ok { color: var(--ok); border-color: var(--ok); }
+.ab-state.bad { color: var(--bad); border-color: var(--bad); }
+.ab-state.warn { color: var(--warn); border-color: var(--warn); }
+.ab-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-13, 13px); }
+.ab-step { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.ab-step .wp-in { width: auto; flex: 1 1 140px; min-width: 0; }
+.ab-check { display: inline-flex; gap: 4px; align-items: center; font-size: var(--fs-12, 12px); color: var(--text-2); }
+.ab-turns { display: flex; flex-direction: column; gap: var(--s-2, 8px); min-width: 0; }
+.ab-turn { padding: var(--s-2, 8px) var(--s-3, 12px); font-size: var(--fs-13, 13px); line-height: 1.5; color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); overflow-wrap: anywhere; }
+.ab-turn b { display: block; margin-bottom: 2px; color: var(--text-2); font-weight: var(--fw-semi, 600); }
+.ab-turn.me { background: var(--accent-soft); border-color: var(--accent-line); }
+.ab-turn.weak { border-color: var(--warn); }
+.ab-turn.win { border-color: var(--ok); }
+.ab-round { margin: var(--s-2, 8px) 0 0; font-size: var(--fs-12, 12px); color: var(--muted-t); text-transform: uppercase; letter-spacing: 0.04em; }
+.ab-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: var(--s-2, 8px); }
+.ab-grade .wp-card { gap: 4px; }
+.ab-score { font-size: var(--fs-20, 20px); font-weight: var(--fw-semi, 600); color: var(--text); }
+.ab-frame { width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line-2); border-radius: var(--r-ctl, 6px); background: var(--bg-2); }
+.ab-shot { display: block; width: 100%; max-height: 50vh; object-fit: contain; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); }
+.ab-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: var(--s-2, 8px); }
+.ab-card { display: flex; flex-direction: column; gap: 4px; padding: var(--s-2, 8px); font-size: var(--fs-12, 12px); color: var(--text); background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--r-ctl, 6px); overflow-wrap: anywhere; }
+.ab-card span { color: var(--text-2); }
+.ab-log { margin: 0; max-height: 160px; overflow: auto; font-size: var(--fs-11, 11px); color: var(--text-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ab-hub-item .ico { flex: none; width: 20px; height: 20px; color: var(--accent); }
