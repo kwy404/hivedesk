@@ -83,7 +83,7 @@ describe('phone and computer strings', () => {
     }
   });
   it('the source has no literal dashes of the forbidden kinds', () => {
-    for (const f of ['index.js', 'indicator.js', 'strings.js', 'phonectl.css']) expect(fs.readFileSync(path.join(ROOT, 'ui', 'phonectl', f), 'utf8')).not.toMatch(/[–—]/);
+    for (const f of ['index.js', 'indicator.js', 'strings.js', 'phonectl.css']) expect(fs.readFileSync(path.join(ROOT, 'ui', 'phonectl', f), 'utf8')).not.toMatch(/[\u2013\u2014]/);
   });
 });
 
