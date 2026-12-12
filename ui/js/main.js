@@ -46,13 +46,11 @@ import '../models/index.js'; // Models window, first launch analysis and consent
 import '../themes/index.js'; // Themes window, theme editor, live theme tokens, Ctrl K entries
 import '../extensions/index.js'; // Extensions window, permission prompt, widget frames, Ctrl K entries
 import '../profile/ui.js'; // the local profile: top bar avatar, Profile window, avatar gallery (docs/1.0/PROFILE.md)
+import './appearance.js'; // animation tiers (perf.js), the optional Matrix look and its rain, Settings: Appearance and use
 
 const V = window.V;
-const root = document.documentElement;
 
 try {
-  const m = localStorage.getItem('hivedesk.motion');
-  if (m) root.dataset.motion = m;
   const wp = localStorage.getItem('hivedesk.wallpaper');
   if (wp) ui.wallpaper = wp;
 } catch {}

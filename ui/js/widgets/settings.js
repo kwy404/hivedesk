@@ -274,7 +274,7 @@ register('settings', {
         toggleRow(t('settings.crew.sounds'), t('settings.crew.soundsDesc'), s.sound !== false && !isMuted(), (v) => { setMuted(!v); act.setSettings({ sound: v }); if (v) previewSound('task'); },
           tipped(btn(t('settings.crew.test'), () => previewSound('job'), 'btn btn-xs btn-quiet'), 'tip.settings.testSound'), 'tip.settings.sounds'),
         toggleRow(t('settings.crew.notifications'), t('settings.crew.notificationsDesc'), systemEnabled(), async (v) => { const ok = await enableSystem(v); if (v && !ok) notify({ title: t('settings.crew.blocked'), body: t('settings.crew.blockedBody'), tone: 'warn' }); }, null, 'tip.settings.notifications'),
-        toggleRow(t('settings.crew.motion'), t('settings.crew.motionDesc'), document.documentElement.dataset.motion === 'reduce', (v) => { document.documentElement.dataset.motion = v ? 'reduce' : ''; try { localStorage.setItem('hivedesk.motion', v ? 'reduce' : ''); } catch {} }, null, 'tip.settings.motion'),
+        // animations: Settings, Appearance and use (ui/js/appearance.js) picks the tier
         h('div', { class: 'set-row' }, h('div', { class: 'grow' }, h('b', { text: t('settings.crew.layout') }), h('span', { text: t('settings.crew.layoutDesc') })),
           tipped(btn(t('settings.crew.resetLayout'), () => import('../main.js').then((m) => m.resetLayout()), 'btn btn-xs btn-quiet'), 'tip.settings.resetLayout')));
     });

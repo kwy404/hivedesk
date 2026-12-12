@@ -241,6 +241,13 @@ export async function startHive(opts) {
   // Voice mode (src/voice/): local speech to text and voices, the streamed spoken answer; the engine runs without it.
   let voice = null;
   try { voice = (await import('./voice/index.js')).default({ bus, hive, scheduler, toolbox, server: { route: server.route, command: server.command }, config: { home, demo: !!opts.demo } }); } catch (err) { log(`voice plug-in failed to load: ${err.message}`); }
+  // Screen vision, computer control and live mode (src/vision, src/control, src/live) share one vision model.
+  let vision = null;
+  let live = null;
+  let control = null;
+  try { vision = (await import('./vision/plugin.js')).default({ bus, server: { route: server.route, command: server.command }, config: { home }, log }); } catch (err) { log(`vision plug-in failed to load: ${err.message}`); }
+  try { control = (await import('./control/plugin.js')).default({ bus, server: { route: server.route, command: server.command }, config: { home }, vision }); } catch (err) { log(`control plug-in failed to load: ${err.message}`); }
+  try { live = (await import('./live/plugin.js')).default({ bus, server: { route: server.route, command: server.command }, config: { home }, vision }); } catch (err) { log(`live plug-in failed to load: ${err.message}`); }
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
   try {
     const { default: startProfile } = await import('./profile/index.js');
@@ -291,7 +298,7 @@ export async function startHive(opts) {
   }
 
   return {
-    bus, hive, scheduler, approvals, playbooks, toolbox, server, brains, paths, home, memory, city, tasks, router, dir, compute, p2p, remote, workbench, phone,
+    bus, hive, scheduler, approvals, playbooks, toolbox, server, brains, paths, home, memory, city, tasks, router, dir, compute, p2p, remote, workbench, phone, live,
     url: server.url,
     async close() {
       if (demoTimer) clearInterval(demoTimer);
@@ -308,6 +315,7 @@ export async function startHive(opts) {
       await city?.close();
       extensions?.close();
       voice?.close();
+      try { live?.close(); control?.close(); vision?.close?.(); } catch { /* closing anyway */ }
       dev?.close();
       await hive.close();
       tasks.close();

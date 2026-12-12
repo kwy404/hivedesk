@@ -28,6 +28,7 @@ Options of start:
   --port <n>            port on 127.0.0.1 (default: a random free port)
   --no-open             do not open a window
   --browser             open in the normal browser instead of an app window
+  --minimized           start in the tray with the floating assistant (the "start with my computer" option)
   --new-token           make a new access token (an installed app window then needs to be opened again from the terminal link)
   --model <name|path>   14b, 7b, 3b, 1.5b, 0.5b, or a GGUF file, instead of the automatic choice
   --brain <name>        ollama, lmstudio or openai (with --url, --model and HIVEDESK_API_KEY)
@@ -64,7 +65,7 @@ export function parseArgs(argv) {
     } else if (key === 'no-open') o.open = false;
     else if (key === 'no-download') o.download = false;
     else if (key === 'no-city') o.city = false;
-    else if (['demo', 'lend', 'doctor', 'help', 'version', 'cpu', 'yes', 'browser', 'new-token', 'strict'].includes(key)) o[key] = true;
+    else if (['demo', 'lend', 'doctor', 'help', 'version', 'cpu', 'yes', 'browser', 'new-token', 'strict', 'minimized'].includes(key)) o[key] = true;
     else throw new Error(`unknown option: --${key}`);
   }
   if (o.port !== undefined) {
