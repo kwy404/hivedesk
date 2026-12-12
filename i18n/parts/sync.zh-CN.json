@@ -1,0 +1,7 @@
+{
+  "sync.send.phone": "发送到手机",
+  "sync.sent.phone": "{name} 已准备好发送到手机，手机下次连接时就会收到。",
+  "sync.err.send": "无法发送到手机，请重试。",
+  "sync.got.file": "手机发来了 {name}",
+  "sync.save": "保存"
+}

@@ -393,6 +393,8 @@ export function themeVars(theme) {
     '--hd-pattern-size': pat.size,
     'color-scheme': light ? 'only light' : 'only dark'
   };
+  // High contrast themes (WCAG AAA): code line numbers in the muted text color instead of a faded mix.
+  if (theme.contrast === 'high') v['--code-ln'] = c.muted;
   return v;
 }
 

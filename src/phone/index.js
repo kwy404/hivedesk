@@ -18,6 +18,7 @@ export const COMMANDS = ['phone.status', 'phone.invite.create', 'phone.invite.ca
  *   hostName?: () => string, now?: () => number, hubOptions?: object,
  *   ai?: { status?: () => Promise<object>, chat: (o: { messages, signal, onToken, options }) => Promise<{ text: string }>, image?: (o: { prompt, signal }) => Promise<object> } }} ctx
  *   ai: the computer's model for plain chat from the Android app (src/phone/ai.js); without it ai.chat answers no_model.
+ *   sync: chats, settings and files shared with the phone (src/sync/index.js); without it sync.* answers old_desktop.
  */
 export default async function registerPhone(ctx) {
   const { bus, server, home } = ctx;
@@ -35,9 +36,10 @@ export default async function registerPhone(ctx) {
   };
   const hub = new PhoneHub({
     home, run: ctx.run, state: () => bus.state, audit, now: ctx.now, peerId,
-    hostName: ctx.hostName || (() => 'hivedesk'), ai: ctx.ai || null, ...(ctx.hubOptions || {})
+    hostName: ctx.hostName || (() => 'hivedesk'), ai: ctx.ai || null, sync: ctx.sync || null, ...(ctx.hubOptions || {})
   });
   await hub.start();
+  ctx.sync?.attachPhone?.(hub);
   const pipes = new PhonePipeHub();
   const port = createPhonePort(hub, { localPeerId: () => peerId() || 'local', now: ctx.now });
 

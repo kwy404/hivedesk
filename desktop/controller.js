@@ -466,6 +466,7 @@ export async function openDesktop(o) {
         case 'dragTo': await widget.dragTo(Number(b.dx), Number(b.dy)); break;
         case 'dragEnd': await widget.dragEnd(); break;
         case 'expand': await widget.expand(!!b.on); break;
+        case 'show': await widget.show({ pin: true }); updateTray(); break; // live captions over other windows (ui/captions)
         case 'hide': await widget.hide(); updateTray(); break;
         case 'enabled': widget.setEnabled(!!b.on); break;
         case 'openMain': await widget.expand(false); await show(); break;

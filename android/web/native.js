@@ -5,6 +5,7 @@
 // keep awake), @capacitor-mlkit/barcode-scanning, and HiveNative (android/overlay, the on-device model).
 
 import { Capacitor, registerPlugin } from './vendor/capacitor-core.js';
+import { webPower } from './thermal.js';
 
 export const isNative = () => !!Capacitor?.isNativePlatform?.();
 
@@ -280,6 +281,15 @@ export async function deviceInfo() {
     return { totalRam: gb, availRam: gb / 2, freeDisk: 8 * 2 ** 30, cores: navigator.hardwareConcurrency || 4, sdk: 0, abi: 'web', versionName: '', loaded: null, web: true };
   }
   return P.hive.info();
+}
+
+/**
+ * The battery and how hot the phone is: { level, charging, tempC, thermal, saver } (HiveNative.power; in a
+ * browser the Battery API, without temperature). Fields the phone cannot tell are missing or null.
+ */
+export async function power() {
+  if (!isNative()) return webPower();
+  return quiet(() => P.hive.power(), {});
 }
 
 const fromBase64 = (s) => Uint8Array.from(atob(String(s || '')), (c) => c.charCodeAt(0));

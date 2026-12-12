@@ -23,9 +23,12 @@ export const bytesOf = (p) => (typeof p === 'string' ? utf8(p) : p instanceof Ui
 
 export const b64u = (bytes) => toBase64Url(bytesOf(bytes));
 
-/** Strict base64url: the URL alphabet only, canonical, and an exact length when one is given. */
-export function fromB64u(text, length) {
-  if (typeof text !== 'string' || !/^[A-Za-z0-9_-]*$/.test(text) || text.length > 8192) throw new PhoneCryptoError('bad_encoding', 'not base64url');
+/**
+ * Strict base64url: the URL alphabet only, canonical, and an exact length when one is given. Keys and
+ * handshake values stay under 8192 characters; the session passes its own frame limit for sealed messages.
+ */
+export function fromB64u(text, length, maxChars = 8192) {
+  if (typeof text !== 'string' || !/^[A-Za-z0-9_-]*$/.test(text) || text.length > maxChars) throw new PhoneCryptoError('bad_encoding', 'not base64url');
   let out;
   try {
     out = fromBase64Url(text);

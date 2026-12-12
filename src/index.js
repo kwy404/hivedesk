@@ -228,6 +228,12 @@ export async function startHive(opts) {
     } catch (err) { log(`pooled models over p2p failed to start: ${err.message}`); }
   }
 
+  // Phone and computer continuity (src/sync/): chats, settings and files shared with the paired phone, no cloud.
+  let sync = null;
+  if (fs.existsSync(path.join(PACKAGE_ROOT, 'src', 'sync', 'index.js'))) {
+    try { sync = (await import('./sync/index.js')).default({ bus, server: plug, config: { home } }); } catch (err) { log(`sync plug-in failed to load: ${err.message}`); }
+  }
+
   // The phone remote (src/phone/, docs/1.0/protocol/phone.md): a paired phone, by QR, with grants per phone.
   // Its commands are local only; what a phone may start runs as the person who paired it, within those grants.
   let phone = null;
@@ -239,7 +245,7 @@ export async function startHive(opts) {
       const runAsUser = (type, data) => server.runCommand(type, data, null, { kind: 'user' });
       // Connected chat for the Android app: the everyday chat, the vision model and the picture engine of this computer.
       const ai = assist ? (await import('./phone/engine-ai.js')).createEngineAi({ chat: assist, bus, run: runAsUser, home }) : null;
-      phone = await (await import('./phone/index.js')).default({ bus, server: { route: server.route, command: server.command }, home, p2p, hostName, run: runAsUser, ai });
+      phone = await (await import('./phone/index.js')).default({ bus, server: { route: server.route, command: server.command }, home, p2p, hostName, run: runAsUser, ai, sync });
     } catch (err) { log(`phone remote failed to load: ${err.message}`); }
   }
 
@@ -279,6 +285,8 @@ export async function startHive(opts) {
   await load('stacks', async () => (await import('./stacks/index.js')).default({ bus, hive, toolbox, server: plug, config: { dir, workspace: paths.workspace, demo: !!opts.demo } }));
   await load('code', async () => (await import('./code/index.js')).default({ bus, scheduler, server: plug, config: { home, dir }, mcp }));
   await load('hf', async () => (await import('./brain/hf/index.js')).default({ bus, server: plug, config: { home } }));
+  await load('a11y', async () => (await import('./a11y/plugin.js')).default({ server: plug, config: { home } }));
+  await load('captions', async () => (await import('./captions/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
   try {
     const { default: startProfile } = await import('./profile/index.js');
@@ -329,7 +337,7 @@ export async function startHive(opts) {
   }
 
   return {
-    bus, hive, scheduler, approvals, playbooks, toolbox, server, brains, paths, home, memory, city, tasks, router, dir, compute, p2p, remote, workbench, phone, live, mcp, learn, extra,
+    bus, hive, scheduler, approvals, playbooks, toolbox, server, brains, paths, home, memory, city, tasks, router, dir, compute, p2p, remote, workbench, phone, sync, live, mcp, learn, extra,
     url: server.url,
     async close() {
       // Every part gets a few seconds: one that hangs (a stuck child process, a socket that never closes) is
@@ -349,6 +357,7 @@ export async function startHive(opts) {
       workbenchPort?.close();
       try { remote?.close(); } catch { /* closing anyway */ }
       await part('phone', () => phone?.close());
+      try { sync?.close(); } catch { /* closing anyway */ }
       profile?.close();
       computeTasks?.close();
       await part('city', () => city?.close());

@@ -12,6 +12,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const BODY = 4.5;
 export const LARGE = 3;
+// High contrast themes ("contrast": "high", the accessibility setting uses them) must pass WCAG AAA:
+// 7:1 for body text and 4.5:1 for large text, icons, focus rings and control borders.
+export const AAA = { [BODY]: 7, [LARGE]: 4.5 };
+const aaa = (pairs) => pairs.map((p) => ({ ...p, min: AAA[p.min] || p.min, label: `${p.label} (AAA)` }));
 
 /* ---------- colors ---------- */
 
@@ -281,8 +285,9 @@ export async function contexts(root = ROOT) {
     const { theme } = core.validateTheme(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')));
     if (!theme) continue;
     const vars = { ...varsFor([tokens], theme.scheme), ...core.themeVars(theme) };
-    out.push({ name: `theme ${theme.id} (${theme.scheme})`, scheme: theme.scheme, vars, pairs: APP_PAIRS });
-    out.push({ name: `theme ${theme.id} chat (${theme.scheme})`, scheme: theme.scheme, vars: { ...vars, ...varsFor([chat], theme.scheme, '.cx') }, pairs: CHAT_PAIRS });
+    const high = theme.contrast === 'high';
+    out.push({ name: `theme ${theme.id} (${theme.scheme})`, scheme: theme.scheme, vars, pairs: high ? aaa(APP_PAIRS) : APP_PAIRS });
+    out.push({ name: `theme ${theme.id} chat (${theme.scheme})`, scheme: theme.scheme, vars: { ...vars, ...varsFor([chat], theme.scheme, '.cx') }, pairs: high ? aaa(CHAT_PAIRS) : CHAT_PAIRS });
   }
   return out;
 }
@@ -307,5 +312,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.error(`\ncheck-contrast: ${failing.length} of ${rows.length} color pairs under their WCAG minimum`);
     process.exit(1);
   }
-  console.log(`check-contrast: ${rows.length} color pairs pass WCAG AA in light and dark`);
+  console.log(`check-contrast: ${rows.length} color pairs pass WCAG AA in light and dark (AAA for the high contrast themes)`);
 }

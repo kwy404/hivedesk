@@ -9,6 +9,10 @@
 //   models   { MODELS, pickModel, modelUrl, fitMessages, byId } (android/web/models.js)
 //   check    checkContent(text, { kind }) from src/policy/content.js (optional)
 //   makeFile makeFile({ format, name, content }) from src/files (optional)
+//   threads  () => number|null, the thread count to write with (auto-tuner, fewer on a hot phone) (optional)
+//   download (m, { onProgress }) => Promise, the download manager (android/web/download.js) (optional)
+//   onSpeed  (modelId, tokensPerSecond) after each answer on the phone (optional, refines the tuner)
+//   now      the clock (tests)
 
 /** @typedef {{ role: 'system'|'user'|'assistant', content: string, images?: string[] }} ChatMessage */
 
@@ -22,10 +26,12 @@ let seq = 0;
  */
 export function createAndroidBackend(o) {
   const { hive, models } = o;
+  const now = o.now || (() => Date.now());
   let mode = o.mode === 'computer' ? 'computer' : 'local';
   let remote = o.remote || null;
   let modelId = o.modelId || null;
   let loaded = null;
+  let loadedThreads = null;
   let loading = null;
   let busy = null; // { id, stop() }
   const listeners = new Set();
@@ -49,22 +55,36 @@ export function createAndroidBackend(o) {
   }
 
   /** Downloads (when needed, SHA-256 checked by the plugin) and loads the chosen model. */
+  const wantThreads = () => {
+    const n = Number(o.threads?.());
+    return n > 0 ? Math.round(n) : null;
+  };
+
   async function ensureModel({ onProgress } = {}) {
     const m = await currentModel();
-    if (loaded === m.file) return m;
+    const threads = wantThreads();
+    if (loaded === m.file && (!threads || threads === loadedThreads)) return m;
     if (loading) return loading;
     loading = (async () => {
       if (!(await downloaded(m))) {
-        const sub = await hive.addListener('download', (p) => { if (p?.file === m.file) onProgress?.({ phase: 'download', received: p.received, total: p.total }); });
-        try {
-          await hive.download({ url: models.modelUrl(m), file: m.file, size: m.size, sha256: m.sha256 });
-        } finally {
-          await sub?.remove?.();
+        if (o.download) await o.download(m, { onProgress });
+        else {
+          const sub = await hive.addListener('download', (p) => { if (p?.file === m.file) onProgress?.({ phase: 'download', received: p.received, total: p.total }); });
+          try {
+            await hive.download({ url: models.modelUrl(m), file: m.file, size: m.size, sha256: m.sha256 });
+          } finally {
+            await sub?.remove?.();
+          }
         }
       }
       onProgress?.({ phase: 'load' });
-      await hive.load({ file: m.file, nCtx: m.nCtx });
+      try {
+        await hive.load({ file: m.file, nCtx: m.nCtx || 4096, ...(threads ? { threads } : {}) });
+      } catch (e) {
+        throw Object.assign(e instanceof Error ? e : new Error(String(e?.message || e)), { code: e?.code || 'load_failed', modelId: m.id });
+      }
       loaded = m.file;
+      loadedThreads = threads;
       changed();
       return m;
     })();
@@ -87,8 +107,12 @@ export function createAndroidBackend(o) {
     const m = await ensureModel({ onProgress: options.onProgress });
     const id = `c${Date.now().toString(36)}${(seq++).toString(36)}`;
     let text = '';
+    let pieces = 0;
+    let first = 0;
     const sub = await hive.addListener('token', (ev) => {
       if (ev?.id !== id || !ev.text) return;
+      pieces += 1;
+      if (!first) first = now();
       text += ev.text;
       onToken?.(ev.text, text);
     });
@@ -109,7 +133,10 @@ export function createAndroidBackend(o) {
         if (e?.code !== 'context_full' && !/context_full/.test(String(e?.message))) throw e;
         r = await run(Math.floor(budget / 2));
       }
-      return { text: r?.text ?? text, finish: r?.finish || 'ok', model: m.name };
+      const ms = first ? now() - first : 0;
+      const tps = pieces > 8 && ms > 0 ? Math.round(((pieces - 1) * 10000) / ms) / 10 : 0;
+      if (tps > 0) { try { o.onSpeed?.(m.id, tps); } catch { /* the tuner's note only */ } }
+      return { text: r?.text ?? text, finish: r?.finish || 'ok', model: m.name, ...(tps > 0 ? { tps } : {}) };
     } finally {
       busy = null;
       signal?.removeEventListener?.('abort', stop);
@@ -126,6 +153,10 @@ export function createAndroidBackend(o) {
     setModel(id) { if (models.byId(id) && id !== modelId) { modelId = id; changed(); } },
     onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     ensureModel,
+    /** Forgets what is loaded (after the speed test loaded the model its own way): the next answer loads it again. */
+    reset() { loaded = null; loadedThreads = null; },
+    /** The model the phone uses now (picked by memory, or chosen in Settings, or by the tuner). */
+    currentModel,
 
     /** { ready, model, detail, mode, canImage, canSee, needsDownload?, size? } */
     async status() {
@@ -140,7 +171,7 @@ export function createAndroidBackend(o) {
       const m = await currentModel();
       const have = await downloaded(m).catch(() => false);
       return {
-        ready: loaded === m.file, model: m.name, modelId: m.id, mode, canImage: false, canSee: false,
+        ready: loaded === m.file, model: m.name, modelId: m.id, mode, canImage: false, canSee: false, threads: loadedThreads,
         detail: loaded === m.file ? 'ready' : have ? 'not_loaded' : 'download', needsDownload: !have, size: m.size
       };
     },
@@ -183,7 +214,7 @@ export function createAndroidBackend(o) {
     async deleteModel(id) {
       const m = models.byId(id);
       if (!m) return;
-      if (loaded === m.file) loaded = null;
+      if (loaded === m.file) { loaded = null; loadedThreads = null; }
       await hive.deleteModel({ file: m.file });
       changed();
     }

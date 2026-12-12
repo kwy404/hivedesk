@@ -13,6 +13,7 @@ import { mountChat } from './app.js';
 import { createEngineBackend } from './backend.js';
 import { ic } from './icons.js';
 import { orbEl } from '../js/orb.js';
+import { installContinuity } from './continuity-desktop.js';
 
 const V = window.V;
 const root = document.documentElement;
@@ -173,6 +174,8 @@ export function install(o) {
   setMode(root.dataset.appMode, { save: false });
   if (firstRun) chooseProfile();
   window.hivedeskChat = { chat, setMode, mode, onMode, profile, setProfile, onProfile, chooseProfile: () => chooseProfile({ force: true }), addFeatures };
+  // Chats, settings and files shared with the paired phone (no cloud): starts once a phone is paired.
+  try { installContinuity({ chat, addFeatures }); } catch (err) { console.warn('[hivedesk] continuity', err?.message); }
   return chat;
 }
 

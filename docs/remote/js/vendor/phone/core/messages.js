@@ -43,8 +43,16 @@ def('pair.refuse', { down: true, norm: (b) => ({ reason: str(b.reason, 120) || '
 def('welcome', { down: true, max: 8 * KB });
 def('grants', { down: true, max: 4 * KB });
 // commands and their answers
-def('cmd', { up: true, max: 12 * KB, rate: [40, 10_000], norm: (b) => ({ op: str(b.op, 40) || '', a: bounded(plain(b.a)) }) });
+// cmd carries the chat history of the Android app (ai.chat) and parts of shared chats and files (sync.*, file.*).
+def('cmd', { up: true, max: 512 * KB, rate: [40, 10_000], norm: (b) => ({ op: str(b.op, 40) || '', a: bounded(plain(b.a)) }) });
 def('cmd.re', { down: true, max: 1024 * KB });
+// the answer of the computer's model to the Android app, streamed (src/phone/ai.js)
+def('ai.delta', { down: true, max: 64 * KB });
+def('ai.done', { down: true, max: 512 * KB });
+def('ai.error', { down: true, max: 4 * KB });
+def('ai.image', { down: true, max: 1100 * KB });
+// chats, settings or files shared with the phone changed on the computer (src/sync/index.js)
+def('sync.changed', { down: true, max: 4 * KB });
 // what the desktop pushes
 def('state', { down: true, max: 1024 * KB });
 def('feed', { down: true, max: 64 * KB });

@@ -22,6 +22,12 @@ import { checkForUpdate } from './update.js';
 import { svgIcon } from './icons.js';
 import { openEditor } from './editor.js';
 import { followViewport } from './viewport.js';
+import { runTune, profileValid, recordSpeed, markBad } from './tuner.js';
+import { createWatch } from './thermal.js';
+import { createDownloads } from './download.js';
+import * as chatStore from '../chat/store.js';
+import { createContinuity, sendFile, receiveFile } from '../chat/continuity.js';
+import { defaultEffort, rememberEffort } from '../chat/effort-picker.js';
 
 const S = {
   version: '', // from android/build.json (package.json at build time), then the installed versionName
@@ -34,6 +40,9 @@ const S = {
   info: null,
   status: { ready: false, label: '' },
   dl: null, // { received, total } while the model downloads
+  dlError: null, // the last download error, shown with a "Try again" button until it works
+  tune: null, // the auto-tuner's profile for this phone (android/web/tuner.js), saved as the pref 'tune'
+  tuning: false,
   linkState: 'off'
 };
 
@@ -46,6 +55,9 @@ let backend;
 let chat;
 let chatUi;
 let link;
+let downloads;
+let heat;
+let continuity;
 
 // ---------------------------------------------------------------- start
 
@@ -64,10 +76,18 @@ async function boot() {
   link = new ComputerLink();
   await link.load().catch(() => null);
   const modelId = await N.getPref('modelId', null);
+  S.tune = await N.getPref('tune', null);
+  if (!profileValid(S.tune, S.info)) S.tune = null;
+  downloads = createDownloads({ hive: N.hive, info: N.deviceInfo, url: M.modelUrl });
+  // Fewer threads while the phone is hot or saving battery; the tuned count (or the plugin's default) otherwise.
+  heat = createWatch({ read: N.power, best: () => S.tune?.threads || Math.max(2, Math.min(4, (Number(S.info?.cores) || 4) - 2)), onChange: onHeat });
   backend = createAndroidBackend({
     hive: N.hive, models: M, check: checkContent, info: N.deviceInfo, modelId,
     mode: S.mode === 'computer' ? 'computer' : 'local', remote: link.paired ? link.backend() : null,
-    makeFile: createMakeFile((p) => import(p))
+    makeFile: createMakeFile((p) => import(p)),
+    threads: () => heat.state.threads,
+    download: (m, o) => downloads.get(m, o),
+    onSpeed: noteSpeed
   });
   chat = chatBackend({
     backend,
@@ -86,7 +106,7 @@ async function boot() {
   chatUi = mountChat({
     root, backend: chat, mode: 'mobile', devFeatures: false,
     profile: () => S.profile,
-    features: { image: makePicture, route: routePicture, askImage, editor: openPictureEditor, fileCard, imageCard },
+    features: FEATURES,
     status: () => S.status,
     onStatus: (fn) => { statusListeners.add(fn); return () => statusListeners.delete(fn); },
     speak: (text) => N.voice.speak(text, { lang: locale() })
@@ -100,9 +120,98 @@ async function boot() {
   document.documentElement.classList.add('ready');
 
   if (link.paired && S.mode === 'computer') link.connect().catch(() => {});
+  heat.start();
+  startContinuity();
   await refreshStatus();
   if (!S.mode) firstRun();
   else checkUpdates(false);
+}
+
+// The chat's features on the phone. sendTo and sendLabel ("Send to the computer") are set while paired.
+const FEATURES = { image: makePicture, route: routePicture, askImage, editor: openPictureEditor, fileCard, imageCard };
+
+// ---------------------------------------------------------------- continuity with the computer
+
+/**
+ * Chats, language and thinking effort follow the person between this phone and their computer, and files go
+ * both ways (ui/chat/continuity.js; the computer keeps the shared copy, src/sync). Only while paired, connected
+ * and allowed, and only when the person did not turn it off in Settings.
+ */
+async function startContinuity() {
+  S.syncOn = await N.getPref('syncChats', true);
+  continuity = createContinuity({
+    store: chatStore,
+    call: (op, a) => link.cmd(op === 'push' ? 'sync.push' : 'sync.pull', a),
+    batchChars: 400_000, // a phone command stays under 512 KB
+    state: { get: () => N.getPref('syncState', {}), set: (st) => N.setPref('syncState', st) },
+    settings: {
+      read: () => ({ locale: locale(), effort: defaultEffort() }),
+      apply: (k, v) => { if (k === 'locale') setLocale(v); else if (k === 'effort') rememberEffort(v); },
+      load: () => N.getPref('syncSettings', {}),
+      save: (m) => N.setPref('syncSettings', m),
+      get: () => link.cmd('sync.settings', {}),
+      put: (settings) => link.cmd('sync.settings', { settings })
+    },
+    onSynced: () => { if (S.linkState === 'on') checkInbox(); }
+  });
+  const follow = () => {
+    const ready = link.paired && S.linkState === 'on' && link.grants.includes('phone.crew');
+    FEATURES.sendTo = link.paired ? sendToComputer : null;
+    FEATURES.sendLabel = link.paired ? () => t('android.sync.sendPc') : null;
+    if (ready && S.syncOn) continuity.start(); else continuity.stop();
+  };
+  link.on('state', follow);
+  link.on('removed', follow);
+  link.on('paired', follow);
+  link.on('sync.changed', (b) => {
+    if (b?.what === 'file') checkInbox();
+    else if (S.syncOn) continuity.syncNow();
+  });
+  follow();
+}
+
+async function sendToComputer(item) {
+  N.haptic('light');
+  try {
+    let bytes;
+    if (item.blob) bytes = new Uint8Array(await item.blob.arrayBuffer());
+    else if (item.dataUrl || String(item.url || '').startsWith('data:')) {
+      const f = dataUrlToFile(item.dataUrl || item.url, item.name);
+      bytes = new Uint8Array(await f.arrayBuffer());
+      item = { ...item, mime: item.mime || f.type };
+    } else throw Object.assign(new Error('nothing to send'), { code: 'bad_request' });
+    toast(t('android.sync.sending', { name: item.name }));
+    await sendFile({ call: (op, a) => link.cmd(`file.${op}`, a), bytes, name: item.name || 'file', mime: item.mime });
+    N.haptic('success');
+    toast(t('android.sync.sent', { host: link.hostName }));
+  } catch (err) {
+    N.haptic('error');
+    toast(describe(err) || t('android.sync.failed'));
+  }
+}
+
+let inboxBusy = false;
+/** Files the computer sent to this phone: taken, checked, then offered to save or share. */
+async function checkInbox() {
+  if (inboxBusy || !link.paired || S.linkState !== 'on') return;
+  inboxBusy = true;
+  try {
+    const { files = [] } = await link.cmd('file.list', {});
+    for (const f of files.filter((x) => !x.delivered).slice(0, 5)) {
+      const bytes = await receiveFile({ call: (op, a) => link.cmd('file.read', a), file: f });
+      await link.cmd('file.done', { fileId: f.fileId }).catch(() => {});
+      N.haptic('success');
+      const s = sheet('android.sync.got.title', [
+        h('p', { class: 'ad-lead', text: t('android.sync.got.text', { host: link.hostName, name: f.name, size: fmtBytes(f.size) }) }),
+        h('button', { type: 'button', class: 'cx-btn cx-btn-q ad-wide', on: { click: async () => { await N.shareFile({ name: f.name, mime: f.mime, bytes }, f.name); s.close(); } } }, ic('share'), h('span', { tx: 'android.sync.got.share' })),
+        h('button', { type: 'button', class: 'cx-btn ad-wide', tx: 'android.close', on: { click: () => s.close() } })
+      ]);
+    }
+  } catch {
+    /* tried again at the next sync */
+  } finally {
+    inboxBusy = false;
+  }
 }
 
 // ---------------------------------------------------------------- theme
@@ -124,7 +233,10 @@ function setStatus(s) {
 function progress(p) {
   if (p?.phase === 'download') {
     S.dl = { received: p.received || 0, total: p.total || 0 };
-    setStatus({ ready: false, label: t('android.status.downloading', { done: fmtBytes(S.dl.received), total: fmtBytes(S.dl.total) }), progress: S.dl.total ? S.dl.received / S.dl.total : null });
+    setStatus({ ready: false, label: t('android.status.downloading', { done: fmtBytes(S.dl.received), total: fmtBytes(S.dl.total) }), progress: S.dl.total ? S.dl.received / S.dl.total : null,
+      action: { label: t('android.dl.pause'), run: () => downloads.cancel() } });
+  } else if (p?.phase === 'retry') {
+    setStatus({ ready: false, label: t('android.dl.retrying', { n: p.attempt, total: 3 }), progress: S.dl?.total ? S.dl.received / S.dl.total : null });
   } else if (p?.phase === 'load') {
     S.dl = null;
     setStatus({ ready: false, label: t('android.status.loading') });
@@ -142,27 +254,113 @@ async function refreshStatus() {
     else setStatus({ ready: false, label: describe({ code: s.detail }) || t('android.status.offline', { host: link.hostName }), action: { label: t('android.retry'), run: () => link.connect().then(refreshStatus, refreshStatus) } });
     return;
   }
-  if (s.detail === 'download') {
+  if (s.detail === 'download' && S.dlError) {
+    showDownloadError(S.dlError);
+  } else if (s.detail === 'download') {
     setStatus({ ready: false, label: t('android.status.needDownload', { model: s.model, size: fmtBytes(s.size || 0) }), action: { label: t('android.dl.start'), run: () => downloadModel() } });
   } else {
-    setStatus({ ready: true, label: t('android.status.local', { model: s.model }), detail: t('android.status.private') });
+    const notice = heat?.state.notice;
+    setStatus({ ready: true, label: t('android.status.local', { model: s.model }), detail: notice ? t(notice) : t('android.status.private') });
   }
 }
 
 async function downloadModel() {
+  if (downloads.busy) return;
+  S.dlError = null;
   N.keepAwake(true);
+  let failed = null;
   try {
     await backend.ensureModel({ onProgress: progress });
     N.haptic('success');
     toast(t('android.dl.done'));
   } catch (err) {
+    failed = err;
     N.haptic('error');
-    toast(describe(err) || err?.message || t('android.err.download'));
+    // A model that does not open on this phone is not recommended again.
+    if (err?.code === 'load_failed' && err.modelId && S.tune) { S.tune = markBad(S.tune, err.modelId); N.setPref('tune', S.tune); }
   } finally {
     S.dl = null;
     N.keepAwake(false);
+  }
+  if (failed) {
+    if (failed.code === 'cancelled') { toast(t('android.dl.paused')); refreshStatus(); } else showDownloadError(failed);
+    return;
+  }
+  await refreshStatus();
+  if (!S.tune) tunePhone(false);
+}
+
+/** The download error in plain words (with the numbers when space is short) and a "Try again" button. */
+function showDownloadError(err) {
+  S.dlError = err;
+  const label = err?.code === 'no_space' && err.need
+    ? t('android.dl.noSpace', { need: fmtBytes(err.need), free: fmtBytes(err.free || 0) })
+    : describe(err) || err?.message || t('android.err.download');
+  setStatus({ ready: false, label, action: { label: t('android.retry'), run: () => downloadModel() } });
+}
+
+// ---------------------------------------------------------------- speed, heat and battery
+
+/** About how many words a second, from tokens a second (a word is about 1.3 tokens). */
+const words = (tps) => Math.max(1, Math.round((Number(tps) || 0) * 0.75));
+
+/**
+ * The first-run speed test (android/web/tuner.js) on the downloaded model: thread counts, then the best
+ * model for this phone, saved per device. Offers the recommended model when it is not the current one.
+ */
+async function tunePhone(manual) {
+  if (S.tuning || backend.mode !== 'local') return;
+  S.tuning = true;
+  N.keepAwake(true);
+  try {
+    const model = await backend.currentModel();
+    const have = new Set(((await N.hive.models().catch(() => null))?.models || []).filter((x) => !x.partial).map((x) => x.file));
+    if (!have.has(model.file)) { if (manual) toast(t('android.tune.needModel')); return; }
+    const info = (await N.deviceInfo().catch(() => null)) || S.info;
+    const profile = await runTune({
+      hive: N.hive, info, model, catalog: M.CATALOG, have,
+      onProgress: (p) => setStatus({ ready: false, label: t('android.tune.running', { n: p.i + 1, total: p.n }) })
+    });
+    S.tune = profile;
+    await N.setPref('tune', profile);
+    toast(t('android.tune.done', { words: words(profile.ref.tps) }));
+    offerPick(profile, model);
+  } catch {
+    toast(t('android.tune.failed'));
+  } finally {
+    backend.reset();
+    S.tuning = false;
+    N.keepAwake(false);
     refreshStatus();
   }
+}
+
+function offerPick(profile, current) {
+  const pick = profile.pick && M.byId(profile.pick.id);
+  if (!pick || pick.id === current.id) return;
+  const better = (pick.quality || 0) > (current.quality || 0);
+  const s = sheet('android.tune.offer.title', [
+    h('p', { class: 'ad-lead', text: t(better ? 'android.tune.offer.better' : 'android.tune.offer.faster', { model: pick.name, size: fmtBytes(pick.size), words: words(profile.pick.tps) }) }),
+    h('button', { type: 'button', class: 'cx-btn cx-btn-q ad-wide', tx: 'android.tune.offer.get', on: { click: async () => {
+      s.close();
+      backend.setModel(pick.id);
+      await N.setPref('modelId', pick.id);
+      downloadModel();
+    } } }),
+    h('button', { type: 'button', class: 'cx-btn ad-wide', tx: 'android.tune.offer.keep', on: { click: () => s.close() } })
+  ]);
+}
+
+/** The speed of a real answer refines the tuner (not while the phone is slowed down on purpose). */
+function noteSpeed(id, tps) {
+  if (!S.tune || heat.state.heat !== 'ok' || heat.state.battery !== 'ok') return;
+  const next = recordSpeed(S.tune, id, tps);
+  if (next !== S.tune) { S.tune = next; N.setPref('tune', next); }
+}
+
+function onHeat(st) {
+  if (st.heat === 'hot' || st.heat === 'critical') toast(t(st.notice));
+  refreshStatus();
 }
 
 // ---------------------------------------------------------------- around the chat
@@ -521,7 +719,8 @@ async function modelList() {
   const current = (await backend.status().catch(() => ({}))).modelId || M.pickModel(S.info).id;
   const ram = (Number(S.info?.totalRam) || 0) / 2 ** 30;
   const box = h('div', { class: 'ad-models' });
-  for (const m of M.MODELS) {
+  const shown = M.MODELS.some((m) => m.id === current) || !M.byId(current) ? M.MODELS : [M.byId(current), ...M.MODELS];
+  for (const m of shown) {
     const fits = m.minRamGB <= ram + 0.5;
     const row = h('div', { class: `ad-model${m.id === current ? ' on' : ''}` },
       h('button', { type: 'button', class: 'ad-model-pick', disabled: !fits, on: { click: async () => { backend.setModel(m.id); await N.setPref('modelId', m.id); N.haptic('select'); box.replaceWith(await modelList()); } } },
@@ -545,13 +744,24 @@ async function settingsSheet() {
   const lang = h('select', { class: 'ad-input', 'aria-label': t('android.settings.language'), on: { change: () => setLocale(lang.value) } },
     LOCALES.map((l) => h('option', { value: l.code, text: l.name, selected: l.code === locale() })));
   const computer = link.paired
-    ? h('div', { class: 'ad-row' }, h('span', { class: 'ad-grow', text: t('android.pair.pairedWith', { host: link.hostName }) }),
-      h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.pair.forget', on: { click: async () => { await link.forget(); backend.setRemote(null); await setMode('local'); s.close(); } } }))
+    ? [h('div', { class: 'ad-row' }, h('span', { class: 'ad-grow', text: t('android.pair.pairedWith', { host: link.hostName }) }),
+      h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.pair.forget', on: { click: async () => { await link.forget(); backend.setRemote(null); await setMode('local'); s.close(); } } })),
+    choice([
+      { id: 'on', icon: 'link', title: t('android.sync.toggle', { host: link.hostName }), text: t('android.sync.toggle.d') },
+      { id: 'off', title: t('android.sync.off') }
+    ], S.syncOn ? 'on' : 'off', async (id) => {
+      S.syncOn = id === 'on';
+      await N.setPref('syncChats', S.syncOn);
+      if (S.syncOn && S.linkState === 'on') continuity.start(); else continuity.stop();
+    })]
     : h('button', { type: 'button', class: 'cx-btn ad-wide', on: { click: () => pairSheet() } }, ic('link'), h('span', { tx: 'android.pair.button' }));
   const s = sheet('android.settings.title', [
     section('android.settings.where', where),
-    section('android.settings.model', h('p', { class: 'ad-note', tx: 'android.model.note' }), await modelList()),
-    section('android.settings.computer', computer),
+    section('android.settings.model', h('p', { class: 'ad-note', tx: 'android.model.note' }), await modelList(),
+      h('div', { class: 'ad-row' },
+        h('span', { class: 'ad-grow', text: S.tune ? t('android.tune.speed', { words: words(S.tune.ref?.tps), threads: S.tune.threads }) : t('android.tune.never') }),
+        h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.tune.again', on: { click: () => { s.close(); tunePhone(true); } } }))),
+    section('android.settings.computer', ...[computer].flat()),
     section('android.settings.focus', choice([
       { id: 'all', title: t('android.focus.all') }, { id: 'everyday', title: t('android.focus.everyday') }, { id: 'study', title: t('android.focus.study') }
     ], S.profile, (id) => { S.profile = id; N.setPref('profile', id); chatUi.newChat(); })),
