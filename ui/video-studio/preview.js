@@ -234,6 +234,11 @@ export function createPreview(host, ctl) {
       else if (tx.anim === 'fade') alpha = Math.min(1, local / 0.3, (len - local) / 0.3);
       else if (tx.anim === 'pop') fs *= local < 0.2 ? 0.6 + 0.4 * local / 0.2 : 1;
       else if (tx.anim === 'slide') { yOff = local < 0.35 ? (1 - local / 0.35) * H * 0.06 : 0; alpha = Math.min(1, local / 0.35); }
+      // keyframed titles, as the render draws them
+      const K = c.keyframes || {};
+      alpha *= M.valueAt(K.opacity, local, 1);
+      fs *= M.valueAt(K.scale, local, 1);
+      const kx = M.valueAt(K.x, local, 0) * W, ky = M.valueAt(K.y, local, 0) * H;
       const lines = R.wrapText(pc.text, { width: W * 0.92, fontSize: fs }).split('\n');
       g.save();
       g.globalAlpha = Math.max(0, Math.min(1, alpha));
@@ -243,8 +248,8 @@ export function createPreview(host, ctl) {
       const blockH = lines.length * lh;
       const widths = lines.map((l) => g.measureText(l).width);
       const maxW = Math.max(...widths, 0);
-      const cx = tx.x * W;
-      const top = tx.y * H - blockH / 2 + yOff;
+      const cx = tx.x * W + kx;
+      const top = tx.y * H - blockH / 2 + yOff + ky;
       const leftOf = (w) => (tx.align === 'left' ? cx : tx.align === 'right' ? cx - w : cx - w / 2);
       if (tx.box) {
         const pad = fs * 0.35;

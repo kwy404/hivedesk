@@ -65,7 +65,8 @@ export function createInspector(host, ctl) {
     } } }, M().EASES.map((x) => h('option', { value: x, selected: x === atKey.ease, text: t(`vs.pro.ease.${x}`) }))) : null;
     const s = slider(labelKey, value, RANGES[prop], (v) => {
       const cur = ctl.project.clips.find((x) => x.id === c.id);
-      if (cur.keyframes?.[prop]?.length) {
+      // a title has no base transform: its values live in keyframes only
+      if (cur.keyframes?.[prop]?.length || cur.kind === 'text') {
         const n = M().setKeyframe(cur, prop, local, v);
         commitClip(c.id, { keyframes: { [prop]: n.keyframes[prop] } }, `kf:${c.id}:${prop}`);
       } else commitClip(c.id, basePatch(cur, prop, v), `v:${c.id}:${prop}`);
@@ -124,6 +125,8 @@ export function createInspector(host, ctl) {
         tx.words ? select('vs.f.capStyle', tx.style, ctl.lib.model.CAPTION_STYLES.map((a) => [a, t(`vs.cap.${a}`)]), (v) => commitClip(c.id, { text: { style: v } }, null)) : null,
         select('vs.f.align', tx.align, [['left', t('vs.align.left')], ['center', t('vs.align.center')], ['right', t('vs.align.right')]], (v) => commitClip(c.id, { text: { align: v } }, null)),
         plainText(c, 'x', 'vs.f.posX', [0, 1, 0.01]), plainText(c, 'y', 'vs.f.posY', [0, 1, 0.01])));
+      // a title moves, grows and fades with keyframes (the render and the preview follow them)
+      out.push(section('vs.is.transform', keyed(c, 'x', 'vs.f.x'), keyed(c, 'y', 'vs.f.y'), keyed(c, 'scale', 'vs.f.scale'), keyed(c, 'opacity', 'vs.f.opacity')));
     }
     if (visual) {
       out.push(section('vs.is.transform',

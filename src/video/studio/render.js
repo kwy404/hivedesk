@@ -407,8 +407,14 @@ export function buildRenderArgs(project, o) {
       else if (t.anim === 'fade') alpha = `if(lt(${T},0.3),${T}/0.3,if(gt(${T},${L}-0.3),(${L}-${T})/0.3,1))`;
       else if (t.anim === 'pop') size = `'${fs}*if(lt(${T},0.2),0.6+0.4*${T}/0.2,1)'`;
       else if (t.anim === 'slide') { yOff = `if(lt(${T},0.35),(1-${T}/0.35)*h*0.06,0)`; alpha = `min(1,${T}/0.35)`; }
-      const xs = t.align === 'left' ? `${n4(t.x)}*w` : t.align === 'right' ? `${n4(t.x)}*w-text_w` : `${n4(t.x)}*w-text_w/2`;
-      const ys = `${n4(t.y)}*h-text_h/2+${yOff}`;
+      // keyframed titles: opacity and scale multiply the animation, x and y move the title by a share of the frame
+      const K = c.keyframes || {};
+      if (K.opacity) alpha = `(${alpha})*(${keyExpr(K.opacity, 1, T)})`;
+      if (K.scale) size = `'(${String(size).replace(/^'|'$/g, '')})*(${keyExpr(K.scale, 1, T)})'`;
+      const kx = K.x ? `+(${keyExpr(K.x, 0, T)})*w` : '';
+      const ky = K.y ? `+(${keyExpr(K.y, 0, T)})*h` : '';
+      const xs = `${t.align === 'left' ? `${n4(t.x)}*w` : t.align === 'right' ? `${n4(t.x)}*w-text_w` : `${n4(t.x)}*w-text_w/2`}${kx}`;
+      const ys = `${n4(t.y)}*h-text_h/2+${yOff}${ky}`;
       const style = t.box
         ? `:box=1:boxcolor=${colorHex(t.boxColor)}@${n4(t.boxOpacity)}:boxborderw=${Math.round(fs * 0.35)}`
         : `:borderw=${Math.max(1, Math.round(fs * 0.06))}:bordercolor=black@0.65`;
