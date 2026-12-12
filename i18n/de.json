@@ -5059,6 +5059,7 @@
   "files.view.diff": "Diff",
   "fx.loading": "Lädt",
   "fx.typing": "{name} tippt",
+  "gaps2.cf.tokenHelp": "Um die Website direkt zu Cloudflare Pages zu senden, erstellen Sie auf dieser Seite einmal ein API-Token (Vorlage \"Edit Cloudflare Workers\" oder ein eigenes Token mit Account, Cloudflare Pages, Edit) und fügen es hier ein. Der Schlüsselbund des Systems bewahrt es auf, nicht HiveDesk.",
   "gaps2.e2e.badKey": "Die Seite konnte nicht geöffnet werden: Der Schlüssel passt nicht oder die Freigabe wurde beendet. Bitten Sie um einen neuen Link.",
   "gaps2.e2e.badge": "Ende-zu-Ende-verschlüsselt: Der Schlüssel steht im Link nach #k= und erreicht nie einen Server.",
   "gaps2.e2e.e2e": "Ende-zu-Ende-verschlüsselt",

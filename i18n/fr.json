@@ -5059,6 +5059,7 @@
   "files.view.diff": "Diff",
   "fx.loading": "Chargement",
   "fx.typing": "{name} écrit",
+  "gaps2.cf.tokenHelp": "Pour envoyer le site directement sur Cloudflare Pages, créez une fois un jeton d'API sur cette page (modèle « Edit Cloudflare Workers » ou un jeton personnalisé avec Account, Cloudflare Pages, Edit) et collez-le ici. Le trousseau du système le garde ; HiveDesk non.",
   "gaps2.e2e.badKey": "Impossible d'ouvrir la page : la clé ne correspond pas ou le partage s'est arrêté. Demandez un nouveau lien.",
   "gaps2.e2e.badge": "Chiffré de bout en bout : la clé est dans le lien après #k= et n'atteint jamais aucun serveur.",
   "gaps2.e2e.e2e": "Chiffré de bout en bout",

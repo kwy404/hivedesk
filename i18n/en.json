@@ -5059,6 +5059,7 @@
   "files.view.diff": "Diff",
   "fx.loading": "Loading",
   "fx.typing": "{name} is typing",
+  "gaps2.cf.tokenHelp": "To send the site straight to Cloudflare Pages, make an API token on this page once (template \"Edit Cloudflare Workers\" or a custom token with Account, Cloudflare Pages, Edit) and paste it here. Your system keychain keeps it; HiveDesk does not.",
   "gaps2.e2e.badKey": "This page could not be opened: the key does not match or sharing has stopped. Ask for a new link.",
   "gaps2.e2e.badge": "End-to-end encrypted: the key is in the link after #k= and never reaches any server.",
   "gaps2.e2e.e2e": "End-to-end encrypted",

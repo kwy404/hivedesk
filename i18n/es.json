@@ -5059,6 +5059,7 @@
   "files.view.diff": "Diff",
   "fx.loading": "Cargando",
   "fx.typing": "{name} está escribiendo",
+  "gaps2.cf.tokenHelp": "Para enviar el sitio directo a Cloudflare Pages, crea una vez un token de API en esta página (plantilla \"Edit Cloudflare Workers\" o un token personalizado con Account, Cloudflare Pages, Edit) y pégalo aquí. El llavero del sistema lo guarda; HiveDesk no.",
   "gaps2.e2e.badKey": "No se pudo abrir la página: la clave no coincide o se dejó de compartir. Pide un enlace nuevo.",
   "gaps2.e2e.badge": "Cifrado de extremo a extremo: la clave está en el enlace después de #k= y nunca llega a ningún servidor.",
   "gaps2.e2e.e2e": "Cifrado de extremo a extremo",

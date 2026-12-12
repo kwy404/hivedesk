@@ -5059,6 +5059,7 @@
   "files.view.diff": "差分",
   "fx.loading": "読み込み中",
   "fx.typing": "{name} が入力中",
+  "gaps2.cf.tokenHelp": "サイトを Cloudflare Pages に直接送るには、このページで API トークンを一度作成し (テンプレート \"Edit Cloudflare Workers\" または Account, Cloudflare Pages, Edit 権限のカスタムトークン)、ここに貼り付けてください。トークンはシステムのキーチェーンが保管し、HiveDesk は保存しません。",
   "gaps2.e2e.badKey": "ページを開けませんでした。鍵が一致しないか、共有が停止されています。新しいリンクを頼んでください。",
   "gaps2.e2e.badge": "エンドツーエンド暗号化: 鍵はリンクの #k= の後ろにあり、どのサーバーにも届きません。",
   "gaps2.e2e.e2e": "エンドツーエンド暗号化",
