@@ -3,7 +3,7 @@
 // and the recommended list (search, categories, one click install with the keys an entry asks for), and a form
 // to add a server by hand. The engine side is src/mcp/index.js (commands mcp.*; live frames mcp.server and
 // mcp.store.progress); the pure parts are ui/mcp/view.js; questions before writing tools are ui/mcp/confirm.js.
-import { h, icon, clear } from '../js/dom.js';
+import { h, icon, clear, append } from '../js/dom.js';
 import * as net from '../js/net.js';
 import { t, onLocale, fmtNumber } from '../js/i18n.js';
 import { notify } from '../js/notify.js';
@@ -162,8 +162,9 @@ function build(host, ctx, opts = {}) {
       const field = inp.choices?.length
         ? h('select', { class: 'wp-sel', id, on: { change: (ev) => { x.raw[inp.key] = ev.target.value; } } }, inp.choices.map((c) => h('option', { value: c, text: c, selected: (x.raw[inp.key] ?? inp.default) === c })))
         : h('input', { class: 'wp-in', id, type: inp.secret ? 'password' : 'text', autocomplete: 'off', value: x.raw[inp.key] ?? '', placeholder: inp.placeholder || inp.default || '', on: { input: (ev) => { x.raw[inp.key] = ev.target.value; } } });
-      form.append(h('label', { for: id }, h('b', { text: `${inp.label}${inp.required ? ' *' : ''}` })), inp.description ? h('span', { class: 'wp-muted', text: inp.description }) : null, field,
-        x.missing.includes(inp.key) ? h('span', { class: 'wp-err', tx: 'wiring.mcp.required' }) : null);
+      // append() of dom.js skips the empty parts; the native one would write "null"
+      append(form, [h('label', { for: id }, h('b', { text: `${inp.label}${inp.required ? ' *' : ''}` })), inp.description ? h('span', { class: 'wp-muted', text: inp.description }) : null, field,
+        x.missing.includes(inp.key) ? h('span', { class: 'wp-err', tx: 'wiring.mcp.required' }) : null]);
     }
     if (!(opt?.inputs || []).length) form.append(h('p', { class: 'wp-muted', tx: 'wiring.mcp.noInputs' }));
     form.append(h('p', { class: 'wp-muted', tx: 'wiring.mcp.keysLocal' }));
