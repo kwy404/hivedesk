@@ -81,7 +81,7 @@ function build(host, ctx, opts = {}) {
 
   function paintNav() {
     navEl.replaceChildren(
-      h('div', { class: 'chp-brand', html: logoSvg({ size: 26 }) }, h('span', { class: 'chp-word', text: 'Chirp' })),
+      h('div', { class: 'chp-brand', html: logoSvg({ size: 26 }) }, h('span', { class: 'chp-word', tx: 'chirp.title' })),
       ...NAV.map((n) => navBtn(n.id, n.glyph, `chirp.nav.${n.id}`, n.id === 'notifications' ? S.unread : 0)),
       ...[...sections.entries()].map(([id, d]) => navBtn(`section:${id}`, d.icon || 'chat', d.labelKey, d.badge?.() || 0)),
       h('button', { type: 'button', class: 'chp-post-btn', on: { click: () => nav.compose({}) } }, icon('plus'), h('span', { tx: 'chirp.compose.send' })));
@@ -101,7 +101,7 @@ function build(host, ctx, opts = {}) {
     clockEl = clockWidget();
     const title = cur.name === 'home'
       ? h('div', { class: 'chp-tabs', role: 'tablist' }, TABS.concat([...tabs.keys()].filter((k) => !TABS.includes(k))).map((id) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === id), class: 'chp-tab', tx: `chirp.tab.${id}`, on: { click: () => { tab = id; show(); } } })))
-      : h('h1', { class: 'chp-title', tx: cur.name.startsWith('section:') ? sections.get(cur.name.slice(8))?.labelKey || 'chirp.title' : `chirp.nav.${['thread', 'room', 'persona'].includes(cur.name) ? cur.name : cur.name}` });
+      : h('h1', { class: 'chp-title', tx: cur.name.startsWith('section:') ? sections.get(cur.name.slice(8))?.labelKey || 'chirp.title' : `chirp.nav.${cur.name}` });
     head.replaceChildren(h('div', { class: 'chp-head-r' }, back, title, h('span', { class: 'grow' }), h('div', { class: 'chp-head-clock' }, clockEl.el)), branch);
   }
 
@@ -138,8 +138,11 @@ function build(host, ctx, opts = {}) {
         case 'persona': await personaView(view, a); break;
         case 'thread': await threadView(view, a); break;
         case 'settings': await settingsView(view); break;
-        default:
-          if (cur.name.startsWith('section:')) { const d = sections.get(cur.name.slice(8)); if (d) await d.render(view, api()); }
+        default: {
+          const d = sections.get(cur.name.startsWith('section:') ? cur.name.slice(8) : cur.name);
+          if (d) await d.render(view, { ...api(), ...a });
+          else if (tabs.has(cur.name)) { tab = cur.name; stack.length = 0; nav.go('home'); }
+        }
       }
     } catch (err) { console.error(err); view.append(h('div', { class: 'chp-empty' }, h('p', { tx: 'chirp.error' }))); }
   }
@@ -207,14 +210,20 @@ function build(host, ctx, opts = {}) {
       if (r) S.st.settings = r;
     }
     paintRail();
-    if (opts.view) nav.go(opts.view, opts.args || {}); else nav.go('home');
+    if (opts.view) nav.go(viewName(opts.view), opts.args || {}); else nav.go('home');
   })();
 }
 
 definePanel({ id: 'chirp', titleKey: 'chirp.title', icon: 'chat', size: [1120, 780], min: [320, 420], css: '/chirp/chirp.css', build });
 
-/** Opens Chirp (optionally on a view: home, explore, notifications, rooms, stories, graph, history, cast, profile, settings). */
-export const open = (view, args) => openPanel('chirp', { view, args });
+const viewName = (v) => (sections.has(v) ? `section:${v}` : v);
+/** Opens Chirp (optionally on a view: home, explore, notifications, rooms, stories, graph, history, cast, profile, settings, or a part's section). */
+export function open(view, args) {
+  const already = !!document.querySelector('.chp');
+  const r = openPanel('chirp', { view, args });
+  if (already && view) nav.go(viewName(view), args || {});
+  return r;
+}
 
 /** A link to Chirp in the chat side list, so it reads as a normal part of the app. */
 function sideLink(tries = 0) {
@@ -233,21 +242,31 @@ export function install() {
   installed = true;
   ensureCss('/chirp/chirp.css');
   (globalThis.hivedeskPalette ||= []).push(() => [
-    { group: 'Chirp', label: t('chirp.open'), icon: 'chat', chat: true, run: () => open() },
-    { group: 'Chirp', label: t('chirp.nav.notifications'), icon: 'bell', chat: true, run: () => open('notifications') },
-    { group: 'Chirp', label: t('chirp.nav.rooms'), icon: 'mic', chat: true, run: () => open('rooms') }
+    { group: t('chirp.title'), label: t('chirp.open'), icon: 'chat', chat: true, run: () => open() },
+    { group: t('chirp.title'), label: t('chirp.nav.notifications'), icon: 'bell', chat: true, run: () => open('notifications') },
+    { group: t('chirp.title'), label: t('chirp.nav.rooms'), icon: 'mic', chat: true, run: () => open('rooms') }
   ]);
   window.hivedeskChat?.addFeatures?.({ chirp: () => open() });
   sideLink();
   const g = (globalThis.hivedeskChirp ||= {});
   Object.assign(g, {
     open,
-    registerTab(id, render) { tabs.set(String(id), render); rebuildNav?.(); },
+    // Carreira and Fotos are tabs of Home; any other part (messages, groups, love, the Favo bank) gets a place in the side navigation
+    registerTab(id, render, meta = {}) {
+      const k = String(id);
+      if (k === 'carreira' || k === 'fotos' || meta.home) tabs.set(k, render);
+      else sections.set(k, { icon: meta.icon || 'chat', labelKey: meta.labelKey || meta.label || `chirp.tab.${k}`, render });
+      rebuildNav?.();
+    },
     registerSection(id, def) { sections.set(String(id), def); rebuildNav?.(); },
     addProfileExtra(fn) { profileExtras.push(fn); },
+    hasSection: (id) => sections.has(String(id)),
     profileExtras
   });
   // parts that loaded before this module queued their tabs
   for (const [id, r] of Object.entries(g.pendingTabs || {})) tabs.set(id, r);
   for (const [id, d] of Object.entries(g.pendingSections || {})) sections.set(id, d);
+  // the social side (messages, groups, love, Carreira, Fotos) and the Favo bank, each from its own folder when there
+  for (const part of ['./social/index.js', './favo/index.js']) import(part).then((m) => m.install?.()).catch(() => {});
+  for (const name of ['hivedesk-chirp-ready', 'hivedesk:chirp-ready']) { try { globalThis.dispatchEvent?.(new Event(name)); } catch { /* fine */ } }
 }

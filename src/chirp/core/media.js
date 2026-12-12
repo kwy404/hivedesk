@@ -59,8 +59,11 @@ export function createMedia({ chirp, image = null, now = Date.now }) {
   let dayKey = '';
   let usedToday = 0;
   let lastError = null;
+  let offUntil = 0;
+  // a portrait cut short when the app closed is asked again later
+  for (const c of chirp.characters.list()) if (c.portraitPending) chirp.characters.update(c.id, { portraitPending: false });
 
-  const available = () => !!image && !chirp.settings.light && typeof image.generate === 'function';
+  const available = () => !!image && !chirp.settings.light && typeof image.generate === 'function' && now() >= offUntil;
   function budgetLeft() {
     const k = new Date(now()).toDateString();
     if (k !== dayKey) { dayKey = k; usedToday = 0; }
@@ -85,7 +88,8 @@ export function createMedia({ chirp, image = null, now = Date.now }) {
       job.done?.(id);
     } catch (err) {
       lastError = String(err?.message || err);
-      job.fail?.(lastError);
+      // no picture engine or model here: stop asking for a while, the posts stay text
+      if (['needs_install', 'virtual_gpu', 'unavailable'].includes(err?.code)) { offUntil = now() + 30 * 60e3; job.skip?.(); } else job.fail?.(lastError);
     } finally {
       busy = false;
       setTimeout(pump, 50).unref?.();
@@ -103,7 +107,8 @@ export function createMedia({ chirp, image = null, now = Date.now }) {
     queue.push({
       prompt, aspect, refs, seed: hashOf(post.id) % 2 ** 31,
       done: (id) => chirp.patchPost(post.id, { media: { type: 'image', status: 'ready', imageId: id, prompt, aspect } }),
-      fail: () => chirp.patchPost(post.id, { media: { type: 'image', status: 'failed', prompt, aspect } })
+      fail: () => chirp.patchPost(post.id, { media: { type: 'image', status: 'failed', prompt, aspect } }),
+      skip: () => chirp.patchPost(post.id, { media: null, kind: 'text' })
     });
     pump();
     return true;
@@ -116,7 +121,8 @@ export function createMedia({ chirp, image = null, now = Date.now }) {
     queue.push({
       prompt: portraitPrompt(c), aspect: '1:1', seed: c.look?.seed,
       done: (id) => chirp.characters.update(c.id, { avatarImageId: id, portraitPending: false, look: { ...c.look, ref: id } }),
-      fail: () => chirp.characters.update(c.id, { portraitPending: false })
+      fail: () => chirp.characters.update(c.id, { portraitPending: false }),
+      skip: () => chirp.characters.update(c.id, { portraitPending: false })
     });
     pump();
     return true;
