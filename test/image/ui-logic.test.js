@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import {
   newMask, maskRect, maskStroke, maskPolygon, maskMagic, maskInvert, maskGrow, maskCount, maskBounds, maskToRgba, maskResize,
   fitZoom, zoomAt, toImage, clampCrop, rotatedSize, createHistory, layer, withLayers, estimateWords, remaining,
-  detectEdit, mentionsReference, lastPicture, contextOf
+  detectEdit, mentionsReference, lastPicture, contextOf, moveLayer, detailRegion, growBy, galleryInput, hasPhoto
 } from '../../ui/imagine/logic.js';
 
 const tr = (k, p) => `${k}:${Object.values(p || {}).join(',')}`;
@@ -167,5 +167,45 @@ describe('chat routing', () => {
     expect(lastPicture([{ role: 'assistant', images: [{ pending: true, jobId: 'j' }] }])).toBeNull();
     expect(lastPicture([])).toBeNull();
     expect(contextOf(msgs, 2)).toBe('assistant: \nuser: deixa azul');
+  });
+});
+
+describe('editor helpers', () => {
+  it('moves a layer one place and leaves the list alone at the ends', () => {
+    const ls = ['a', 'b', 'c'];
+    expect(moveLayer(ls, 0, 1)).toEqual(['b', 'a', 'c']);
+    expect(moveLayer(ls, 2, -1)).toEqual(['a', 'c', 'b']);
+    expect(moveLayer(ls, 2, 1)).toEqual(['a', 'b', 'c']);
+    expect(moveLayer(ls, 0, -1)).toEqual(['a', 'b', 'c']);
+    expect(ls).toEqual(['a', 'b', 'c']);
+  });
+
+  it('the face pass region has a margin, stays inside the picture and is at least 64 pixels a side', () => {
+    expect(detailRegion({ x: 100, y: 100, w: 100, h: 100 }, 512, 512)).toEqual({ x: 85, y: 85, w: 130, h: 130 });
+    expect(detailRegion({ x0: 0, y0: 0, x1: 9, y1: 9 }, 512, 512)).toEqual({ x: 0, y: 0, w: 64, h: 64 });
+    const edge = detailRegion({ x: 500, y: 500, w: 12, h: 12 }, 512, 512);
+    expect(edge.x + edge.w).toBeLessThanOrEqual(512);
+    expect(edge.w).toBe(64);
+    expect(detailRegion({ x: 0, y: 0, w: 20, h: 20 }, 40, 30)).toEqual({ x: 0, y: 0, w: 40, h: 30 });
+    expect(detailRegion(null, 10, 10)).toBeNull();
+    expect(detailRegion({ x: 0, y: 0, w: 0, h: 5 }, 10, 10)).toBeNull();
+  });
+
+  it('expanding the canvas adds a share of the size on the picked sides, in steps of 8 pixels', () => {
+    expect(growBy(512, 768, { left: true, bottom: true })).toEqual({ left: 128, right: 0, top: 0, bottom: 192 });
+    expect(growBy(100, 100, { right: true })).toEqual({ left: 0, right: 24, top: 0, bottom: 0 });
+    expect(growBy(8000, 20, { left: true, top: true })).toEqual({ left: 1024, right: 0, top: 8, bottom: 0 });
+  });
+
+  it('sends the gallery id only while the document is still that one untouched picture', () => {
+    const base = { imageId: 'img_a1b2c3', visible: true, opacity: 1 };
+    expect(galleryInput({ layers: [base] })).toEqual({ imageId: 'img_a1b2c3' });
+    expect(galleryInput({ layers: [{ ...base, transformed: true }] })).toBeNull();
+    expect(galleryInput({ layers: [{ ...base, opacity: 0.5 }] })).toBeNull();
+    expect(galleryInput({ layers: [base, { visible: false, opacity: 1 }] })).toBeNull();
+    expect(galleryInput({ layers: [{ visible: true, opacity: 1 }] })).toBeNull();
+    expect(galleryInput(null)).toBeNull();
+    expect(hasPhoto({ layers: [base, { photo: true }] })).toBe(true);
+    expect(hasPhoto({ layers: [base] })).toBe(false);
   });
 });

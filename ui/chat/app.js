@@ -307,7 +307,7 @@ export function mountChat(o) {
   }
 
   function imageEl(im) {
-    if (features.imageCard) { try { return features.imageCard(im); } catch { /* the plain image below */ } }
+    if (features.imageCard) { try { return features.imageCard(im, api); } catch { /* the plain image below */ } }
     return h('img', { class: 'cx-img', src: im.url || im.dataUrl, alt: im.prompt || '', loading: 'lazy' });
   }
 
@@ -450,6 +450,15 @@ export function mountChat(o) {
     input.value = '';
     input.placeholder = t('cx.placeholder');
     autosize();
+    // A feature may take the message first: a change to the last picture ("now make the background blue"), or a
+    // new picture of the person or product in the attached photos.
+    if (features.route && text) {
+      const pics = ready.filter((a) => a.kind === 'image').map((a) => ({ name: a.name, dataUrl: a.dataUrl }));
+      if (await Promise.resolve(features.route({ text, images: pics, chat: api })).catch(() => false)) {
+        if (ready.length) { S.attach = []; paintChips(); }
+        return;
+      }
+    }
     // Requests that go to a feature instead of a text answer.
     if (!ready.length) {
       const img = detectImage(text);

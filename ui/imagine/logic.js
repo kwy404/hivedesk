@@ -305,3 +305,64 @@ export const ASPECT_CHOICES = ['1:1', '16:9', '9:16', '4:3', '3:4'];
 
 /** Clamp a number. */
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- editor helpers ---------- */
+
+/** A copy of the layer list with layer i moved one place up (dir 1, drawn later) or down (dir -1). */
+export function moveLayer(layers, i, dir) {
+  const j = i + dir;
+  if (i < 0 || i >= layers.length || j < 0 || j >= layers.length) return layers.slice();
+  const out = layers.slice();
+  [out[i], out[j]] = [out[j], out[i]];
+  return out;
+}
+
+/**
+ * The area the detail pass (face restore) works on: the marked box with a margin, clamped to the picture,
+ * at least 64 pixels a side. `b` is { x, y, w, h } (or maskBounds' { x0, y0, x1, y1 }).
+ */
+export function detailRegion(b, w, h, pad = 0.15) {
+  if (!b) return null;
+  const x = b.x ?? b.x0, y = b.y ?? b.y0;
+  const bw = b.w ?? b.x1 - b.x0 + 1, bh = b.h ?? b.y1 - b.y0 + 1;
+  if (!(bw > 0 && bh > 0)) return null;
+  const px = Math.round(bw * pad), py = Math.round(bh * pad);
+  let x0 = Math.max(0, Math.round(x) - px), y0 = Math.max(0, Math.round(y) - py);
+  let x1 = Math.min(w, Math.round(x + bw) + px), y1 = Math.min(h, Math.round(y + bh) + py);
+  const grow = (a0, a1, max) => {
+    const target = Math.min(64, max);
+    if (a1 - a0 >= target) return [a0, a1];
+    const s = Math.max(0, Math.min(max - target, Math.round((a0 + a1) / 2 - target / 2)));
+    return [s, s + target];
+  };
+  [x0, x1] = grow(x0, x1, w);
+  [y0, y1] = grow(y0, y1, h);
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
+
+/**
+ * How many pixels to add on each picked side when expanding the canvas: a share of the picture's size,
+ * rounded to 8 pixels (what the model works in) and at most 1024.
+ * @param {{ left?: boolean, right?: boolean, top?: boolean, bottom?: boolean }} sides
+ */
+export function growBy(w, h, sides, share = 0.25) {
+  const r8 = (v) => Math.max(8, Math.min(1024, Math.round(v / 8) * 8));
+  return {
+    left: sides.left ? r8(w * share) : 0, right: sides.right ? r8(w * share) : 0,
+    top: sides.top ? r8(h * share) : 0, bottom: sides.bottom ? r8(h * share) : 0
+  };
+}
+
+/**
+ * What the engine gets as the input picture: the gallery id when the document is still exactly one gallery
+ * picture (no upload of pixels needed), else null (the window sends the flattened PNG).
+ */
+export function galleryInput(state) {
+  const vis = (state?.layers || []).filter((l) => l.visible);
+  if (vis.length !== 1 || state.layers.length !== 1) return null;
+  const l = vis[0];
+  return l.imageId && l.opacity === 1 && !l.transformed ? { imageId: l.imageId } : null;
+}
+
+/** Whether any layer came from a real photo (the engine's content check needs to know). */
+export const hasPhoto = (state) => (state?.layers || []).some((l) => l.photo);
