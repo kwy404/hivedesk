@@ -42,10 +42,13 @@ const winShots = new Map(); // type -> { html, size: [w, h] }
 let wm;
 
 afterAll(async () => {
-  if (engine) { engine.stdin.end(); await new Promise((r) => { engine.on('exit', r); setTimeout(r, 3000); }); engine.kill(); }
-  if (www) fs.rmSync(www, { recursive: true, force: true });
-  if (tmp) fs.rmSync(tmp, { recursive: true, force: true });
-});
+  // the engine closes its plug-ins (the agent browser among them) when stdin ends: give it time before the kill
+  if (engine) { engine.stdin.end(); await new Promise((r) => { engine.on('exit', r); setTimeout(r, 10000); }); engine.kill(); }
+  // Windows keeps a file locked for a moment after the browser that held it exits
+  const rm = (dir) => { try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 }); } catch (err) { console.warn(`[desktop-views] could not remove ${dir}: ${err.code}`); } };
+  if (www) rm(www);
+  if (tmp) rm(tmp);
+}, 40000);
 
 /** The page as it is now, without the icon sprite (symbols only, never laid out) to keep the copies small. */
 const page = () => {
