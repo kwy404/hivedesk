@@ -147,7 +147,13 @@ export async function startHive(opts) {
   let runJs = null;
   try {
     runJs = (await import('./assist/sandbox.js')).runSandboxed;
-    learn = (await import('./learn/index.js')).default({ bus, server: plug, config: { home }, runJs, extraTools: () => mcp?.chatToolset?.() || null });
+    // chat tools beside the built in ones: the MCP servers and the offline knowledge packs (src/knowledge)
+    const { combineToolsets } = await import('./mcp/chat-tools.js');
+    const extraTools = () => {
+      const sets = [mcp?.chatToolset?.(), extra.knowledge?.chatToolset?.(), extra.brain?.chatToolset?.()].filter(Boolean);
+      return sets.length > 1 ? combineToolsets(...sets) : sets[0] || null;
+    };
+    learn = (await import('./learn/index.js')).default({ bus, server: plug, config: { home }, runJs, extraTools });
   } catch (err) { log(`learn plug-in failed to load: ${err.message}`); }
   // The everyday chat (src/chat/, Chat mode): one assistant answer at a time through the scheduler.
   let assist = null;
@@ -285,6 +291,8 @@ export async function startHive(opts) {
   await load('stacks', async () => (await import('./stacks/index.js')).default({ bus, hive, toolbox, server: plug, config: { dir, workspace: paths.workspace, demo: !!opts.demo } }));
   await load('code', async () => (await import('./code/index.js')).default({ bus, scheduler, server: plug, config: { home, dir }, mcp }));
   await load('hf', async () => (await import('./brain/hf/index.js')).default({ bus, server: plug, config: { home } }));
+  await load('knowledge', async () => (await import('./knowledge/index.js')).default({ bus, server: plug, config: { home }, onRead: (a) => extra.brain?.recordRead?.(a) }));
+  await load('brain', async () => (await import('./learn/second-brain.js')).default({ bus, server: plug, config: { home }, learn }));
   await load('a11y', async () => (await import('./a11y/plugin.js')).default({ server: plug, config: { home } }));
   await load('captions', async () => (await import('./captions/plugin.js')).default({ bus, scheduler, server: plug, config: { home }, voice }));
   // The local profile: name, avatar, real stats and achievements from this log; peers see only { name, avatar }.
@@ -363,7 +371,7 @@ export async function startHive(opts) {
       await part('city', () => city?.close());
       extensions?.close();
       voice?.close();
-      for (const name of ['hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'video', 'image']) await part(name, () => extra[name]?.close?.());
+      for (const name of ['knowledge', 'hf', 'code', 'stacks', 'canvas', 'matrix', 'browser', 'study', 'video', 'image']) await part(name, () => extra[name]?.close?.());
       await part('mcp', () => mcp?.close?.());
       try { live?.close(); control?.close(); vision?.close?.(); } catch { /* closing anyway */ }
       dev?.close();

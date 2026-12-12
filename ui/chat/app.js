@@ -32,6 +32,7 @@ const TOOLS = [
     { id: 'planner', icon: 'tools', task: 'planner' },
     { id: 'slides', icon: 'screen', task: 'slides' },
     { id: 'references', icon: 'book', task: 'references' },
+    { id: 'citations', icon: 'book', action: 'citations' },
     { id: 'areas', icon: 'book', action: 'areas' },
     { id: 'review', icon: 'check', action: 'studyReview' },
   ] },
@@ -55,6 +56,8 @@ const TOOLS = [
   { group: 'assist', items: [
     { id: 'talk', icon: 'speaker', action: 'talk' },
     { id: 'learned', icon: 'pin', action: 'learned' },
+    { id: 'knowledge', icon: 'book', action: 'knowledge' },
+    { id: 'brain', icon: 'search', action: 'brain' },
     { id: 'browser', icon: 'globe', action: 'browser', dev: true },
     { id: 'matrix', icon: 'spark', action: 'matrix', dev: true },
     { id: 'mcp', icon: 'tools', action: 'mcp', dev: true },
@@ -160,8 +163,10 @@ export function mountChat(o) {
       { label: t('cx.item.rename'), icon: 'edit', run: () => rename(c) },
       { label: t(c.pinned ? 'cx.item.unpin' : 'cx.item.pin'), icon: 'pin', run: async () => { c.pinned = !c.pinned; await store.put(c); await reload(); } },
       { label: t('cx.item.export'), icon: 'download', run: () => exportConv(c) },
+      // opt this chat in (or out) of the personal knowledge base and the second brain (ui/brain)
+      features.rememberChat ? { label: t(c.remember ? 'kn.brain.forget' : 'kn.brain.remember'), icon: 'book', run: async () => { c.remember = !c.remember; await store.put(c); await features.rememberChat(c); await reload(); } } : null,
       { label: t('cx.item.delete'), icon: 'trash', danger: true, run: () => del(c) },
-    ]);
+    ].filter(Boolean));
   }
 
   async function rename(c) {
@@ -657,6 +662,7 @@ export function mountChat(o) {
     if (!S.cur) return;
     S.cur.updated = Date.now();
     await store.put({ ...S.cur, messages: S.cur.messages.map(({ streaming, thinking, thinkStart, ...m }) => m) });
+    if (S.cur.remember && !S.cur.messages.some((m) => m.streaming)) features.rememberChat?.(S.cur);
     await reload();
   }
 

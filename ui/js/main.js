@@ -374,6 +374,8 @@ feature('mcp', '/mcp/index.js', (m) => { m.install(); dockFor('mcp', t('wiring.m
 feature('talk', '/talk/index.js', (m) => { m.install(); dockFor('talk', t('wiring.talk.title'), 'mic', () => m.open()); });
 feature('study', '/study/index.js', (m) => { m.install(); dockFor('study', t('wiring.study.title'), 'cap', () => m.open()); });
 feature('learned', '/learn/index.js', (m) => { m.install(); dockFor('learned', t('wiring.learn.title'), 'user', () => m.open()); });
+feature('knowledge', '/knowledge/index.js', (m) => { m.install(); dockFor('knowledge', t('kn.zim.title'), 'offline', () => m.open()); });
+feature('second brain', '/brain/index.js', (m) => { m.install(); dockFor('brain', t('kn.brain.title'), 'notes', () => m.open()); });
 feature('captions', '/captions/index.js', (m) => { m.install(); dockFor('captions', t('captions.title'), 'words', () => m.open()); });
 feature('agent browser', '/browser/index.js', (m) => { m.install(); dockFor('agent-browser', t('wiring.browser.title'), 'globe', () => m.open()); });
 feature('model search', '/models/hf.js', (m) => { m.install(); dockFor('hf-models', t('wiring.hf.title'), 'model', () => m.open()); });
