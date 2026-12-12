@@ -17,7 +17,14 @@ const SVG = {
 };
 const svgIcon = (k) => { const s = h('span', { class: 'chp-svg' }); s.innerHTML = SVG[k]; return s; };
 
-export function remember(p) { if (p?.id) posts.set(p.id, p); return p; }
+export function remember(p) {
+  if (p?.id) {
+    if (!Array.isArray(p.likes)) p.likes = [];
+    if (!Array.isArray(p.reposts)) p.reposts = [];
+    posts.set(p.id, p);
+  }
+  return p;
+}
 
 /** A line chart from points, drawn as SVG (the finance bro's posts). */
 function chart(m) {
@@ -84,8 +91,10 @@ function quoteBox(id) {
 }
 
 function action(kind, p) {
-  const on = kind === 'like' ? p.likes.includes(ME) : kind === 'repost' ? p.reposts.includes(ME) : false;
-  const count = kind === 'like' ? p.likes.length : kind === 'repost' ? p.reposts.length : kind === 'reply' ? p.replies : p.quotes;
+  const likes = p.likes || [];
+  const reposts = p.reposts || [];
+  const on = kind === 'like' ? likes.includes(ME) : kind === 'repost' ? reposts.includes(ME) : false;
+  const count = kind === 'like' ? likes.length : kind === 'repost' ? reposts.length : kind === 'reply' ? p.replies || 0 : p.quotes || 0;
   const b = h('button', { type: 'button', class: `chp-act chp-act-${kind} ${on ? 'on' : ''}`, ta: `chirp.act.${kind}`, title: t(`chirp.act.${kind}`) }, svgIcon(kind), h('span', { class: 'chp-count', text: count ? num(count) : '' }));
   b.dataset.kind = kind;
   b.addEventListener('click', async (e) => {
