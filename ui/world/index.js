@@ -61,7 +61,7 @@ function section(ctx) {
     const st = lastState?.settings || { live: true, location: 'off', city: '' };
     const city = h('input', { class: 'input', id: 'set-world-city', value: st.city || '', tp: 'world.set.cityPh', 'aria-label': t('world.set.city') });
     const saveCity = async () => { render(await cmd('world.settings', { location: 'city', city: city.value.trim() }).then(() => cmd('world.state', {}))); };
-    clear(sec).append(
+    clear(sec).append(...[
       h('h3', { id: 'set-world-h', tx: 'world.set.title' }),
       h('div', { class: 'set-row' },
         h('label', { class: 'grow', for: 'set-world-live' }, h('b', { tx: 'world.set.live' }), h('span', { tx: 'world.set.liveDesc' })),
@@ -79,7 +79,7 @@ function section(ctx) {
       st.location === 'city' ? h('div', { class: 'set-row' }, city, h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'world.set.save', on: { click: saveCity } })) : null,
       st.location === 'auto' && lastState?.device ? h('div', { class: 'set-row' }, h('span', { class: 'grow small muted', tx: 'world.set.deviceKept' }),
         h('button', { type: 'button', class: 'btn btn-sm btn-quiet', tx: 'world.set.forget', on: { click: async () => { await cmd('world.location.forget', {}); render(await cmd('world.state', {})); } } })) : null,
-      note);
+      note].filter(Boolean));
   };
   render(null);
   cmd('world.state', {}).then(render).catch(() => { note.textContent = t('world.set.noEngine'); });
