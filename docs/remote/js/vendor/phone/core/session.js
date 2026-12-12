@@ -7,9 +7,9 @@
 // WebCrypto is asynchronous, so sending and receiving each run through one queue to keep the order.
 // A session ends after 2^24 messages in one direction (the phone reconnects with fresh keys).
 
-import { Emitter } from '../../lend/core/emitter.js?v=81875a987e';
-import { aesKey, seal, open, nonceOf, b64u, fromB64u } from './crypto.js?v=81875a987e';
-import { readMessage, messageSpec, PhoneMessageError } from './messages.js?v=81875a987e';
+import { Emitter } from '../../lend/core/emitter.js?v=c26e65b4a4';
+import { aesKey, seal, open, nonceOf, b64u, fromB64u } from './crypto.js?v=c26e65b4a4';
+import { readMessage, messageSpec, PhoneMessageError } from './messages.js?v=c26e65b4a4';
 
 export const MAX_MESSAGES = 2 ** 24;
 export const MAX_FRAME_CHARS = 1_500_000;

@@ -4,14 +4,14 @@
 // runs the handshake. After the Accept on the computer it shows what the grants allow. Every command
 // is checked again on the computer; this page only renders and asks.
 
-import { h, icon, mark, clear } from './dom.js?v=81875a987e';
-import { t, init as initI18n, setLocale, LOCALES, locale, ago, clock } from './i18n.js?v=81875a987e';
-import * as store from './store.js?v=81875a987e';
-import { readInviteHash, deriveInvite, homeTopic, homeSeal } from './vendor/phone/core/invite.js?v=81875a987e';
-import { PhoneClient } from './vendor/phone/core/client.js?v=81875a987e';
-import { cleanName } from './vendor/phone/core/handshake.js?v=81875a987e';
-import { dial, rendezvousOf } from './vendor/phone/core/connect.js?v=81875a987e';
-import { mdStrip, mdLine } from './vendor/js/md.js?v=81875a987e';
+import { h, icon, mark, clear } from './dom.js?v=c26e65b4a4';
+import { t, init as initI18n, setLocale, LOCALES, locale, ago, clock } from './i18n.js?v=c26e65b4a4';
+import * as store from './store.js?v=c26e65b4a4';
+import { readInviteHash, deriveInvite, homeTopic, homeSeal } from './vendor/phone/core/invite.js?v=c26e65b4a4';
+import { PhoneClient } from './vendor/phone/core/client.js?v=c26e65b4a4';
+import { cleanName } from './vendor/phone/core/handshake.js?v=c26e65b4a4';
+import { dial, rendezvousOf } from './vendor/phone/core/connect.js?v=c26e65b4a4';
+import { mdStrip, mdLine } from './vendor/js/md.js?v=c26e65b4a4';
 
 if (window.top !== window.self) throw new Error('hivedesk remote does not run inside a frame');
 
@@ -517,7 +517,7 @@ function agentCard() {
   if (!has('phone.agent')) return null;
   if (agentEl?.isConnected) return agentEl;
   const box = h('div', { class: 'ag-host' }, h('button', { class: 'btn', type: 'button', 'data-agent': 'open', on: { click: async () => {
-    const { agentView } = await import('./agent.js?v=81875a987e');
+    const { agentView } = await import('./agent.js?v=c26e65b4a4');
     agentEl = agentView({ client: S.client, t, toast });
     box.replaceWith(agentEl);
   } } }, icon('bolt'), h('span', { text: t('agent.open') })));
@@ -527,7 +527,7 @@ function agentCard() {
 function viewRemote() {
   if (!has('phone.remote')) return [locked(t('locked.remote')), agentCard()].filter(Boolean);
   const ask = (control) => async () => {
-    const { openViewer } = await import('./viewer.js?v=81875a987e');
+    const { openViewer } = await import('./viewer.js?v=c26e65b4a4');
     S.viewer = openViewer({ client: S.client, control, t, toast, onClose: () => { S.viewer = null; } });
   };
   return h('section', { class: 'card rd-hero' },
