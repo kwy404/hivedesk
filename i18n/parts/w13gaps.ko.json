@@ -77,5 +77,8 @@
   "canvas.restoreUnknown": "이 창을 열기 전의 파일 {n}개는 그대로 두었습니다.",
   "canvas.restoreUndo": "실행 취소",
   "canvas.restoreUndone": "파일이 복원 전 상태로 돌아왔습니다.",
-  "canvas.restoreFail": "이 단계로 복원하지 못했습니다."
+  "canvas.restoreFail": "이 단계로 복원하지 못했습니다.",
+  "devchat.pub.tokenHelp": "사이트를 Netlify로 바로 보내려면 이 페이지에서 개인 액세스 토큰을 한 번 만들어 여기에 붙여 넣으세요. 토큰은 HiveDesk가 아니라 시스템 키체인이 보관합니다.",
+  "devchat.pub.tokenLabel": "Netlify 토큰",
+  "devchat.pub.tokenSave": "저장하고 게시"
 }

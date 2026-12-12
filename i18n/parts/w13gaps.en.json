@@ -77,5 +77,8 @@
   "canvas.restoreUnknown": "{n, plural, one {# file} other {# files}} from before this window was open stayed as they are.",
   "canvas.restoreUndo": "Undo",
   "canvas.restoreUndone": "The files are back as before the restore.",
-  "canvas.restoreFail": "The step could not be restored."
+  "canvas.restoreFail": "The step could not be restored.",
+  "devchat.pub.tokenHelp": "To send the site straight to Netlify, make a personal access token on this page once and paste it here. Your system keychain keeps it; HiveDesk does not.",
+  "devchat.pub.tokenLabel": "Netlify token",
+  "devchat.pub.tokenSave": "Save and publish"
 }

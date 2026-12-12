@@ -77,5 +77,8 @@
   "canvas.restoreUnknown": "このウィンドウを開く前のファイル {n} 個はそのままです。",
   "canvas.restoreUndo": "元に戻す",
   "canvas.restoreUndone": "ファイルを復元前の状態に戻しました。",
-  "canvas.restoreFail": "この段階に戻せませんでした。"
+  "canvas.restoreFail": "この段階に戻せませんでした。",
+  "devchat.pub.tokenHelp": "サイトを Netlify に直接送るには、このページで個人用アクセストークンを一度作成してここに貼り付けます。保管するのはシステムのキーチェーンで、HiveDesk ではありません。",
+  "devchat.pub.tokenLabel": "Netlify のトークン",
+  "devchat.pub.tokenSave": "保存して公開"
 }

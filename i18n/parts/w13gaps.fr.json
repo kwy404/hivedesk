@@ -77,5 +77,8 @@
   "canvas.restoreUnknown": "{n, plural, one {# fichier} other {# fichiers}} d'avant l'ouverture de cette fenêtre sont restés tels quels.",
   "canvas.restoreUndo": "Annuler",
   "canvas.restoreUndone": "Les fichiers sont revenus comme avant la restauration.",
-  "canvas.restoreFail": "L'étape n'a pas pu être restaurée."
+  "canvas.restoreFail": "L'étape n'a pas pu être restaurée.",
+  "devchat.pub.tokenHelp": "Pour envoyer le site directement sur Netlify, créez une fois un jeton d'accès personnel sur cette page et collez-le ici. Le trousseau du système le garde, pas HiveDesk.",
+  "devchat.pub.tokenLabel": "Jeton Netlify",
+  "devchat.pub.tokenSave": "Enregistrer et publier"
 }

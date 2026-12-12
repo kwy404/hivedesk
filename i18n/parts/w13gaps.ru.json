@@ -77,5 +77,8 @@
   "canvas.restoreUnknown": "{n, plural, one {# файл} few {# файла} many {# файлов} other {# файла}} из времени до открытия окна остались как есть.",
   "canvas.restoreUndo": "Отменить",
   "canvas.restoreUndone": "Файлы вернулись к состоянию до восстановления.",
-  "canvas.restoreFail": "Не удалось восстановить шаг."
+  "canvas.restoreFail": "Не удалось восстановить шаг.",
+  "devchat.pub.tokenHelp": "Чтобы отправить сайт прямо в Netlify, один раз создайте на этой странице личный токен доступа и вставьте его сюда. Его хранит системная связка ключей, а не HiveDesk.",
+  "devchat.pub.tokenLabel": "Токен Netlify",
+  "devchat.pub.tokenSave": "Сохранить и опубликовать"
 }

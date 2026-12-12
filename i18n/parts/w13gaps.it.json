@@ -77,5 +77,8 @@
   "canvas.restoreUnknown": "{n, plural, one {# file} other {# file}} di prima dell'apertura di questa finestra sono rimasti così.",
   "canvas.restoreUndo": "Annulla",
   "canvas.restoreUndone": "I file sono tornati com'erano prima del ripristino.",
-  "canvas.restoreFail": "Non è stato possibile ripristinare il passo."
+  "canvas.restoreFail": "Non è stato possibile ripristinare il passo.",
+  "devchat.pub.tokenHelp": "Per inviare il sito direttamente a Netlify, crea una volta un token di accesso personale in questa pagina e incollalo qui. Lo conserva il portachiavi del sistema, non HiveDesk.",
+  "devchat.pub.tokenLabel": "Token Netlify",
+  "devchat.pub.tokenSave": "Salva e pubblica"
 }

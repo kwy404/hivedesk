@@ -77,5 +77,8 @@
   "canvas.restoreUnknown": "{n, plural, one {# Datei} other {# Dateien}} von vor dem Öffnen dieses Fensters blieben unverändert.",
   "canvas.restoreUndo": "Rückgängig",
   "canvas.restoreUndone": "Die Dateien sind wieder wie vor der Wiederherstellung.",
-  "canvas.restoreFail": "Der Schritt konnte nicht wiederhergestellt werden."
+  "canvas.restoreFail": "Der Schritt konnte nicht wiederhergestellt werden.",
+  "devchat.pub.tokenHelp": "Um die Seite direkt zu Netlify zu senden, erstellen Sie einmal auf dieser Seite ein persönliches Zugriffstoken und fügen es hier ein. Der Schlüsselbund des Systems bewahrt es auf, nicht HiveDesk.",
+  "devchat.pub.tokenLabel": "Netlify-Token",
+  "devchat.pub.tokenSave": "Speichern und veröffentlichen"
 }

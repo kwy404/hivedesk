@@ -77,5 +77,8 @@
   "canvas.restoreUnknown": "打开此窗口之前的 {n} 个文件保持不变。",
   "canvas.restoreUndo": "撤销",
   "canvas.restoreUndone": "文件已回到恢复之前的样子。",
-  "canvas.restoreFail": "无法恢复到这一步。"
+  "canvas.restoreFail": "无法恢复到这一步。",
+  "devchat.pub.tokenHelp": "要把网站直接发到 Netlify，请在此页面创建一次个人访问令牌并粘贴到这里。令牌由系统钥匙串保存，HiveDesk 不保存。",
+  "devchat.pub.tokenLabel": "Netlify 令牌",
+  "devchat.pub.tokenSave": "保存并发布"
 }
