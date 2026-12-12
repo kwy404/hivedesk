@@ -23,7 +23,7 @@ import devchatPlugin, { findEndpoints, findTables } from '../../src/devchat/plug
 import { encodeQR, qrSvg } from '../../ui/lend/core/qr.js';
 
 const tmps = [];
-const tmp = (p = 'hd-dc-') => { const d = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), p))); tmps.push(d); return d; };
+const tmp = (p = 'hd-dc-') => { const d = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), p))); tmps.push(d); return d; };
 afterAll(() => { for (const d of tmps) fs.rmSync(d, { recursive: true, force: true }); });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const hasGit = spawnSync('git', ['--version']).status === 0;
@@ -174,7 +174,7 @@ describe('Open with HiveDesk plans', () => {
   });
   it('Linux: a folder handler, a Dolphin menu and a Nautilus script; macOS: a Quick Action', () => {
     const files = linuxPlan({ cmd: '/opt/hive desk/hivedesk', args: [] }, { home: '/home/ana', env: {} });
-    const desk = files['/home/ana/.local/share/applications/hivedesk-open.desktop'];
+    const desk = files[path.join('/home/ana', '.local', 'share', 'applications', 'hivedesk-open.desktop')];
     expect(desk).toContain('MimeType=inode/directory;');
     expect(desk).toContain('Exec="/opt/hive desk/hivedesk" %F');
     expect(Object.keys(files).some((f) => f.includes('servicemenus'))).toBe(true);

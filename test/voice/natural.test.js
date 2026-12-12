@@ -112,7 +112,7 @@ describe('the sherpa-onnx program', () => {
     const env = sherpaEnv('/x/sherpa/bin/sherpa-onnx-offline-tts', 'linux', { LD_LIBRARY_PATH: '/old' });
     expect(env.LD_LIBRARY_PATH).toBe(`${path.join('/x/sherpa', 'lib')}${path.delimiter}/old`);
     expect(sherpaEnv('/x/s/bin/p', 'darwin', {}).DYLD_LIBRARY_PATH).toBe(path.join('/x/s', 'lib'));
-    expect(sherpaEnv('/x/s/bin/p', 'win32', { PATH: 'P' }).PATH.startsWith(path.join('/x/s', 'bin'))).toBe(true);
+    expect(sherpaEnv('/x/s/bin/p', 'win32', { PATH: 'P' }).PATH.split(path.delimiter)).toEqual([path.dirname('/x/s/bin/p'), path.join('/x/s', 'lib'), 'P']);
   });
 
   it('adds the breath after a sentence at the voice rate', () => {

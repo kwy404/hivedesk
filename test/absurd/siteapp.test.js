@@ -54,7 +54,7 @@ describe('site to app', () => {
     expect(path.basename(win.binary)).toBe('pizza-bella.exe');
     expect(path.basename(win.launcher)).toBe('pizza-bella.cmd');
     const mac = a.desktop.find((d) => d.os === 'macos');
-    expect(mac.binary).toContain('pizza-bella.app/Contents/Resources');
+    expect(mac.binary).toContain(path.join('pizza-bella.app', 'Contents', 'Resources'));
     expect(mac.signed).toBe(false);
     const names = zipEntries(fs.readFileSync(path.join(home, 'absurd', 'apps', r.id, 'pizza-bella-windows.zip'))).map((e) => e.name);
     expect(names).toEqual(expect.arrayContaining(['pizza-bella/pizza-bella.exe', 'pizza-bella/neutralino.config.json', 'pizza-bella/resources/index.html', 'pizza-bella/pizza-bella.cmd']));

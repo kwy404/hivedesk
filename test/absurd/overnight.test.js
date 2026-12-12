@@ -15,7 +15,8 @@ afterEach(() => { while (homes.length) fs.rmSync(homes.pop(), { recursive: true,
 function fakeFs(files) {
   return {
     readdirSync: (dir) => { const pre = `${dir}/`; const names = new Set(Object.keys(files).filter((f) => f.startsWith(pre)).map((f) => f.slice(pre.length).split('/')[0])); if (!names.size) throw new Error('ENOENT'); return [...names]; },
-    readFileSync: (f) => { if (!(f in files)) throw new Error('ENOENT'); return files[f]; }
+    // The reader joins with the host path module, so on Windows the names arrive with backslashes.
+    readFileSync: (f) => { const k = String(f).replace(/\\/g, '/'); if (!(k in files)) throw new Error('ENOENT'); return files[k]; }
   };
 }
 
