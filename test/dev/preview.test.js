@@ -143,6 +143,17 @@ describe('the preview root', () => {
     }
   });
 
+  it('serves a Vite project with plain .js modules (which import the CSS) from its build', () => {
+    const root = tmpDir();
+    fs.writeFileSync(path.join(root, 'vite.config.js'), "import tailwindcss from '@tailwindcss/vite';\nexport default { plugins: [tailwindcss()] };\n");
+    fs.writeFileSync(path.join(root, 'index.html'), '<!doctype html><h1 class="text-4xl">x</h1><script type="module" src="/src/main.js"></script>');
+    expect(needsBuild(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))).toBe(false);
+    expect(previewRoot(root)).toMatchObject({ rel: '', needsBuild: true });
+    fs.mkdirSync(path.join(root, 'dist'));
+    fs.writeFileSync(path.join(root, 'dist', 'index.html'), '<!doctype html><link rel="stylesheet" href="/assets/index-1.css">');
+    expect(previewRoot(root)).toMatchObject({ rel: 'dist', needsBuild: false });
+  });
+
   it('finds a project in a subfolder', () => {
     const root = tmpDir();
     fs.mkdirSync(path.join(root, 'site'));
