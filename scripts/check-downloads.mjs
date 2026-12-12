@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// Compares every pinned download of the catalogs (chat models, voices, speech models, picture models) with what
+// Hugging Face publishes today: the size and, for files kept in Git LFS, the SHA-256. A file the publisher
+// replaced makes the download fail for everyone ("the server sent more than..."), so this runs in the smoke
+// workflow and on a schedule. Needs the network. Usage: node scripts/check-downloads.mjs [--json]
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const imp = (p) => import(new URL(`file://${path.join(ROOT, p)}`).href);
+
+/** Every { id, url, bytes, sha256 } a catalog pins. */
+async function pinned() {
+  const out = [];
+  const add = (id, f) => { if (f && f.url && /^https:\/\/huggingface\.co\//.test(f.url) && f.bytes) out.push({ id, url: f.url, bytes: f.bytes, sha256: f.sha256 || null }); };
+  const { allPicks } = await imp('src/brain/catalog/index.js');
+  for (const p of allPicks()) for (const f of p.files || [p]) add(p.id, f);
+  const { MODELS, modelParts } = await imp('src/brain/models.js');
+  for (const m of MODELS) for (const f of modelParts(m)) add(m.id, f);
+  const voice = await imp('src/voice/catalog.js');
+  for (const list of Object.values(voice)) if (Array.isArray(list)) for (const e of list) for (const f of e.files || [e]) add(e.id || e.name, f);
+  const img = path.join(ROOT, 'src/image/models.json');
+  if (fs.existsSync(img)) {
+    const walk = (v, id) => {
+      if (Array.isArray(v)) return v.forEach((x) => walk(x, id));
+      if (v && typeof v === 'object') { if (v.url && v.bytes) add(v.id || id, v); for (const [k, x] of Object.entries(v)) walk(x, v.id || id || k); }
+    };
+    walk(JSON.parse(fs.readFileSync(img, 'utf8')));
+  }
+  const seen = new Set();
+  return out.filter((f) => !seen.has(f.url) && seen.add(f.url));
+}
+
+async function head(url) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, { method: 'HEAD', redirect: 'manual', signal: AbortSignal.timeout(20000) });
+      return { status: r.status, size: +(r.headers.get('x-linked-size') || r.headers.get('content-length') || 0), lfs: (r.headers.get('x-linked-etag') || '').replace(/"/g, '') };
+    } catch (err) { if (i === 2) return { error: err.message }; }
+  }
+}
+
+const files = await pinned();
+const problems = [];
+let i = 0;
+await Promise.all(Array.from({ length: 6 }, async () => {
+  while (i < files.length) {
+    const f = files[i++];
+    const h = await head(f.url);
+    if (h.error) { problems.push({ ...f, problem: `not reachable: ${h.error}` }); continue; }
+    if (h.status >= 400) { problems.push({ ...f, problem: `HTTP ${h.status}` }); continue; }
+    if (h.size && h.size !== f.bytes) problems.push({ ...f, problem: `size ${f.bytes} in the catalog, ${h.size} published` });
+    else if (f.sha256 && /^[0-9a-f]{64}$/.test(h.lfs) && h.lfs !== f.sha256) problems.push({ ...f, problem: `SHA-256 ${f.sha256.slice(0, 12)} in the catalog, ${h.lfs.slice(0, 12)} published` });
+  }
+}));
+
+if (process.argv.includes('--json')) console.log(JSON.stringify({ checked: files.length, problems }, null, 1));
+else {
+  for (const p of problems) console.log(`${p.id}: ${p.url.split('/').pop()}: ${p.problem}`);
+  console.log(`downloads: ${files.length} files checked, ${problems.length} problems`);
+}
+process.exit(problems.length ? 1 : 0);

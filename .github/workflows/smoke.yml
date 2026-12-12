@@ -12,6 +12,9 @@ on:
   push:
     branches: [main]
     paths-ignore: ['docs/**', '**/*.md']
+  schedule:
+    # every day: a publisher that replaces a model or voice file breaks its download for everyone
+    - cron: '17 6 * * *'
   workflow_dispatch:
     inputs:
       stages:
@@ -54,6 +57,16 @@ env:
   GGUF_FILE: .smoke-cache/gguf/qwen2.5-0.5b-instruct-q4_k_m.gguf
 
 jobs:
+  # Every pinned download (chat models, voices, speech and picture models) against what is published today.
+  downloads:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Pinned downloads match what is published
+        run: node scripts/check-downloads.mjs
   # The OS list (a job level if cannot read the matrix, so the matrix itself is filtered here).
   plan:
     runs-on: ubuntu-latest
