@@ -51,7 +51,7 @@ jobs:
           import fs from 'node:fs';
           import { chromium } from 'playwright';
           const OUT = 'site-shots';
-          fs.mkdirSync(OUT, { recursive: true });
+          fs.mkdirSync(`${OUT}/tiles`, { recursive: true });
           const LANGS = { en: '', 'pt-BR': 'pt-BR/' };
           const WIDTHS = [320, 390, 768, 1280, 1920];
           const DEMO_WIDTHS = new Set([390, 1280]);
@@ -87,6 +87,12 @@ jobs:
                 report.push(`${tag}: viewport ${over.vw}, scroll width ${over.sw}`);
                 if (over.sw > over.vw) problems.push(`${tag}: horizontal overflow ${over.sw} > ${over.vw}: ${over.wide.join(' | ')}`);
                 await page.screenshot({ path: `${OUT}/${tag}-full.png`, fullPage: true });
+                // the same page cut in tiles that a person (or an image viewer) can read
+                const height = await page.evaluate(() => document.documentElement.scrollHeight);
+                const step = width < 600 ? 1400 : 1800;
+                for (let y = 0, n = 0; y < height; y += step, n++) {
+                  await page.screenshot({ path: `${OUT}/tiles/${tag}-${String(n).padStart(2, '0')}.png`, fullPage: true, clip: { x: 0, y, width, height: Math.min(step, height - y) } });
+                }
                 if (DEMO_WIDTHS.has(width)) {
                   const demos = await page.$$('[data-demo], [data-chat] .cd-win');
                   for (let i = 0; i < demos.length; i++) {
