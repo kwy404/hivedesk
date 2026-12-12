@@ -76,14 +76,14 @@ describe('writing style in answers', () => {
     const learn = createLearn({ dir: null });
     learn.setSettings({ brief: false });
     let shown = '';
-    const turn = scripted(['Claro! A mitocondria \u2014 a usina da celula \u2014 produz energia 🎉.']);
+    const turn = scripted(['Claro! A mitocondria \u2014 a usina da celula \u2014 produz energia \u{1F389}.']);
     const r = await learn.assistant.answer({ turn, messages: [{ role: 'system', content: 'S' }, { role: 'user', content: 'o que a mitocondria faz' }], onToken: (t) => { shown += t; } });
     expect(r.text).toBe('A mitocondria, a usina da celula, produz energia.');
     expect(shown).toBe(r.text);
     expect(turn.seen[0][0].content).toMatch(/Never use the em dash/);
     learn.setSettings({ emoji: true });
-    const r2 = await learn.assistant.answer({ turn: scripted(['Pronto 🎉']), messages: [{ role: 'user', content: 'ok' }] });
-    expect(r2.text).toBe('Pronto 🎉');
+    const r2 = await learn.assistant.answer({ turn: scripted(['Pronto \u{1F389}']), messages: [{ role: 'user', content: 'ok' }] });
+    expect(r2.text).toBe('Pronto \u{1F389}');
     learn.setSettings({ humanize: false });
     const raw = 'Claro! A \u2014 B';
     const t3 = scripted([raw]);

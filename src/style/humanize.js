@@ -4,7 +4,7 @@
 // answer and the saved answer are identical).
 // Safe by construction: fenced code blocks, inline code and display math are copied as they are; the ASCII
 // hyphen is never touched, so ranges like 10-20, minus signs, flags and list markers stay; an en dash between
-// numbers becomes a hyphen ("10–20" reads "10-20"). Isomorphic, no imports.
+// numbers becomes a hyphen ("10\u201320" reads "10-20"). Isomorphic, no imports.
 
 /** The system prompt rule (English, like the rest of the prompts; the model answers in the person's language). */
 export function styleRule(o = {}) {
@@ -18,8 +18,8 @@ export function styleRule(o = {}) {
   return lines.join('\n');
 }
 
-const DASHES = new Set(['—', '–', '―', '‒']);
-const ZW_JOIN = /[‍️︎⃣]|[\u{1f3fb}-\u{1f3ff}]|[\u{e0020}-\u{e007f}]/u;
+const DASHES = new Set(['\u2014', '\u2013', '\u2015', '\u2012']);
+const ZW_JOIN = /[\u200D\uFE0F\uFE0E\u20E3]|[\u{1f3fb}-\u{1f3ff}]|[\u{e0020}-\u{e007f}]/u;
 const PICTO = /\p{Extended_Pictographic}/u;
 const REGIONAL = /[\u{1f1e6}-\u{1f1ff}]/u;
 
@@ -27,7 +27,7 @@ const REGIONAL = /[\u{1f1e6}-\u{1f1ff}]/u;
 export function isEmoji(ch) {
   const cp = ch.codePointAt(0);
   if (REGIONAL.test(ch)) return true;
-  return PICTO.test(ch) && cp >= 0x2300 && ch !== '™';
+  return PICTO.test(ch) && cp >= 0x2300 && ch !== '\u2122';
 }
 
 // Filler openers, at the very start of an answer only, removed when more text follows.
@@ -157,8 +157,8 @@ export function createHumanizer(o = {}) {
       ateEmoji = true;
       return true;
     }
-    // "glicose 🌱." : no space is left before the punctuation that followed a removed emoji.
-    // "Pronto! 🎉" at the end of a line: the space before the removed emoji goes too.
+    // "glicose \u{1F331}." : no space is left before the punctuation that followed a removed emoji.
+    // "Pronto! \u{1F389}" at the end of a line: the space before the removed emoji goes too.
     if (ateEmoji && /[.,!?;:)\]\n]/.test(ch)) held = '';
     ateEmoji = false;
     put(ch); buf = buf.slice(ch.length);
@@ -177,14 +177,14 @@ export function createHumanizer(o = {}) {
     const line = lastLine();
     const spaced = held.length > 0 || m[1].length > 0;
     buf = buf.slice(1 + m[1].length);
-    // A range or a span between numbers: 10–20, 1990 – 2000.
+    // A range or a span between numbers: 10\u201320, 1990 \u2013 2000.
     if (/\d/.test(prev) && /\d/.test(next)) { held = ''; put(spaced ? ' - ' : '-'); return true; }
     // Dialogue or a dash at the start of a line: a hyphen marker.
     if (/^[ \t]*$/.test(line)) { put('- '); return true; }
     held = '';
     if (!next || next === '\n') { if (!/[.!?:;,]$/.test(before)) put('.'); return true; }
     if (/[,:;(\[]$/.test(before)) { put(' '); return true; }
-    // "**Term** — explanation" or "- Item — explanation": a colon.
+    // "**Term** \u2014 explanation" or "- Item \u2014 explanation": a colon.
     const lead = line.replace(/[ \t]+$/, '');
     if (!lead.includes(':') && (/^\s*(?:[-*+]|\d+[.)])\s+\S/.test(lead) || /^\s*(?:\*\*|__)[^*_]+(?:\*\*|__)$/.test(lead) || /^\s*#{1,6}\s/.test(lead))) { put(': '); return true; }
     put(', ');
