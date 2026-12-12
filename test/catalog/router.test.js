@@ -272,3 +272,17 @@ describe('the automatic brain', () => {
     expect(rotate(input, 'qwen2.5-coder-7b:IQ4_XS').choice.id).not.toBe('qwen2.5-coder-7b:IQ4_XS');
   });
 });
+
+describe('a loaded model after a failure', () => {
+  it('is tried again instead of answering that no model can run', async () => {
+    const { route } = await import('../../src/brain/catalog/router.js');
+    const { resolvePick } = await import('../../src/brain/catalog/index.js');
+    const id = resolvePick('qwen2.5-0.5b:Q4_K_M')?.id;
+    expect(id).toBeTruthy();
+    const base = { profile: 'chat', ctx: 4096, hw: { ramBytes: 16e9, cpus: 4, gpu: null }, installed: [id], resident: [id], needsEvict: [], exclude: [], freeRam: 8e9, freeVram: null, pin: null, override: null, peers: {}, worker: 'Chat', now: 1000 };
+    const r = route({ ...base, failures: { [id]: { count: 1, until: 999999, why: 'timeout' } } });
+    expect(r.choice?.id).toBe(id);
+    // Excluded within the same turn (it just failed there): no second try in that turn.
+    expect(route({ ...base, failures: {}, exclude: [id] }).choice).toBe(null);
+  });
+});

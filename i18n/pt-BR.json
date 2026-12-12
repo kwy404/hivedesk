@@ -2463,6 +2463,7 @@
   "im.err.memory": "Este computador ficou sem memória. Tente um tamanho menor ou feche outros apps.",
   "im.err.refused": "Não é possível atender a este pedido.",
   "im.err.timeout": "Demorou demais e foi interrompido.",
+  "im.err.virtualGpu": "Este Mac roda como máquina virtual e o chip gráfico dele não consegue criar imagens. As imagens funcionam num Mac com chip gráfico próprio ou por um PC pareado.",
   "im.est.about": "cerca de {e}",
   "im.est.left": "faltam {s}",
   "im.est.min": "{n} min",

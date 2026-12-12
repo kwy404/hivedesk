@@ -202,5 +202,6 @@
   "im.brief.style": "Stile",
   "im.brief.mood": "Atmosfera",
   "im.brief.details": "Dettagli",
-  "im.brief.text": "Testo nell'immagine"
+  "im.brief.text": "Testo nell'immagine",
+  "im.err.virtualGpu": "Questo Mac funziona come macchina virtuale e il suo chip grafico non può creare immagini. Le immagini funzionano su un Mac con il proprio chip grafico o tramite un PC associato."
 }

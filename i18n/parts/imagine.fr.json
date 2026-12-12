@@ -202,5 +202,6 @@
   "im.brief.style": "Style",
   "im.brief.mood": "Ambiance",
   "im.brief.details": "Détails",
-  "im.brief.text": "Texte dans l'image"
+  "im.brief.text": "Texte dans l'image",
+  "im.err.virtualGpu": "Ce Mac tourne en machine virtuelle et sa puce graphique ne peut pas créer d'images. Les images fonctionnent sur un Mac avec sa propre puce graphique ou via un PC associé."
 }

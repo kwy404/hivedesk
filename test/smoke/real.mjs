@@ -476,7 +476,15 @@ async function stageImage() {
   const sel = await client.command('image.select', { id: model.id });
   detail.selected = sel.model || sel.editor || null;
   const t1 = Date.now();
-  const g = await client.command('image.generate', { prompt: 'a red apple on a wooden table, soft daylight, photo', width: 256, height: 256, steps: model.defaults?.steps || 4, seed: 42 });
+  let g;
+  try {
+    g = await client.command('image.generate', { prompt: 'a red apple on a wooden table, soft daylight, photo', width: 256, height: 256, steps: model.defaults?.steps || 4, seed: 42 });
+  } catch (err) {
+    // A Mac runner is a virtual machine whose Metal cannot hold the model; the app says so in plain words
+    // (src/image/engine.js needReady). That is the honest result there, not a pass and not a hidden failure.
+    if (/virtual_gpu/.test(`${err.code || ''} ${err.engineMessage || ''} ${err.message}`)) return { skipped: true, detail: { ...detail, reason: 'virtual Mac GPU: the app shows its plain message', message: err.message } };
+    throw err;
+  }
   if (g.needsInstall) throw fail(`image.generate says the engine is not installed: ${g.message}`, { detail, g });
   if (g.refused) throw fail(`image.generate refused a harmless prompt: ${g.rule} ${g.message}`, { detail, g });
   detail.generate = { jobId: g.jobId, width: g.width, height: g.height, estimate: g.estimate };

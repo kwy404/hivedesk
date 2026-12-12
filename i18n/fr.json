@@ -2463,6 +2463,7 @@
   "im.err.memory": "Cet ordinateur manque de mémoire. Essayez une taille plus petite ou fermez d'autres apps.",
   "im.err.refused": "Cette demande ne peut pas être réalisée.",
   "im.err.timeout": "Cela a pris trop de temps et a été arrêté.",
+  "im.err.virtualGpu": "Ce Mac tourne en machine virtuelle et sa puce graphique ne peut pas créer d'images. Les images fonctionnent sur un Mac avec sa propre puce graphique ou via un PC associé.",
   "im.est.about": "environ {e}",
   "im.est.left": "encore {s}",
   "im.est.min": "{n} min",

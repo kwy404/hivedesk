@@ -2463,6 +2463,7 @@
   "im.err.memory": "Questo computer ha esaurito la memoria. Prova una dimensione più piccola o chiudi altre app.",
   "im.err.refused": "Questa richiesta non può essere eseguita.",
   "im.err.timeout": "Ci è voluto troppo tempo ed è stato interrotto.",
+  "im.err.virtualGpu": "Questo Mac funziona come macchina virtuale e il suo chip grafico non può creare immagini. Le immagini funzionano su un Mac con il proprio chip grafico o tramite un PC associato.",
   "im.est.about": "circa {e}",
   "im.est.left": "{s} rimanenti",
   "im.est.min": "{n} min",

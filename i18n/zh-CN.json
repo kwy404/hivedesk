@@ -2463,6 +2463,7 @@
   "im.err.memory": "这台电脑的内存不够了。请试试更小的尺寸，或关闭其他应用。",
   "im.err.refused": "无法完成这个请求。",
   "im.err.timeout": "用时太长，已停止。",
+  "im.err.virtualGpu": "这台 Mac 以虚拟机方式运行，其图形芯片无法生成图片。图片可以在有自己图形芯片的 Mac 上或通过已配对的电脑生成。",
   "im.est.about": "约 {e}",
   "im.est.left": "还剩 {s}",
   "im.est.min": "{n} 分钟",

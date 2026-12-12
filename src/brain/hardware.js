@@ -187,7 +187,10 @@ export async function detectHardware(opts = {}) {
     });
   const [nv, probe] = await Promise.all([detectNvidia(execImpl), probeP]);
   let gpu = nv;
-  if (!gpu && process.platform === 'darwin' && process.arch === 'arm64') {
+  // A Mac in a virtual machine shows "Apple M1 (Virtual)": its paravirtual Metal fails allocations and gives
+  // wrong numbers (seen on the CI Macs: garbled answers, pictures that fail), so it counts as no GPU.
+  const virtualGpu = process.platform === 'darwin' && /virtual/i.test(String(probe?.chip || ''));
+  if (!gpu && process.platform === 'darwin' && process.arch === 'arm64' && !virtualGpu) {
     // Apple Silicon: the GPU uses unified memory; macOS lets the GPU wire about two thirds (three quarters above 32 GB).
     const total = os.totalmem();
     gpu = { name: probe?.chip ? `${probe.chip} GPU` : 'Apple Silicon GPU', vramBytes: Math.floor(total * (total > 32e9 ? 0.75 : 0.66)), backend: 'metal', unified: true, chip: probe?.chip || null };
@@ -213,6 +216,7 @@ export async function detectHardware(opts = {}) {
     ramBytes: os.totalmem(),
     freeRamBytes: availableMemory(),
     gpu,
+    ...(virtualGpu ? { virtualGpu: true } : {}),
     diskFreeBytes: diskFree(opts.dir || os.homedir()),
     node: process.version
   };

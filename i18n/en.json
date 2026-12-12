@@ -2463,6 +2463,7 @@
   "im.err.memory": "This computer ran out of memory. Try a smaller size or close other apps.",
   "im.err.refused": "This request cannot be made.",
   "im.err.timeout": "This took too long and was stopped.",
+  "im.err.virtualGpu": "This Mac runs as a virtual machine and its graphics chip cannot make pictures. Pictures work on a Mac with its own graphics chip, or through a paired PC.",
   "im.est.about": "about {e}",
   "im.est.left": "{s} left",
   "im.est.min": "{n} min",

@@ -202,5 +202,6 @@
   "im.brief.style": "スタイル",
   "im.brief.mood": "雰囲気",
   "im.brief.details": "詳細",
-  "im.brief.text": "画像に入れる文字"
+  "im.brief.text": "画像に入れる文字",
+  "im.err.virtualGpu": "このMacは仮想マシンとして動いており、そのグラフィックチップでは画像を作れません。画像は自前のグラフィックチップを持つMacか、ペアリングしたPCで作れます。"
 }

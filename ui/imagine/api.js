@@ -58,6 +58,7 @@ export function errorText(err) {
   const code = err?.code || '';
   if (code === 'cancelled') return t('im.err.cancelled');
   if (code === 'out_of_memory') return t('im.err.memory');
+  if (code === 'virtual_gpu') return t('im.err.virtualGpu');
   if (code === 'timeout') return t('im.err.timeout');
   return err?.message ? t('im.err.failed', { msg: err.message }) : t('im.err.failedPlain');
 }

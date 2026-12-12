@@ -2463,6 +2463,7 @@
   "im.err.memory": "Este ordenador se quedó sin memoria. Prueba un tamaño más pequeño o cierra otras apps.",
   "im.err.refused": "No se puede hacer esta petición.",
   "im.err.timeout": "Tardó demasiado y se detuvo.",
+  "im.err.virtualGpu": "Este Mac funciona como máquina virtual y su chip gráfico no puede crear imágenes. Las imágenes funcionan en un Mac con su propio chip gráfico o mediante un PC vinculado.",
   "im.est.about": "unos {e}",
   "im.est.left": "faltan {s}",
   "im.est.min": "{n} min",

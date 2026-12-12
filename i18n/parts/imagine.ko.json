@@ -202,5 +202,6 @@
   "im.brief.style": "스타일",
   "im.brief.mood": "분위기",
   "im.brief.details": "세부 사항",
-  "im.brief.text": "그림 속 글자"
+  "im.brief.text": "그림 속 글자",
+  "im.err.virtualGpu": "이 Mac은 가상 머신으로 실행 중이며 그래픽 칩으로 이미지를 만들 수 없습니다. 이미지는 자체 그래픽 칩이 있는 Mac이나 연결된 PC에서 만들 수 있습니다."
 }

@@ -2463,6 +2463,7 @@
   "im.err.memory": "Diesem Computer ist der Speicher ausgegangen. Probier eine kleinere Größe oder schließ andere Apps.",
   "im.err.refused": "Diese Anfrage kann nicht umgesetzt werden.",
   "im.err.timeout": "Das hat zu lange gedauert und wurde abgebrochen.",
+  "im.err.virtualGpu": "Dieser Mac läuft als virtuelle Maschine, und sein Grafikchip kann keine Bilder erstellen. Bilder funktionieren auf einem Mac mit eigenem Grafikchip oder über einen gekoppelten PC.",
   "im.est.about": "etwa {e}",
   "im.est.left": "noch {s}",
   "im.est.min": "{n} Min.",

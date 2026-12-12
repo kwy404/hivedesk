@@ -464,6 +464,8 @@ export function createImageEngine(o) {
 
   async function needReady() {
     const h = await hardware();
+    // The Mac build draws with Metal only; a virtual Mac's Metal cannot hold the model (src/brain/hardware.js).
+    if (h.virtualGpu && (h.os || process.platform) === 'darwin') throw new ImageError('virtual_gpu', 'this Mac runs as a virtual machine and its graphics chip cannot make pictures', { hint: 'Pictures work on a Mac with its own graphics chip, or through a paired PC.' });
     if (!binary(h)) throw new ImageError('needs_install', 'the picture engine is not installed yet', { needsInstall: true });
     const m = await currentModel();
     if (!m) throw new ImageError('needs_install', 'no picture model is installed yet', { needsInstall: true });

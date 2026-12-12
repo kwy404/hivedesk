@@ -2463,6 +2463,7 @@
   "im.err.memory": "이 컴퓨터의 메모리가 부족해요. 더 작은 크기로 하거나 다른 앱을 닫아 주세요.",
   "im.err.refused": "이 요청은 만들 수 없어요.",
   "im.err.timeout": "시간이 너무 오래 걸려서 중지했어요.",
+  "im.err.virtualGpu": "이 Mac은 가상 머신으로 실행 중이며 그래픽 칩으로 이미지를 만들 수 없습니다. 이미지는 자체 그래픽 칩이 있는 Mac이나 연결된 PC에서 만들 수 있습니다.",
   "im.est.about": "약 {e}",
   "im.est.left": "{s} 남음",
   "im.est.min": "{n}분",

@@ -126,7 +126,11 @@ export function route(input) {
   const usable = candidates.filter((c) => !c.skip);
   // An override for this task wins, then a pin for this role, while they can run.
   const forced = usable.find((c) => c.override) || usable.find((c) => c.pinned);
-  const choice = forced || usable[0] || null;
+  // Nothing usable, but a loaded model sits out a cooldown after a slow or failed turn: trying it again beats
+  // answering "no model" (with one small model, one slow turn used to block every answer for minutes).
+  const loadedAgain = usable.length ? null : candidates.find((c) => c.resident && c.skip && c.skip !== 'excluded') || null;
+  if (loadedAgain) { delete loadedAgain.skip; loadedAgain.score = loadedAgain.score || 1; }
+  const choice = forced || usable[0] || loadedAgain;
   const why = [];
   if (choice) {
     if (choice.override) why.push({ k: 'override' });
