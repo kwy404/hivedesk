@@ -70,6 +70,7 @@ export function documentDocx(doc, opts = {}) {
     if (r.b || base.b) props.push('<w:b/><w:bCs/>');
     if (r.i || base.i) props.push('<w:i/><w:iCs/>');
     if (r.link) props.push('<w:rStyle w:val="Hyperlink"/>');
+    if (base.color) props.push(`<w:color w:val="${base.color}"/>`);
     if (base.size) props.push(`<w:sz w:val="${Math.round(base.size * 2)}"/><w:szCs w:val="${Math.round(base.size * 2)}"/>`);
     const rPr = props.length ? `<w:rPr>${props.join('')}</w:rPr>` : '';
     const parts = String(r.text).split('\n');
@@ -179,11 +180,13 @@ export function documentDocx(doc, opts = {}) {
           const sum = lens.reduce((a, x) => a + x, 0);
           const widths = lens.map((l) => Math.floor((l / sum) * total));
           const size = t.table.size || Math.max(8, (ctx.size || t.size) - 1);
+          const headFill = t.colors?.tableHead ? String(t.colors.tableHead).replace('#', '').toUpperCase() : 'EDEDED';
+          const headColor = t.colors?.tableHeadText ? String(t.colors.tableHeadText).replace('#', '').toUpperCase() : undefined;
           const trs = rows.map((r, ri) => {
             const head = ri === 0 && !!b.header;
             const tcs = widths.map((w, ci) => {
               const align = head ? 'left' : (b.align || [])[ci] || 'left';
-              return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${head ? '<w:shd w:val="clear" w:color="auto" w:fill="EDEDED"/>' : ''}</w:tcPr>${para(parseInline(String(r[ci] ?? '')), { jc: align, spacing: `w:before="40" w:after="40" ${lineSpacing(1)}`, ind: null }, { size, b: head || undefined })}</w:tc>`;
+              return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${head ? `<w:shd w:val="clear" w:color="auto" w:fill="${headFill}"/>` : ''}</w:tcPr>${para(parseInline(String(r[ci] ?? '')), { jc: align, spacing: `w:before="40" w:after="40" ${lineSpacing(1)}`, ind: null }, { size, b: head || undefined, color: head ? headColor : undefined })}</w:tc>`;
             }).join('');
             return `<w:tr>${head ? '<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>'}${tcs}</w:tr>`;
           }).join('');
@@ -317,9 +320,13 @@ function stylesXml(t, font, lang, textTw = 9638) {
   const sz = (pt) => Math.round(pt * 2);
   const rFonts = `<w:rFonts w:ascii="${escXml(font)}" w:hAnsi="${escXml(font)}" w:eastAsia="${escXml(font)}" w:cs="${escXml(font)}"/>`;
   const p = t.paragraph;
+  const col = (c) => (c ? `<w:color w:val="${String(c).replace('#', '').toUpperCase()}"/>` : '');
+  const hf = t.headingFont ? docxFont(t.headingFont) : '';
+  const hFonts = hf ? `<w:rFonts w:ascii="${escXml(hf)}" w:hAnsi="${escXml(hf)}" w:cs="${escXml(hf)}"/>` : '';
+  const line = t.colors?.line ? String(t.colors.line).replace('#', '').toUpperCase() : '595959';
   const headings = [1, 2, 3, 4, 5, 6].map((l) => {
     const h = t.headings[l] || {};
-    const props = `<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="${tw(h.before || 0)}" w:after="${tw(h.after || 0)}" ${lineSpacing(h.lineSpacing || 1)}/><w:ind w:firstLine="0"/>${h.align ? `<w:jc w:val="${JC[h.align]}"/>` : ''}<w:outlineLvl w:val="${l - 1}"/></w:pPr><w:rPr>${h.bold ? '<w:b/><w:bCs/>' : ''}${h.italic ? '<w:i/><w:iCs/>' : ''}<w:sz w:val="${sz(h.size || t.size)}"/><w:szCs w:val="${sz(h.size || t.size)}"/></w:rPr>`;
+    const props = `<w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="${tw(h.before || 0)}" w:after="${tw(h.after || 0)}" ${lineSpacing(h.lineSpacing || 1)}/><w:ind w:firstLine="0"/>${h.align ? `<w:jc w:val="${JC[h.align]}"/>` : ''}<w:outlineLvl w:val="${l - 1}"/></w:pPr><w:rPr>${hFonts}${h.bold ? '<w:b/><w:bCs/>' : ''}${h.italic ? '<w:i/><w:iCs/>' : ''}${col(l <= 2 ? t.colors?.heading : t.colors?.text)}<w:sz w:val="${sz(h.size || t.size)}"/><w:szCs w:val="${sz(h.size || t.size)}"/></w:rPr>`;
     const noToc = props.replace(/<w:outlineLvl w:val="\d"\/>/, '');
     return `<w:style w:type="paragraph" w:styleId="Heading${l}"><w:name w:val="heading ${l}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/>${props}</w:style>`
       + `<w:style w:type="paragraph" w:customStyle="1" w:styleId="HeadingNoToc${l}"><w:name w:val="Heading ${l} (not in contents)"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/>${noToc}</w:style>`;
@@ -337,9 +344,9 @@ function stylesXml(t, font, lang, textTw = 9638) {
     + `<w:style w:type="paragraph" w:styleId="ListParagraph"><w:name w:val="List Paragraph"/><w:basedOn w:val="Normal"/><w:uiPriority w:val="34"/><w:qFormat/><w:pPr><w:ind w:left="720" w:firstLine="0"/><w:contextualSpacing/></w:pPr></w:style>`
     + `<w:style w:type="paragraph" w:styleId="TOCHeading"><w:name w:val="TOC Heading"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:pPr><w:keepNext/><w:spacing w:before="0" w:after="240"/><w:ind w:firstLine="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="${sz((t.headings[1] || {}).size || t.size)}"/></w:rPr></w:style>`
     + toc
-    + `<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:uiPriority w:val="99"/><w:rPr><w:color w:val="1F5FAD"/><w:u w:val="single"/></w:rPr></w:style>`
+    + `<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:uiPriority w:val="99"/><w:rPr><w:color w:val="${t.colors?.accent ? String(t.colors.accent).replace('#', '').toUpperCase() : '1F5FAD'}"/><w:u w:val="single"/></w:rPr></w:style>`
     + `<w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:uiPriority w:val="99"/><w:semiHidden/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>`
-    + `<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:basedOn w:val="TableNormal"/><w:uiPriority w:val="39"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="595959"/><w:left w:val="single" w:sz="4" w:space="0" w:color="595959"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="595959"/><w:right w:val="single" w:sz="4" w:space="0" w:color="595959"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="595959"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="595959"/></w:tblBorders></w:tblPr></w:style>`
+    + `<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:basedOn w:val="TableNormal"/><w:uiPriority w:val="39"/><w:tblPr><w:tblBorders><w:top w:val="single" w:sz="4" w:space="0" w:color="${line}"/><w:left w:val="single" w:sz="4" w:space="0" w:color="${line}"/><w:bottom w:val="single" w:sz="4" w:space="0" w:color="${line}"/><w:right w:val="single" w:sz="4" w:space="0" w:color="${line}"/><w:insideH w:val="single" w:sz="4" w:space="0" w:color="${line}"/><w:insideV w:val="single" w:sz="4" w:space="0" w:color="${line}"/></w:tblBorders></w:tblPr></w:style>`
     + '</w:styles>';
 }
 

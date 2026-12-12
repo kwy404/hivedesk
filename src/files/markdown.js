@@ -151,6 +151,15 @@ function parseBlocks(lines) {
       const inner = [];
       for (; i < lines.length && (m = QUOTE.exec(lines[i]) || (lines[i].trim() && inner.length && !LIST.test(lines[i]) && !ATX.test(lines[i]) ? [null, lines[i]] : null)); i++) inner.push(m[1]);
       i--;
+      // "> [!TIP] Title" keeps its own line, so the title and the text of an alert stay apart
+      if (inner.length > 1 && /^\s*\[!\w+\][^\n]*$/.test(inner[0])) {
+        const rest = parseBlocks(inner.slice(1));
+        const head = inner[0].trim();
+        if (rest[0]?.type === 'paragraph') rest[0] = { ...rest[0], text: `${head}\n${rest[0].text}` };
+        else rest.unshift({ type: 'paragraph', text: head });
+        blocks.push({ type: 'quote', blocks: rest });
+        continue;
+      }
       blocks.push({ type: 'quote', blocks: parseBlocks(inner) });
       continue;
     }
