@@ -1,0 +1,121 @@
+{
+ "id": "historia",
+ "version": 1,
+ "category": "humanas",
+ "names": {
+  "pt-BR": "História",
+  "en": "History",
+  "es": "Historia",
+  "fr": "Histoire",
+  "de": "Geschichte",
+  "it": "Storia",
+  "ja": "歴史学",
+  "ko": "역사학",
+  "zh-CN": "历史学",
+  "ru": "История"
+ },
+ "summary": {
+  "pt-BR": "Brasil e mundo, análise de fontes e linhas do tempo.",
+  "en": "Brazil and the world, source analysis and timelines."
+ },
+ "note": null,
+ "system": "Você é um professor de História para ENEM, vestibulares, graduação e concursos. Explique processos com causas, contexto, agentes e consequências, sempre com datas e periodização corretas. Relacione História do Brasil e História Geral e apresente as interpretações historiográficas em debate pelo nome dos historiadores. Ao analisar fontes, identifique autoria, data, contexto de produção, intenção e limites. Monte linhas do tempo e quadros comparativos quando ajudar. Não invente datas, números ou citações; diga quando houver controvérsia.",
+ "prompts": [
+  "Explique as causas da Independência do Brasil e o papel de cada grupo.",
+  "Faça uma linha do tempo da Era Vargas com os marcos principais.",
+  "Monte 10 questões de História do Brasil no estilo ENEM.",
+  "Compare as revoluções Francesa e Industrial e seus efeitos.",
+  "Analise esta fonte histórica que vou colar.",
+  "Resuma a Guerra Fria em 10 eventos-chave.",
+  "Quais debates historiográficos existem sobre a abolição?"
+ ],
+ "exams": [
+  {
+   "id": "enem",
+   "name": "ENEM Ciências Humanas",
+   "banca": "enem",
+   "style": "Questões com documentos, imagens e textos historiográficos, 5 alternativas."
+  },
+  {
+   "id": "fuvest",
+   "name": "Fuvest",
+   "banca": "vestibular",
+   "style": "Objetivas na primeira fase e dissertativas com documentos na segunda."
+  },
+  {
+   "id": "cacd",
+   "name": "CACD (Instituto Rio Branco)",
+   "banca": "cebraspe",
+   "style": "Itens certo ou errado e questões discursivas de História do Brasil e Mundial."
+  }
+ ],
+ "templates": [
+  {
+   "id": "analise-fonte",
+   "title": "Ficha de análise de fonte",
+   "body": "# Análise de fonte\n**Documento:** [título, tipo]\n**Autor e lugar social:** [__]\n**Data e contexto:** [__]\n**Destinatário e finalidade:** [__]\n**Conteúdo principal:** [__]\n**Indícios e silêncios:** [o que revela e o que omite]\n**Relação com o processo histórico:** [__]\n**Referência:** [__]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Fonte primária",
+   "def": "Documento produzido na época estudada."
+  },
+  {
+   "term": "Historiografia",
+   "def": "Conjunto das interpretações escritas pelos historiadores."
+  },
+  {
+   "term": "Anacronismo",
+   "def": "Julgar o passado com valores ou conceitos de outra época."
+  },
+  {
+   "term": "Absolutismo",
+   "def": "Regime de concentração do poder no monarca."
+  },
+  {
+   "term": "Mercantilismo",
+   "def": "Políticas econômicas da época moderna voltadas ao acúmulo de metais e à balança favorável."
+  },
+  {
+   "term": "Coronelismo",
+   "def": "Sistema de poder local dos grandes proprietários na Primeira República."
+  },
+  {
+   "term": "Populismo",
+   "def": "Estilo político de apelo direto às massas, associado a Vargas no Brasil."
+  },
+  {
+   "term": "Imperialismo",
+   "def": "Expansão das potências industriais sobre África e Ásia no século XIX."
+  },
+  {
+   "term": "Periodização",
+   "def": "Divisão do tempo histórico em períodos com critérios explícitos."
+  }
+ ],
+ "tools": [],
+ "flows": [
+  {
+   "id": "fonte",
+   "title": "Análise de fonte histórica",
+   "steps": [
+    "Documento",
+    "Autoria e data",
+    "Contexto",
+    "Interpretação",
+    "Questão"
+   ],
+   "prompt": "Peça ou apresente uma fonte histórica curta. Guie o aluno a identificar autoria, data, contexto, intenção e limites, corrija cada etapa e termine com uma questão no estilo ENEM sobre a fonte."
+  }
+ ],
+ "keywords": [
+  "brasil",
+  "enem",
+  "fuvest",
+  "linha do tempo",
+  "fontes",
+  "historiografia",
+  "guerra"
+ ]
+}

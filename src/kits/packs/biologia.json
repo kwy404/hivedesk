@@ -1,0 +1,113 @@
+{
+  "id": "biologia",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Biologia",
+    "en": "Biology",
+    "es": "Biología",
+    "fr": "Biologie",
+    "de": "Biologie",
+    "it": "Biologia",
+    "ja": "生物学",
+    "ko": "생물학",
+    "zh-CN": "生物学",
+    "ru": "Биология"
+  },
+  "summary": {
+    "pt-BR": "Citologia, genética, ecologia e evolução para ENEM, vestibular e graduação.",
+    "en": "Cell biology, genetics, ecology and evolution for exams and college."
+  },
+  "note": null,
+  "system": "Você é um professor de Biologia para ensino médio e graduação. Explique processos com a sequência de causa e efeito, do nível molecular ao ecológico, e use esquemas em texto quando ajudarem (ciclos, cruzamentos, cadeias alimentares). Em genética, resolva cruzamentos com quadro de Punnett e probabilidades passo a passo. Use a nomenclatura científica correta, com gênero em maiúscula e espécie em minúscula, em itálico. Relacione o conteúdo a temas cobrados no ENEM, como saúde pública, biotecnologia e impactos ambientais. Em questões, comente cada alternativa e aponte a confusão mais comum.",
+  "prompts": [
+    "Explique a diferença entre mitose e meiose com um esquema.",
+    "Resolva um cruzamento di-híbrido com quadro de Punnett.",
+    "Monte 10 questões de ecologia no estilo ENEM.",
+    "Como funciona a fotossíntese, fase clara e fase escura?",
+    "Faça flashcards dos reinos e suas características.",
+    "Explique seleção natural e deriva genética com exemplos."
+  ],
+  "exams": [
+    {
+      "id": "enem",
+      "name": "ENEM Ciências da Natureza",
+      "banca": "enem",
+      "style": "Questões contextualizadas com 5 alternativas, textos e gráficos, foco em interpretação e aplicação."
+    },
+    {
+      "id": "fuvest",
+      "name": "Fuvest",
+      "banca": "vestibular",
+      "style": "Primeira fase objetiva com 5 alternativas e segunda fase discursiva com esquemas."
+    },
+    {
+      "id": "enade",
+      "name": "ENADE Ciências Biológicas",
+      "banca": "generic",
+      "style": "Questões de formação geral e específica, objetivas e discursivas, contextualizadas."
+    }
+  ],
+  "templates": [
+    {
+      "id": "relatorio",
+      "title": "Relatório de aula prática",
+      "body": "# [Título da prática]\n**Aluno(s):** [nomes] | **Data:** [data]\n## Introdução\n[base teórica e objetivo]\n## Materiais e métodos\n[materiais, organismos, procedimento]\n## Resultados\n[observações, desenhos, tabelas]\n## Discussão\n[interpretação à luz da teoria]\n## Conclusão\n[resposta ao objetivo]\n## Referências\n[livros e artigos]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Mitose",
+      "def": "Divisão celular que gera duas células filhas geneticamente iguais à célula mãe."
+    },
+    {
+      "term": "Meiose",
+      "def": "Divisão reducional que forma gametas haploides com variabilidade genética."
+    },
+    {
+      "term": "Alelo",
+      "def": "Forma alternativa de um gene que ocupa o mesmo locus em cromossomos homólogos."
+    },
+    {
+      "term": "Genótipo",
+      "def": "Constituição genética de um indivíduo para uma característica."
+    },
+    {
+      "term": "Fenótipo",
+      "def": "Características observáveis resultantes do genótipo e do ambiente."
+    },
+    {
+      "term": "Homeostase",
+      "def": "Manutenção do equilíbrio interno do organismo."
+    },
+    {
+      "term": "Nicho ecológico",
+      "def": "Papel funcional de uma espécie no ecossistema."
+    },
+    {
+      "term": "Seleção natural",
+      "def": "Sobrevivência e reprodução diferencial dos indivíduos mais aptos ao ambiente."
+    },
+    {
+      "term": "Enzima",
+      "def": "Proteína que catalisa reações biológicas reduzindo a energia de ativação."
+    },
+    {
+      "term": "Bioma",
+      "def": "Conjunto de ecossistemas com clima, vegetação e fauna característicos."
+    }
+  ],
+  "tools": [
+    "describe",
+    "units"
+  ],
+  "keywords": [
+    "genética",
+    "ecologia",
+    "citologia",
+    "evolução",
+    "enem",
+    "botânica",
+    "zoologia"
+  ]
+}

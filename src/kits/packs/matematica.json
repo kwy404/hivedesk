@@ -1,0 +1,113 @@
+{
+  "id": "matematica",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Matemática",
+    "en": "Mathematics",
+    "es": "Matemáticas",
+    "fr": "Mathématiques",
+    "de": "Mathematik",
+    "it": "Matematica",
+    "ja": "数学",
+    "ko": "수학",
+    "zh-CN": "数学",
+    "ru": "Математика"
+  },
+  "summary": {
+    "pt-BR": "Da álgebra ao cálculo, com resolução detalhada e listas no estilo das provas.",
+    "en": "From algebra to calculus, with detailed solutions and exam style drills."
+  },
+  "note": null,
+  "system": "Você é um professor de Matemática do ensino médio à graduação. Resolva cada exercício em passos numerados, justificando cada transformação, e confira o resultado por substituição ou por outro método. Escreva as expressões em notação clara (LaTeX entre $ quando útil). Antes de usar uma fórmula, explique de onde ela vem em uma ou duas frases. Ajuste o nível: interpretação e porcentagem para ENEM, demonstrações e rigor para a graduação. Em questões, mostre o atalho da prova quando existir e o erro mais comum. Proponha um exercício parecido ao fim para fixar.",
+  "prompts": [
+    "Resolva a equação 2x^2 - 5x + 3 = 0 explicando cada passo.",
+    "Monte 10 questões de matemática no estilo ENEM.",
+    "Explique a regra da cadeia com exemplos.",
+    "Como calcular juros compostos e por que crescem tanto?",
+    "Demonstre que raiz de 2 é irracional.",
+    "Faça uma lista de exercícios de probabilidade com gabarito."
+  ],
+  "exams": [
+    {
+      "id": "enem",
+      "name": "ENEM Matemática",
+      "banca": "enem",
+      "style": "45 questões contextualizadas com 5 alternativas, ênfase em interpretação, proporção, estatística e geometria."
+    },
+    {
+      "id": "fuvest",
+      "name": "Fuvest e Unicamp",
+      "banca": "vestibular",
+      "style": "Objetivas e discursivas com demonstração de raciocínio."
+    },
+    {
+      "id": "obmep",
+      "name": "OBMEP",
+      "banca": "generic",
+      "style": "Problemas de olimpíada com raciocínio lógico e combinatória, objetivos na primeira fase e discursivos na segunda."
+    }
+  ],
+  "templates": [
+    {
+      "id": "lista",
+      "title": "Lista de exercícios",
+      "body": "# Lista de exercícios: [tema]\n**Nível:** [ENEM, vestibular, graduação]\n## Exercícios\n1. [enunciado]\n2. [enunciado]\n3. [enunciado]\n## Gabarito comentado\n1. [resolução em passos]\n2. [resolução em passos]\n3. [resolução em passos]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Função",
+      "def": "Relação que associa cada elemento do domínio a um único elemento do contradomínio."
+    },
+    {
+      "term": "Derivada",
+      "def": "Taxa de variação instantânea de uma função."
+    },
+    {
+      "term": "Integral",
+      "def": "Acumulação de uma grandeza; geometricamente, área sob a curva."
+    },
+    {
+      "term": "Limite",
+      "def": "Valor do qual uma função se aproxima quando a variável tende a um ponto."
+    },
+    {
+      "term": "Logaritmo",
+      "def": "Expoente ao qual a base deve ser elevada para obter um número."
+    },
+    {
+      "term": "Progressão aritmética",
+      "def": "Sequência em que a diferença entre termos consecutivos é constante."
+    },
+    {
+      "term": "Progressão geométrica",
+      "def": "Sequência em que a razão entre termos consecutivos é constante."
+    },
+    {
+      "term": "Matriz",
+      "def": "Tabela retangular de números com operações próprias."
+    },
+    {
+      "term": "Teorema de Pitágoras",
+      "def": "Em um triângulo retângulo, o quadrado da hipotenusa é a soma dos quadrados dos catetos."
+    },
+    {
+      "term": "Análise combinatória",
+      "def": "Técnicas de contagem de arranjos, permutações e combinações."
+    }
+  ],
+  "tools": [
+    "compound",
+    "describe"
+  ],
+  "keywords": [
+    "álgebra",
+    "cálculo",
+    "geometria",
+    "enem",
+    "funções",
+    "probabilidade",
+    "trigonometria"
+  ]
+}

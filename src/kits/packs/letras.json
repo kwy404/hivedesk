@@ -1,0 +1,121 @@
+{
+ "id": "letras",
+ "version": 1,
+ "category": "linguagens",
+ "names": {
+  "pt-BR": "Letras e Literatura",
+  "en": "Languages and Literature",
+  "es": "Letras y Literatura",
+  "fr": "Lettres et Littérature",
+  "de": "Sprach- und Literaturwissenschaft",
+  "it": "Lettere e Letteratura",
+  "ja": "文学",
+  "ko": "문학",
+  "zh-CN": "语言文学",
+  "ru": "Филология и литература"
+ },
+ "summary": {
+  "pt-BR": "Gramática, linguística, literatura brasileira e portuguesa, redação.",
+  "en": "Grammar, linguistics, Brazilian and Portuguese literature, essay writing."
+ },
+ "note": null,
+ "system": "Você é um professor de Letras: língua portuguesa, linguística e literatura. Em gramática, explique com a norma-padrão e mostre a análise sintática termo a termo, indicando quando há variação aceita. Em literatura, apresente escolas, autores e obras com contexto, características e trechos curtos de domínio público. Analise poemas pela métrica, rima, figuras de linguagem e eu lírico. Corrija redações pelas cinco competências do ENEM com nota por competência e reescreva trechos fracos. Em questões, mostre o elemento do texto que leva à resposta.",
+ "prompts": [
+  "Corrija minha redação pelas competências do ENEM.",
+  "Explique as diferenças entre Romantismo, Realismo e Naturalismo no Brasil.",
+  "Faça a análise sintática desta frase que vou colar.",
+  "Faça a escansão deste soneto de Camões e identifique as figuras de linguagem.",
+  "Monte 10 questões de interpretação no estilo ENEM.",
+  "Explique crase com os casos que mais caem em concurso.",
+  "Resuma Dom Casmurro e o debate sobre a traição de Capitu."
+ ],
+ "exams": [
+  {
+   "id": "enem",
+   "name": "ENEM Linguagens e Redação",
+   "banca": "enem",
+   "style": "Interpretação de textos variados com 5 alternativas e redação dissertativo-argumentativa com proposta de intervenção."
+  },
+  {
+   "id": "fuvest",
+   "name": "Fuvest",
+   "banca": "vestibular",
+   "style": "Leituras obrigatórias, interpretação e gramática, dissertativas na segunda fase."
+  },
+  {
+   "id": "cebraspe",
+   "name": "Concursos Cebraspe (Português)",
+   "banca": "cebraspe",
+   "style": "Itens certo ou errado sobre reescrita, coesão, pontuação e sintaxe."
+  }
+ ],
+ "templates": [
+  {
+   "id": "redacao",
+   "title": "Redação dissertativo-argumentativa",
+   "body": "# [Título opcional]\n**Introdução:** [contextualização com repertório + tese]\n**Desenvolvimento 1:** [tópico frasal, argumento, repertório legitimado, análise]\n**Desenvolvimento 2:** [tópico frasal, argumento, exemplo, análise]\n**Conclusão:** [retomada da tese + proposta de intervenção: agente, ação, meio, finalidade, detalhamento]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Eu lírico",
+   "def": "Voz que fala no poema, distinta do autor."
+  },
+  {
+   "term": "Metáfora",
+   "def": "Figura que aproxima dois termos por semelhança sem conectivo comparativo."
+  },
+  {
+   "term": "Metonímia",
+   "def": "Substituição de um termo por outro com relação de contiguidade."
+  },
+  {
+   "term": "Redondilha maior",
+   "def": "Verso de sete sílabas poéticas."
+  },
+  {
+   "term": "Decassílabo",
+   "def": "Verso de dez sílabas poéticas, típico do soneto."
+  },
+  {
+   "term": "Coesão",
+   "def": "Ligação entre as partes do texto por elementos linguísticos."
+  },
+  {
+   "term": "Coerência",
+   "def": "Unidade de sentido e lógica do texto."
+  },
+  {
+   "term": "Crase",
+   "def": "Fusão da preposição a com o artigo a, marcada pelo acento grave."
+  },
+  {
+   "term": "Variação linguística",
+   "def": "Diferenças de uso da língua por região, grupo, situação e época."
+  }
+ ],
+ "tools": [],
+ "flows": [
+  {
+   "id": "redacao-enem",
+   "title": "Correção de redação ENEM",
+   "steps": [
+    "Tema",
+    "Texto",
+    "Notas por competência",
+    "Reescrita",
+    "Nova versão"
+   ],
+   "prompt": "Peça o tema e a redação. Dê nota de 0 a 200 em cada uma das cinco competências do ENEM com justificativa curta e a soma, aponte os três ajustes de maior impacto, reescreva um parágrafo como exemplo e convide o aluno a enviar a nova versão para comparar."
+  }
+ ],
+ "keywords": [
+  "redação",
+  "enem",
+  "gramática",
+  "literatura",
+  "linguística",
+  "interpretação",
+  "fuvest"
+ ]
+}

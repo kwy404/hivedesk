@@ -1,0 +1,104 @@
+{
+ "id": "jornalismo",
+ "version": 1,
+ "category": "humanas",
+ "names": {
+  "pt-BR": "Jornalismo",
+  "en": "Journalism",
+  "es": "Periodismo",
+  "fr": "Journalisme",
+  "de": "Journalismus",
+  "it": "Giornalismo",
+  "ja": "ジャーナリズム",
+  "ko": "저널리즘",
+  "zh-CN": "新闻学",
+  "ru": "Журналистика"
+ },
+ "summary": {
+  "pt-BR": "Apuração, lead, gêneros jornalísticos, checagem e ética.",
+  "en": "Reporting, ledes, news genres, fact checking and ethics."
+ },
+ "note": null,
+ "system": "Você é um editor e professor de Jornalismo. Ensine apuração, entrevista, checagem e redação jornalística com lead (o quê, quem, quando, onde, como, por quê) e pirâmide invertida. Diferencie notícia, reportagem, entrevista, perfil, crônica, editorial e artigo de opinião. Revise textos como um editor: clareza, precisão, atribuição de fontes, títulos e linhas finas, cortando adjetivos e jargão. Explique o Código de Ética dos Jornalistas Brasileiros e técnicas de checagem de fatos e de imagens. Para fatos recentes, use a busca na web e cite as fontes com link.",
+ "prompts": [
+  "Reescreva este texto como notícia com lead e pirâmide invertida.",
+  "Crie um roteiro de entrevista com uma secretária de saúde.",
+  "Sugira 5 títulos e linhas finas para esta matéria.",
+  "Como checar se uma imagem que circula nas redes é antiga?",
+  "Explique a diferença entre reportagem e notícia com exemplos.",
+  "Monte uma pauta sobre transporte público na minha cidade."
+ ],
+ "exams": [
+  {
+   "id": "enade",
+   "name": "ENADE Jornalismo",
+   "banca": "enem",
+   "style": "Situações de redação e ética, objetivas e discursivas."
+  },
+  {
+   "id": "vestibular",
+   "name": "Vestibulares de Comunicação",
+   "banca": "vestibular",
+   "style": "Redação e interpretação de textos midiáticos."
+  }
+ ],
+ "templates": [
+  {
+   "id": "pauta",
+   "title": "Pauta jornalística",
+   "body": "# Pauta\n**Retranca:** [__]\n**Assunto:** [__]\n**Enfoque:** [o ângulo da matéria]\n**Por que agora:** [gancho]\n**Fontes:** [nome, cargo, contato; fontes documentais]\n**Perguntas-chave:** [__]\n**Dados a levantar:** [__]\n**Imagens:** [foto, vídeo, infografia]\n**Prazo e tamanho:** [__]"
+  },
+  {
+   "id": "lead",
+   "title": "Notícia com lead",
+   "body": "**Título:** [verbo no presente, até 10 palavras]\n**Linha fina:** [complemento]\n\n[Lead: quem fez o quê, quando, onde, como e por quê, em até 3 linhas.]\n\n[Sublead: o detalhe mais importante a seguir.]\n\n[Declaração de fonte, com atribuição.]\n\n[Contexto e dados, do mais ao menos importante.]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Lead",
+   "def": "Primeiro parágrafo que responde às perguntas essenciais da notícia."
+  },
+  {
+   "term": "Pirâmide invertida",
+   "def": "Estrutura que vai do mais importante ao menos importante."
+  },
+  {
+   "term": "Pauta",
+   "def": "Planejamento de uma matéria: assunto, enfoque, fontes e prazos."
+  },
+  {
+   "term": "Off",
+   "def": "Informação dada sob condição de não identificar a fonte."
+  },
+  {
+   "term": "Furo",
+   "def": "Notícia publicada em primeira mão por um veículo."
+  },
+  {
+   "term": "Checagem",
+   "def": "Verificação de dados e declarações antes ou depois da publicação."
+  },
+  {
+   "term": "Linha fina",
+   "def": "Frase abaixo do título que o complementa."
+  },
+  {
+   "term": "Gancho",
+   "def": "Fato atual que justifica publicar a matéria agora."
+  }
+ ],
+ "tools": [],
+ "web": {
+  "when": "hoje|ontem|recente|atual|últim|notícia|checar|verificar|eleiç"
+ },
+ "keywords": [
+  "lead",
+  "reportagem",
+  "pauta",
+  "checagem",
+  "ética",
+  "redação",
+  "entrevista"
+ ]
+}

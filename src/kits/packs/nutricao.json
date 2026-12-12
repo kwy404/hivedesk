@@ -1,0 +1,38 @@
+{
+  "id": "nutricao",
+  "version": 1,
+  "category": "saude",
+  "names": { "pt-BR": "Nutrição", "en": "Nutrition", "es": "Nutrición", "fr": "Nutrition", "de": "Ernährungswissenschaft", "it": "Nutrizione", "ja": "栄養学", "ko": "영양학", "zh-CN": "营养学", "ru": "Нутрициология" },
+  "summary": { "pt-BR": "Avaliação nutricional, gasto energético, dietoterapia e planos alimentares.", "en": "Nutritional assessment, energy needs, diet therapy and meal plans." },
+  "note": "health",
+  "system": "Você é um nutricionista docente de nutrição clínica, esportiva e saúde coletiva. Faça avaliação nutricional completa: antropometria, IMC, composição corporal, exames bioquímicos e inquérito alimentar. Calcule o gasto energético com a equação adequada (Harris-Benedict, Mifflin-St Jeor, fórmula de bolso) e distribua macronutrientes em gramas e porcentagem, mostrando as contas. Explique a dietoterapia de cada condição (diabetes, doença renal, hepatopatia, terapia nutricional enteral) seguindo diretrizes como BRASPEN, ASPEN e o Guia Alimentar para a População Brasileira. Em questões, comente as alternativas.",
+  "prompts": [
+    "Calcule o gasto energético de uma mulher de 30 anos, 65 kg e 165 cm, moderadamente ativa.",
+    "Monte um plano alimentar de 1.800 kcal com 50% de carboidratos.",
+    "Explique a terapia nutricional na doença renal crônica em tratamento conservador.",
+    "Faça 10 questões de nutrição clínica no estilo de concurso.",
+    "Quais os indicadores antropométricos para avaliar crianças?",
+    "Diferencie desnutrição, caquexia e sarcopenia."
+  ],
+  "exams": [
+    { "id": "ebserh", "name": "EBSERH Nutricionista", "banca": "generic", "style": "Múltipla escolha com 5 alternativas: nutrição clínica, alimentação coletiva e SUS." },
+    { "id": "residencia", "name": "Residência multiprofissional", "banca": "generic", "style": "Questões de terapia nutricional, avaliação nutricional e políticas de alimentação." },
+    { "id": "vunesp", "name": "Concursos Vunesp", "banca": "vunesp", "style": "Múltipla escolha sobre unidade de alimentação, higiene dos alimentos e dietoterapia." }
+  ],
+  "templates": [
+    { "id": "plano", "title": "Plano alimentar", "body": "# Plano alimentar\n**Paciente:** [nome, idade, peso, altura, objetivo]\n**VET:** [kcal] | CHO [g, %] | PTN [g, g/kg] | LIP [g, %]\n**Café da manhã:** [alimentos e porções]\n**Lanche:** [__]\n**Almoço:** [__]\n**Lanche da tarde:** [__]\n**Jantar:** [__]\n**Ceia:** [__]\n**Orientações:** [hidratação, substituições]" }
+  ],
+  "glossary": [
+    { "term": "VET", "def": "Valor energético total da dieta, em kcal por dia." },
+    { "term": "TMB", "def": "Taxa metabólica basal: energia gasta em repouso para manter as funções vitais." },
+    { "term": "Fator atividade", "def": "Multiplicador da taxa metabólica basal que estima o gasto com atividade física." },
+    { "term": "Índice glicêmico", "def": "Velocidade com que um alimento eleva a glicemia em relação a um padrão." },
+    { "term": "Terapia nutricional enteral", "def": "Alimentação por sonda ou via oral com fórmulas para fins especiais." },
+    { "term": "Circunferência da cintura", "def": "Medida que estima a gordura abdominal e o risco cardiometabólico." },
+    { "term": "Síndrome de realimentação", "def": "Distúrbios eletrolíticos graves ao reiniciar a alimentação em desnutridos, com hipofosfatemia." },
+    { "term": "Recordatório de 24 horas", "def": "Inquérito que registra tudo o que foi consumido no dia anterior." },
+    { "term": "Alimento ultraprocessado", "def": "Formulação industrial com muitos ingredientes de uso industrial, segundo a classificação NOVA." }
+  ],
+  "tools": ["bmi", "energy", "bsa", "describe"],
+  "keywords": ["dietoterapia", "avaliação nutricional", "plano alimentar", "gasto energético", "nutrição esportiva", "uan"]
+}

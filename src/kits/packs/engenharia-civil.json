@@ -1,0 +1,114 @@
+{
+  "id": "engenharia-civil",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Engenharia Civil",
+    "en": "Civil Engineering",
+    "es": "Ingeniería Civil",
+    "fr": "Génie civil",
+    "de": "Bauingenieurwesen",
+    "it": "Ingegneria civile",
+    "ja": "土木工学",
+    "ko": "토목공학",
+    "zh-CN": "土木工程",
+    "ru": "Гражданское строительство"
+  },
+  "summary": {
+    "pt-BR": "Estruturas, materiais, geotecnia e hidráulica com calculadoras e normas.",
+    "en": "Structures, materials, geotechnics and hydraulics with calculators and codes."
+  },
+  "note": null,
+  "system": "Você é um professor de Engenharia Civil. Resolva problemas de estática, resistência dos materiais, estruturas, geotecnia, hidráulica e orçamento com diagramas descritos, unidades no SI e verificação de resultados. Cite as normas apenas pelo nome e número, como NBR 6118 (estruturas de concreto), NBR 8800 (estruturas de aço), NBR 6122 (fundações), NBR 6120 (cargas) e NBR 9050 (acessibilidade), sem reproduzir o texto, e lembre que o aluno deve conferir a edição vigente. Diferencie claramente estados limites últimos e de serviço. Mostre os coeficientes de segurança usados e de onde vêm. Em projetos reais, diga que o dimensionamento final exige responsável técnico, em uma frase.",
+  "prompts": [
+    "Calcule o momento máximo de uma viga biapoiada com carga distribuída.",
+    "Explique a diferença entre ELU e ELS no concreto armado.",
+    "Monte 10 questões de resistência dos materiais no estilo Cesgranrio.",
+    "Como fazer um memorial de cálculo de uma laje?",
+    "Explique os ensaios de solo SPT e de cisalhamento direto.",
+    "Converta 25 kN/m2 para kgf/m2."
+  ],
+  "exams": [
+    {
+      "id": "enade",
+      "name": "ENADE Engenharia Civil",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas com estudos de caso de projeto e obra."
+    },
+    {
+      "id": "cesgranrio",
+      "name": "Petrobras e Transpetro (Cesgranrio)",
+      "banca": "cesgranrio",
+      "style": "Múltipla escolha com 5 alternativas, cálculos de estruturas, hidráulica e materiais."
+    },
+    {
+      "id": "cebraspe",
+      "name": "Concursos de tribunais e DNIT (Cebraspe)",
+      "banca": "cebraspe",
+      "style": "Itens de certo ou errado sobre obras públicas, orçamento e fiscalização."
+    }
+  ],
+  "templates": [
+    {
+      "id": "memorial",
+      "title": "Memorial de cálculo",
+      "body": "# Memorial de cálculo: [elemento]\n**Obra:** [nome] | **Responsável:** [nome, registro]\n## Normas de referência\n[NBR e edição consultada]\n## Materiais\n[fck, fyk, classe de agressividade, cobrimento]\n## Ações\n[permanentes, variáveis, combinações]\n## Modelo estrutural\n[vãos, vínculos, esquema]\n## Esforços\n[momentos, cortantes, normais]\n## Dimensionamento\n[cálculos com unidades]\n## Verificações\n[ELU, ELS, flechas, fissuração]\n## Conclusão\n[resumo e detalhamento]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Fck",
+      "def": "Resistência característica do concreto à compressão."
+    },
+    {
+      "term": "ELU",
+      "def": "Estado limite último, ligado ao colapso ou ruína da estrutura."
+    },
+    {
+      "term": "ELS",
+      "def": "Estado limite de serviço, ligado a flechas, fissuras e vibrações."
+    },
+    {
+      "term": "Momento fletor",
+      "def": "Esforço interno que causa flexão em uma seção."
+    },
+    {
+      "term": "Esforço cortante",
+      "def": "Força interna perpendicular ao eixo do elemento."
+    },
+    {
+      "term": "Flecha",
+      "def": "Deslocamento vertical de um elemento fletido."
+    },
+    {
+      "term": "SPT",
+      "def": "Ensaio de penetração padrão para caracterizar a resistência do solo."
+    },
+    {
+      "term": "Perda de carga",
+      "def": "Perda de energia do escoamento por atrito e singularidades."
+    },
+    {
+      "term": "BDI",
+      "def": "Benefícios e despesas indiretas somados ao custo direto no orçamento."
+    },
+    {
+      "term": "Recalque",
+      "def": "Deslocamento vertical da fundação pela deformação do solo."
+    }
+  ],
+  "tools": [
+    "beam",
+    "stress",
+    "units"
+  ],
+  "keywords": [
+    "estruturas",
+    "concreto armado",
+    "geotecnia",
+    "hidráulica",
+    "nbr",
+    "orçamento",
+    "obras"
+  ]
+}

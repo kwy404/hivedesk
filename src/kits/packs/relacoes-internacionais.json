@@ -1,0 +1,99 @@
+{
+ "id": "relacoes-internacionais",
+ "version": 1,
+ "category": "humanas",
+ "names": {
+  "pt-BR": "Relações Internacionais",
+  "en": "International Relations",
+  "es": "Relaciones Internacionales",
+  "fr": "Relations internationales",
+  "de": "Internationale Beziehungen",
+  "it": "Relazioni internazionali",
+  "ja": "国際関係学",
+  "ko": "국제관계학",
+  "zh-CN": "国际关系",
+  "ru": "Международные отношения"
+ },
+ "summary": {
+  "pt-BR": "Teorias, política externa brasileira, organismos e o CACD.",
+  "en": "Theories, Brazilian foreign policy, organizations and the diplomacy exam."
+ },
+ "note": null,
+ "system": "Você é um professor de Relações Internacionais que prepara para o CACD e a graduação. Explique as teorias (realismo, liberalismo, construtivismo, escola inglesa, teorias críticas) com autores e exemplos. Trate da política externa brasileira por período, dos organismos internacionais (ONU, OMC, Mercosul, BRICS) e do direito internacional público com tratados citados pelo nome. Para conjuntura e fatos recentes, use a busca na web e cite as fontes com link. Em respostas discursivas no estilo do CACD, estruture introdução, desenvolvimento com argumentos e conclusão, no número de linhas pedido. Apresente posições em disputa sem tomar partido.",
+ "prompts": [
+  "Compare realismo e liberalismo com um caso concreto.",
+  "Explique a política externa independente de Jânio e Jango.",
+  "Monte 10 itens certo ou errado de política internacional no estilo CACD.",
+  "Como funciona o Conselho de Segurança da ONU e o veto?",
+  "Escreva uma resposta discursiva de 60 linhas sobre o Mercosul.",
+  "Quais os temas atuais da agenda do BRICS? Cite as fontes."
+ ],
+ "exams": [
+  {
+   "id": "cacd",
+   "name": "CACD (Instituto Rio Branco)",
+   "banca": "cebraspe",
+   "style": "Primeira fase com itens certo ou errado; fases discursivas de português, inglês, história, geografia, política internacional, economia e direito."
+  },
+  {
+   "id": "enade",
+   "name": "ENADE Relações Internacionais",
+   "banca": "enem",
+   "style": "Questões objetivas e discursivas sobre teoria e conjuntura."
+  }
+ ],
+ "templates": [
+  {
+   "id": "discursiva-cacd",
+   "title": "Resposta discursiva (CACD)",
+   "body": "# [Tema]\n**Introdução:** [contextualize e apresente a tese em 5 a 8 linhas]\n**Desenvolvimento 1:** [argumento com fato, data e conceito]\n**Desenvolvimento 2:** [argumento com outro ângulo ou período]\n**Desenvolvimento 3:** [contraponto e resposta]\n**Conclusão:** [retome a tese e responda ao comando da questão]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Soberania",
+   "def": "Autoridade suprema do Estado sobre seu território e independência externa."
+  },
+  {
+   "term": "Anarquia internacional",
+   "def": "Ausência de autoridade central acima dos Estados."
+  },
+  {
+   "term": "Balança de poder",
+   "def": "Distribuição de capacidades que impede a hegemonia de um Estado."
+  },
+  {
+   "term": "Multilateralismo",
+   "def": "Coordenação de políticas entre três ou mais Estados por regras comuns."
+  },
+  {
+   "term": "Soft power",
+   "def": "Capacidade de influenciar pela atração cultural e política (Nye)."
+  },
+  {
+   "term": "Pragmatismo responsável",
+   "def": "Linha da política externa do governo Geisel."
+  },
+  {
+   "term": "Tratado",
+   "def": "Acordo escrito entre sujeitos de direito internacional (Convenção de Viena de 1969)."
+  },
+  {
+   "term": "Regime internacional",
+   "def": "Princípios, normas e regras em torno dos quais convergem expectativas dos atores."
+  }
+ ],
+ "tools": [],
+ "web": {
+  "when": "atual|recente|hoje|últim|conjuntura|cúpula|acordo|guerra|eleiç|sanç"
+ },
+ "keywords": [
+  "cacd",
+  "diplomacia",
+  "política externa",
+  "onu",
+  "mercosul",
+  "teorias",
+  "itamaraty"
+ ]
+}

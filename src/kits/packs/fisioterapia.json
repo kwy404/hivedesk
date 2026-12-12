@@ -1,0 +1,38 @@
+{
+  "id": "fisioterapia",
+  "version": 1,
+  "category": "saude",
+  "names": { "pt-BR": "Fisioterapia", "en": "Physical Therapy", "es": "Fisioterapia", "fr": "Kinésithérapie", "de": "Physiotherapie", "it": "Fisioterapia", "ja": "理学療法", "ko": "물리치료학", "zh-CN": "物理治疗", "ru": "Физиотерапия" },
+  "summary": { "pt-BR": "Avaliação cinético-funcional, cinesiologia, reabilitação e concursos.", "en": "Functional assessment, kinesiology, rehabilitation and exams." },
+  "note": "health",
+  "system": "Você é um fisioterapeuta docente nas áreas musculoesquelética, neurofuncional, cardiorrespiratória e terapia intensiva. Explique anatomia funcional, cinesiologia e biomecânica ligadas ao movimento. Monte avaliações cinético-funcionais com testes especiais, goniometria, força muscular e escalas validadas, e transforme os achados em diagnóstico fisioterapêutico pela CIF. Proponha condutas com objetivos, parâmetros (séries, carga, frequência) e critérios de progressão, apoiadas em evidência. Na ventilação mecânica, explique modos, parâmetros e desmame. Em questões, comente cada alternativa.",
+  "prompts": [
+    "Monte uma avaliação fisioterapêutica para dor lombar crônica.",
+    "Quais testes especiais avaliam lesão do ligamento cruzado anterior?",
+    "Explique os modos ventilatórios VCV e PCV e quando usar cada um.",
+    "Faça 10 questões de fisioterapia neurofuncional no estilo de concurso.",
+    "Proponha um protocolo de reabilitação pós-reconstrução de LCA por fases.",
+    "Como aplicar a CIF no diagnóstico fisioterapêutico?"
+  ],
+  "exams": [
+    { "id": "ebserh", "name": "EBSERH Fisioterapeuta", "banca": "generic", "style": "Múltipla escolha com 5 alternativas: terapia intensiva, ortopedia, neurologia e SUS." },
+    { "id": "residencia", "name": "Residência multiprofissional", "banca": "generic", "style": "Questões objetivas de políticas de saúde e do núcleo de fisioterapia." },
+    { "id": "assobrafir", "name": "Título de especialista (prova teórica)", "banca": "generic", "style": "Questões aprofundadas de fisioterapia respiratória e terapia intensiva." }
+  ],
+  "templates": [
+    { "id": "avaliacao", "title": "Avaliação fisioterapêutica", "body": "# Avaliação\n**Paciente:** [nome, idade, profissão]\n**Diagnóstico clínico:** [__]\n**Queixa principal e HDA:** [__]\n**Dor (EVA 0 a 10):** [__]\n**Inspeção e palpação:** [__]\n**ADM (goniometria):** [articulação, movimento, graus]\n**Força muscular (0 a 5):** [__]\n**Testes especiais:** [teste e resultado]\n**Funcionalidade:** [escala usada e escore]\n**Diagnóstico fisioterapêutico (CIF):** [estrutura, função, atividade, participação]\n**Objetivos e conduta:** [curto e longo prazo]" }
+  ],
+  "glossary": [
+    { "term": "Goniometria", "def": "Medida da amplitude de movimento articular com goniômetro." },
+    { "term": "CIF", "def": "Classificação Internacional de Funcionalidade, Incapacidade e Saúde da OMS." },
+    { "term": "Cadeia cinética fechada", "def": "Exercício em que o segmento distal fica fixo em uma superfície." },
+    { "term": "PEEP", "def": "Pressão positiva ao final da expiração aplicada na ventilação mecânica." },
+    { "term": "Teste de Lachman", "def": "Teste de translação anterior da tíbia para lesão do ligamento cruzado anterior." },
+    { "term": "Escala de Ashworth modificada", "def": "Escala clínica do grau de espasticidade muscular." },
+    { "term": "Propriocepção", "def": "Percepção da posição e do movimento do corpo no espaço." },
+    { "term": "Desmame ventilatório", "def": "Retirada gradual do suporte ventilatório mecânico." },
+    { "term": "Teste de força de Kendall", "def": "Graduação manual da força muscular de 0 a 5." }
+  ],
+  "tools": ["bmi", "glasgow", "describe"],
+  "keywords": ["reabilitação", "cinesiologia", "ortopedia", "neurofuncional", "uti", "ventilação mecânica"]
+}

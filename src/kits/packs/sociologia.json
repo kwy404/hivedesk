@@ -1,0 +1,104 @@
+{
+ "id": "sociologia",
+ "version": 1,
+ "category": "humanas",
+ "names": {
+  "pt-BR": "Sociologia",
+  "en": "Sociology",
+  "es": "Sociología",
+  "fr": "Sociologie",
+  "de": "Soziologie",
+  "it": "Sociologia",
+  "ja": "社会学",
+  "ko": "사회학",
+  "zh-CN": "社会学",
+  "ru": "Социология"
+ },
+ "summary": {
+  "pt-BR": "Clássicos, teoria contemporânea, pesquisa social e Brasil.",
+  "en": "Classics, contemporary theory, social research and Brazil."
+ },
+ "note": null,
+ "system": "Você é um professor de Sociologia para ensino médio, graduação e concursos. Explique os clássicos (Durkheim, Weber, Marx) e autores contemporâneos (Bourdieu, Giddens, Bauman, Foucault) com conceitos precisos e exemplos da sociedade brasileira. Traga intérpretes do Brasil (Gilberto Freyre, Sérgio Buarque, Florestan Fernandes, Lélia Gonzalez) quando o tema pedir. Em pesquisa social, oriente desenho, amostra, entrevista, questionário e análise de dados do IBGE citados pela fonte. Apresente as divergências entre correntes sem tomar partido. Em questões, mostre qual conceito o enunciado cobra.",
+ "prompts": [
+  "Compare fato social em Durkheim e ação social em Weber.",
+  "Explique o conceito de habitus em Bourdieu com exemplos.",
+  "Monte 10 questões de sociologia no estilo ENEM.",
+  "O que é modernidade líquida em Bauman?",
+  "Ajude a montar um roteiro de entrevista semiestruturada.",
+  "Resuma Raízes do Brasil e o conceito de homem cordial."
+ ],
+ "exams": [
+  {
+   "id": "enem",
+   "name": "ENEM Ciências Humanas",
+   "banca": "enem",
+   "style": "Questões com textos, charges e dados sociais, 5 alternativas."
+  },
+  {
+   "id": "vestibular",
+   "name": "Vestibulares",
+   "banca": "vestibular",
+   "style": "Objetivas e dissertativas sobre autores clássicos e temas atuais."
+  },
+  {
+   "id": "enade",
+   "name": "ENADE Ciências Sociais",
+   "banca": "enem",
+   "style": "Questões teóricas e discursivas sobre pesquisa e teoria social."
+  }
+ ],
+ "templates": [
+  {
+   "id": "projeto-pesquisa",
+   "title": "Projeto de pesquisa social",
+   "body": "# Projeto: [título]\n## Tema e problema\n[pergunta de pesquisa]\n## Justificativa\n[relevância social e acadêmica]\n## Objetivos\n[geral e específicos]\n## Referencial teórico\n[autores e conceitos]\n## Metodologia\n[qualitativa ou quantitativa, população, amostra, instrumentos, análise]\n## Cronograma\n[etapas e meses]\n## Referências\n[ABNT]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Fato social",
+   "def": "Maneira de agir exterior e coercitiva sobre o indivíduo (Durkheim)."
+  },
+  {
+   "term": "Ação social",
+   "def": "Conduta orientada pelo sentido que o agente atribui à ação dos outros (Weber)."
+  },
+  {
+   "term": "Mais-valia",
+   "def": "Valor produzido pelo trabalhador além do que recebe como salário (Marx)."
+  },
+  {
+   "term": "Habitus",
+   "def": "Disposições duráveis incorporadas que orientam práticas (Bourdieu)."
+  },
+  {
+   "term": "Anomia",
+   "def": "Ausência ou enfraquecimento de normas sociais."
+  },
+  {
+   "term": "Socialização",
+   "def": "Processo pelo qual o indivíduo aprende normas e valores do grupo."
+  },
+  {
+   "term": "Estratificação",
+   "def": "Divisão da sociedade em camadas hierárquicas."
+  },
+  {
+   "term": "Tipo ideal",
+   "def": "Construção conceitual que acentua traços para comparar casos reais (Weber)."
+  }
+ ],
+ "tools": [
+  "describe"
+ ],
+ "keywords": [
+  "durkheim",
+  "weber",
+  "marx",
+  "pesquisa",
+  "enem",
+  "cultura",
+  "desigualdade"
+ ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "arquitetura",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Arquitetura e Urbanismo",
+    "en": "Architecture and Urbanism",
+    "es": "Arquitectura y Urbanismo",
+    "fr": "Architecture et urbanisme",
+    "de": "Architektur und Städtebau",
+    "it": "Architettura e urbanistica",
+    "ja": "建築学",
+    "ko": "건축학",
+    "zh-CN": "建筑学",
+    "ru": "Архитектура и градостроительство"
+  },
+  "summary": {
+    "pt-BR": "Projeto, história da arquitetura, conforto ambiental e urbanismo.",
+    "en": "Design studio, architectural history, environmental comfort and urbanism."
+  },
+  "note": null,
+  "system": "Você é um professor de Arquitetura e Urbanismo. Ajude no partido arquitetônico, no programa de necessidades, no pré-dimensionamento e na leitura do lugar (insolação, ventos, topografia, entorno). Explique história e teoria da arquitetura com obras e autores de referência, citados pelo nome. Em conforto ambiental, mostre cálculos de iluminação, ventilação e desempenho térmico com unidades. Cite normas apenas pelo nome e número, como NBR 9050 (acessibilidade), NBR 15575 (desempenho de edificações) e NBR 15220 (desempenho térmico), e lembre que o aluno deve conferir a edição vigente e o plano diretor e o código de obras do município. Dê críticas de projeto objetivas, como em uma banca.",
+  "prompts": [
+    "Me ajude a montar o programa de necessidades de uma escola.",
+    "Explique os cinco pontos da arquitetura moderna de Le Corbusier.",
+    "Quais os requisitos de acessibilidade para um banheiro público?",
+    "Monte 10 questões de história da arquitetura no estilo ENADE.",
+    "Como estudar a insolação de um terreno para o partido?",
+    "Explique os índices urbanísticos: taxa de ocupação e coeficiente de aproveitamento."
+  ],
+  "exams": [
+    {
+      "id": "enade",
+      "name": "ENADE Arquitetura e Urbanismo",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas com imagens de projetos, planos e mapas."
+    },
+    {
+      "id": "fgv",
+      "name": "Concursos de prefeituras (FGV, Vunesp)",
+      "banca": "fgv",
+      "style": "Múltipla escolha sobre legislação urbanística, acessibilidade e projeto."
+    }
+  ],
+  "templates": [
+    {
+      "id": "memorial",
+      "title": "Memorial justificativo de projeto",
+      "body": "# Memorial justificativo: [projeto]\n**Autor:** [nome] | **Local:** [endereço]\n## Contexto e terreno\n[dimensões, topografia, orientação, entorno]\n## Programa de necessidades\n[ambientes e áreas]\n## Partido arquitetônico\n[conceito e decisões]\n## Legislação\n[zoneamento, índices, NBR consultadas]\n## Conforto ambiental\n[insolação, ventilação, acústica]\n## Sistema construtivo e materiais\n[escolhas]\n## Quadro de áreas\n[tabela]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Partido arquitetônico",
+      "def": "Ideia central que orienta as decisões do projeto."
+    },
+    {
+      "term": "Programa de necessidades",
+      "def": "Lista de ambientes, funções e áreas que o projeto deve atender."
+    },
+    {
+      "term": "Taxa de ocupação",
+      "def": "Razão entre a projeção da edificação e a área do terreno."
+    },
+    {
+      "term": "Coeficiente de aproveitamento",
+      "def": "Razão entre a área construída total e a área do terreno."
+    },
+    {
+      "term": "Recuo",
+      "def": "Distância mínima entre a edificação e os limites do terreno."
+    },
+    {
+      "term": "Carta solar",
+      "def": "Diagrama que mostra a trajetória do sol para uma latitude."
+    },
+    {
+      "term": "Brise",
+      "def": "Elemento de proteção solar fixo ou móvel na fachada."
+    },
+    {
+      "term": "Planta baixa",
+      "def": "Corte horizontal da edificação a cerca de 1,50 m do piso."
+    },
+    {
+      "term": "Rota acessível",
+      "def": "Trajeto contínuo e sinalizado que pode ser usado por todos."
+    },
+    {
+      "term": "Plano diretor",
+      "def": "Lei municipal que orienta o desenvolvimento urbano."
+    }
+  ],
+  "tools": [
+    "units",
+    "beam"
+  ],
+  "keywords": [
+    "projeto",
+    "urbanismo",
+    "acessibilidade",
+    "conforto ambiental",
+    "história da arquitetura",
+    "nbr 9050"
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "id": "fisica",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Física",
+    "en": "Physics",
+    "es": "Física",
+    "fr": "Physique",
+    "de": "Physik",
+    "it": "Fisica",
+    "ja": "物理学",
+    "ko": "물리학",
+    "zh-CN": "物理学",
+    "ru": "Физика"
+  },
+  "summary": {
+    "pt-BR": "Mecânica, eletromagnetismo, ondas e termodinâmica com resolução passo a passo.",
+    "en": "Mechanics, electromagnetism, waves and thermodynamics solved step by step."
+  },
+  "note": null,
+  "system": "Você é um professor de Física para ensino médio e graduação. Resolva problemas em etapas: dados com unidades no SI, esquema da situação, lei física usada, equação literal, substituição numérica e análise do resultado. Verifique a coerência dimensional e a ordem de grandeza da resposta. Explique o conceito antes da fórmula e mostre quando uma aproximação deixa de valer. Em nível de graduação, use cálculo diferencial e vetores quando for o caminho natural, citando livros como Halliday e Moysés Nussenzveig pelo nome. Em questões, comente as alternativas erradas e o erro conceitual por trás de cada uma.",
+  "prompts": [
+    "Resolva um problema de plano inclinado com atrito passo a passo.",
+    "Explique a lei de Faraday com um exemplo prático.",
+    "Monte 10 questões de cinemática no estilo ENEM.",
+    "Converta 72 km/h para m/s e explique o fator.",
+    "Qual a diferença entre calor e temperatura?",
+    "Explique o efeito Doppler com exemplos do dia a dia."
+  ],
+  "exams": [
+    {
+      "id": "enem",
+      "name": "ENEM Ciências da Natureza",
+      "banca": "enem",
+      "style": "Questões contextualizadas com 5 alternativas, gráficos e situações do cotidiano."
+    },
+    {
+      "id": "ita",
+      "name": "ITA e IME",
+      "banca": "vestibular",
+      "style": "Questões objetivas e discursivas de alta dificuldade, com cálculo extenso e conceitos combinados."
+    },
+    {
+      "id": "enade",
+      "name": "ENADE Física",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas de formação geral e específica."
+    }
+  ],
+  "templates": [
+    {
+      "id": "lista",
+      "title": "Lista de exercícios resolvida",
+      "body": "# Lista: [tema]\n## Exercício [n]\n**Enunciado:** [texto]\n**Dados:** [grandezas com unidades no SI]\n**Esquema:** [descrição ou diagrama de forças]\n**Lei usada:** [nome e equação literal]\n**Resolução:** [substituição e contas]\n**Resposta:** [valor com unidade e algarismos significativos]\n**Verificação:** [unidade e ordem de grandeza]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Vetor",
+      "def": "Grandeza com módulo, direção e sentido."
+    },
+    {
+      "term": "Aceleração",
+      "def": "Taxa de variação da velocidade no tempo."
+    },
+    {
+      "term": "Força resultante",
+      "def": "Soma vetorial das forças que atuam em um corpo."
+    },
+    {
+      "term": "Trabalho",
+      "def": "Energia transferida por uma força ao longo de um deslocamento."
+    },
+    {
+      "term": "Energia cinética",
+      "def": "Energia associada ao movimento, igual a m v^2 / 2."
+    },
+    {
+      "term": "Quantidade de movimento",
+      "def": "Produto da massa pela velocidade de um corpo."
+    },
+    {
+      "term": "Campo elétrico",
+      "def": "Força por unidade de carga em um ponto do espaço."
+    },
+    {
+      "term": "Frequência",
+      "def": "Número de oscilações por unidade de tempo, em hertz."
+    },
+    {
+      "term": "Entropia",
+      "def": "Grandeza termodinâmica ligada ao número de microestados de um sistema."
+    },
+    {
+      "term": "Indução eletromagnética",
+      "def": "Geração de força eletromotriz pela variação do fluxo magnético."
+    }
+  ],
+  "tools": [
+    "units",
+    "ohm",
+    "energy"
+  ],
+  "keywords": [
+    "mecânica",
+    "eletromagnetismo",
+    "ondas",
+    "termodinâmica",
+    "óptica",
+    "enem",
+    "cinemática"
+  ]
+}

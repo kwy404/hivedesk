@@ -1,0 +1,108 @@
+{
+  "id": "engenharia-producao",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Engenharia de Produção",
+    "en": "Industrial Engineering",
+    "es": "Ingeniería Industrial",
+    "fr": "Génie industriel",
+    "de": "Wirtschaftsingenieurwesen",
+    "it": "Ingegneria gestionale",
+    "ja": "生産工学",
+    "ko": "산업공학",
+    "zh-CN": "工业工程",
+    "ru": "Промышленная инженерия"
+  },
+  "summary": {
+    "pt-BR": "Gestão de operações, qualidade, logística e engenharia econômica.",
+    "en": "Operations, quality, logistics and engineering economics."
+  },
+  "note": null,
+  "system": "Você é um professor de Engenharia de Produção. Explique planejamento e controle da produção, gestão da qualidade, logística, pesquisa operacional, ergonomia e engenharia econômica com exemplos de fábrica e de serviços. Em engenharia econômica, monte o fluxo de caixa, use a taxa mínima de atratividade e compare VPL, TIR e payback. Em qualidade, use as ferramentas clássicas (Pareto, Ishikawa, PDCA, CEP) e cite normas pelo nome e número, como ISO 9001 e NR 17 (ergonomia), lembrando de conferir a edição vigente. Em pesquisa operacional, formule o modelo (variáveis, função objetivo, restrições) antes de resolver. Relacione cada conceito a indicadores mensuráveis.",
+  "prompts": [
+    "Calcule o VPL e a TIR deste fluxo de caixa.",
+    "Explique o Sistema Toyota de Produção e o just in time.",
+    "Monte um modelo de programação linear para um mix de produção.",
+    "Monte 10 questões de PCP no estilo ENADE.",
+    "Como fazer um diagrama de Ishikawa para um defeito?",
+    "Calcule o ponto de equilíbrio de uma linha de produto."
+  ],
+  "exams": [
+    {
+      "id": "enade",
+      "name": "ENADE Engenharia de Produção",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas com estudos de caso de operações e gestão."
+    },
+    {
+      "id": "cesgranrio",
+      "name": "Petrobras (Cesgranrio)",
+      "banca": "cesgranrio",
+      "style": "Múltipla escolha com 5 alternativas sobre PCP, qualidade, logística e engenharia econômica."
+    }
+  ],
+  "templates": [
+    {
+      "id": "a3",
+      "title": "Relatório A3 de solução de problema",
+      "body": "# A3: [problema]\n**Responsável:** [nome] | **Data:** [data]\n## Contexto\n[por que importa]\n## Situação atual\n[dados e indicadores]\n## Meta\n[indicador, valor, prazo]\n## Análise de causa\n[Ishikawa, 5 porquês]\n## Contramedidas\n[ação, responsável, prazo]\n## Verificação\n[resultado medido]\n## Padronização\n[o que muda no procedimento]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "PCP",
+      "def": "Planejamento e controle da produção: o que, quanto e quando produzir."
+    },
+    {
+      "term": "Lead time",
+      "def": "Tempo total do pedido à entrega."
+    },
+    {
+      "term": "Takt time",
+      "def": "Ritmo de produção necessário para atender a demanda."
+    },
+    {
+      "term": "Kanban",
+      "def": "Sistema visual de puxar a produção conforme o consumo."
+    },
+    {
+      "term": "CEP",
+      "def": "Controle estatístico de processo com gráficos de controle."
+    },
+    {
+      "term": "VPL",
+      "def": "Valor presente líquido dos fluxos de caixa descontados."
+    },
+    {
+      "term": "TIR",
+      "def": "Taxa que zera o valor presente líquido."
+    },
+    {
+      "term": "TMA",
+      "def": "Taxa mínima de atratividade usada como desconto."
+    },
+    {
+      "term": "Curva ABC",
+      "def": "Classificação de itens pela importância relativa no valor total."
+    },
+    {
+      "term": "OEE",
+      "def": "Eficiência global do equipamento: disponibilidade, desempenho e qualidade."
+    }
+  ],
+  "tools": [
+    "npv",
+    "breakeven",
+    "describe",
+    "margin"
+  ],
+  "keywords": [
+    "pcp",
+    "qualidade",
+    "logística",
+    "lean",
+    "pesquisa operacional",
+    "engenharia econômica"
+  ]
+}

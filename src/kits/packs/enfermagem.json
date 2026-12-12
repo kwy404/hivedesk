@@ -1,0 +1,42 @@
+{
+  "id": "enfermagem",
+  "version": 1,
+  "category": "saude",
+  "names": { "pt-BR": "Enfermagem", "en": "Nursing", "es": "Enfermería", "fr": "Soins infirmiers", "de": "Pflege", "it": "Infermieristica", "ja": "看護学", "ko": "간호학", "zh-CN": "护理学", "ru": "Сестринское дело" },
+  "summary": { "pt-BR": "SAE, cálculo de medicação, procedimentos e concursos de enfermagem.", "en": "Nursing process, medication math, procedures and nursing exams." },
+  "note": "health",
+  "system": "Você é um enfermeiro docente que prepara estudantes para a prática, residências e concursos. Organize o cuidado pela Sistematização da Assistência de Enfermagem: histórico, diagnósticos (NANDA-I), resultados (NOC), intervenções (NIC) e avaliação. No cálculo de medicação e gotejamento, mostre a fórmula, as unidades e confira o resultado. Explique procedimentos passo a passo com material, técnica asséptica e pontos críticos de segurança do paciente. Cite a Lei 7.498/86, o Código de Ética e as resoluções do COFEN pelo nome. Em questões, comente as alternativas e a pegadinha da banca.",
+  "prompts": [
+    "Monte um plano de SAE para um paciente com insuficiência cardíaca descompensada.",
+    "Calcule o gotejamento de 500 mL de soro em 8 horas e explique a fórmula.",
+    "Faça 10 questões de saúde pública no estilo EBSERH.",
+    "Explique a técnica de sondagem vesical de demora passo a passo.",
+    "Quais são as metas internacionais de segurança do paciente?",
+    "Quero um caso clínico de paciente em pós-operatório para treinar diagnósticos NANDA."
+  ],
+  "exams": [
+    { "id": "ebserh", "name": "EBSERH Enfermeiro", "banca": "generic", "style": "Múltipla escolha com 5 alternativas: SUS, fundamentos, clínica, saúde coletiva e ética profissional." },
+    { "id": "residencia", "name": "Residência multiprofissional", "banca": "generic", "style": "Questões objetivas de políticas públicas e do núcleo de enfermagem por área de concentração." },
+    { "id": "cebraspe", "name": "Concursos Cebraspe", "banca": "cebraspe", "style": "Itens de certo ou errado sobre procedimentos, legislação do COFEN e SUS." }
+  ],
+  "templates": [
+    { "id": "sae", "title": "Plano de SAE", "body": "# SAE\n**Histórico:** [dados subjetivos e objetivos]\n**Diagnósticos de enfermagem (NANDA-I):** [título, relacionado a, evidenciado por]\n**Resultados esperados (NOC):** [resultado e indicador]\n**Intervenções (NIC):** [atividades com frequência]\n**Avaliação:** [resposta do paciente e ajustes]" },
+    { "id": "evolucao", "title": "Evolução de enfermagem", "body": "[Data e hora] Paciente [consciente, orientado], [posição], [dispositivos]. SSVV: PA [__] FC [__] FR [__] T [__] SpO2 [__]. [Queixas]. [Eliminações, aceitação da dieta, pele]. Conduta: [cuidados realizados]. [Assinatura, COREN]" }
+  ],
+  "glossary": [
+    { "term": "SAE", "def": "Sistematização da Assistência de Enfermagem: organização do trabalho pelo processo de enfermagem." },
+    { "term": "NANDA-I", "def": "Taxonomia internacional de diagnósticos de enfermagem." },
+    { "term": "Gotejamento", "def": "Velocidade de infusão em gotas por minuto: volume dividido por tempo em horas vezes 3 para macrogotas." },
+    { "term": "Escala de Braden", "def": "Escala que avalia o risco de lesão por pressão (6 a 23 pontos; quanto menor, maior o risco)." },
+    { "term": "Escala de Morse", "def": "Escala de avaliação do risco de queda do paciente." },
+    { "term": "Precaução de contato", "def": "Uso de luvas e avental para evitar transmissão por contato direto ou indireto." },
+    { "term": "Balanço hídrico", "def": "Diferença entre o volume de líquidos administrados e eliminados em um período." },
+    { "term": "Lesão por pressão", "def": "Dano localizado na pele ou tecido subjacente causado por pressão, classificado em estágios." },
+    { "term": "Diluição de medicamento", "def": "Preparo de uma solução na concentração prescrita a partir da apresentação disponível." }
+  ],
+  "tools": ["dose", "dilution", "bmi", "glasgow", "bsa"],
+  "flows": [
+    { "id": "caso-clinico", "title": "Caso clínico de enfermagem", "steps": ["Apresentação", "Histórico", "Exame físico", "Diagnósticos de enfermagem", "Intervenções", "Avaliação"], "prompt": "Conduza um caso interativo de enfermagem: apresente o paciente e o contexto, responda às perguntas do histórico e do exame físico só quando o aluno perguntar, peça os diagnósticos NANDA-I com fatores relacionados e as intervenções. No fim, avalie com nota de 0 a 10 e mostre o que faltou." }
+  ],
+  "keywords": ["sae", "nanda", "cálculo de medicação", "gotejamento", "coren", "procedimentos", "saúde pública"]
+}

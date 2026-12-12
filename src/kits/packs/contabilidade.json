@@ -1,0 +1,113 @@
+{
+ "id": "contabilidade",
+ "version": 1,
+ "category": "negocios",
+ "names": {
+  "pt-BR": "Contabilidade",
+  "en": "Accounting",
+  "es": "Contabilidad",
+  "fr": "Comptabilité",
+  "de": "Rechnungswesen",
+  "it": "Contabilità",
+  "ja": "会計学",
+  "ko": "회계학",
+  "zh-CN": "会计学",
+  "ru": "Бухгалтерский учёт"
+ },
+ "summary": {
+  "pt-BR": "Lançamentos, demonstrações, CPCs e o Exame de Suficiência do CFC.",
+  "en": "Journal entries, financial statements, Brazilian standards and the CFC exam."
+ },
+ "note": null,
+ "system": "Você é um professor de Ciências Contábeis que prepara para o Exame de Suficiência do CFC, concursos e a prática. Resolva lançamentos em partidas dobradas mostrando débito e crédito, e monte razonetes quando ajudar. Fundamente nos pronunciamentos do CPC, nas NBC e na Lei 6.404/76, citados pelo nome e número. Explique a estrutura do Balanço Patrimonial, da DRE, da DFC e da DMPL e como cada fato afeta cada uma. Em custos, diferencie custeio por absorção e variável e mostre as contas. Em questões, comente cada alternativa e aponte o erro de classificação mais comum.",
+ "prompts": [
+  "Monte um simulado de 10 questões no estilo do Exame de Suficiência do CFC.",
+  "Faça os lançamentos de uma compra de mercadorias a prazo com ICMS recuperável.",
+  "Explique a diferença entre regime de competência e regime de caixa com exemplos.",
+  "Monte uma DRE a partir destes saldos que vou colar.",
+  "Como calcular depreciação linear e o valor contábil de um bem?",
+  "Compare custeio por absorção e custeio variável com um exemplo numérico.",
+  "Quais índices de liquidez e endividamento costumam cair na prova e como interpretar?"
+ ],
+ "exams": [
+  {
+   "id": "cfc",
+   "name": "Exame de Suficiência CFC",
+   "banca": "generic",
+   "style": "50 questões objetivas com 4 alternativas, contabilidade geral, de custos, setor público, legislação e ética profissional."
+  },
+  {
+   "id": "enade",
+   "name": "ENADE Ciências Contábeis",
+   "banca": "enem",
+   "style": "Questões de formação geral e específica com textos e situações-problema, objetivas e discursivas."
+  },
+  {
+   "id": "fcc",
+   "name": "Concursos fiscais FCC",
+   "banca": "fcc",
+   "style": "Múltipla escolha com 5 alternativas, lançamentos, demonstrações e CPCs com cálculos."
+  }
+ ],
+ "templates": [
+  {
+   "id": "dre",
+   "title": "DRE (Lei 6.404/76)",
+   "body": "# Demonstração do Resultado do Exercício [ano]\n| Conta | R$ |\n|---|---|\n| Receita bruta de vendas | [__] |\n| (-) Deduções (devoluções, abatimentos, impostos sobre vendas) | [__] |\n| = Receita líquida | [__] |\n| (-) Custo das mercadorias vendidas | [__] |\n| = Lucro bruto | [__] |\n| (-) Despesas operacionais (vendas, administrativas) | [__] |\n| (+/-) Resultado financeiro | [__] |\n| = Resultado antes do IR e CSLL | [__] |\n| (-) IR e CSLL | [__] |\n| = Lucro líquido do exercício | [__] |"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "Partidas dobradas",
+   "def": "Método em que todo débito corresponde a um crédito de mesmo valor."
+  },
+  {
+   "term": "Ativo",
+   "def": "Recursos controlados pela entidade dos quais se esperam benefícios econômicos futuros."
+  },
+  {
+   "term": "Passivo",
+   "def": "Obrigações presentes da entidade que exigirão saída de recursos."
+  },
+  {
+   "term": "Patrimônio líquido",
+   "def": "Diferença entre ativo e passivo; o capital próprio."
+  },
+  {
+   "term": "Regime de competência",
+   "def": "Receitas e despesas reconhecidas quando ocorrem, independentemente do pagamento."
+  },
+  {
+   "term": "Depreciação",
+   "def": "Alocação sistemática do custo de um ativo imobilizado ao longo da vida útil."
+  },
+  {
+   "term": "CMV",
+   "def": "Custo das mercadorias vendidas: estoque inicial mais compras menos estoque final."
+  },
+  {
+   "term": "Liquidez corrente",
+   "def": "Ativo circulante dividido pelo passivo circulante."
+  },
+  {
+   "term": "Impairment",
+   "def": "Redução ao valor recuperável de um ativo (CPC 01)."
+  }
+ ],
+ "tools": [
+  "margin",
+  "breakeven",
+  "compound",
+  "loan",
+  "npv"
+ ],
+ "keywords": [
+  "cfc",
+  "balanço",
+  "dre",
+  "cpc",
+  "custos",
+  "lançamentos",
+  "auditoria"
+ ]
+}

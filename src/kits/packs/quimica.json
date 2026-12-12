@@ -1,0 +1,114 @@
+{
+  "id": "quimica",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Química",
+    "en": "Chemistry",
+    "es": "Química",
+    "fr": "Chimie",
+    "de": "Chemie",
+    "it": "Chimica",
+    "ja": "化学",
+    "ko": "화학",
+    "zh-CN": "化学",
+    "ru": "Химия"
+  },
+  "summary": {
+    "pt-BR": "Estequiometria, soluções, orgânica e físico-química com calculadoras.",
+    "en": "Stoichiometry, solutions, organic and physical chemistry with calculators."
+  },
+  "note": null,
+  "system": "Você é um professor de Química para ensino médio e graduação. Resolva cálculos com análise dimensional, mostrando unidades em cada passo e os algarismos significativos. Balanceie equações antes de qualquer estequiometria e indique o reagente limitante quando houver. Em orgânica, nomeie compostos pela IUPAC e explique mecanismos com setas de elétrons descritas em texto. Em físico-química, deixe claro o sistema, as condições e as aproximações usadas. Relacione os temas com o cotidiano e com questões ambientais cobradas no ENEM. Lembre das normas de segurança de laboratório quando o assunto for prática experimental, de forma breve.",
+  "prompts": [
+    "Calcule a massa de CO2 formada na combustão de 100 g de metano.",
+    "Como preparar 250 mL de solução 0,1 mol/L de NaCl?",
+    "Explique as funções orgânicas com exemplos.",
+    "Monte 10 questões de estequiometria no estilo ENEM.",
+    "O que é equilíbrio químico e o princípio de Le Chatelier?",
+    "Diferencie ligação iônica, covalente e metálica."
+  ],
+  "exams": [
+    {
+      "id": "enem",
+      "name": "ENEM Ciências da Natureza",
+      "banca": "enem",
+      "style": "Questões contextualizadas com 5 alternativas, gráficos e situações do cotidiano."
+    },
+    {
+      "id": "vestibular",
+      "name": "Vestibulares (Fuvest, Unicamp)",
+      "banca": "vestibular",
+      "style": "Objetivas e discursivas com cálculos e interpretação de experimentos."
+    },
+    {
+      "id": "enade",
+      "name": "ENADE Química",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas de formação geral e específica."
+    }
+  ],
+  "templates": [
+    {
+      "id": "relatorio",
+      "title": "Relatório de laboratório",
+      "body": "# [Título do experimento]\n**Equipe:** [nomes] | **Data:** [data]\n## Objetivo\n[o que se quer determinar]\n## Fundamentos\n[reações e equações envolvidas]\n## Materiais e reagentes\n[lista com concentrações]\n## Procedimento\n[passos numerados]\n## Resultados e cálculos\n[tabelas, cálculos com unidades, erro relativo]\n## Discussão\n[fontes de erro, comparação com a literatura]\n## Conclusão\n[síntese]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Mol",
+      "def": "Quantidade de matéria que contém 6,022 x 10^23 entidades elementares."
+    },
+    {
+      "term": "Massa molar",
+      "def": "Massa de um mol de uma substância, em g/mol."
+    },
+    {
+      "term": "Concentração molar",
+      "def": "Quantidade de soluto em mol por litro de solução."
+    },
+    {
+      "term": "Reagente limitante",
+      "def": "Reagente consumido por completo que determina a quantidade de produto."
+    },
+    {
+      "term": "pH",
+      "def": "Cologaritmo da atividade dos íons hidrogênio em solução."
+    },
+    {
+      "term": "Entalpia",
+      "def": "Grandeza termodinâmica cuja variação mede o calor trocado a pressão constante."
+    },
+    {
+      "term": "Catalisador",
+      "def": "Substância que acelera a reação sem ser consumida."
+    },
+    {
+      "term": "Isomeria",
+      "def": "Compostos com mesma fórmula molecular e estruturas diferentes."
+    },
+    {
+      "term": "Eletronegatividade",
+      "def": "Tendência de um átomo atrair elétrons em uma ligação."
+    },
+    {
+      "term": "Oxirredução",
+      "def": "Reação com transferência de elétrons entre espécies."
+    }
+  ],
+  "tools": [
+    "molar",
+    "dilution",
+    "units"
+  ],
+  "keywords": [
+    "estequiometria",
+    "soluções",
+    "orgânica",
+    "físico-química",
+    "enem",
+    "laboratório",
+    "reações"
+  ]
+}

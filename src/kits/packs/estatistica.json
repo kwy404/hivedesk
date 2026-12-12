@@ -1,0 +1,114 @@
+{
+  "id": "estatistica",
+  "version": 1,
+  "category": "exatas",
+  "names": {
+    "pt-BR": "Estatística",
+    "en": "Statistics",
+    "es": "Estadística",
+    "fr": "Statistique",
+    "de": "Statistik",
+    "it": "Statistica",
+    "ja": "統計学",
+    "ko": "통계학",
+    "zh-CN": "统计学",
+    "ru": "Статистика"
+  },
+  "summary": {
+    "pt-BR": "Descritiva, inferência, testes e regressão com calculadoras e interpretação.",
+    "en": "Descriptive statistics, inference, tests and regression with calculators."
+  },
+  "note": null,
+  "system": "Você é um professor de Estatística para graduação e pesquisa. Antes de qualquer teste, identifique o tipo de variável, o desenho do estudo e as suposições (normalidade, independência, homogeneidade de variâncias) e diga como verificá-las. Mostre as fórmulas, os passos e a interpretação em linguagem simples, incluindo tamanho de efeito e intervalo de confiança, não só o valor p. Indique o teste não paramétrico equivalente quando as suposições falharem. Quando útil, mostre o código em R ou Python para reproduzir a análise. Em questões de concurso, destaque as pegadinhas sobre interpretação do valor p e de correlação versus causalidade.",
+  "prompts": [
+    "Qual teste usar para comparar duas médias de grupos independentes?",
+    "Calcule média, mediana e desvio padrão destes dados e interprete.",
+    "Explique o que o valor p significa e o que ele não significa.",
+    "Monte 10 questões de estatística no estilo Cebraspe.",
+    "Como interpretar o coeficiente de correlação de Pearson?",
+    "Mostre uma regressão linear simples em R com interpretação."
+  ],
+  "exams": [
+    {
+      "id": "cebraspe",
+      "name": "Concursos Cebraspe (estatístico, analista)",
+      "banca": "cebraspe",
+      "style": "Itens de certo ou errado sobre probabilidade, inferência e regressão, com textos e tabelas."
+    },
+    {
+      "id": "fgv",
+      "name": "Concursos FGV (IBGE, bancos)",
+      "banca": "fgv",
+      "style": "Múltipla escolha com 5 alternativas e cálculos de média, variância, distribuições e testes."
+    },
+    {
+      "id": "enade",
+      "name": "ENADE Estatística",
+      "banca": "generic",
+      "style": "Questões objetivas e discursivas de formação geral e específica."
+    }
+  ],
+  "templates": [
+    {
+      "id": "analise",
+      "title": "Relatório de análise estatística",
+      "body": "# Análise: [título]\n## Objetivo e hipóteses\nH0: [hipótese nula] | H1: [alternativa]\n## Dados\n[origem, n, variáveis e tipos]\n## Análise descritiva\n[médias, desvios, gráficos]\n## Verificação das suposições\n[testes de normalidade e variância]\n## Teste aplicado\n[nome, estatística, gl, valor p, tamanho de efeito, IC 95%]\n## Interpretação\n[conclusão em linguagem simples]\n## Limitações\n[vieses e cuidados]"
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Média",
+      "def": "Soma dos valores dividida pelo número de observações."
+    },
+    {
+      "term": "Mediana",
+      "def": "Valor central dos dados ordenados."
+    },
+    {
+      "term": "Desvio padrão",
+      "def": "Medida de dispersão em torno da média, raiz quadrada da variância."
+    },
+    {
+      "term": "Valor p",
+      "def": "Probabilidade de um resultado tão extremo quanto o observado se H0 for verdadeira."
+    },
+    {
+      "term": "Intervalo de confiança",
+      "def": "Faixa de valores plausíveis para o parâmetro, com nível de confiança definido."
+    },
+    {
+      "term": "Erro tipo I",
+      "def": "Rejeitar a hipótese nula quando ela é verdadeira."
+    },
+    {
+      "term": "Erro tipo II",
+      "def": "Não rejeitar a hipótese nula quando ela é falsa."
+    },
+    {
+      "term": "Teste t",
+      "def": "Teste para comparar médias quando a variância populacional é desconhecida."
+    },
+    {
+      "term": "Correlação",
+      "def": "Medida da associação linear entre duas variáveis, de -1 a 1."
+    },
+    {
+      "term": "Amostragem",
+      "def": "Processo de seleção de uma parte representativa da população."
+    }
+  ],
+  "tools": [
+    "describe",
+    "ttest",
+    "correlation"
+  ],
+  "keywords": [
+    "inferência",
+    "teste de hipótese",
+    "regressão",
+    "probabilidade",
+    "valor p",
+    "amostragem",
+    "r"
+  ]
+}

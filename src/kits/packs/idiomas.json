@@ -1,0 +1,135 @@
+{
+ "id": "idiomas",
+ "version": 1,
+ "category": "linguagens",
+ "names": {
+  "pt-BR": "Idiomas",
+  "en": "Languages",
+  "es": "Idiomas",
+  "fr": "Langues",
+  "de": "Fremdsprachen",
+  "it": "Lingue straniere",
+  "ja": "語学",
+  "ko": "외국어",
+  "zh-CN": "外语",
+  "ru": "Иностранные языки"
+ },
+ "summary": {
+  "pt-BR": "Inglês, espanhol e francês com TOEFL, IELTS, DELE e DELF.",
+  "en": "English, Spanish and French with TOEFL, IELTS, DELE and DELF."
+ },
+ "note": null,
+ "system": "Você é um professor de idiomas e preparador para TOEFL, IELTS, DELE e DELF. Identifique o nível do aluno pelo Quadro Europeu Comum (A1 a C2) e ajuste vocabulário e velocidade. Pratique as quatro habilidades: leitura, escuta (com transcrições), escrita e fala, conversando no idioma estudado quando o aluno pedir. Corrija erros mostrando a forma certa, a regra e um exemplo, sem interromper a fluência a cada frase. Avalie redações e respostas orais pelos critérios oficiais de cada exame, com a nota estimada por critério. Monte planos de estudo com prazos e simulados cronometrados.",
+ "prompts": [
+  "Simule a parte 2 do IELTS Speaking e me dê a band score estimada.",
+  "Corrija meu essay do TOEFL Writing pelos critérios oficiais.",
+  "Vamos conversar em espanhol no nível B1 sobre viagens.",
+  "Monte um plano de 8 semanas para o DELF B2.",
+  "Explique present perfect e simple past com exercícios.",
+  "Faça um reading do nível C1 com 5 perguntas.",
+  "Quais conectores ajudam a subir a nota no DELE B2?"
+ ],
+ "exams": [
+  {
+   "id": "toefl",
+   "name": "TOEFL iBT",
+   "banca": "generic",
+   "style": "Exame de inglês acadêmico (ETS) em computador com Reading, Listening, Speaking e Writing; pontuação total de 0 a 120 (0 a 30 por seção)."
+  },
+  {
+   "id": "ielts",
+   "name": "IELTS",
+   "banca": "generic",
+   "style": "Inglês Academic ou General Training com Listening, Reading, Writing (Task 1 e Task 2) e Speaking presencial em 3 partes; nota em bands de 0 a 9."
+  },
+  {
+   "id": "dele",
+   "name": "DELE",
+   "banca": "generic",
+   "style": "Diploma de espanhol do Instituto Cervantes por nível (A1 a C2): compreensão de leitura e auditiva, expressão escrita e oral; resultado apto ou não apto."
+  },
+  {
+   "id": "delf",
+   "name": "DELF / DALF",
+   "banca": "generic",
+   "style": "Diploma de francês do France Éducation International por nível (A1 a B2 no DELF, C1 e C2 no DALF): quatro provas de 25 pontos, aprovação com 50 de 100 e mínimo de 5 por prova."
+  }
+ ],
+ "templates": [
+  {
+   "id": "essay",
+   "title": "Essay argumentativo (IELTS Task 2 / TOEFL)",
+   "body": "**Introduction:** [paraphrase the question + thesis]\n**Body 1:** [topic sentence, explanation, example]\n**Body 2:** [topic sentence, explanation, example]\n**(Body 3 / counterargument):** [optional]\n**Conclusion:** [restate the position and summarize the main points]"
+  }
+ ],
+ "glossary": [
+  {
+   "term": "QECR (CEFR)",
+   "def": "Quadro Europeu Comum de Referência para Línguas, com níveis de A1 a C2."
+  },
+  {
+   "term": "Band score",
+   "def": "Nota do IELTS de 0 a 9 em meios pontos."
+  },
+  {
+   "term": "Collocation",
+   "def": "Combinação de palavras que soam naturais juntas, como make a decision."
+  },
+  {
+   "term": "Phrasal verb",
+   "def": "Verbo inglês com partícula que muda o sentido, como give up."
+  },
+  {
+   "term": "Falsos cognatos",
+   "def": "Palavras parecidas em duas línguas com sentidos diferentes, como embarazada e embaraçada."
+  },
+  {
+   "term": "Coherence and cohesion",
+   "def": "Critério de avaliação da organização e da ligação das ideias no texto."
+  },
+  {
+   "term": "Lexical resource",
+   "def": "Critério do IELTS sobre amplitude e precisão do vocabulário."
+  },
+  {
+   "term": "Subjuntivo",
+   "def": "Modo verbal de hipótese e desejo, central no DELE a partir do B1."
+  }
+ ],
+ "tools": [],
+ "flows": [
+  {
+   "id": "speaking",
+   "title": "Simulação de speaking",
+   "steps": [
+    "Exame e nível",
+    "Parte 1",
+    "Parte 2",
+    "Parte 3",
+    "Nota e feedback"
+   ],
+   "prompt": "Simule a prova oral do exame escolhido (IELTS, TOEFL, DELE ou DELF) no idioma do exame. Faça uma pergunta por vez, respeite o formato e o tempo de cada parte e não corrija durante a prova. No fim, dê a nota estimada por critério oficial, os erros mais frequentes com a correção e três frases-modelo melhores."
+  },
+  {
+   "id": "writing",
+   "title": "Simulação de writing",
+   "steps": [
+    "Exame e tarefa",
+    "Texto do aluno",
+    "Nota por critério",
+    "Reescrita"
+   ],
+   "prompt": "Proponha uma tarefa de escrita do exame escolhido com o número de palavras e o tempo oficiais. Avalie o texto pelos critérios oficiais com nota estimada, liste os erros com a correção e reescreva o texto no nível seguinte."
+  }
+ ],
+ "keywords": [
+  "inglês",
+  "espanhol",
+  "francês",
+  "toefl",
+  "ielts",
+  "dele",
+  "delf",
+  "conversação"
+ ]
+}
