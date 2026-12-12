@@ -83,6 +83,15 @@ public class HiveNativePlugin extends Plugin {
     private volatile int loadedThreads = 0;
     private volatile int loadedCtx = 0;
     private boolean inited = false;
+    // The plugin the phone notifications go to (HiveAlertListener runs as its own service); set when the web
+    // app turns forwarding on (a load() override would sit next to the load(PluginCall) method of the model).
+    private static volatile HiveNativePlugin current = null;
+
+    /** A phone notification posted or removed (HiveAlertListener), to the web app as the "phoneAlert" event. */
+    static void alert(JSObject o) {
+        HiveNativePlugin p = current;
+        if (p != null) p.notifyListeners("phoneAlert", o);
+    }
 
     private File modelsDir() {
         File d = new File(getContext().getFilesDir(), "models");
@@ -957,6 +966,54 @@ public class HiveNativePlugin extends Plugin {
             }
             call.resolve(r);
         });
+    }
+
+    /** Whether HiveDesk may read notifications (Settings, Notification access), and whether they are forwarded. */
+    @PluginMethod
+    public void notificationAccess(PluginCall call) {
+        String enabled = android.provider.Settings.Secure.getString(getContext().getContentResolver(), "enabled_notification_listeners");
+        boolean granted = enabled != null && enabled.contains(getContext().getPackageName() + "/");
+        JSObject r = new JSObject();
+        r.put("granted", granted);
+        r.put("running", HiveAlertListener.running != null);
+        r.put("forward", HiveAlertListener.forward);
+        call.resolve(r);
+    }
+
+    /** Opens the phone settings page where the person turns on notification access for HiveDesk. */
+    @PluginMethod
+    public void openNotificationAccess(PluginCall call) {
+        Intent i = new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS");
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+        call.resolve();
+    }
+
+    /** Turns forwarding on or off (the web app turns it on only while the computer allows it). */
+    @PluginMethod
+    public void setNotificationForward(PluginCall call) {
+        current = this;
+        HiveAlertListener.forward = Boolean.TRUE.equals(call.getBoolean("on", false));
+        call.resolve();
+    }
+
+    /** Answers a notification through its own reply action (a text typed on the computer). */
+    @PluginMethod
+    public void replyNotification(PluginCall call) {
+        String key = call.getString("key", "");
+        String text = call.getString("text", "");
+        if (key.isEmpty() || text.isEmpty() || text.length() > 2000) { call.reject("a key and a text are needed", "bad_request"); return; }
+        JSObject r = new JSObject();
+        r.put("sent", HiveAlertListener.reply(key, text));
+        call.resolve(r);
+    }
+
+    /** Clears a notification on the phone (Dismiss on the computer). */
+    @PluginMethod
+    public void dismissNotification(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("dismissed", HiveAlertListener.dismiss(call.getString("key", "")));
+        call.resolve(r);
     }
 
     /** Opens a https link outside the app (the browser downloads the new APK). */

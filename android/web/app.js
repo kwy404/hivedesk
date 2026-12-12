@@ -22,6 +22,8 @@ import { TALK_STYLES, chatBackend, suggestMode, errorKey, dataUrlToFile, updateD
 import { createMakeFile, forChat } from './files.js';
 import { createConversation } from './voice.js';
 import { ComputerLink } from './remote.js';
+import { openPad } from './padview.js';
+import { createAlertForward } from './alerts.js';
 import { checkForUpdate } from './update.js';
 import { svgIcon } from './icons.js';
 import { openEditor } from './editor.js';
@@ -70,6 +72,7 @@ let backend;
 let chat;
 let chatUi;
 let link;
+let alertFwd;
 let downloads;
 let heat;
 let continuity;
@@ -124,6 +127,9 @@ async function boot() {
   backend.onChange(() => refreshStatus());
   link.on('state', ({ state }) => { S.linkState = state; refreshStatus(); });
   link.on('removed', () => { toast(t('android.pair.removed')); refreshStatus(); });
+  // the phone's notifications on the computer, while allowed on both sides (alerts.js)
+  alertFwd = createAlertForward({ link, N });
+  for (const ev of ['state', 'grants', 'paired']) link.on(ev, () => { alertFwd.sync().catch(() => {}); });
 
   const root = document.getElementById('app');
   chatUi = mountChat({
@@ -138,7 +144,7 @@ async function boot() {
   onLocale(() => decorate(chatUi.el));
 
   N.onBack(handleBack);
-  N.onResume(() => { if (link.paired && S.mode === 'computer' && S.linkState === 'off') link.connect().catch(() => {}); checkUpdates(false); });
+  N.onResume(() => { if (link.paired && S.mode === 'computer' && S.linkState === 'off') link.connect().catch(() => {}); checkUpdates(false); alertFwd.sync().catch(() => {}); });
   await N.hideSplash();
   document.documentElement.classList.add('ready');
 
@@ -963,7 +969,10 @@ async function settingsSheet() {
       S.syncOn = id === 'on';
       await N.setPref('syncChats', S.syncOn);
       if (S.syncOn && S.linkState === 'on') continuity.start(); else continuity.stop();
-    })]
+    }),
+    // the phone as the computer's mouse, keyboard, air mouse and slide remote (padview.js)
+    h('button', { type: 'button', class: 'cx-btn ad-wide', on: { click: () => { s.close(); openPad({ h, t, ic, sheet, link, toast, haptic: N.haptic, keepAwake: N.keepAwake }); } } }, ic('mouse'), h('span', { tx: 'android.pad.open' })),
+    await alertsRow()]
     : h('button', { type: 'button', class: 'cx-btn ad-wide', on: { click: () => pairSheet() } }, ic('link'), h('span', { tx: 'android.pair.button' }));
   const s = sheet('android.settings.title', [
     section('android.settings.where', where),
@@ -991,6 +1000,15 @@ async function settingsSheet() {
       h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-btn-s', tx: 'legal.tab.privacy', on: { click: () => legalSheet('privacy') } }))),
     h('p', { class: 'ad-note', tx: 'android.settings.privacy' })
   ], { full: true });
+}
+
+/** Settings: the phone's notifications on the computer (notification access here, the permission there). */
+async function alertsRow() {
+  const access = await N.alertsAccess();
+  const state = h('small', { text: t(alertFwd?.on ? 'android.pad.alerts.on' : 'android.pad.alerts.d') });
+  return h('div', { class: 'ad-row' },
+    h('span', { class: 'ad-grow' }, h('b', { tx: 'android.pad.alerts' }), h('br'), state),
+    access.granted ? null : h('button', { type: 'button', class: 'cx-btn cx-btn-s', tx: 'android.pad.alerts.open', on: { click: () => N.openAlertsAccess() } }));
 }
 
 /** Settings: the offline voice pack for this language (download or remove). */

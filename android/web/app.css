@@ -323,6 +323,28 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
   .vm-orb i { background: radial-gradient(circle at 38% 32%, var(--accent-2), var(--accent) 58%, transparent 74%); }
 }
 
+/* the phone as the computer's mouse, keyboard, air mouse and slide remote (padview.js) */
+.pd { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
+.pd-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: var(--panel-2); }
+.pd-tabbtn { min-height: var(--ad-touch); border: 0; border-radius: 9px; background: none; color: var(--muted-t); font: inherit; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-tabbtn[aria-selected=true] { background: var(--panel); color: var(--text); box-shadow: 0 0 0 1px var(--line-2); }
+.pd-tab { display: flex; flex-direction: column; gap: 10px; }
+.pd-tab[hidden] { display: none; }
+.pd-note { margin: 0; color: var(--text-2); }
+.pd-note[hidden] { display: none; }
+.pd-surface { position: relative; display: grid; place-items: center; height: min(52vh, 420px); padding: 16px; border: 1px solid var(--line-2); border-radius: 16px; background: var(--panel-2); touch-action: none; user-select: none; -webkit-user-select: none; }
+.pd-hint { max-width: 32ch; color: var(--muted-t); font-size: 13px; line-height: 1.45; text-align: center; pointer-events: none; }
+.pd-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.pd-row > .cx-btn { flex: 1 1 0; min-width: 0; min-height: var(--ad-touch); }
+.pd-keys { display: flex; gap: 6px; flex-wrap: wrap; }
+.pd-keys .cx-btn { min-width: 44px; min-height: var(--ad-touch); }
+.pd-mod[aria-pressed=true], .pd-hold[aria-pressed=true] { border-color: var(--accent-line); background: var(--accent-soft); color: var(--accent); }
+.pd-letter { width: 52px; text-align: center; }
+.pd-type { width: 100%; min-height: 96px; resize: vertical; }
+.pd-media { justify-content: space-between; }
+.pd-hold { min-height: 120px; font-size: 16px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.pd-big { flex: 1 1 0; min-height: 132px; font-size: 18px; }
+
 @media (prefers-reduced-motion: reduce) {
   .ad-scrim, .ad-sheet, .vm, .ed, .cx-mobile .cx-side { transition: none !important; }
   .ad-wave i, .vm-orb i, .ad-mic.on::after, .ad-progress::-webkit-progress-value, .cx-mobile .cx-msg:last-child, .ad-boot-dot { animation: none !important; }

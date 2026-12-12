@@ -32,7 +32,13 @@ const PATHS = {
   link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2',
   brush: 'M14 4l6 6-8 8H6v-6zM4 20c2 0 3-1 3-3',
-  contrast: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18'
+  contrast: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18',
+  play: 'M8 5v14l11-7z',
+  minus: 'M5 12h14',
+  mute: 'M4 10v4h4l5 4V6L8 10zM16 9l5 6M21 9l-5 6',
+  prev: 'M17 6l-8 6 8 6zM7 6v12',
+  next: 'M7 6l8 6-8 6zM17 6v12',
+  mouse: 'M7 9a5 5 0 0 1 10 0v6a5 5 0 0 1-10 0zM12 4v5'
 };
 
 /**

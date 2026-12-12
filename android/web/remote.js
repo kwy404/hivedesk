@@ -98,6 +98,8 @@ export class ComputerLink extends Emitter {
     this.client = client;
     client.on('welcome', () => { this.retry = 0; this._set('on'); });
     client.on('remote', (m) => this._message(m));
+    // what the computer allows this phone changed (Phone and computer there): mouse, notifications, ...
+    client.on('grants', (g) => this.emit('grants', g));
     client.on('close', (why) => {
       if (this.client !== client) return;
       this.client = null;
@@ -209,6 +211,10 @@ export class ComputerLink extends Emitter {
     const b = m?.body || {};
     // The computer says chats, settings or files changed (src/sync/index.js): the app syncs.
     if (m?.t === 'sync.changed') return void this.emit('sync.changed', b);
+    // The phone as mouse and keyboard was paused or stopped on the computer (src/phone/input.js).
+    if (m?.t === 'input.state') return void this.emit('input.state', b);
+    // An answer typed on the computer to a phone notification, or Dismiss there (src/phone/alerts.js).
+    if (m?.t === 'alert.reply' || m?.t === 'alert.dismiss') return void this.emit(m.t, b);
     const s = typeof b.streamId === 'string' && this.streams.get(b.streamId);
     if (!s) return;
     if (m.t === 'ai.delta' && typeof b.text === 'string') s.delta(b.text);
@@ -264,6 +270,37 @@ export class ComputerLink extends Emitter {
       if (e?.code === 'bad_request' && /unknown command/.test(e.message)) throw err('old_desktop', 'update HiveDesk on your computer to use this');
       throw e;
     }
+  }
+
+  /** Connected and allowed one thing on the computer (a grant of ui/phone/core/grants.js). */
+  async _readyFor(grant, message) {
+    if (!this.client?.connected) await this.connect();
+    if (!this.client?.connected) throw err('offline', 'the computer is not reachable');
+    if (!this.grants.includes(grant)) throw err('not_granted', message);
+    return this.client;
+  }
+
+  /** A batch of mouse, keyboard and slide events for the computer (android/web/pad.js). */
+  async input(events) {
+    const client = await this._readyFor('phone.input', 'on the computer, allow this phone to be its mouse and keyboard');
+    try {
+      return await client.cmd('input', { events });
+    } catch (e) {
+      if (e?.code === 'old_desktop' || (e?.code === 'bad_request' && /unknown command/.test(e.message))) throw err('old_desktop', 'update HiveDesk on your computer to use the phone as its mouse');
+      throw e;
+    }
+  }
+
+  /** Whether the computer paused this phone's input (Esc or a hard mouse move there). */
+  async inputState() {
+    const client = await this._readyFor('phone.input', 'on the computer, allow this phone to be its mouse and keyboard');
+    return client.cmd('input.state', {});
+  }
+
+  /** Shows one of this phone's notifications on the computer, or takes it away (removed). */
+  async alert(n, removed = false) {
+    if (!this.client?.connected || !this.grants.includes('phone.alerts')) return null;
+    return this.client.cmd(removed ? 'alert.remove' : 'alert.post', removed ? { key: n.key } : n).catch(() => null);
   }
 
   /** The backend link (ui/chat/backend-android.js `remote`). */

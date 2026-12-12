@@ -321,3 +321,30 @@ export async function openUrl(url) {
   if (!isNative()) return void window.open(url, '_blank', 'noopener');
   await P.hive.openUrl({ url });
 }
+
+// ---------------------------------------------------------------- phone notifications on the computer
+
+/** Notification access for HiveDesk (phone Settings): { granted, running, forward }. */
+export async function alertsAccess() {
+  if (!isNative()) return { granted: false, running: false, forward: false };
+  return quiet(() => P.hive.notificationAccess(), { granted: false, running: false, forward: false });
+}
+
+/** Opens the phone settings page where notification access is turned on. */
+export async function openAlertsAccess() {
+  if (isNative()) await quiet(() => P.hive.openNotificationAccess());
+}
+
+/** Turns forwarding on or off; fn gets each { kind: 'post' | 'remove', key, app, pkg, title, text, at, canReply }. */
+let alertSub = null;
+export async function forwardAlerts(on, fn) {
+  if (!isNative()) return false;
+  await quiet(() => P.hive.setNotificationForward({ on: !!on }));
+  if (alertSub) { await quiet(() => alertSub.remove()); alertSub = null; }
+  if (on && fn) alertSub = await quiet(() => P.hive.addListener('phoneAlert', fn), null);
+  return !!on;
+}
+
+/** Answers a phone notification through its reply action, or clears it. */
+export const replyAlert = (key, text) => (isNative() ? quiet(() => P.hive.replyNotification({ key, text }), { sent: false }) : Promise.resolve({ sent: false }));
+export const dismissAlert = (key) => (isNative() ? quiet(() => P.hive.dismissNotification({ key }), { dismissed: false }) : Promise.resolve({ dismissed: false }));
