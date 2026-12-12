@@ -33,7 +33,7 @@ export const SAME_OK = [
 ];
 /** Keys whose value may equal English (proper names, file paths, examples, code). Keep it small. */
 export const SAME_KEYS = new Set([
-  'about.monsoon', 'about.voodoo', 'extensions.add.folderPlaceholder', 'extensions.add.urlPlaceholder', 'settings.endpoint.urlPlaceholder'
+  'about.monsoon', 'about.voodoo', 'vs.mix.target.youtube', 'extensions.add.folderPlaceholder', 'extensions.add.urlPlaceholder', 'settings.endpoint.urlPlaceholder'
 ]);
 
 const SKIP_DIR = /^(vendor|vs|node_modules|screenshots|www|native|\.cache)$/;
