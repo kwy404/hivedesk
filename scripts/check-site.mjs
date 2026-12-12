@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, rel } from './files.mjs';
 import { stale } from './stamp-site.mjs';
+import { check as budget } from './check-budget.mjs';
 
 const DOCS = path.join(ROOT, 'docs');
 const ALLOWED = [/^https:\/\/cdn\.jsdelivr\.net\/npm\//, /^https:\/\/fonts\.googleapis\.com\//, /^https:\/\/fonts\.gstatic\.com\//];
@@ -46,6 +47,9 @@ for (const page of pages) {
     if (!fs.existsSync(target)) problems.push(`${rel(page)}: missing ${ref}`);
   }
 }
+
+// The landing's performance budget and look rules (scripts/check-budget.mjs)
+problems.push(...budget().problems);
 
 if (problems.length) {
   console.error(problems.join('\n'));
