@@ -32,7 +32,7 @@ const SMALL_TALK = /^(oi+|ol[aá]|e a[ií]|opa|bom dia|boa tarde|boa noite|obrig
 const MATH = /(\d\s*[-+*/^x×÷=]\s*\d|\b\d+\s*%|√|∫|∑|\bsqrt\b|\braiz\b|\blog\s*\(|\bsen\s*\(|\bsin\s*\(|\bcos\s*\(|\bderivada\b|\bderivative\b|\bintegral\b|\bequa[cç][aã]o\b|\bequation\b|\bjuros\b|\binterest rate\b|\bporcentagem\b|\bpercent(age)?\b|\bm[eé]dia\b|\baverage\b|\bmean\b|\bdesvio padr[aã]o\b|\bstandard deviation\b|\bquanto (é|e|da|dá|custa|sobra|falta)\b|\bhow much\b|\bcalcul)/i;
 const CODE = /(```|\bfunction\b|\bdef \w+\(|\bclass \w+|=>|;\s*$|\bconst \w+|\bimport \w+|\b(python|javascript|typescript|java|c\+\+|c#|rust|golang|sql|html|css|react|node|bash|powershell|regex)\b|\berro(r)? (no|in) (meu )?c[oó]digo\b|\bstack ?trace\b|\bexception\b|\bTraceback\b)/i;
 const CURRENT = /\b(hoje|agora|atual(mente)?|[uú]ltim[oa]s? not[ií]cias?|news|latest|current(ly)?|pre[cç]o (do|da|de) |price of|cota[cç][aã]o|weather|previs[aã]o do tempo|placar|score of|quem ganhou|who won|20[2-9]\d)\b/i;
-const LONG_OUTPUT = /\b(trabalho|monografia|tcc|relat[oó]rio|report|artigo|article|ensaio|essay|disserta|apostila|e-?book|cap[ií]tulo|chapter|plano completo|full plan|detalhad[oa]|detailed|com detalhes|in detail|com exemplos|with examples|completo|complete|\d{3,} palavras|\d{3,} words|\d+ p[aá]ginas|\d+ pages)\b/i;
+const LONG_OUTPUT = /\b(trabalho|monografia|tcc|relat[oó]rio|report|artigo|article|ensaio|essay|disserta|apostila|e-?book|cap[ií]tulo|chapter|plano completo|full plan|detalhad[oa]|detailed|com detalhes|in detail|com exemplos|with examples|complet[oa]|complete|\d{3,} palavras|\d{3,} words|\d+ p[aá]ginas|\d+ pages)\b/i;
 
 /**
  * Cheap difficulty signals of a question (no model): length, math, code, "explain step by step" and the like.

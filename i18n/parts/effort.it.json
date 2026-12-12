@@ -14,6 +14,7 @@
   "effort.stat.cached": "{n} token riutilizzati",
   "effort.stat.prompt": "{n} token in ingresso",
   "effort.stat.tps": "{n} token/s",
+  "effort.stat.ttc": "{n} passaggi del modello per questa risposta",
   "effort.stat.ttft": "{s} s alla prima parola",
   "effort.think": "Pensa di più",
   "effort.think.d": "Ragiona prima, verifica i fatti e risponde con cura",

@@ -14,6 +14,7 @@
   "effort.stat.cached": "{n} токенов из кэша",
   "effort.stat.prompt": "{n} токенов на входе",
   "effort.stat.tps": "{n} токенов/с",
+  "effort.stat.ttc": "Проходов модели для этого ответа: {n}",
   "effort.stat.ttft": "{s} с до первого слова",
   "effort.think": "Подумать дольше",
   "effort.think.d": "Сначала рассуждает, проверяет факты и отвечает внимательно",

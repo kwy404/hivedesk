@@ -14,6 +14,7 @@
   "effort.stat.cached": "{n} 토큰 재사용",
   "effort.stat.prompt": "입력 {n} 토큰",
   "effort.stat.tps": "초당 {n} 토큰",
+  "effort.stat.ttc": "이 답변에 모델 {n}회 실행",
   "effort.stat.ttft": "첫 단어까지 {s}초",
   "effort.think": "더 깊이 생각",
   "effort.think.d": "먼저 생각하고 사실을 확인해 신중하게 답변",

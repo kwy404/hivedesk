@@ -14,6 +14,7 @@
   "effort.stat.cached": "{n} トークンを再利用",
   "effort.stat.prompt": "入力 {n} トークン",
   "effort.stat.tps": "{n} トークン/秒",
+  "effort.stat.ttc": "この回答でモデルを{n}回実行",
   "effort.stat.ttft": "最初の語まで {s} 秒",
   "effort.think": "じっくり考える",
   "effort.think.d": "先に考え、事実を確認して丁寧に回答",

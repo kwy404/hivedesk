@@ -14,6 +14,7 @@
   "effort.stat.cached": "{n} jetons réutilisés",
   "effort.stat.prompt": "{n} jetons en entrée",
   "effort.stat.tps": "{n} jetons/s",
+  "effort.stat.ttc": "{n} passages du modèle pour cette réponse",
   "effort.stat.ttft": "{s} s avant le premier mot",
   "effort.think": "Réfléchir plus",
   "effort.think.d": "Réfléchit d'abord, vérifie les faits et répond avec soin",

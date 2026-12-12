@@ -113,6 +113,7 @@ export function statsLine(s) {
   if (Number.isFinite(s.tps)) parts.push(t('effort.stat.tps', { n: s.tps }));
   if (Number.isFinite(s.promptTokens)) parts.push(t('effort.stat.prompt', { n: s.promptTokens }));
   if (Number.isFinite(s.cachedTokens) && s.cachedTokens > 0) parts.push(t('effort.stat.cached', { n: s.cachedTokens }));
+  if (Number.isFinite(s.ttcCalls) && s.ttcCalls > 1) parts.push(t('effort.stat.ttc', { n: s.ttcCalls }));
   if (s.plan) parts.push(s.plan);
   if (s.model) parts.push(s.model);
   return parts.join(' · ');

@@ -75,7 +75,7 @@ describe('effort and thinking in the chat engine', () => {
 
   it('streams an inline reasoning trace apart and returns it with its time', async () => {
     let t = 0;
-    const { chat, live } = setup(() => '<think>Vou somar 2 e 2.</think>A resposta e 4.', {}, { clock: () => (t += 10) });
+    const { chat, live } = setup(() => '<think>Vou somar 2 e 2.</think>A resposta e 4.', {}, { clock: () => (t += 10), ttc: () => false });
     const r = await chat.send({ reqId: 't1', effort: 'think', messages: ask('quanto e 2+2?') });
     expect(r.text).toBe('A resposta e 4.');
     expect(r.thought).toBe('Vou somar 2 e 2.');

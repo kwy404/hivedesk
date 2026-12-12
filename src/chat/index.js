@@ -9,6 +9,7 @@ import { systemPrompt, TASK_IDS, quickTitle } from './prompts.js';
 import { fitContext } from './context.js';
 import { planTurn, describePlan, normalizeEffort } from './effort.js';
 import { createThinkSplitter } from '../../ui/chat/think.js';
+import { chooseStrategy, runStrategy } from './ttc.js';
 import { checkContent } from '../policy/content.js';
 
 export const CHAT_WORKER = 'assistant';
@@ -28,8 +29,11 @@ export function thinkingModel(name) {
  * @param {{ scheduler: any, bus: any, ctxSize?: () => number, brainInfo?: () => object, now?: () => Date,
  *   models?: () => { small?: boolean, large?: boolean, thinking?: boolean, draft?: boolean },
  *   assisted?: (o: object) => Promise<{ text: string, sources?: any[], toolCalls?: any[], check?: any }>,
- *   toolset?: any, clock?: () => number }} o
+ *   toolset?: any, clock?: () => number, runJs?: (code: string) => Promise<{ ok: boolean, error?: string }>,
+ *   ttc?: () => boolean }} o
  *   assisted: the tool loop and self-check runner (src/assist/run.js runAssisted), used when the plan asks for them
+ *   runJs: the sandbox (src/assist/sandbox.js) the test-time compute strategies use to run code in an answer
+ *   ttc: the setting that allows test-time compute (default on); "Think more" and "Maximum" use it
  */
 export function createChat(o) {
   const { scheduler, bus } = o;
@@ -118,7 +122,7 @@ export function createChat(o) {
           temperature: opts.temperature ?? temperature,
           profile: p.profile,
           reasoning: opts.reasoning ?? p.reasoning,
-          budget: p.budget,
+          budget: opts.budget ?? p.budget,
           cacheKey,
           onThought,
           onToken: route
@@ -133,13 +137,40 @@ export function createChat(o) {
 
     let r = null;
     let assisted = null;
+    let ttc = null;
+    // Test-time compute ("Think more", "Maximum"): several model turns for one better answer. Questions about
+    // current facts keep the tool loop (sources matter more there than extra attempts).
+    const strategy = o.ttc?.() === false || d.ttc === false ? { name: 'none' } : chooseStrategy(p, { task });
+    const useTtc = strategy.name !== 'none' && !(o.assisted && p.signals.includes('current_facts'));
+    /** The strategy over prepared messages; its steps go to the reasoning line, the answer streams at the end. */
+    const runTtc = async (msgs, onAnswer = onText) => {
+      turn.ttcAnswer = onAnswer;
+      const res = await runStrategy({
+        strategy, messages: msgs, temperature, maxTokens: reply, signal: turn.ctrl.signal, runJs: o.runJs,
+        turn: (m, opts = {}) => modelTurn(m, { ...opts, onToken: () => {}, budget: p.reasoning ? Math.max(256, Math.floor(p.budget / 2)) : 0 }),
+        onDraft: (t) => { turn.ttcDraft = t; },
+        onStep: (st) => {
+          bus.live('assist.event', { reqId, type: 'ttc', strategy: strategy.name, ...st });
+          onThought(`${thought && !thought.endsWith('\n') ? '\n' : ''}[${ttcLabel(st, d.lang)}]\n`);
+        }
+      });
+      ttc = { strategy: res.strategy, calls: res.calls, detail: res.detail };
+      for (let i = 0; i < res.text.length; i += 48) onAnswer(res.text.slice(i, i + 48));
+      return { text: res.text };
+    };
     try {
       try {
         if (o.assisted && (p.tools || p.selfCheck)) {
           assisted = await o.assisted({
             turn: (msgs, opts = {}) => modelTurn(msgs, { ...opts, onToken: opts.onToken || onText }),
             messages: fit.messages,
-            plan: { tools: p.tools, selfCheck: p.selfCheck, rounds: p.verify, web: p.tools && p.signals.includes('current_facts') },
+            history: messages,
+            lang: d.lang,
+            chatId: d.convId,
+            plan: { tools: p.tools, selfCheck: p.selfCheck && !useTtc, rounds: p.verify, verify: p.verify, expand: p.expand, signals: p.signals, web: p.tools && p.signals.includes('current_facts') },
+            // See briefs/contracts.md "Test-time compute": the assisted runner calls ttc.run(messages) for the
+            // answer turn, after it added memories, the brief and sources to the messages.
+            ...(useTtc ? { ttc: { name: strategy.name, run: (msgs, opts = {}) => runTtc(msgs, opts.onToken || onText) } } : {}),
             toolset: o.toolset || null,
             onToken: onText,
             onReset: () => { text = ''; bus.live('assist.reset', { reqId }); },
@@ -149,6 +180,8 @@ export function createChat(o) {
             temperature
           });
           r = { text: assisted.text };
+        } else if (useTtc) {
+          r = await runTtc(fit.messages);
         } else {
           r = await modelTurn(fit.messages);
         }
@@ -159,11 +192,21 @@ export function createChat(o) {
         turn.phase = 'answering';
         bus.live('assist.phase', { reqId, phase: 'answering', cut: true });
         text = '';
-        r = await modelTurn(answerNowMessages(fit.messages, thought), { reasoning: false });
+        if (turn.ttcDraft) {
+          // Test-time compute had a whole candidate already: that one is the answer (no extra model turn).
+          const t = turn.ttcDraft;
+          const out = turn.ttcAnswer || onText;
+          for (let i = 0; i < t.length; i += 48) out(t.slice(i, i + 48));
+          r = { text: t };
+          ttc = { strategy: strategy.name, calls: 0, detail: { cut: true } };
+        } else {
+          r = await modelTurn(answerNowMessages(fit.messages, thought), { reasoning: false });
+        }
       }
       text = String(r?.text ?? text);
       const end = clock();
       const stats = turnStats({ started, first, end, completionTokens: r?.completionTokens, promptTokens: r?.promptTokens, cachedTokens: r?.cachedTokens, tps: r?.tps, text, thought });
+      if (ttc) { stats.ttcCalls = ttc.calls; stats.ttc = ttc.strategy; }
       bus.live('assist.stats', { reqId, ...stats, model: r?.model || null, plan: describePlan(p) });
       return {
         reqId, text, model: r?.model || null, ms: end - started, dropped: fit.dropped, cut: fit.cut,
@@ -171,6 +214,7 @@ export function createChat(o) {
         ...(thought ? { thought, thoughtMs: (turn.thoughtEnd || end) - started } : {}),
         ...(turn.answerNow ? { answeredNow: true } : {}),
         ...(assisted ? { sources: assisted.sources || [], check: assisted.check || null } : {}),
+        ...(ttc ? { ttc } : {}),
         plan: { effort: p.effort, requested: p.requested, difficulty: p.difficulty, reasoning: p.reasoning, tools: p.tools, selfCheck: p.selfCheck },
         stats
       };
@@ -246,9 +290,29 @@ export function createChat(o) {
   return { send, stop, answerNow, warm, plan, title, status, running };
 }
 
+const TTC_WORDS = {
+  en: { sample: 'attempt', judge: 'comparing the answers', vote: 'answers that agree', plan: 'planning the steps', solve: 'solving', draft: 'first draft', critique: 'reviewing', revise: 'fixing', debate: 'debating' },
+  'pt-BR': { sample: 'tentativa', judge: 'comparando as respostas', vote: 'respostas que concordam', plan: 'planejando os passos', solve: 'resolvendo', draft: 'primeiro rascunho', critique: 'revisando', revise: 'corrigindo', debate: 'debatendo' },
+  es: { sample: 'intento', judge: 'comparando las respuestas', vote: 'respuestas que coinciden', plan: 'planeando los pasos', solve: 'resolviendo', draft: 'primer borrador', critique: 'revisando', revise: 'corrigiendo', debate: 'debatiendo' },
+  fr: { sample: 'essai', judge: 'comparaison des reponses', vote: 'reponses concordantes', plan: 'plan des etapes', solve: 'resolution', draft: 'premier jet', critique: 'relecture', revise: 'correction', debate: 'debat' },
+  de: { sample: 'Versuch', judge: 'Antworten vergleichen', vote: 'gleiche Antworten', plan: 'Schritte planen', solve: 'loesen', draft: 'erster Entwurf', critique: 'pruefen', revise: 'korrigieren', debate: 'abwaegen' },
+  it: { sample: 'tentativo', judge: 'confronto delle risposte', vote: 'risposte concordi', plan: 'pianificazione dei passi', solve: 'risoluzione', draft: 'prima bozza', critique: 'revisione', revise: 'correzione', debate: 'dibattito' },
+  ja: { sample: '試行', judge: '回答を比較中', vote: '一致した回答', plan: '手順を計画中', solve: '解いています', draft: '最初の下書き', critique: '見直し中', revise: '修正中', debate: '検討中' },
+  ko: { sample: '시도', judge: '답변 비교 중', vote: '일치하는 답변', plan: '단계 계획 중', solve: '푸는 중', draft: '첫 초안', critique: '검토 중', revise: '수정 중', debate: '토론 중' },
+  zh: { sample: '尝试', judge: '比较答案', vote: '一致的答案', plan: '规划步骤', solve: '求解', draft: '初稿', critique: '审查', revise: '修正', debate: '辩论' },
+  ru: { sample: 'попытка', judge: 'сравнение ответов', vote: 'совпавшие ответы', plan: 'план шагов', solve: 'решение', draft: 'первый черновик', critique: 'проверка', revise: 'исправление', debate: 'обсуждение' }
+};
+
+/** The reasoning line of a test-time compute step: "[attempt 2/3]", "[tentativa 2/3]". */
+export function ttcLabel(st, lang) {
+  const l = String(lang || '');
+  const w = TTC_WORDS[l.startsWith('pt') ? 'pt-BR' : l.slice(0, 2)] || TTC_WORDS.en;
+  return `${w[st.step] || st.step}${st.n ? ` ${st.i}/${st.n}` : ''}${st.note ? ` ${st.note}` : ''}`;
+}
+
 /** The plug-in: assist.* commands (chat.* belongs to the crew chat) for the person at this computer (never for peers). */
-export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset }) {
-  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset });
+export default function chatPlugin({ bus, scheduler, server, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc }) {
+  const chat = createChat({ bus, scheduler, ctxSize, brainInfo, models, assisted, toolset, runJs, ttc });
   const local = (fn) => (d, client, ctx) => {
     const kind = ctx?.origin?.kind || 'user';
     if (kind !== 'user') throw Object.assign(new Error('the chat is for the person at this computer'), { code: 'forbidden' });

@@ -14,6 +14,7 @@
   "effort.stat.cached": "复用 {n} 个词元",
   "effort.stat.prompt": "输入 {n} 个词元",
   "effort.stat.tps": "每秒 {n} 个词元",
+  "effort.stat.ttc": "此回答运行了模型 {n} 次",
   "effort.stat.ttft": "首字用时 {s} 秒",
   "effort.think": "深入思考",
   "effort.think.d": "先推理，核对事实，认真回答",
