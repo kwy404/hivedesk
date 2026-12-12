@@ -32,8 +32,14 @@ export function spriteArgs(input, plan, output) {
     '-frames:v', '1', '-q:v', '5', output];
 }
 
+// A hard cut between two shots of about the same brightness and another hue scores only about 0.3 (ffmpeg's scene
+// score is the mean difference over the limited range YUV planes, so most of a hue change is in the small chroma
+// planes): 0.35 missed the cut from a red shot to a green one. Extra cuts are harmless: chaptersFromScenes keeps
+// a minimum gap and a maximum count.
+export const SCENE_THRESHOLD = 0.25;
+
 /** ffmpeg arguments that print the scene changes (showinfo lines with pts_time). */
-export function sceneArgs(input, threshold = 0.35) {
+export function sceneArgs(input, threshold = SCENE_THRESHOLD) {
   return ['-hide_banner', '-nostdin', '-i', input, '-an', '-sn', '-vf', `scale=160:-2,select='gt(scene,${threshold})',showinfo`, '-f', 'null', '-'];
 }
 

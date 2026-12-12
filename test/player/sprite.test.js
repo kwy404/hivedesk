@@ -31,6 +31,8 @@ describe('player sprite sheet math', () => {
     expect(a.join(' ')).toContain(`tile=${p.cols}x${p.rows}`);
     expect(a.at(-1)).toBe('out.jpg');
     expect(sceneArgs('in.mp4', 0.4).join(' ')).toContain('gt(scene,0.4)');
+    // a cut between shots of the same brightness and another hue scores about 0.3: the default must catch it
+    expect(sceneArgs('in.mp4').join(' ')).toContain('gt(scene,0.25)');
   });
 });
 
