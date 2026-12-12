@@ -6,7 +6,7 @@ import { MODELS, modelById, isCached, modelPath, modelParts, downloadModel, Down
 import { loadRuntime, findRuntime, RUNTIME_PACKAGE } from './runtime.js';
 import { createLocalBrain, fileSize } from './local.js';
 import { createTuneService } from './tune/service.js';
-import { localOptions } from './tune/tuner.js';
+import { localOptions, calibrationFrom } from './tune/tuner.js';
 import { planModel } from './tune/plan.js';
 import { createCloudBrain, PROVIDERS, listModels, testConnection } from './cloud.js';
 import { KeyStore } from './keys.js';
@@ -583,17 +583,7 @@ export class BrainManager {
    * @returns {{ factor: number, tps: number, plannedTps: number, model: string|null, at: string|null } | null}
    */
   speedCalibration() {
-    if (!this.hardware) return null;
-    let best = null;
-    const all = this.tuner.store.all();
-    for (const [key, r] of Object.entries(all)) {
-      if (!r || !(r.tps > 0) || !(r.plannedTps > 0)) continue;
-      if (!this.tuner.store.get(key, this.hardware)) continue;
-      if (!best || String(r.at) > String(best.at)) best = { ...r, key };
-    }
-    if (!best) return null;
-    const factor = Math.max(0.15, Math.min(4, best.tps / best.plannedTps));
-    return { factor: Math.round(factor * 100) / 100, tps: best.tps, plannedTps: best.plannedTps, model: best.name || best.key.replace(/:\d+$/, ''), at: best.at || null };
+    return calibrationFrom(this.tuner.store, this.hardware);
   }
 
   /**
@@ -926,6 +916,20 @@ export class BrainManager {
     this.flags = { ...this.flags, brain: 'local', modelId: p.id, model: undefined };
     this.start();
     return { id: p.id, installed: this.isCached(this.home, p) };
+  }
+
+  /**
+   * Loads a GGUF file downloaded into the models folder (a Hugging Face download, the first part of a split
+   * model): only files under <home>/models, never any path a window sends.
+   */
+  useFile(file) {
+    const root = path.resolve(modelsDir(this.home));
+    const p = path.resolve(String(file || ''));
+    if (!p.startsWith(root + path.sep) || !/\.gguf$/i.test(p)) throw Object.assign(new Error('only a model file inside the models folder can be used'), { code: 'bad_request' });
+    if (!fs.existsSync(p)) throw Object.assign(new Error('the model file is not there'), { code: 'not_found' });
+    this.flags = { ...this.flags, brain: 'local', model: p, modelId: undefined, modelUrl: undefined };
+    this.start();
+    return { path: p, name: path.basename(p) };
   }
 
   /** Deletes the files of a downloaded model (and any partial download). Not the one in use. */

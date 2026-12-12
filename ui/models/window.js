@@ -17,6 +17,7 @@ import { fmtNumber, L, dlError } from '/js/i18n.js';
 import { track } from '/js/widgets/util.js';
 import { T, strings } from './t.js';
 import { mx, analyze, loadCatalog, optionOf, shortName, modelOf, hardwarePanel, whyText, whereText, speedText, qualityBars, licenseLine, put, gb, errText, openConsent } from './index.js';
+import { biggerBox } from './speed.js';
 
 const V = window.V;
 const LONG = { timeout: 60_000 };
@@ -276,6 +277,8 @@ function catalogTab(top, list) {
     disk ? h('div', { class: 'mx-disk small' }, icon('folder', 'ico-sm'),
       h('span', { text: T('models.disk.line', { used: gb(disk.total), files: disk.files.filter((f) => !f.partial).length, free: gb(disk.free) }) }),
       q?.current ? h('span', { class: 'hchip hchip-honey', text: T('models.queue.now', { model: shortName({ modelId: q.current.id.split(':')[0], quant: q.current.id.split(':')[1] }), count: (q.waiting || []).length }) }) : null) : null,
+    // Bigger models (MoE, IQ2/IQ3/IQ4) with the speed predicted from this computer's speed test.
+    a ? biggerBox(a, (id) => openConsent(id), (id) => net.command('models.switch', { id }, LONG).catch(toast)) : null,
     h('div', { class: 'mx-tools' },
       h('input', { class: 'field-in mx-search', type: 'search', placeholder: T('models.list.search'), 'aria-label': T('models.list.search'), value: mx.q, on: { input: (e) => { mx.q = e.target.value; renderList(list); } } }),
       sel('task', TASKS, T('models.list.task'), (v) => { ux.task = v; ux.v++; }),

@@ -64,3 +64,47 @@ describe('giant model downloads from the app', () => {
     t.plugin.close();
   });
 });
+
+describe('giant downloads: restart, disk and the measured speed', () => {
+  it('a finished download is still listed after a restart, a full disk is flagged before it starts, and speeds rest on the speed test', async () => {
+    const t = setup();
+    const v = await t.run('models.hf.variants', { repo: 'acme/Tiny-GGUF' });
+    expect(v.variants[0].fitsDisk).toBe(true);
+    expect(v.variants[0].plan.basis).toBe('estimated');
+    const { job } = await t.run('models.hf.download', { repo: 'acme/Tiny-GGUF', variant: v.variants[0].id });
+    await t.plugin.downloads.wait(job.id);
+    t.plugin.close();
+    // A new engine on the same home: the list comes back from <models>/hf/jobs.json.
+    const commands = new Map();
+    const hw = { os: 'linux', ramBytes: 16e9, freeRamBytes: 12e9, cpuCores: 8, gpus: [] };
+    const again = hfPlugin({ bus: { live: () => {} }, server: { command: (ty, fn) => commands.set(ty, fn) }, config: { home: t.home }, fetchImpl: async () => { throw new Error('offline'); }, hardware: async () => hw, freeBytes: () => 1000 });
+    const jobs = (await commands.get('models.hf.jobs')({}, null, { origin: { kind: 'user' } })).jobs;
+    expect(jobs[0]).toMatchObject({ state: 'done', repo: 'acme/Tiny-GGUF' });
+    expect(fs.existsSync(jobs[0].path)).toBe(true);
+    expect(await commands.get('models.hf.dismiss')({ id: jobs[0].id }, null, { origin: { kind: 'user' } })).toEqual({ dismissed: true });
+    again.close();
+  });
+
+  it('an unfinished download comes back paused with its bytes, and the speed test calibrates the plan', async () => {
+    const { tuneStore, fileKey } = await import('../../src/brain/tune/tuner.js');
+    const t = setup();
+    const hw = { os: 'linux', ramBytes: 16e9, freeRamBytes: 12e9, cpuCores: 8, gpus: [] };
+    tuneStore(t.home).set(fileKey('/m/Other-Q4_K_M.gguf', 5e8), hw, { best: {}, tps: 20, plannedTps: 10, name: 'Other' });
+    const dir = path.join(t.home, 'models', 'hf');
+    const variant = { id: 'Tiny-Q4_K_M', name: 'Tiny-Q4_K_M', quant: 'Q4_K_M', files: [{ file: 'Tiny-Q4_K_M.gguf', bytes: 4096, sha256: 'a'.repeat(64), url: 'https://huggingface.co/acme/Tiny-GGUF/resolve/main/Tiny-Q4_K_M.gguf' }] };
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'jobs.json'), JSON.stringify({ jobs: [{ id: 'acme/Tiny-GGUF:Tiny-Q4_K_M', repo: 'acme/Tiny-GGUF', variant, state: 'running' }] }));
+    const commands = new Map();
+    const p = hfPlugin({ bus: { live: () => {} }, server: { command: (ty, fn) => commands.set(ty, fn) }, config: { home: t.home }, hardware: async () => hw });
+    const jobs = (await commands.get('models.hf.jobs')({}, null, { origin: { kind: 'user' } })).jobs;
+    expect(jobs[0]).toMatchObject({ state: 'paused', received: 0, total: 4096 });
+    p.close();
+    const t2 = setup();
+    tuneStore(t2.home).set(fileKey('/m/Other-Q4_K_M.gguf', 5e8), { os: 'linux', ramBytes: 16e9, freeRamBytes: 12e9, cpuCores: 8, gpus: [] }, { best: {}, tps: 20, plannedTps: 10, name: 'Other' });
+    const v = await t2.run('models.hf.variants', { repo: 'acme/Tiny-GGUF' });
+    expect(v.calibration).toMatchObject({ factor: 2, tps: 20 });
+    expect(v.variants[0].plan.basis).toBe('measured');
+    expect(v.variants[0].plan.predictedTps).toBeCloseTo(v.variants[0].plan.tps * 2, 0);
+    t2.plugin.close();
+  });
+});

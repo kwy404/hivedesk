@@ -17,6 +17,7 @@
 //   models.tune.run    { budgetMs? }            starts the speed test (live models.tune.progress, then models.tune.done or models.tune.failed)
 //   models.tune.cancel {}                       stops it; the model loads again as before
 //   models.tune.forget {}                       forgets the saved profile of the model in use
+//   models.useFile     { path }                 loads a GGUF downloaded into the models folder (a Hugging Face download)
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadCatalog, pick } from './index.js';
@@ -94,6 +95,7 @@ export function registerModelCommands(command, getBrains, CommandError, bus) {
   }));
   command('models.tune.cancel', wrap(() => need().tuner.cancel()));
   command('models.tune.forget', wrap(() => need().tuner.forget()));
+  command('models.useFile', wrap((d) => need().useFile(d.path)));
   command('models.router.get', wrap(() => need().routerState()));
   command('models.router.set', wrap((d) => {
     const patch = {};

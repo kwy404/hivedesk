@@ -187,3 +187,24 @@ export function localCandidates(base, o = {}) {
 export function wordsPerSecond(tps) {
   return tps > 0 ? Math.max(1, Math.round(tps * 0.75)) : 0;
 }
+
+/**
+ * How far the planner's estimate is from what this computer measured: the newest speed test on this hardware
+ * (measured tokens per second over the planner's estimate for that model). Estimates of other models are scaled
+ * by it, so a speed shown before a download rests on a real measurement here. Null before any test.
+ * @param {ReturnType<typeof tuneStore>} store
+ * @param {any} hw
+ * @returns {{ factor: number, tps: number, plannedTps: number, model: string, at: string|null } | null}
+ */
+export function calibrationFrom(store, hw) {
+  if (!store || !hw) return null;
+  const k = hardwareKey(hw);
+  let best = null;
+  for (const [key, r] of Object.entries(store.all())) {
+    if (!r || r.hw !== k || !(r.tps > 0) || !(r.plannedTps > 0)) continue;
+    if (!best || String(r.at) > String(best.at)) best = { ...r, key };
+  }
+  if (!best) return null;
+  const factor = Math.max(0.15, Math.min(4, best.tps / best.plannedTps));
+  return { factor: Math.round(factor * 100) / 100, tps: best.tps, plannedTps: best.plannedTps, model: best.name || best.key.replace(/:\d+$/, ''), at: best.at || null };
+}

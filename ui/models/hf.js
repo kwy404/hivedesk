@@ -12,6 +12,7 @@ import { definePanel, openPanel, call, ask } from '../js/panel.js';
 const SORTS = ['downloads', 'likes', 'trendingScore', 'lastModified'];
 const VERDICT_TONE = { fast: 'ok', good: 'ok', slow: 'warn', too_slow: 'bad' };
 const tps = (n) => fmtNumber(n, { maximumFractionDigits: 1 });
+const words = (n) => fmtNumber(n > 0 ? Math.max(1, Math.round(n * 0.75)) : 0);
 const params = (n) => (n ? `${fmtNumber(n / 1e9, { maximumFractionDigits: 1 })}B` : '');
 
 function build(host, ctx, opts = {}) {
@@ -77,9 +78,13 @@ function build(host, ctx, opts = {}) {
             p ? h('span', { class: `hchip hchip-${VERDICT_TONE[p.verdict] || 'info'}`, text: t(`wiring.hf.verdict.${p.verdict}`, { tps: tps(p.tps) }) }) : null),
           h('span', { class: 'wp-muted', text: [fmtBytes(v.bytes), v.parts > 1 ? t('wiring.hf.parts', { n: v.parts }) : '', v.verified ? t('wiring.hf.sha') : ''].filter(Boolean).join(' · ') }),
           p ? h('span', { class: 'wp-muted', text: t('wiring.hf.needs', { ram: fmtBytes(p.ramBytes || 0), vram: fmtBytes(p.vramBytes || 0), where: t(`wiring.hf.where.${p.where}`) }) }) : null,
+          // The speed on this computer: from its speed test when there is one, else an estimate (said plainly).
+          p ? h('span', { class: 'wp-muted', text: p.basis === 'measured' ? t('tune.hf.measured', { words: words(p.predictedTps ?? p.tps) }) : t('tune.hf.estimated', { words: words(p.tps) }) }) : null,
+          p?.warnings?.includes('hdd_stream') ? h('span', { class: 'wp-err', text: t('tune.bigger.hdd') }) : p?.streamBytes > 0 ? h('span', { class: 'wp-err', text: t('tune.bigger.stream') }) : p?.warnings?.includes('hdd_load') ? h('span', { class: 'wp-err', text: t('tune.hdd') }) : null,
           p?.verdict === 'too_slow' ? h('span', { class: 'wp-err', tx: 'wiring.hf.tooSlow' }) : null,
+          v.fitsDisk === false ? h('span', { class: 'wp-err', text: t('tune.hf.noDisk', { need: fmtBytes(v.bytes), free: fmtBytes(r.freeBytes || 0) }) }) : null,
           v.complete === false ? h('span', { class: 'wp-err', tx: 'wiring.hf.incomplete' }) : null),
-        h('button', { type: 'button', class: 'btn btn-xs btn-primary', disabled: v.complete === false, tx: 'wiring.hf.download', on: { click: () => download(r, v) } })));
+        h('button', { type: 'button', class: 'btn btn-xs btn-primary', disabled: v.complete === false || v.fitsDisk === false, tx: 'wiring.hf.download', on: { click: () => download(r, v) } })));
     }
   }
 
@@ -105,7 +110,13 @@ function build(host, ctx, opts = {}) {
           ['paused', 'error'].includes(j.state) ? act('models.hf.resume', 'wiring.hf.resume') : null,
           j.state !== 'done' ? act('models.hf.cancel', 'wiring.cancel') : null),
         j.error ? h('p', { class: 'wp-err', text: j.error.message || '' }) : null,
-        j.state === 'done' && j.path ? h('p', { class: 'wp-muted', text: t('wiring.hf.saved', { path: j.path }) }) : null));
+        j.state === 'done' && j.path ? h('p', { class: 'wp-muted', text: t('wiring.hf.saved', { path: j.path }) }) : null,
+        j.state === 'done' && j.path ? h('div', { class: 'wp-row' },
+          h('button', { type: 'button', class: 'btn btn-xs btn-primary', text: t('tune.hf.use'), on: { click: async () => {
+            const r = await call('models.useFile', { path: j.path }, { timeout: 30000 });
+            if (r) notify({ title: t('tune.hf.loading'), body: `${j.repo} ${j.quant || ''}`, tone: 'info' });
+          } } }),
+          h('button', { type: 'button', class: 'btn btn-xs btn-quiet', tx: 'wiring.remove', on: { click: async () => { const r = await call('models.hf.dismiss', { id: j.id }); if (r?.dismissed) { S.jobs.delete(j.id); paintJobs(); } } } })) : null));
     }
   }
 

@@ -161,13 +161,13 @@ function option({ where, kv, t, cap, vram, ram, overflow, config, moe }) {
  * without streaming from the disk, else the fastest. Measured speeds (the auto-tuner) replace estimates.
  * @param {{ name: string, bytes: number, quant?: string, dynamic?: boolean, shape?: any }[]} variants
  * @param {any} hw
- * @param {{ ctx?: number, disk?: string, measured?: Record<string, number>, minTps?: number, params?: number, activeParams?: number }} [o]
+ * @param {{ ctx?: number, disk?: string, measured?: Record<string, number>, minTps?: number, params?: number, activeParams?: number, noMoeSplit?: boolean }} [o]
  */
 export function rankVariants(variants, hw, o = {}) {
   const minTps = o.minTps ?? 6;
   const rows = variants.map((v) => {
     const q = v.quant ? { quant: v.quant, dynamic: !!v.dynamic } : quantOf(v.name);
-    const plan = planModel({ name: v.name, bytes: v.bytes, shape: v.shape, params: o.params, activeParams: o.activeParams }, hw, { ctx: o.ctx, disk: o.disk, measuredTps: o.measured?.[v.name] });
+    const plan = planModel({ name: v.name, bytes: v.bytes, shape: v.shape, params: o.params, activeParams: o.activeParams }, hw, { ctx: o.ctx, disk: o.disk, measuredTps: o.measured?.[v.name], noMoeSplit: o.noMoeSplit });
     return { ...v, quant: q.quant, dynamic: q.dynamic, keep: quantKeep(q.quant, q.dynamic), plan };
   });
   const usable = (r) => r.plan.streamBytes === 0 && r.plan.tps >= minTps && r.keep >= 0.7;

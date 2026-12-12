@@ -186,14 +186,46 @@ export function repoDir(modelsDir, repo) {
 /**
  * The download queue: jobs with pause, resume and cancel, progress through onEvent.
  * @param {{ modelsDir: string, fetchImpl?: typeof fetch, token?: () => string|null, freeBytes?: (dir: string) => number|null,
- *   onEvent?: (job: any) => void, segments?: number, chunk?: number, retryDelayMs?: number }} o
+ *   onEvent?: (job: any) => void, segments?: number, chunk?: number, retryDelayMs?: number, stateFile?: string }} o
+ *   stateFile: the job list kept across restarts (a giant download paused today resumes tomorrow from the list)
  */
 export function createDownloads(o) {
   /** @type {Map<string, any>} */
   const jobs = new Map();
   const chunk = o.chunk || CHUNK;
+  let savedKey = '';
+  /** Writes the job list when a job is added, removed or changes state (not on every progress tick). */
+  const persist = () => {
+    if (!o.stateFile) return;
+    const list = [...jobs.values()].filter((j) => j.state !== 'cancelled').map((j) => ({ id: j.id, repo: j.repo, variant: j.variant, state: j.state, path: j.path || null }));
+    const key = JSON.stringify(list.map((j) => [j.id, j.state]));
+    if (key === savedKey) return;
+    savedKey = key;
+    try {
+      fs.mkdirSync(path.dirname(o.stateFile), { recursive: true });
+      fs.writeFileSync(`${o.stateFile}.tmp`, JSON.stringify({ jobs: list }));
+      fs.renameSync(`${o.stateFile}.tmp`, o.stateFile);
+    } catch { /* the list is a convenience; the parts on disk are the truth */ }
+  };
   const pub = (j) => ({ id: j.id, repo: j.repo, variant: j.variant.id, name: j.variant.name, quant: j.variant.quant, parts: j.variant.files.length, part: j.part, state: j.state, received: Math.max(0, j.received), total: j.total, verified: j.verified, bps: Math.round(j.bps), etaS: j.bps > 0 && j.state === 'running' ? Math.round((j.total - j.received) / j.bps) : null, error: j.error || null, path: j.path || null });
-  const emit = (j) => o.onEvent?.(pub(j));
+  const emit = (j) => { persist(); o.onEvent?.(pub(j)); };
+  // The jobs of an earlier run: unfinished ones come back paused with the bytes already on disk.
+  if (o.stateFile) {
+    try {
+      const saved = JSON.parse(fs.readFileSync(o.stateFile, 'utf8'))?.jobs || [];
+      for (const s of saved) {
+        if (!s?.id || !s.variant?.files?.length) continue;
+        try { checkVariant(s.variant); } catch { continue; }
+        const dir = repoDir(o.modelsDir, s.repo);
+        const total = s.variant.files.reduce((n, p) => n + p.bytes, 0);
+        const received = s.variant.files.reduce((n, p) => n + haveBytes(path.join(dir, p.file), p, chunk), 0);
+        const done = s.state === 'done' && received === total;
+        if (s.state === 'done' && !done) continue;
+        jobs.set(s.id, { id: s.id, repo: s.repo, variant: s.variant, total, received, verified: done ? total : 0, bps: 0, part: 1, state: done ? 'done' : 'paused', path: done ? path.join(dir, s.variant.files[0].file) : null });
+      }
+      savedKey = JSON.stringify([...jobs.values()].map((j) => [j.id, j.state]));
+    } catch { /* no list yet */ }
+  }
 
   async function run(j) {
     const dir = repoDir(o.modelsDir, j.repo);
@@ -267,6 +299,7 @@ export function createDownloads(o) {
     emit(j);
   }
 
+
   const start = (j) => { j.wanted = 'running'; j.verified = 0; j.promise = run(j); return j.promise; };
 
   return {
@@ -300,6 +333,14 @@ export function createDownloads(o) {
       j.wanted = 'cancelled';
       if (j.ctrl) j.ctrl.abort();
       else { j.state = 'cancelled'; for (const p of j.variant.files) { const f = path.join(repoDir(o.modelsDir, j.repo), p.file); fs.rmSync(`${f}.part`, { force: true }); fs.rmSync(`${f}.part.json`, { force: true }); } jobs.delete(id); emit(j); }
+      return true;
+    },
+    /** Takes a finished job off the list (the file stays). */
+    dismiss(id) {
+      const j = jobs.get(id);
+      if (!j || (j.state !== 'done' && j.state !== 'error')) return false;
+      jobs.delete(id);
+      persist();
       return true;
     },
     list: () => [...jobs.values()].map(pub),

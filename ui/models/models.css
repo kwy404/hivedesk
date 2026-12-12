@@ -110,3 +110,13 @@
 .mx-log li { display: flex; gap: 8px; align-items: baseline; padding: 4px 6px; border-radius: 6px; background: var(--bg-2); }
 .mx-log li.rot { background: var(--warn-a); }
 .mx-log li .tiny { flex: none; font-family: var(--font-mono); }
+
+/* Speed of this computer (Settings) and bigger models (catalog tab): ui/models/speed.js */
+.sp-run { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
+.sp-btns { gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.sp-btns .btn { gap: 6px; }
+.sp-big { border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; background: var(--bg-2); min-width: 0; }
+.sp-big-t { margin: 0 0 4px; font-size: 13.5px; font-weight: 650; display: flex; gap: 6px; align-items: center; }
+.sp-big-l { list-style: none; margin: 6px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sp-big-i { display: flex; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); min-width: 0; flex-wrap: wrap; }
+.sp-big-i .grow { min-width: 0; flex: 1 1 200px; overflow-wrap: anywhere; }
