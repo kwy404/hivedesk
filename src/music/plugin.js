@@ -20,6 +20,7 @@
 //   music.edit     { id, ops: [op] }                   see applyEdit in src/music/project.js -> { project, results }
 //   music.export   { id, format: 'wav'|'mp3', range?: 'all'|'loop', name? }
 //                  -> { fileId, name, mime, bytes, seconds, url } or { needsInstall: true, what: 'ffmpeg' }
+// Analysis, remakes, songs by name, MIDI, tabs, mastering and stems: src/music/pro.js (same engine).
 // Routes: GET /api/music/audio?id=au_...   GET /api/music/file?id=mx_...[&download=1]
 //         POST /api/music/upload?name=<file name>   raw bytes of an audio file -> same answer as music.import
 import fs from 'node:fs';
@@ -30,6 +31,7 @@ import { checkContent, refusalKey } from '../policy/content.js';
 import { decodeWav, encodeWav, conform, peaks as peakList } from './wav.js';
 import { newProject, applyEdit, sanitize, mixdown, duration, RATE, EditError } from './project.js';
 import { MOOD_NAMES, STYLE_NAMES } from './compose.js';
+import { registerPro } from './pro.js';
 import { ffmpegInstalled, ffmpegKey } from '../video/ffmpeg.js';
 
 export class MusicError extends Error {
@@ -83,7 +85,7 @@ export function createMusicStore(home) {
     removeProject(id) { if (!MP.test(String(id || ''))) return false; fs.rmSync(path.join(dirs.projects, `${id}.json`), { force: true }); return true; },
     exportPath(id) {
       if (!MX.test(String(id || ''))) return null;
-      for (const ext of ['wav', 'mp3']) { const f = path.join(dirs.exports, `${id}.${ext}`); if (fs.existsSync(f)) return f; }
+      for (const ext of ['wav', 'mp3', 'mid']) { const f = path.join(dirs.exports, `${id}.${ext}`); if (fs.existsSync(f)) return f; }
       return null;
     },
     newExport(ext) { ensure(); const id = newId('mx_'); return { id, file: path.join(dirs.exports, `${id}.${ext}`) }; },
@@ -120,7 +122,7 @@ async function generateInWorker(text, opts) {
  * @param {{ server: { command: Function, route?: Function }, store: ReturnType<typeof createMusicStore>, video?: any,
  *   ffmpeg?: () => string|null, generate?: Function, spawnImpl?: Function, live?: Function }} o
  */
-export function registerMusic({ server, store, video = null, ffmpeg = () => null, generate = generateInWorker, spawnImpl = spawn, live = () => {} }) {
+export function registerMusic({ server, store, video = null, ffmpeg = () => null, generate = generateInWorker, spawnImpl = spawn, live = () => {}, turn = null, job = undefined, fetchImpl = undefined }) {
   const cache = new Map(); // audio id -> stereo Float32Array[] at RATE (a few recent ones)
   const source = (id) => {
     if (cache.has(id)) { const v = cache.get(id); cache.delete(id); cache.set(id, v); return v; }
@@ -193,6 +195,26 @@ export function registerMusic({ server, store, video = null, ffmpeg = () => null
     return video.install({ what: 'ffmpeg', yes: d.yes === true });
   });
 
+  /** Words to a piece: saved as a mix and one stem per part, opened as a project unless project === false. */
+  async function makePiece(prompt, opts, { project: asProject = true } = {}) {
+    live('music.progress', { phase: 'composing' });
+    const t0 = Date.now();
+    const r = await generate(prompt, opts);
+    const title = prompt.slice(0, 60);
+    const audioId = store.saveAudio(Buffer.from(r.mix), { name: title, kind: 'generated', spec: r.spec });
+    const stems = Object.entries(r.stems).map(([part, bytes]) => ({ part, audioId: store.saveAudio(Buffer.from(bytes), { name: `${title} (${part})`, kind: 'stem', part }) }));
+    let projectId = null;
+    if (asProject) {
+      const p = newProject({ name: title, bpm: r.spec.bpm });
+      for (const s of stems) applyEdit(p, { op: 'addTrack', name: s.part, role: s.part, audio: s.audioId, length: r.spec.seconds });
+      store.saveProject(p);
+      projectId = p.id;
+    }
+    const out = { audioId, projectId, spec: r.spec, sections: r.sections, seconds: r.spec.seconds, stems, ms: Date.now() - t0, composer: 'procedural' };
+    live('music.done', { audioId, projectId });
+    return out;
+  }
+
   cmd('music.generate', async (d) => {
     const prompt = String(d.prompt || '').trim().slice(0, 1000);
     if (!prompt) throw new MusicError('bad_request', 'say what music to make');
@@ -203,22 +225,7 @@ export function registerMusic({ server, store, video = null, ffmpeg = () => null
     if (MOOD_NAMES.includes(d.mood)) opts.mood = d.mood;
     if (STYLE_NAMES.includes(d.style)) opts.style = d.style;
     if (Number.isInteger(d.seed)) opts.seed = d.seed;
-    live('music.progress', { phase: 'composing' });
-    const t0 = Date.now();
-    const r = await generate(prompt, opts);
-    const title = prompt.slice(0, 60);
-    const audioId = store.saveAudio(Buffer.from(r.mix), { name: title, kind: 'generated', spec: r.spec });
-    const stems = Object.entries(r.stems).map(([part, bytes]) => ({ part, audioId: store.saveAudio(Buffer.from(bytes), { name: `${title} (${part})`, kind: 'stem', part }) }));
-    let projectId = null;
-    if (d.project !== false) {
-      const p = newProject({ name: title, bpm: r.spec.bpm });
-      for (const s of stems) applyEdit(p, { op: 'addTrack', name: s.part, audio: s.audioId, length: r.spec.seconds });
-      store.saveProject(p);
-      projectId = p.id;
-    }
-    const out = { audioId, projectId, spec: r.spec, sections: r.sections, seconds: r.spec.seconds, stems, ms: Date.now() - t0, composer: 'procedural' };
-    live('music.done', { audioId, projectId });
-    return out;
+    return makePiece(prompt, opts, { project: d.project !== false });
   });
 
   cmd('music.import', async (d) => {
@@ -260,8 +267,16 @@ export function registerMusic({ server, store, video = null, ffmpeg = () => null
     const range = d.range === 'loop' && p.loop.on && p.loop.end > p.loop.start ? { start: p.loop.start, end: p.loop.end } : {};
     const total = duration(p);
     if (!total) throw new MusicError('bad_request', 'the project has no sound yet');
-    const mix = mixdown(p, source, range);
-    const wav = encodeWav(mix, p.rate || RATE);
+    // the same render as the studio's effects, synths and automation; plain audio projects mix as before
+    const studio = p.tracks.some((t) => t.kind === 'notes' || t.fx?.length || t.auto && Object.keys(t.auto).length || t.pan || t.solo) || p.master?.fx?.length;
+    let wav, frames;
+    if (studio) {
+      const r = await pro.render(p, { start: range.start || 0, end: range.end ?? total });
+      wav = Buffer.from(r.wav); frames = Math.round(r.seconds * (p.rate || RATE));
+    } else {
+      const mix = mixdown(p, source, range);
+      wav = encodeWav(mix, p.rate || RATE); frames = mix[0].length;
+    }
     const { id, file } = store.newExport(format);
     if (format === 'wav') fs.writeFileSync(file, wav);
     else {
@@ -271,7 +286,7 @@ export function registerMusic({ server, store, video = null, ffmpeg = () => null
       if (!fs.existsSync(file)) throw new MusicError('convert_failed', 'the MP3 was not written');
     }
     const name = `${safeName(d.name || p.name || 'music')}.${format}`;
-    return { fileId: id, name, mime: format === 'mp3' ? 'audio/mpeg' : 'audio/wav', bytes: fs.statSync(file).size, seconds: Math.round(mix[0].length / (p.rate || RATE) * 1000) / 1000, url: `/api/music/file?id=${id}` };
+    return { fileId: id, name, mime: format === 'mp3' ? 'audio/mpeg' : 'audio/wav', bytes: fs.statSync(file).size, seconds: Math.round(frames / (p.rate || RATE) * 1000) / 1000, url: `/api/music/file?id=${id}` };
   });
 
   const head = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' };
@@ -291,7 +306,7 @@ export function registerMusic({ server, store, video = null, ffmpeg = () => null
     const f = store.exportPath(id);
     if (!f) return fail(res, 404, 'not_found');
     const ext = path.extname(f).slice(1);
-    sendFile(res, f, ext === 'mp3' ? 'audio/mpeg' : 'audio/wav', url.searchParams.get('download') === '1' ? `${id}.${ext}` : '');
+    sendFile(res, f, ext === 'mp3' ? 'audio/mpeg' : ext === 'mid' ? 'audio/midi' : 'audio/wav', url.searchParams.get('download') === '1' ? `${id}.${ext}` : '');
   });
   server.route?.('POST', '/api/music/upload', (req, res, url) => {
     const chunks = [];
@@ -311,12 +326,13 @@ export function registerMusic({ server, store, video = null, ffmpeg = () => null
     });
   });
 
-  return { source, store, importBytes };
+  const pro = registerPro({ server, store, source, importBytes, generate: (prompt, opts) => makePiece(prompt, opts), MusicError, turn, live, cmd, ...(job ? { job } : {}), ...(fetchImpl ? { fetchImpl } : {}) });
+  return { source, store, importBytes, makePiece, pro };
 }
 
-/** The plug-in entry (src/index.js). `video` is the video engine (its install command fetches ffmpeg). */
-export default function musicPlugin({ bus, server, config = {}, video = null }) {
+/** The plug-in entry (src/index.js). `video` is the video engine (its install command fetches ffmpeg); `turn` the chat model (style references and remake words). */
+export default function musicPlugin({ bus, server, config = {}, video = null, turn = null }) {
   if (!config.home) return null;
   const home = config.home;
-  return registerMusic({ server, store: createMusicStore(home), video, ffmpeg: () => ffmpegInstalled(home), live: (type, data) => { try { bus?.live(type, data); } catch { /* no viewers */ } } });
+  return registerMusic({ server, store: createMusicStore(home), video, turn, ffmpeg: () => ffmpegInstalled(home), live: (type, data) => { try { bus?.live(type, data); } catch { /* no viewers */ } } });
 }
