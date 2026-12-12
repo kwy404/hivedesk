@@ -155,7 +155,13 @@ export function createChangeSet(o) {
       for (const f of files.values()) {
         const ids = computeHunks(f.before ?? '', f.after ?? '', 0).map((h) => h.id);
         const take = ids.filter((h) => (f.decisions.get(h) || pendingAs) === 'accept');
-        if (!take.length) { plan.push({ f, skip: true }); continue; }
+        if (!take.length) {
+          // Nothing taken: the file must hold its original text (in live mode the disk has the new one).
+          const disk = read(f.path);
+          if (disk === f.before) plan.push({ f, skip: true });
+          else plan.push({ f, restore: true });
+          continue;
+        }
         if (f.after == null) { plan.push({ f, del: take.length === ids.length }); continue; }
         plan.push({ f, text: applyHunks(f.before ?? '', f.after, take) });
       }
@@ -166,6 +172,14 @@ export function createChangeSet(o) {
       for (const x of plan) {
         const abs = resolveInside(o.root, x.f.path);
         if (x.skip) { out.skipped.push(x.f.path); continue; }
+        if (x.restore) {
+          if (x.f.before == null) { try { fs.rmSync(abs); } catch { /* already gone */ } out.deleted.push(x.f.path); } else {
+            fs.mkdirSync(path.dirname(abs), { recursive: true });
+            fs.writeFileSync(abs, x.f.before);
+            out.written.push(x.f.path);
+          }
+          continue;
+        }
         if (x.f.after == null) {
           if (x.del) { try { fs.rmSync(abs); } catch { /* already gone */ } out.deleted.push(x.f.path); } else out.skipped.push(x.f.path);
           continue;
