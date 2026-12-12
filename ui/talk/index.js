@@ -101,7 +101,7 @@ function build(host, ctx) {
   ctx.onDispose?.(() => { stopVoice(); ctl.dispose(); offL(); });
 }
 
-definePanel({ id: 'talk', titleKey: 'wiring.talk.title', icon: 'voice', size: [520, 620], min: [320, 420], build });
+definePanel({ id: 'talk', titleKey: 'wiring.talk.title', icon: 'mic', size: [520, 620], min: [320, 420], build });
 
 /** Opens Just talk. */
 export const open = () => openPanel('talk');
@@ -111,7 +111,7 @@ let installed = false;
 export function install() {
   if (installed) return;
   installed = true;
-  (globalThis.hivedeskPalette ||= []).push(() => [{ group: t('wiring.group'), label: t('wiring.talk.title'), icon: 'voice', chat: true, run: open }]);
+  (globalThis.hivedeskPalette ||= []).push(() => [{ group: t('wiring.group'), label: t('wiring.talk.title'), icon: 'mic', chat: true, run: open }]);
   window.hivedeskChat?.addFeatures?.({ talk: () => open() });
   window.hivedeskTalk = { open };
 }

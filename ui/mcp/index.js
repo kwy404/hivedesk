@@ -212,7 +212,7 @@ function build(host, ctx, opts = {}) {
   load();
 }
 
-definePanel({ id: 'mcp', titleKey: 'wiring.mcp.title', icon: 'extension', size: [860, 640], build });
+definePanel({ id: 'mcp', titleKey: 'wiring.mcp.title', icon: 'link', size: [860, 640], build });
 
 /** Opens MCP servers (tab: servers | store | add). */
 export const open = (tab) => openPanel('mcp', { tab });
@@ -226,8 +226,8 @@ export function install() {
   (globalThis.hivedeskPalette ||= []).push(() => {
     const group = t('wiring.mcp.title');
     return [
-      { group, label: t('wiring.mcp.pal.servers'), icon: 'extension', chat: true, run: () => open('servers') },
-      { group, label: t('wiring.mcp.pal.store'), icon: 'extension', chat: true, run: () => open('store') },
+      { group, label: t('wiring.mcp.pal.servers'), icon: 'link', run: () => open('servers') },
+      { group, label: t('wiring.mcp.pal.store'), icon: 'link', run: () => open('store') },
     ];
   });
   window.hivedeskChat?.addFeatures?.({ mcp: () => open('store') });

@@ -180,7 +180,7 @@ function build(host, ctx, opts = {}) {
   if (opts.goal) start();
 }
 
-definePanel({ id: 'agent-browser', titleKey: 'wiring.browser.title', icon: 'web', size: [980, 700], min: [320, 420], build });
+definePanel({ id: 'agent-browser', titleKey: 'wiring.browser.title', icon: 'globe', size: [980, 700], min: [320, 420], build });
 
 /** Opens the live view; with a goal the assistant starts on it. */
 export const open = (o = {}) => openPanel('agent-browser', o);
@@ -193,8 +193,8 @@ export function install() {
   initConfirm();
   (globalThis.hivedeskPalette ||= []).push((q = '') => {
     const group = t('wiring.browser.title');
-    const out = [{ group, label: t('wiring.browser.open'), icon: 'web', chat: true, run: () => open() }];
-    if (q && q.trim().length > 8) out.push({ group, label: t('wiring.browser.do', { goal: q.trim().slice(0, 60) }), icon: 'web', chat: true, run: () => open({ goal: q.trim() }) });
+    const out = [{ group, label: t('wiring.browser.open'), icon: 'globe', run: () => open() }];
+    if (q && q.trim().length > 8) out.push({ group, label: t('wiring.browser.do', { goal: q.trim().slice(0, 60) }), icon: 'globe', run: () => open({ goal: q.trim() }) });
     return out;
   });
   window.hivedeskChat?.addFeatures?.({ browser: ({ text } = {}) => open({ goal: text || '' }) });

@@ -135,7 +135,7 @@ function build(host, ctx, opts = {}) {
   if (S.q) search();
 }
 
-definePanel({ id: 'hf-models', titleKey: 'wiring.hf.title', icon: 'models', size: [820, 640], build });
+definePanel({ id: 'hf-models', titleKey: 'wiring.hf.title', icon: 'model', size: [820, 640], build });
 
 /** Opens the model search. */
 export const open = (query) => openPanel('hf-models', { query });
@@ -145,6 +145,6 @@ let installed = false;
 export function install() {
   if (installed) return;
   installed = true;
-  (globalThis.hivedeskPalette ||= []).push(() => [{ group: t('wiring.group'), label: t('wiring.hf.title'), icon: 'models', chat: true, run: () => open() }]);
+  (globalThis.hivedeskPalette ||= []).push(() => [{ group: t('wiring.group'), label: t('wiring.hf.title'), icon: 'model', run: () => open() }]);
   window.hivedeskHf = { open };
 }

@@ -153,7 +153,7 @@ function build(host, ctx) {
   load();
 }
 
-definePanel({ id: 'learned', titleKey: 'wiring.learn.title', icon: 'profile', size: [720, 600], build });
+definePanel({ id: 'learned', titleKey: 'wiring.learn.title', icon: 'user', size: [720, 600], build });
 
 /** Opens the page. */
 export const open = () => openPanel('learned');
@@ -163,7 +163,7 @@ let installed = false;
 export function install() {
   if (installed) return;
   installed = true;
-  (globalThis.hivedeskPalette ||= []).push(() => [{ group: t('wiring.group'), label: t('wiring.learn.title'), icon: 'profile', chat: true, run: open }]);
+  (globalThis.hivedeskPalette ||= []).push(() => [{ group: t('wiring.group'), label: t('wiring.learn.title'), icon: 'user', chat: true, run: open }]);
   window.hivedeskChat?.addFeatures?.({ learned: () => open() });
   window.hivedeskLearn = { open };
 }
