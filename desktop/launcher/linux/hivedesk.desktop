@@ -2,8 +2,9 @@
 Type=Application
 Name=hivedesk
 Comment=A crew of AI workers that build real files on your machine with a local model
-Exec=hivedesk
+Exec=hivedesk %U
 Icon=hivedesk
 Terminal=false
 Categories=Development;
+MimeType=inode/directory;
 StartupWMClass=hivedesk

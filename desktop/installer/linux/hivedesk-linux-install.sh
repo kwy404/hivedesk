@@ -35,6 +35,7 @@ if [ "$ACTION" = "uninstall" ]; then
   [ -f "$ROOT/current.txt" ] || die "hivedesk is not installed in $ROOT"
   rm -rf "$ROOT"
   rm -f "$BIN/hivedesk" "$APPS/hivedesk.desktop" "$ICONS/hivedesk.png"
+  rm -f "$APPS/hivedesk-open.desktop" "$PREFIX/share/kio/servicemenus/hivedesk-open.desktop" "$PREFIX/share/nautilus/scripts/Open with HiveDesk"
   command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS" >/dev/null 2>&1 || true
   say "hivedesk was removed. Your projects and ~/.hivedesk were kept."
   exit 0
@@ -114,8 +115,46 @@ Exec="$ROOT/hivedesk" %U
 Icon=hivedesk
 Terminal=false
 Categories=Development;
+MimeType=inode/directory;
 StartupWMClass=hivedesk
 DESKTOP
+# "Open with HiveDesk" in the right click menu of Nautilus, Dolphin and Thunar (the same files as
+# src/devchat/osopen.js writes; Settings turns it off and on again)
+mkdir -p "$PREFIX/share/kio/servicemenus" "$PREFIX/share/nautilus/scripts"
+cat > "$APPS/hivedesk-open.desktop" <<OPEN
+[Desktop Entry]
+Type=Application
+Name=Open with HiveDesk
+Comment=Open this folder in HiveDesk Dev mode
+Exec="$ROOT/hivedesk" %F
+Icon=hivedesk
+Terminal=false
+NoDisplay=true
+MimeType=inode/directory;text/plain;text/html;application/json;
+Categories=Development;
+OPEN
+cat > "$PREFIX/share/kio/servicemenus/hivedesk-open.desktop" <<MENU
+[Desktop Entry]
+Type=Service
+MimeType=inode/directory;application/octet-stream;text/plain;
+X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+Actions=hivedeskOpen;
+
+[Desktop Action hivedeskOpen]
+Name=Open with HiveDesk
+Icon=hivedesk
+Exec="$ROOT/hivedesk" %F
+MENU
+cat > "$PREFIX/share/nautilus/scripts/Open with HiveDesk" <<SCRIPT
+#!/bin/sh
+# Added by HiveDesk (Settings, Open with HiveDesk).
+IFS='
+'
+for p in \$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS; do
+  '$ROOT/hivedesk' "\$p" &
+done
+SCRIPT
+chmod 755 "$PREFIX/share/nautilus/scripts/Open with HiveDesk"
 command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$APPS" >/dev/null 2>&1 || true
 
 say "installed in $ROOT"

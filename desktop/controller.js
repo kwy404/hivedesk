@@ -337,7 +337,9 @@ export async function openDesktop(o) {
     json(res, 200, publicState({ maximized: !!s?.maximized }));
   });
   server.route('POST', '/api/desktop/focus', async (req, res) => {
-    await readBody(req);
+    const b = await readBody(req);
+    // "Open with HiveDesk" in the file manager, a folder dropped on the dock icon, `hivedesk <folder>`: Dev mode opens it
+    for (const p of Array.isArray(b?.open) ? b.open.slice(0, 8) : []) { try { o.app.extra?.devchat?.openFolder(String(p), 'os'); } catch { /* gone or unreadable */ } }
     await show();
     json(res, 200, { ok: true, mode });
   });

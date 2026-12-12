@@ -30,6 +30,8 @@ export function launcher({ app = APP, platform = process.platform, env = process
   }
   if (platform === 'darwin') {
     const m = /^(.*?\.app)\//.exec(app + '/');
+    // the bundle's own launcher: a second run hands the path to the running app (desktop/instance.js)
+    if (m && exists(path.join(m[1], 'Contents', 'MacOS', 'hivedesk'))) return { cmd: path.join(m[1], 'Contents', 'MacOS', 'hivedesk'), args: [] };
     if (m) return { cmd: '/usr/bin/open', args: ['-a', m[1], '--args'] };
   }
   return { cmd: execPath, args: [path.join(app, 'desktop', 'main.js')] };

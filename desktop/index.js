@@ -17,12 +17,12 @@ export { ensureRuntime } from './runtime.js';
  * @returns {Promise<boolean>} true when this run should stop here
  */
 export async function focusExisting({ home, args, dir, log = console.log }) {
-  const running = await focusRunning(lockFile(home), { start: null });
+  const running = await focusRunning(lockFile(home), { start: null, open: args?.paths });
   if (!running) return false;
   const S = await desktopStrings(pickLocale());
   const want = dir || (args.dir ? path.resolve(args.dir) : null);
   if (want && running.dir && path.resolve(running.dir) !== path.resolve(want)) log(`hivedesk: ${S.t('cli.desktop.alreadyOpenDir', { dir: running.dir })}`);
-  else log(`hivedesk: ${S.t('cli.desktop.alreadyOpen')}`);
+  else if (!args?.paths?.length) log(`hivedesk: ${S.t('cli.desktop.alreadyOpen')}`);
   return true;
 }
 

@@ -46,6 +46,10 @@ describe.skipIf(!shOk)('hivedesk-linux-install.sh', () => {
     expect(fs.readFileSync(path.join(root, 'current.txt'), 'utf8').trim()).toBe('1.0.0');
     expect(fs.existsSync(path.join(root, 'versions', '1.0.0', 'app', 'desktop', 'main.js'))).toBe(true);
     expect(fs.readFileSync(path.join(prefix, 'share', 'applications', 'hivedesk.desktop'), 'utf8')).toMatch(/Exec=".*hivedesk" %U/);
+    // "Open with HiveDesk" for folders in Nautilus, Dolphin and Thunar
+    expect(fs.readFileSync(path.join(prefix, 'share', 'applications', 'hivedesk-open.desktop'), 'utf8')).toContain('MimeType=inode/directory;');
+    expect(fs.readFileSync(path.join(prefix, 'share', 'kio', 'servicemenus', 'hivedesk-open.desktop'), 'utf8')).toMatch(/Exec=".*hivedesk" %F/);
+    if (process.platform !== 'win32') expect(fs.statSync(path.join(prefix, 'share', 'nautilus', 'scripts', 'Open with HiveDesk')).mode & 0o111).toBeTruthy();
     expect(fs.existsSync(path.join(prefix, 'share', 'icons', 'hicolor', '512x512', 'apps', 'hivedesk.png'))).toBe(true);
     // The app sees a versioned install it can update by itself.
     const install = detectInstall({ desktopDir: path.join(root, 'versions', '1.0.0', 'app', 'desktop'), home: tmp, platform: 'linux', env: {} });
@@ -73,5 +77,6 @@ describe.skipIf(!shOk)('hivedesk-linux-install.sh', () => {
     expect(u.status).toBe(0);
     expect(fs.existsSync(path.join(prefix, 'share', 'hivedesk'))).toBe(false);
     expect(fs.existsSync(path.join(prefix, 'share', 'applications', 'hivedesk.desktop'))).toBe(false);
+    expect(fs.existsSync(path.join(prefix, 'share', 'applications', 'hivedesk-open.desktop'))).toBe(false);
   });
 });

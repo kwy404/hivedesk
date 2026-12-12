@@ -270,6 +270,13 @@ namespace HivedeskSetup
     {
         public const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\hivedesk";
         public const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
+        /// <summary>The Explorer menu keys of "Open with HiveDesk" and the argument each passes (src/devchat/osopen.js has the same plan).</summary>
+        public static readonly KeyValuePair<string, string>[] OpenWith =
+        {
+            new KeyValuePair<string, string>(@"Software\Classes\Directory\shell\HiveDesk", "%V"),
+            new KeyValuePair<string, string>(@"Software\Classes\Directory\Background\shell\HiveDesk", "%V"),
+            new KeyValuePair<string, string>(@"Software\Classes\*\shell\HiveDesk", "%1")
+        };
         public string DefaultInstallDir, StartMenuDir, DesktopDir, Home, LogFile;
         public bool Sandbox;
         public IReg Reg;
@@ -316,6 +323,9 @@ namespace HivedeskSetup
         void SetRun(string command);
         string GetRun();
         void DeleteRun();
+        /// <summary>"Open with HiveDesk" in the Explorer menu of folders, the folder background and files (HKCU, no admin).</summary>
+        void SetOpenWith(string launcher);
+        void DeleteOpenWith();
     }
 
     public class RealReg : IReg
@@ -358,6 +368,23 @@ namespace HivedeskSetup
         {
             using (var k = Registry.CurrentUser.OpenSubKey(Targets.RunKey, true)) { if (k != null) k.DeleteValue("hivedesk", false); }
         }
+        public void SetOpenWith(string launcher)
+        {
+            foreach (var e in Targets.OpenWith)
+            {
+                using (var k = Registry.CurrentUser.CreateSubKey(e.Key))
+                {
+                    k.SetValue("", "Open with HiveDesk", RegistryValueKind.String);
+                    k.SetValue("Icon", launcher, RegistryValueKind.String);
+                }
+                using (var c = Registry.CurrentUser.CreateSubKey(e.Key + @"\command"))
+                    c.SetValue("", "\"" + launcher + "\" \"" + e.Value + "\"", RegistryValueKind.String);
+            }
+        }
+        public void DeleteOpenWith()
+        {
+            foreach (var e in Targets.OpenWith) Registry.CurrentUser.DeleteSubKeyTree(e.Key, false);
+        }
     }
 
     /// <summary>The registry of a sandbox install, as a JSON file.</summary>
@@ -389,6 +416,8 @@ namespace HivedeskSetup
         public void SetRun(string command) { var d = Load(); d["run"] = command; Save(d); }
         public string GetRun() { var d = Load(); object v; return d.TryGetValue("run", out v) && v != null ? v.ToString() : null; }
         public void DeleteRun() { var d = Load(); d.Remove("run"); Save(d); }
+        public void SetOpenWith(string launcher) { var d = Load(); d["openWith"] = launcher; Save(d); }
+        public void DeleteOpenWith() { var d = Load(); d.Remove("openWith"); Save(d); }
     }
 
     public class SetupException : Exception
@@ -630,6 +659,7 @@ namespace HivedeskSetup
             progress("register", 0);
             if (o.StartWithWindows) T.Reg.SetRun("\"" + launcher + "\"");
             else T.Reg.DeleteRun();
+            T.Reg.SetOpenWith(launcher);
             long kb = DirSize(dir) / 1024;
             T.Reg.SetUninstall(new Dictionary<string, object>
             {
@@ -705,6 +735,7 @@ namespace HivedeskSetup
             TryDelete(Path.Combine(T.StartMenuDir, "hivedesk.lnk"));
             TryDelete(Path.Combine(T.DesktopDir, "hivedesk.lnk"));
             T.Reg.DeleteRun();
+            T.Reg.DeleteOpenWith();
             T.Reg.DeleteUninstall();
             progress(0.4);
             // The running uninstaller may live in the folder: everything else goes now, the folder at exit.
