@@ -31,9 +31,9 @@ export async function diskKind(dir, o = {}) {
       const { major, minor } = devNumbers(st.dev);
       const real = (o.realpath || fs.realpathSync)(`/sys/dev/block/${major}:${minor}`);
       // A partition has no queue of its own: its parent folder is the disk.
-      for (const d of [real, path.dirname(real)]) {
+      for (const d of [real, path.posix.dirname(real)]) {
         let v = null;
-        try { v = readFile(path.join(d, 'queue', 'rotational')).trim(); } catch { continue; }
+        try { v = readFile(path.posix.join(d, 'queue', 'rotational')).trim(); } catch { continue; }
         if (v === '1') return { kind: 'hdd', from: 'sysfs' };
         if (v === '0') return { kind: 'ssd', from: 'sysfs' };
       }

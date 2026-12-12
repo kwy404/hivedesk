@@ -58,7 +58,7 @@ describe('android assemble (android/www)', () => {
     // The file generators are imported by a computed path (files.js), so they are entries too.
     const { missing, seen } = missingImports([...refs, path.join(www, 'src', 'files', 'index.js')].filter((f) => fs.existsSync(f)));
     expect(missing).toEqual([]);
-    const rel = [...seen].map((f) => path.relative(www, f));
+    const rel = [...seen].map((f) => path.relative(www, f).split(path.sep).join('/'));
     expect(rel).toContain('chat/chat.css');
     expect(rel).toContain('css/tokens.css');
     expect(rel).toContain('src/chat/prompts.js');

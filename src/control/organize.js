@@ -51,7 +51,7 @@ export function xdgDirs(home, fs = nodeFs) {
     const map = { XDG_DOWNLOAD_DIR: 'downloads', XDG_DESKTOP_DIR: 'desktop', XDG_DOCUMENTS_DIR: 'documents', XDG_PICTURES_DIR: 'pictures', XDG_MUSIC_DIR: 'music', XDG_VIDEOS_DIR: 'videos' };
     for (const line of text.split('\n')) {
       const m = line.match(/^\s*(XDG_[A-Z]+_DIR)\s*=\s*"(.*)"\s*$/);
-      if (m && map[m[1]]) out[map[m[1]]] = m[2].replace(/^\$HOME/, home);
+      if (m && map[m[1]]) out[map[m[1]]] = /^\$HOME(\/|$)/.test(m[2]) ? path.join(home, m[2].replace(/^\$HOME\/?/, '')) : m[2];
     }
   } catch { /* not a Linux desktop, or no file */ }
   return out;

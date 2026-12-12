@@ -61,10 +61,13 @@ export function findSdBinary(dir, platform = process.platform) {
   return found;
 }
 
+/** The operating system a build key names (win-x64 is a Windows build wherever it was unpacked). */
+const keyPlatform = (key) => (/^win/.test(String(key)) ? 'win32' : /^(mac|darwin)/.test(String(key)) ? 'darwin' : 'linux');
+
 export function sdInstalled(home, key, release = SD_RELEASE) {
   if (!key) return null;
   const dir = sdDir(home, key, release);
-  return fs.existsSync(path.join(dir, '.verified')) ? findSdBinary(dir) : null;
+  return fs.existsSync(path.join(dir, '.verified')) ? findSdBinary(dir, keyPlatform(key)) : null;
 }
 
 /**
@@ -90,7 +93,7 @@ export async function installSd(home, key, { consented, fetchImpl, onProgress, s
     await unzip(path.join(dl, f.name), dir);
     offset += f.bytes;
   }
-  const binary = findSdBinary(dir);
+  const binary = findSdBinary(dir, keyPlatform(key));
   if (!binary) throw Object.assign(new Error('the stable-diffusion.cpp archive has no sd program'), { code: 'bad_build' });
   if (process.platform !== 'win32') { try { fs.chmodSync(binary, 0o755); } catch { /* read only */ } }
   fs.writeFileSync(path.join(dir, '.verified'), JSON.stringify({ tag: release.tag, files: files.map((f) => ({ name: f.name, sha256: f.sha256 })) }));
