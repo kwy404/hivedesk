@@ -16,6 +16,10 @@
 //   studio.voiceover { text, lang?, voice? } -> { media }   studio.image { prompt, aspect? } -> { media }
 //   studio.cover { project, t?, title?, preset? } -> export record (JPG)   studio.social { project, networks, lang? } -> { posts, source }
 //   studio.probe { id } -> media
+//   studio.analyze { project | id, clipId?, transcript?, captions?, lang? } -> { project (markers), clipId, analysis, timeline: { shots, beats, silences, highlights, fillers, speakers } }
+//   studio.edit.prompt { project | id, clipId?, prompt, lang? } -> { project, plan, applied, skipped: [{ op, reason }], source }
+//   studio.broll { project | id, prompt, at?, seconds? } -> { project, media, clipId } | { needsInstall, what: 'image' }
+//   studio.style { mediaId } -> { pacing, bpm, color } (a reference read for its style only)
 // Routes: GET /api/studio/media?id=&v=proxy|thumb (Range), GET /api/studio/export?id=[&download=1] (Range),
 //         POST /api/studio/upload?name= (raw body), GET /api/studio/lib/model.js, presets.js, render.js and captions.js (shared with the window)
 // Live frames: studio.progress, studio.done, studio.error, studio.media
@@ -89,6 +93,10 @@ export function registerStudio({ server, engine, CommandErr = StudioError }) {
   c('studio.image', (d) => engine.generateImage(d));
   c('studio.cover', (d) => engine.cover(d));
   c('studio.social', (d) => engine.social(d));
+  c('studio.analyze', (d) => engine.analyze(d));
+  c('studio.edit.prompt', (d) => engine.editByPrompt(d));
+  c('studio.broll', (d) => engine.broll(d));
+  c('studio.style', (d) => engine.styleRef(d));
 
   const fail = (res, st, code, message = code) => { res.writeHead(st, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify({ error: { code, message } })); };
   server.route('GET', '/api/studio/media', (req, res, url) => {
@@ -122,12 +130,12 @@ export function registerStudio({ server, engine, CommandErr = StudioError }) {
 }
 
 /**
- * The plug-in entry. image, voice and video are the engines of those plug-ins (each optional); turn is the
- * chat model (for the post texts).
+ * The plug-in entry. image, voice, video and vision are the engines of those plug-ins (each optional); turn is the
+ * chat model (for the post texts and for edits by prompt the rules do not understand).
  */
-export default function studioPlugin({ bus, server, config = {}, image, voice, video, turn }) {
+export default function studioPlugin({ bus, server, config = {}, image, voice, video, turn, vision }) {
   if (!config.home) return null;
-  const engine = createStudioEngine({ home: config.home, bus, image, voice, video, turn });
+  const engine = createStudioEngine({ home: config.home, bus, image, voice, video, turn, vision });
   registerStudio({ server, engine });
   return engine;
 }

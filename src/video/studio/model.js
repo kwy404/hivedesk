@@ -15,6 +15,7 @@ export const EASES = ['linear', 'ease', 'hold'];
 export const TRANSITIONS = ['fade', 'fadeblack', 'slideleft', 'slideright', 'slideup', 'slidedown', 'zoomin'];
 export const TEXT_ANIMS = ['none', 'fade', 'pop', 'slide', 'typewriter'];
 export const CAPTION_STYLES = ['line', 'words', 'pop'];
+export const GRADE_LOOKS = ['none', 'cinema', 'warm', 'cool', 'bw', 'vintage'];
 export const ID_RE = /^[a-z]{2,4}_[a-z0-9]{4,40}$/;
 export const MEDIA_RE = /^med_[a-z0-9]{6,40}$/;
 export const MAX_CLIPS = 2000;
@@ -104,6 +105,13 @@ export function normalizeClip(c, trackIds) {
       temperature: num(k.temperature, 0, -100, 100), lut: MEDIA_RE.test(String(k.lut || '')) ? k.lut : null
     };
     if (kind === 'color') clip.fill = hex(c.fill, '#000000');
+    else {
+      // effects: stabilize (video), sharpen and upscale, a color key (plain background removal), a look
+      const f = c.fx || {};
+      const key = f.key && hex(f.key.color, null) ? { color: hex(f.key.color, null), similarity: num(f.key.similarity, 0.2, 0.01, 0.6), blend: num(f.key.blend, 0.08, 0, 0.5) } : null;
+      const fx = { stabilize: kind === 'video' && !!f.stabilize, sharpen: num(f.sharpen, 0, 0, 1), upscale: !!f.upscale, key, grade: GRADE_LOOKS.includes(f.grade) ? f.grade : 'none' };
+      if (fx.stabilize || fx.sharpen || fx.upscale || fx.key || fx.grade !== 'none') clip.fx = fx;
+    }
   }
   if (kind === 'text') {
     const t = { ...DEFAULT_TEXT, ...(c.text || {}) };

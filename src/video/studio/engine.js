@@ -26,6 +26,7 @@ import { speechPieces, spreadWords, cuesFromWords, toSrt } from './captions.js';
 import { parseCube } from './cube.js';
 import { focusOf, clipFocus, cropOffset } from './reframe.js';
 import { writePosts, NETWORK_RULES } from './social.js';
+import { createSmartTools } from './smart.js';
 
 export const EXP_RE = /^exp_[a-z0-9]{6,40}$/;
 const EXT = {
@@ -108,7 +109,8 @@ export function createStudioEngine(o) {
     const filt = (n) => new RegExp(`\\b${n}\\b`).test(fil);
     capsCache = {
       h264, vp9: has('libvpx-vp9') ? 'libvpx-vp9' : null, opus: has('libopus', 'A') ? 'libopus' : null,
-      drawtext: filt('drawtext'), lut3d: filt('lut3d'), colortemperature: filt('colortemperature'), silencedetect: filt('silencedetect')
+      drawtext: filt('drawtext'), lut3d: filt('lut3d'), colortemperature: filt('colortemperature'), silencedetect: filt('silencedetect'),
+      scdet: filt('scdet'), ebur128: filt('ebur128'), deshake: filt('deshake'), colorkey: filt('colorkey')
     };
     return capsCache;
   }
@@ -188,7 +190,8 @@ export function createStudioEngine(o) {
 
   /**
    * Adds media: { name, bytes (base64) } | { path } (a file on this computer) | { imageId } (a gallery picture)
-   * | { videoId } (a video the video maker made) | { generate: { kind: 'tone', seconds, frequency?, gaps? } }.
+   * | { videoId } (a video the video maker made) | { generate: { kind: 'tone', seconds, frequency?, gaps? } }
+   * | { generate: { kind: 'shots', colors, shot, frequency?, gaps? } } (a test video with hard cuts).
    */
   async function mediaAdd(d = {}) {
     need();
@@ -231,7 +234,8 @@ export function createStudioEngine(o) {
 
   /** A test tone or a sound with silent gaps, made by ffmpeg (lavfi), as a WAV in the bin. */
   async function generateMedia(g = {}) {
-    if (g.kind !== 'tone') throw new StudioError('bad_request', 'only tones can be generated');
+    if (g.kind === 'shots') return generateShots(g);
+    if (g.kind !== 'tone') throw new StudioError('bad_request', 'only tones and test shots can be generated');
     const seconds = Math.min(600, Math.max(0.2, Number(g.seconds) || 4));
     const f = Math.min(20000, Math.max(20, Number(g.frequency) || 440));
     const gaps = (Array.isArray(g.gaps) ? g.gaps : []).slice(0, 50).map((x) => [Math.max(0, Number(x.s) || 0), Math.min(seconds, Number(x.e) || 0)]).filter(([a, b]) => b > a);
@@ -240,6 +244,28 @@ export function createStudioEngine(o) {
     const tmp = tmpPath('wav');
     await run(['-hide_banner', '-nostdin', '-y', '-f', 'lavfi', '-i', `aevalsrc=exprs='${expr}':s=48000:d=${seconds}`, '-ac', '2', '-c:a', 'pcm_s16le', tmp]);
     return adopt(tmp, { name: safeName(g.name) || `tone-${f}hz.wav`, source: 'generated' });
+  }
+
+  /**
+   * A test video made by ffmpeg: plain color shots joined by hard cuts, with a tone that has silent gaps.
+   * { kind: 'shots', colors: ['#rrggbb', ...] (2 to 12), shot: seconds per shot, frequency?, gaps?: [{ s, e }] }
+   */
+  async function generateShots(g = {}) {
+    const colors = (Array.isArray(g.colors) ? g.colors : []).map((x) => String(x)).filter((x) => /^#[0-9a-f]{6}$/i.test(x)).slice(0, 12);
+    if (colors.length < 2) throw new StudioError('bad_request', 'give two to twelve colors');
+    const shot = Math.min(60, Math.max(0.5, Number(g.shot) || 3));
+    const seconds = shot * colors.length;
+    const f = Math.min(20000, Math.max(20, Number(g.frequency) || 440));
+    const gaps = (Array.isArray(g.gaps) ? g.gaps : []).slice(0, 50).map((x) => [Math.max(0, Number(x.s) || 0), Math.min(seconds, Number(x.e) || 0)]).filter(([a, b]) => b > a);
+    const silent = gaps.map(([a, b]) => `between(t,${a},${b})`).join('+');
+    const expr = `${silent ? `if(${silent},0,` : ''}0.5*sin(2*PI*${f}*t)${silent ? ')' : ''}`;
+    const c = await caps();
+    const ins = colors.flatMap((x) => ['-f', 'lavfi', '-i', `color=c=0x${x.slice(1)}:s=640x360:r=25:d=${shot}`]);
+    const graph = `${colors.map((_, i) => `[${i}:v]`).join('')}concat=n=${colors.length}:v=1:a=0,format=yuv420p[v]`;
+    const tmp = tmpPath('mp4');
+    await run(['-hide_banner', '-nostdin', '-y', ...ins, '-f', 'lavfi', '-i', `aevalsrc=exprs='${expr}':s=48000:d=${seconds}`, '-filter_complex', graph, '-map', '[v]', '-map', `${colors.length}:a`,
+      '-c:v', c.h264 === 'libx264' ? 'libx264' : 'mpeg4', ...(c.h264 === 'libx264' ? ['-preset', 'veryfast'] : ['-q:v', '4']), '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-shortest', '-movflags', '+faststart', tmp]);
+    return adopt(tmp, { name: safeName(g.name) || 'test-shots.mp4', source: 'generated' });
   }
 
   function mediaList() {
@@ -754,7 +780,7 @@ export function createStudioEngine(o) {
       ffmpeg: { installed: !!bin, available: vs ? !!vs.ffmpeg?.available : !!bin, size: vs?.ffmpeg?.size || null, downloading: vs?.ffmpeg?.downloading || null, license: vs?.ffmpeg?.license || null },
       caps: c, formats: Object.keys(FORMATS).filter((f) => f !== 'webm' || c?.vp9),
       presets: PRESETS.map(describePreset),
-      tools: { captions: !!o.voice?.transcribe, voiceover: !!o.voice?.speak, image: !!img?.ready, imageInstalled: !!img, writer: !!o.turn },
+      tools: { captions: !!o.voice?.transcribe, voiceover: !!o.voice?.speak, image: !!img?.ready, imageInstalled: !!img, writer: !!o.turn, vision: !!o.vision },
       queue: { running: running && running.kind !== 'prepare' ? { jobId: running.id, kind: running.kind, fraction: running.fraction } : null, waiting: jobs.filter((j) => !j.low).length, preparing: (running?.kind === 'prepare' ? 1 : 0) + jobs.filter((j) => j.low).length }
     };
   }
@@ -767,7 +793,11 @@ export function createStudioEngine(o) {
     return r;
   }
 
+  // analysis, editing by prompt, a reference's style, b-roll (src/video/studio/smart.js)
+  const smart = createSmartTools({ o, run, caps, mediaMeta, mediaList, dirs, projectOf, detectSilences, transcribeRange, autoCaptions, reframe, generateImage, adopt, tmpPath, bus, check, StudioError });
+
   return {
+    analyze: smart.analyze, editByPrompt: smart.editByPrompt, styleRef: smart.styleRef, broll: smart.broll,
     status, install, caps, probeFile, upload, mediaAdd, mediaList, mediaRemove, mediaFile, mediaMeta: (id) => publicMedia(mediaMeta(id)),
     projectNew, projectSave, projectOpen, projectList, projectRemove,
     exportStart, exportList, exportRemove, exportFile, exportProbe, cancel,

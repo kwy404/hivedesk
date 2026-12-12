@@ -57,6 +57,18 @@ export function colorFilters(color, lutFile) {
   return f;
 }
 
+/** The look and clean up filters of a clip's fx (after scaling): a grade, sharpening, a color key. */
+export function fxFilters(fx) {
+  const f = [];
+  if (!fx) return f;
+  if (fx.grade === 'cinema') f.push('colorbalance=rs=-0.05:bs=0.06:rh=0.06:bh=-0.05', 'vignette=PI/5');
+  else if (fx.grade === 'vintage') f.push('curves=preset=vintage', 'vignette=PI/4');
+  else if (fx.grade === 'bw') f.push('hue=s=0');
+  if (fx.sharpen > 0) f.push(`unsharp=5:5:${n4(0.3 + fx.sharpen * 1.2)}:5:5:0`);
+  if (fx.key) f.push(`colorkey=0x${fx.key.color.slice(1)}:${n4(fx.key.similarity)}:${n4(fx.key.blend)}`, 'format=yuva420p');
+  return f;
+}
+
 /** Wraps text into lines that fit a width (CJK counts one em per character); keeps the person's own line breaks. */
 export function wrapText(text, { width, fontSize, maxLines = 6 }) {
   const out = [];
@@ -214,6 +226,7 @@ export function buildRenderArgs(project, o) {
         const k = addInput(['-ss', String(inP), '-t', String(want), '-i', m.file]);
         x.input = k;
         src = `[${k}:v]`;
+        if (c.fx?.stabilize) chain.push('deshake=rx=32:ry=32');
         chain.push(c.speed !== 1 ? `setpts=(PTS-STARTPTS)/${n4(c.speed)}` : 'setpts=PTS-STARTPTS');
         chain.push(`fps=${fps}`);
         if (want / c.speed < L - 0.02) chain.push(`tpad=stop_mode=clone:stop_duration=${n4(L - want / c.speed + 0.1)}`);
@@ -222,13 +235,15 @@ export function buildRenderArgs(project, o) {
     }
     const tf = c.transform;
     if (c.kind !== 'color') {
-      if (tf.fit === 'contain') chain.push(`scale=${CW}:${CH}:force_original_aspect_ratio=decrease`);
-      else chain.push(`scale=${CW}:${CH}:force_original_aspect_ratio=increase`, `crop=${CW}:${CH}:(iw-ow)*${n4(tf.focusX)}:(ih-oh)*${n4(tf.focusY)}`);
+      const flags = c.fx?.upscale ? ':flags=lanczos' : '';
+      if (tf.fit === 'contain') chain.push(`scale=${CW}:${CH}:force_original_aspect_ratio=decrease${flags}`);
+      else chain.push(`scale=${CW}:${CH}:force_original_aspect_ratio=increase${flags}`, `crop=${CW}:${CH}:(iw-ow)*${n4(tf.focusX)}:(ih-oh)*${n4(tf.focusY)}`);
     }
     chain.push('setsar=1');
     const lut = c.color?.lut ? o.media[c.color.lut]?.file : null;
     if (c.color?.lut && !lut) warnings.push('lut_missing');
     chain.push(...colorFilters(c.color, lut));
+    chain.push(...fxFilters(c.fx));
     const K = c.keyframes || {};
     const lt = `(t+${n4(x.t0)})`; // clip time inside the clip's own chain (its frames start at 0)
     const tr = x.t0 < 0.001 ? c.transition : null;
