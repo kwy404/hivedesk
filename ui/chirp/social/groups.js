@@ -57,7 +57,7 @@ export function renderGroups(host) {
     refreshList();
   }
 
-  const byId = (id) => S.g?.messages.find((m) => m.id === id);
+  const byId = (id) => S.g?.messages?.find((m) => m.id === id);
   function textWithMentions(text) {
     const out = [];
     const re = /@([a-z0-9_]{2,20})/gi;
@@ -138,7 +138,7 @@ export function renderGroups(host) {
       }));
     const pins = g.pinned.map(byId).filter(Boolean);
     const pinBar = pins.length ? h('div', { class: 'cs-pins' }, icon('star'), h('span', { class: 'cs-snip', text: `${nameOf(pins[0].from)}: ${pins[0].text || t(`chirp.social.kind.${pins[0].kind}`)}` })) : null;
-    const msgs = h('div', { class: 'cs-msgs', role: 'log', 'aria-live': 'polite' }, ...g.messages.map(messageEl));
+    const msgs = h('div', { class: 'cs-msgs', role: 'log', 'aria-live': 'polite' }, ...(Array.isArray(g.messages) ? g.messages : []).map(messageEl));
     paneEl.append(head, pinBar, msgs);
     if (g.left) { paneEl.append(h('p', { class: 'cs-note', tx: 'chirp.social.youLeft' })); msgs.scrollTop = msgs.scrollHeight; return; }
     const meMuted = g.members.find((x) => x.id === 'me')?.muted;
@@ -151,6 +151,7 @@ export function renderGroups(host) {
       const m = await run('chirp.group.send', { id: g.id, text, replyTo: S.replyTo });
       S.replyTo = null; paintReply();
       if (m) addMessage(m);
+      else if (!input.value) input.value = text;
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     const mic = ib('chirp.social.voiceNote', 'mic', async () => {
@@ -176,6 +177,7 @@ export function renderGroups(host) {
 
   function addMessage(m) {
     if (!S.g) return;
+    if (!Array.isArray(S.g.messages)) S.g.messages = [];
     const i = S.g.messages.findIndex((x) => x.id === m.id);
     if (i >= 0) S.g.messages[i] = m; else S.g.messages.push(m);
     const el = paneEl.querySelector('.cs-msgs');

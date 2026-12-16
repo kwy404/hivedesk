@@ -90,15 +90,21 @@ export function renderDms(host, o = {}) {
       h('div', { class: 'cs-head-t' }, h('b', { text: th.name }), h('span', { class: 'cs-sub' }, status, state ? h('span', { class: 'cs-chip', tx: `chirp.social.state.${state}` }) : null)),
       h('div', { class: 'cs-feel', title: t('chirp.social.feelTitle') }, ...['affection', 'trust', 'attraction', 'irritation'].map((k) => h('span', { class: `cs-meter m-${k}`, title: `${t(`chirp.social.meter.${k}`)} ${Math.round(th.feel?.[k] || 0)}` }, h('i', { style: { width: `${Math.round(th.feel?.[k] || 0)}%` } })))),
       ib('chirp.social.more', 'more', () => { menu.hidden = !menu.hidden; }));
-    const msgs = h('div', { class: 'cs-msgs', role: 'log', 'aria-live': 'polite' }, ...th.messages.map(bubble));
+    const msgs = h('div', { class: 'cs-msgs', role: 'log', 'aria-live': 'polite' }, ...(Array.isArray(th.messages) ? th.messages : []).map(bubble));
     const note = th.blockedByThem ? h('p', { class: 'cs-note', tx: 'chirp.social.blockedYou', txArgs: { name: th.name } }) : th.blockedByMe ? h('p', { class: 'cs-note', tx: 'chirp.social.youBlocked' }) : null;
     const input = h('textarea', { class: 'field-in cs-input', rows: 1, tp: 'chirp.social.writeMessage', ta: 'chirp.social.writeMessage' });
     const send = async () => {
       const text = input.value.trim();
       if (!text) return;
       input.value = '';
+      // the bubble shows at once; the engine's copy replaces it, and a failed send puts the text back
+      const temp = { id: `tmp-${Date.now()}`, from: 'me', kind: 'text', text, at: Date.now(), delivered: true };
+      addMessage(temp);
       const m = await run('chirp.dm.send', { id: th.id, text });
+      msgsEl()?.querySelector(`[data-id="${CSS.escape(temp.id)}"]`)?.remove();
+      if (S.thread) S.thread.messages = S.thread.messages.filter((x) => x.id !== temp.id);
       if (m) addMessage(m);
+      else if (!input.value) input.value = text;
     };
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
     const compose = h('div', { class: 'cs-compose' },
@@ -111,7 +117,8 @@ export function renderDms(host, o = {}) {
   }
 
   function addMessage(m) {
-    if (!S.thread) return;
+    if (!S.thread || !m?.id) return;
+    if (!Array.isArray(S.thread.messages)) S.thread.messages = [];
     const i = S.thread.messages.findIndex((x) => x.id === m.id);
     if (i >= 0) S.thread.messages[i] = m; else S.thread.messages.push(m);
     const el = msgsEl();
@@ -132,7 +139,7 @@ export function renderDms(host, o = {}) {
 
   async function newMessage() {
     await loadPeople();
-    const pickList = h('div', { class: 'cs-picklist' }, ...[...(S.list?.people || []), ...(S.list?.threads || [])].filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i)
+    const pickList = h('div', { class: 'cs-picklist' }, ...[...(S.list?.people || []), ...(S.list?.threads || []), ...people.values()].filter((p) => p?.id && p.id !== 'me' && p.name).filter((p, i, a) => a.findIndex((x) => x.id === p.id) === i)
       .map((p) => h('button', { type: 'button', class: 'cs-row', on: { click: () => { back.remove(); openThread(p.id); } } }, avatar(p.id), h('span', { class: 'cs-row-t' }, h('b', { text: p.name }), h('span', { class: 'cs-snip', text: `@${p.handle || ''}` })))));
     const back = h('div', { class: 'cs-sheet-back', on: { click: (e) => { if (e.target === back) back.remove(); } } },
       h('div', { class: 'cs-sheet', role: 'dialog', 'aria-modal': 'true' }, h('div', { class: 'cs-sheet-h' }, h('b', { tx: 'chirp.social.newMessage' }), ib('chirp.social.close', 'x', () => back.remove())), pickList));
@@ -142,8 +149,8 @@ export function renderDms(host, o = {}) {
   const off = onLive(['chirp.dm', 'chirp.typing'], (type, d) => {
     if (type === 'chirp.typing') {
       if (d.where !== 'dm') return;
-      if (d.typing) S.typing.add(d.characterId); else S.typing.delete(d.characterId);
-      if (S.open === d.threadId) { const st = paneEl.querySelector('.cs-status'); if (st) st.textContent = d.typing ? t('chirp.social.typing') : t(`chirp.social.mood.${S.thread?.mood || 'calm'}`); }
+      if (d.typing ?? d.on) S.typing.add(d.characterId); else S.typing.delete(d.characterId);
+      if (S.open === d.threadId) { const st = paneEl.querySelector('.cs-status'); if (st) st.textContent = (d.typing ?? d.on) ? t('chirp.social.typing') : t(`chirp.social.mood.${S.thread?.mood || 'calm'}`); }
       paintList();
       return;
     }
