@@ -58,7 +58,7 @@
   {
    "id": "853bb4d9c0",
    "kind": "html",
-   "text": "New in 1.5.0"
+   "text": "New in 1.5.2"
   },
   {
    "id": "2e899b0f5f",
@@ -108,7 +108,7 @@
   {
    "id": "cb29e72026",
    "kind": "html",
-   "text": "Everything in 1.5.0"
+   "text": "Everything in 1.5.2"
   },
   {
    "id": "2ced57f125",
@@ -2158,7 +2158,7 @@
   {
    "id": "44c5877824",
    "kind": "html",
-   "text": "With Node.js 20 or newer you can also run <c1/>, which opens in your browser. Coming from 1.1.0 or older? Download 1.5.0 once by hand: the update signing key changed, and updates are automatic again after that. <x2>All versions</x2>"
+   "text": "With Node.js 20 or newer you can also run <c1/>, which opens in your browser. Coming from 1.1.0 or older? Download 1.5.2 once by hand: the update signing key changed, and updates are automatic again after that. <x2>All versions</x2>"
   },
   {
    "id": "69b2dad000",
@@ -2398,7 +2398,7 @@
   {
    "id": "816d0e77c1",
    "kind": "attr",
-   "text": "hivedesk 1.5.0: a private AI chat for every day, plus a coding agent"
+   "text": "hivedesk 1.5.2: a private AI chat for every day, plus a coding agent"
   },
   {
    "id": "cb46087631",
@@ -2408,7 +2408,7 @@
   {
    "id": "2e0ef357d0",
    "kind": "attr",
-   "text": "hivedesk 1.5.0: a chat window with the assistant orb, on a calm dark background"
+   "text": "hivedesk 1.5.2: a chat window with the assistant orb, on a calm dark background"
   },
   {
    "id": "bb52c96a50",

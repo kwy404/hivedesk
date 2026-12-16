@@ -62,9 +62,11 @@ export function measure(lang) {
   const files = (list) => [...new Set(list)].filter((f) => fs.existsSync(f));
   const critical = gz(html) + files(crit).reduce((n, f) => n + gz(read(f)), 0);
   const total = critical + files(rest).reduce((n, f) => n + (/\.(png|jpe?g|webp|avif|woff2?)$/i.test(f) ? read(f).length : gz(read(f))), 0);
-  // the owner's look: flat colors only
+  // the owner's look: flat colors only, except the assistant glow and the ribbon orb (the owner's Siri direction)
+  const glow = (sel) => /\.(?:edge|orb|kicker)\b|\.edge-|\.orb-/.test(sel);
   for (const f of [page, ...files(crit)]) {
-    if (/\.(html|css)$/.test(f) && /(?:linear|radial|conic)-gradient\s*\(|<(?:linear|radial)Gradient\b/i.test(read(f).toString('utf8'))) {
+    const text = read(f).toString('utf8').replace(/([^{}]*)\{[^{}]*\}/g, (all, sel) => (glow(sel) ? '' : all));
+    if (/\.(html|css)$/.test(f) && /(?:linear|radial|conic)-gradient\s*\(|<(?:linear|radial)Gradient\b/i.test(text)) {
       problems.push(`${path.relative(DOCS, f)}: uses a gradient (the landing uses flat colors only)`);
     }
   }
