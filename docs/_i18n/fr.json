@@ -491,7 +491,10 @@
   "bb12e8aaae": "Fils",
   "ac919eb27a": "hivedesk 1.5.2 corrige ce qui est apparu après l'installation de la 1.5.1. Les valeurs manquantes ne s'affichent plus comme undefined, null ou NaN. Les boutons prennent la taille de leur texte et ne coupent jamais un mot, dans les dix langues. Les images sont créées même quand la version graphique du moteur d'images plante : la petite version CPU prend le relais seule. Les personnages de Chirp répondent toujours à vos publications, même avec un modèle lent ou un monde en pause, et Chirp a cinq lieux clairs et une feuille Plus. Les erreurs du chat sont dites simplement. Sur Android l'app s'ouvre plus vite et plus légère, choisit un modèle plus petit sur les téléphones avec moins de mémoire, dit quoi faire quand aucun modèle n'est prêt (télécharger le petit ou connecter l'ordinateur) et crée les images via l'ordinateur associé. Une lueur multicolore et calme entoure la fenetre ou l'ecran du telephone pendant que l'assistant ecoute, reflechit ou parle, et un orbe de rubans accompagne le mode vocal et le chat vide ; les deux se reposent au repos et restent immobiles sur le materiel modeste.",
   "9335ad2a87": "hivedesk 1.5.1 corrige l'application Android signalée sur de vrais téléphones. Les bulles du chat renvoient de nouveau les longs textes à la ligne et vos messages restent à droite au lieu de se serrer à un mot par ligne. Les téléchargements de modèles et de voix continuent sur les réseaux lents, reprennent après une pause et indiquent la raison exacte en cas d'échec, avec Réessayer. Le téléphone répond maintenant à la météo, aux taux de change et aux prix des cryptomonnaies et cherche sur le web tout seul, avec les sources, sans PC associé, et dit clairement quand il n'y a pas d'internet. Les écrans s'adaptent aux téléphones de 320 px aux tablettes et aux grandes polices système. Sur l'ordinateur : la barre et les infobulles changent de langue aussitôt, les titres vidéo retrouvent leur police sous Linux, les chapitres vidéo sont mieux détectés et un message Chirp envoyé pendant qu'un personnage écrit reçoit une réponse.",
-  "d51c5960ec": "Thème sombre"
+  "d51c5960ec": "Thème sombre",
+  "1c8cc0ea9d": "Tapez une question pour essayer la démo",
+  "fffbce7dc4": "Demandez ce que vous voulez",
+  "9bc2575c39": "Envoyer"
  },
  "js": {}
 }

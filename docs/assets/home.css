@@ -623,3 +623,29 @@ body { font-feature-settings: "ss01", "cv11"; }
 html.theme-swap, html.theme-swap * { transition: background-color .35s, color .35s, border-color .35s !important; }
 @media (prefers-reduced-motion: reduce) { .theme, .theme svg { transition: none; } html.theme-swap, html.theme-swap * { transition: none !important; } }
 @media (max-width: 360px) { .lang-cur { display: none; } .top .wrap { gap: 10px; } }
+
+/* the demo input takes real typing */
+input.cd-typed { border: 0; background: transparent; font: inherit; padding: 0; outline: none; }
+input.cd-typed::placeholder { color: var(--muted); }
+.cd-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-a); }
+button.cd-send { border: 0; cursor: pointer; padding: 0; background: var(--text) center / 16px no-repeat; }
+button.cd-send:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* the glow answers the visitor: a spot of light near the pointer, brighter while typing or while the demo speaks */
+.edge-core::after, .edge-bloom::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .5s;
+  background: radial-gradient(260px circle at var(--px, 50%) var(--py, 50%), var(--s3), var(--s2) 40%, transparent 70%); }
+.edge.pt .edge-core::after, .edge.pt .edge-bloom::after { opacity: .9; }
+.edge { transition: opacity .6s var(--ease); }
+.typing .edge, .speaking .edge { opacity: 1 !important; }
+.typing .edge i, .speaking .edge i { animation-duration: 9s; }
+.orb-halo, .orb-in { transition: transform .6s var(--ease); }
+.speaking .orb-halo { transform: scale(1.16); }
+.speaking .orb-in { transform: scale(1.05) translateZ(0); }
+
+/* reveals: opacity and transform only */
+.rv { opacity: 0; transform: translate3d(0, 28px, 0); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+.rv.in { opacity: 1; transform: none; }
+.lite .rv { transform: none; transition: opacity .4s; }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; } .edge-core::after, .edge-bloom::after { display: none; } }
+button.cd-send { display: grid; place-items: center; color: var(--bg); }
+button.cd-send svg { width: 16px; height: 16px; }

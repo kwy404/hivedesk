@@ -111,6 +111,14 @@ function words(el) {
   }
 }
 
+// typing anywhere on the page wakes the glow for a moment
+let typingTimer = 0;
+function typing() {
+  document.documentElement.classList.add('typing');
+  clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => document.documentElement.classList.remove('typing'), 700);
+}
+
 function chat(root) {
   const tabs = [...root.querySelectorAll('[data-i]')];
   const scenes = [...root.querySelectorAll('[data-scn]')];
@@ -123,7 +131,10 @@ function chat(root) {
     scenes.forEach((s, k) => s.classList.toggle('on', k === i));
   };
   for (const t of tabs) t.addEventListener('click', () => (reduce ? select(+t.dataset.i) : play(+t.dataset.i)));
-  if (reduce || !IO) return;
+  if (reduce || !IO) {
+    root.querySelector('[data-ask]')?.addEventListener('submit', (e) => { e.preventDefault(); select((cur + 1) % scenes.length); });
+    return;
+  }
   root.classList.add('anim');
   for (const el of root.querySelectorAll('.msg.a, .cap')) words(el);
   const paused = () => hover || !visible || document.hidden;
@@ -145,15 +156,15 @@ function chat(root) {
     const parts = [...scenes[i].children];
     for (const p of parts) { p.classList.add('hid'); p.classList.remove('pop', 'done'); }
     for (const w of scenes[i].querySelectorAll('.w')) w.classList.remove('on');
-    typed.textContent = '';
+    typed.value = '';
     for (const p of parts) {
       if (p.matches('.msg.u')) {
         for (const ch of p.textContent.trim().match(/[\s\S]/gu) || []) {
           if (!(await sleep(ch === ' ' ? 90 : 35 + Math.random() * 70, id))) return;
-          typed.textContent += ch;
+          typed.value += ch;
         }
         if (!(await sleep(380, id))) return;
-        typed.textContent = '';
+        typed.value = '';
         p.classList.remove('hid');
         p.classList.add('pop');
       } else if (p.matches('.think')) {
@@ -162,10 +173,12 @@ function chat(root) {
         p.classList.add('done');
       } else if (p.matches('.msg.a, .cap')) {
         p.classList.remove('hid');
+        document.documentElement.classList.add('speaking');
         for (const w of p.querySelectorAll('.w')) {
-          if (!(await sleep(w.textContent.trim() ? 42 : 0, id))) return;
+          if (!(await sleep(w.textContent.trim() ? 42 : 0, id))) { document.documentElement.classList.remove('speaking'); return; }
           w.classList.add('on');
         }
+        document.documentElement.classList.remove('speaking');
       } else {
         if (!(await sleep(300, id))) return;
         p.classList.remove('hid');
@@ -176,6 +189,32 @@ function chat(root) {
     if (await sleep(4500, id)) play((cur + 1) % scenes.length);
   }
   root.querySelector('.cd-replay')?.addEventListener('click', () => play(cur));
+  // the visitor can type: autoplay stops while they write, and Send plays the closest scripted answer with
+  // their own words as the question
+  const form = root.querySelector('[data-ask]');
+  const asked = scenes.map((s) => s.querySelector('.msg.u')?.textContent || '');
+  const terms = (t) => new Set((t.toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) || []));
+  if (form) {
+    typed.addEventListener('focus', () => { run++; typed.value = ''; });
+    typed.addEventListener('input', () => typing());
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = typed.value.trim();
+      if (!q) return;
+      const want = terms(q);
+      let best = (cur + 1) % scenes.length, top = 0;
+      asked.forEach((a, k) => {
+        let n = 0;
+        for (const w of terms(a + ' ' + (tabs[k]?.textContent || ''))) if (want.has(w)) n++;
+        if (n > top) { top = n; best = k; }
+      });
+      const u = scenes[best].querySelector('.msg.u');
+      if (u) u.textContent = q;
+      typed.value = '';
+      typed.blur();
+      play(best);
+    });
+  }
   win.addEventListener('pointerenter', () => { hover = true; });
   win.addEventListener('pointerleave', () => { hover = false; });
   new IntersectionObserver(([e]) => {
@@ -380,3 +419,41 @@ function watch(el, fn) {
   new IntersectionObserver(([e]) => fn(e.isIntersecting), { threshold: 0.3 }).observe(el);
 }
 for (const root of document.querySelectorAll('[data-demo]')) demo(root);
+
+// The edge glow leans toward the pointer: a soft spot of light on the ring nearest to it. One write per frame.
+const edge = document.querySelector('.edge');
+if (edge && !reduce && matchMedia('(pointer: fine)').matches) {
+  let fx = 0, fy = 0, queued = false;
+  addEventListener('pointermove', (e) => {
+    fx = e.clientX; fy = e.clientY;
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; edge.style.setProperty('--px', fx + 'px'); edge.style.setProperty('--py', fy + 'px'); edge.classList.add('pt'); });
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => edge.classList.remove('pt'));
+}
+
+// sections, cards and screenshots rise in as they reach the screen, once
+if (IO && !reduce) {
+  const items = document.querySelectorAll('.sec .head, .sec .card, .sec .shot, .sec .cdemo, .sec .demo');
+  const rv = new IntersectionObserver((list) => {
+    for (const e of list) if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); }
+  }, { rootMargin: '0px 0px -8% 0px' });
+  for (const el of items) { el.classList.add('rv'); rv.observe(el); }
+  // screenshots drift a little against the scroll
+  const shots = [...document.querySelectorAll('.shot img')];
+  if (shots.length) {
+    let q = false;
+    const drift = () => {
+      q = false;
+      const h = innerHeight;
+      for (const img of shots) {
+        const r = img.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > h) continue;
+        img.style.transform = `translate3d(0, ${((r.top + r.height / 2 - h / 2) / h * -18).toFixed(1)}px, 0) scale(1.04)`;
+      }
+    };
+    addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(drift); } }, { passive: true });
+    drift();
+  }
+}

@@ -2446,6 +2446,21 @@
    "text": "Replay"
   },
   {
+   "id": "1c8cc0ea9d",
+   "kind": "attr",
+   "text": "Type a question to try the demo"
+  },
+  {
+   "id": "fffbce7dc4",
+   "kind": "attr",
+   "text": "Ask anything"
+  },
+  {
+   "id": "9bc2575c39",
+   "kind": "attr",
+   "text": "Send"
+  },
+  {
    "id": "bb12e8aaae",
    "kind": "attr",
    "text": "Threads"

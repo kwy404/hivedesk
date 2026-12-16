@@ -491,7 +491,10 @@
   "bb12e8aaae": "Thread",
   "ac919eb27a": "hivedesk 1.5.2 corregge ciò che è emerso dopo l'installazione della 1.5.1. I valori mancanti non compaiono più come undefined, null o NaN. I pulsanti si adattano al testo e non spezzano mai una parola, in tutte e dieci le lingue. Le immagini vengono create anche quando la versione grafica del motore di immagini si blocca: la piccola versione CPU subentra da sola. I personaggi di Chirp rispondono sempre ai tuoi post, anche con un modello lento o il mondo in pausa, e Chirp ha cinque luoghi chiari e un foglio Altro. Gli errori della chat sono spiegati con parole semplici. Su Android l'app si apre più veloce e leggera, sceglie un modello più piccolo sui telefoni con meno memoria, dice cosa fare quando nessun modello è pronto (scaricare quello piccolo o collegare il computer) e crea immagini tramite il computer associato. Un bagliore multicolore e calmo circonda la finestra o lo schermo del telefono mentre l'assistente ascolta, pensa o parla, e una sfera di nastri guida la modalita vocale e la chat vuota; entrambi si fermano a riposo e restano fermi su hardware debole.",
   "9335ad2a87": "hivedesk 1.5.1 corregge l'app Android segnalata su telefoni reali. Le bolle della chat tornano ad andare a capo con i testi lunghi e i tuoi messaggi stanno a destra invece di stringersi a una parola per riga. I download di modelli e voci proseguono sulle reti lente, riprendono dopo una pausa e mostrano il motivo esatto quando qualcosa non va, con Riprova. Il telefono ora risponde su meteo, cambi e prezzi delle criptovalute e cerca sul web da solo, con le fonti, senza un PC abbinato, e dice chiaramente quando non c'è internet. Le schermate si adattano ai telefoni da 320 px fino ai tablet e ai caratteri di sistema più grandi. Sul computer: la barra e i suggerimenti cambiano lingua subito, i titoli video ritrovano il loro carattere su Linux, i capitoli video vengono trovati meglio e un messaggio Chirp inviato mentre un personaggio scrive riceve risposta.",
-  "d51c5960ec": "Tema scuro"
+  "d51c5960ec": "Tema scuro",
+  "1c8cc0ea9d": "Scrivi una domanda per provare la demo",
+  "fffbce7dc4": "Chiedi qualsiasi cosa",
+  "9bc2575c39": "Invia"
  },
  "js": {}
 }
