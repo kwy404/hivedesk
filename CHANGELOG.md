@@ -8,6 +8,7 @@ Fixes for what people hit after installing 1.5.1.
 * Missing values no longer show as undefined, null, NaN or [object Object]: screens fall back to nothing or a placeholder, and a test renders every view with empty data in all ten languages.
 * Button labels size to their text and never break inside a word, also in German and Russian.
 * Chat errors are said in plain words, with the technical line folded under Details.
+* A calm multicolor glow runs around the window or the phone screen while the assistant listens, thinks or speaks, and a ribbon orb leads voice mode and the empty chat; both rest when idle and stay still on weak hardware.
 
 ### Pictures
 * Pictures are made even when the graphics build of the picture engine crashes: the small CPU build takes over by itself, and a picture asked for in the chat is shown in the answer.
