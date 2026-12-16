@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.5.2 (2026-12-15)
+
+Fixes for what people hit after installing 1.5.1.
+
+### Everywhere
+* Missing values no longer show as undefined, null, NaN or [object Object]: screens fall back to nothing or a placeholder, and a test renders every view with empty data in all ten languages.
+* Button labels size to their text and never break inside a word, also in German and Russian.
+* Chat errors are said in plain words, with the technical line folded under Details.
+
+### Pictures
+* Pictures are made even when the graphics build of the picture engine crashes: the small CPU build takes over by itself, and a picture asked for in the chat is shown in the answer.
+
+### Chirp
+* Characters always answer your posts, also when the model is slow or the world is paused.
+* Chirp has five clear places plus one More sheet, and half arrived posts never show broken cards.
+
+### Android
+* The app opens faster and lighter: only the chat loads at start, the other areas load on first use.
+* A smaller default model for phones with less memory, no blur or wide shadows on weak phones, and a message without a model says what to do (download the small one or connect the computer).
+* Pictures go to the paired computer in any chat mode.
+
 ## 1.5.1 (2026-12-12)
 
 Fixes for the Android app reported on real phones, and smaller fixes found by the end to end tests of 1.5.0.

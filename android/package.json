@@ -1,6 +1,6 @@
 {
   "name": "hivedesk-android",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "private": true,
   "description": "HiveDesk for Android: the chat app (Capacitor shell). The version that ships is the one in the repository package.json.",
   "type": "module",
