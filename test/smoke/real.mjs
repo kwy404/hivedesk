@@ -30,7 +30,7 @@ const BUILTIN = ['chat', 'effort', 'files', 'image', 'video', 'live', 'views', '
 const STAGES_DIR = path.join(HERE, 'stages');
 const EXTRA = fs.existsSync(STAGES_DIR) ? fs.readdirSync(STAGES_DIR).filter((f) => /^[a-z][\w-]*\.mjs$/.test(f)).map((f) => f.replace(/\.mjs$/, '')).sort() : [];
 const ALL = [...BUILTIN.slice(0, -1), ...EXTRA, 'native'];
-const BROWSER_STAGES = new Set(['chat', 'effort', 'views', 'remote2', 'layout', 'themes', 'i18nall', 'version', 'stream', 'perf', 'quickask', 'widget', 'look', 'chirp-world', 'svgstudio', 'player', 'vegas', 'appshots']);
+const BROWSER_STAGES = new Set(['chat', 'effort', 'views', 'remote2', 'layout', 'themes', 'i18nall', 'version', 'stream', 'perf', 'quickask', 'widget', 'look', 'chirp-world', 'chirp-chat', 'svgstudio', 'player', 'vegas', 'appshots']);
 const ON_DEMAND = new Set(['appshots']);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
