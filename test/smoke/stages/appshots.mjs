@@ -7,7 +7,7 @@
 // Files: <out>/<name>.png. Run with the workflow .github/workflows/app-shots.yml.
 import path from 'node:path';
 import { tools, openPage } from '../lib/stage.mjs';
-import { appAddress, viewContext, openView, closeDialogs } from '../lib/ui.mjs';
+import { appAddress, viewContext, openView } from '../lib/ui.mjs';
 
 const DIRTY = /\b(null|undefined|NaN)\b|\[object Object\]/;
 const QUESTION = 'Give me three quick tips to study for an exam this week.';
@@ -43,16 +43,23 @@ export default async function appshots(ctx) {
   const open = async (page, name, fn, arg) => {
     try {
       await openView(page, at, 'chat', null);
-      await page.evaluate(fn, arg);
+      await accept(page);
+      // the area modules load after boot: wait for the opener, then open; no Escape afterwards, since the
+      // area itself is a dialog and closeDialogs would shut it
+      await page.waitForFunction(fn, arg, { timeout: 20000, polling: 500 }).catch(() => {});
       await sleep(2500);
-      await closeDialogs(page).catch(() => {});
       await shot(page, name);
     } catch (err) { detail.skipped[name] = String(err.message || err).split('\n')[0].slice(0, 200); }
+  };
+  // the terms banner is accepted once, so it is not in the shots
+  const accept = async (page) => {
+    await page.getByRole('button', { name: /^I accept$/ }).first().click({ timeout: 3000 }).catch(() => {});
   };
   const ask = async (page, name) => {
     try {
       await openView(page, at, 'chat', null);
-      const input = page.locator('textarea.cx-input').first();
+      await accept(page);
+      const input = page.locator('textarea.cx-input:visible').first();
       await input.click();
       await input.fill(QUESTION);
       await page.keyboard.press('Enter');
@@ -72,13 +79,13 @@ export default async function appshots(ctx) {
   try {
     const page = await desk.newPage();
     await ask(page, 'desktop-chat');
-    await open(page, 'desktop-chirp', () => globalThis.hivedeskChirp?.open());
-    await open(page, 'desktop-favo', () => globalThis.hivedeskFavo?.open());
-    await open(page, 'desktop-video', () => window.hivedeskVideoStudio?.open());
-    await open(page, 'desktop-music', () => globalThis.hivedeskMusic?.open());
-    await open(page, 'desktop-image', () => window.hivedeskImagine?.openEditor({}));
-    await open(page, 'desktop-routines', () => globalThis.hivedeskRoutines?.open());
-    await open(page, 'desktop-markets', () => globalThis.hivedeskMarkets?.open());
+    await open(page, 'desktop-chirp', () => (globalThis.hivedeskChirp?.open ? (globalThis.hivedeskChirp.open(), true) : false));
+    await open(page, 'desktop-favo', () => (globalThis.hivedeskFavo?.open ? (globalThis.hivedeskFavo.open(), true) : false));
+    await open(page, 'desktop-video', () => (window.hivedeskVideoStudio?.open ? (window.hivedeskVideoStudio.open(), true) : false));
+    await open(page, 'desktop-music', () => (globalThis.hivedeskMusic?.open ? (globalThis.hivedeskMusic.open(), true) : false));
+    await open(page, 'desktop-image', () => (window.hivedeskImagine?.openEditor ? (window.hivedeskImagine.openEditor({}), true) : false));
+    await open(page, 'desktop-routines', () => (globalThis.hivedeskRoutines?.open ? (globalThis.hivedeskRoutines.open(), true) : false));
+    await open(page, 'desktop-markets', () => (globalThis.hivedeskMarkets?.open ? (globalThis.hivedeskMarkets.open(), true) : false));
   } finally { await desk.close().catch(() => {}); }
 
   // phone size
@@ -86,8 +93,8 @@ export default async function appshots(ctx) {
   try {
     const page = await phone.newPage();
     await ask(page, 'phone-chat');
-    await open(page, 'phone-voice', () => window.hivedeskTalk?.open());
-    await open(page, 'phone-chirp', () => globalThis.hivedeskChirp?.open());
+    await open(page, 'phone-voice', () => (window.hivedeskTalk?.open ? (window.hivedeskTalk.open(), true) : false));
+    await open(page, 'phone-chirp', () => (globalThis.hivedeskChirp?.open ? (globalThis.hivedeskChirp.open(), true) : false));
   } finally { await phone.close().catch(() => {}); }
 
   const ok = detail.shots.length >= 8;
