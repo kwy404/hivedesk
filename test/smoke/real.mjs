@@ -30,7 +30,8 @@ const BUILTIN = ['chat', 'effort', 'files', 'image', 'video', 'live', 'views', '
 const STAGES_DIR = path.join(HERE, 'stages');
 const EXTRA = fs.existsSync(STAGES_DIR) ? fs.readdirSync(STAGES_DIR).filter((f) => /^[a-z][\w-]*\.mjs$/.test(f)).map((f) => f.replace(/\.mjs$/, '')).sort() : [];
 const ALL = [...BUILTIN.slice(0, -1), ...EXTRA, 'native'];
-const BROWSER_STAGES = new Set(['chat', 'effort', 'views', 'remote2', 'layout', 'themes', 'i18nall', 'version', 'stream', 'perf', 'quickask', 'widget', 'look', 'chirp-world', 'svgstudio', 'player', 'vegas']);
+const BROWSER_STAGES = new Set(['chat', 'effort', 'views', 'remote2', 'layout', 'themes', 'i18nall', 'version', 'stream', 'perf', 'quickask', 'widget', 'look', 'chirp-world', 'svgstudio', 'player', 'vegas', 'appshots']);
+const ON_DEMAND = new Set(['appshots']);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /* ---------------- arguments ---------------- */
@@ -49,7 +50,8 @@ function parseArgs(argv) {
     o[k] = Number(o[k]);
     if (!(o[k] > 0)) throw new Error(`--${k} must be a number of seconds`);
   }
-  o.list = String(o.stages).trim() === 'all' ? [...ALL] : String(o.stages).split(',').map((s) => s.trim()).filter(Boolean);
+  // "all" leaves out the stages that only make pictures for the site (ON_DEMAND)
+  o.list = String(o.stages).trim() === 'all' ? ALL.filter((s) => !ON_DEMAND.has(s)) : String(o.stages).split(',').map((s) => s.trim()).filter(Boolean);
   const bad = o.list.filter((s) => !ALL.includes(s));
   if (bad.length) throw new Error(`unknown stage: ${bad.join(', ')} (stages: ${ALL.join(', ')})`);
   if (!o.app || !fs.existsSync(path.join(o.app, 'src', 'cli.js'))) throw new Error('--app must be a package app folder with src/cli.js');

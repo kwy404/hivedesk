@@ -1,0 +1,64 @@
+name: App shots
+
+# Screenshots of the packaged app for the site: the smoke workflow runs only the "appshots" stage on Ubuntu
+# (test/smoke/stages/appshots.mjs), then the PNGs become AVIF and WebP at 1x and 2x (artifact app-shots-web),
+# ready to copy into docs/media/app/. Run by hand after a release.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  shots:
+    uses: ./.github/workflows/smoke.yml
+    with:
+      stages: appshots
+      os: ubuntu
+      artifact: appshots
+
+  convert:
+    needs: shots
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: appshots-ubuntu
+          path: raw
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: AVIF and WebP at 1x and 2x
+        run: |
+          mkdir -p /tmp/conv && cd /tmp/conv && npm init -y >/dev/null && npm i --no-audit --no-fund sharp@0.34.5 >/dev/null
+          cat > /tmp/conv/conv.mjs <<'EOF'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import sharp from 'sharp';
+          const [src, out] = process.argv.slice(2);
+          fs.mkdirSync(out, { recursive: true });
+          const sizes = {};
+          for (const f of fs.readdirSync(src).filter((f) => f.endsWith('.png'))) {
+            const name = f.replace(/\.png$/, '');
+            const img = sharp(path.join(src, f));
+            const { width, height } = await img.metadata();
+            // desktop shots are 2880 px wide (1440 css px at 2x), phone shots 1082 px (412 at 2.625)
+            const w2 = name.startsWith('phone') ? 720 : 2048;
+            const w1 = w2 / 2;
+            for (const [tag, w] of [['1x', w1], ['2x', w2]]) {
+              const r = sharp(path.join(src, f)).resize({ width: Math.min(w, width) });
+              await r.clone().avif({ quality: 52, effort: 6 }).toFile(path.join(out, `${name}-${tag}.avif`));
+              await r.clone().webp({ quality: 74 }).toFile(path.join(out, `${name}-${tag}.webp`));
+            }
+            sizes[name] = { width: w1, height: Math.round(height * w1 / width) };
+          }
+          fs.writeFileSync(path.join(out, 'sizes.json'), JSON.stringify(sizes, null, 1));
+          console.log(sizes);
+          EOF
+          node /tmp/conv/conv.mjs "$GITHUB_WORKSPACE/raw/stages/appshots" "$GITHUB_WORKSPACE/web"
+          ls -la "$GITHUB_WORKSPACE/web"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app-shots-web
+          path: web
