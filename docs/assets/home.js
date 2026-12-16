@@ -37,6 +37,10 @@ for (const b of document.querySelectorAll('[data-copy]')) {
 }
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Weak devices (reduced motion, little memory or few cores) keep the edge glow and the orb still; a hidden
+// tab pauses them.
+if (reduce || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) document.documentElement.classList.add('lite');
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('tab-hidden', document.hidden));
 const IO = 'IntersectionObserver' in window;
 
 // drawings loop only while their section is on screen

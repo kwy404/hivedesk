@@ -10,7 +10,7 @@
 // the computer whose screen it scanned. The desktop keeps the invite 5 minutes and burns it on the
 // first handshake that names its topic.
 
-import { b64u, fromB64u, hkdf, PhoneCryptoError, concatBytes } from './crypto.js?v=b12c7f434d';
+import { b64u, fromB64u, hkdf, PhoneCryptoError, concatBytes } from './crypto.js?v=1eb2ac35f2';
 
 export const PAGE_URL = 'https://kwy404.github.io/hivedesk/remote/';
 export const INVITE_VERSION = 1;
