@@ -132,6 +132,8 @@ describe('Chirp window', () => {
   });
 
   it('lets other parts add tabs', async () => {
+    // an Escape in the view before can close the whole window: open it again
+    if (!document.querySelector('.chp')) { ui.open(); await ticks(20); }
     const root = document.querySelector('.chp');
     globalThis.hivedeskChirp.registerTab('carreira', (host, api) => { host.append(Object.assign(document.createElement('p'), { className: 'from-social', textContent: api.character('kaito').name })); });
     root.querySelectorAll('.chp-navb')[0].click();
