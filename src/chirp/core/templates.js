@@ -67,6 +67,39 @@ const REPLIES = {
   }
 };
 
+// written replies that name the post's own subject, so even without a model a reply is about the post
+const ABOUT = {
+  en: {
+    hostile: ['{at} "{kw}"? That is the worst take on {kw} I have read today.', '{at} nobody asked for your {kw} opinion.', '{at} {kw}, again? Log off.'],
+    annoyed: ['{at} {kw}? Sure, if you say so.', '{at} hm. Not convinced about the {kw} part.', '{at} we have been over {kw} already.'],
+    neutral: ['{at} {kw}, huh. Interesting.', '{at} wait, what do you mean by {kw}?', '{at} not sure about {kw}, but ok.'],
+    friendly: ['{at} the {kw} part is so true.', '{at} yes! {kw} is exactly it.', '{at} saving this for the {kw} bit.'],
+    close: ['{at} lmao I knew you would post about {kw}.', '{at} we need to talk about {kw} tonight.'],
+    crush: ['{at} even your {kw} posts make my day.', '{at} ok, the {kw} thing was kind of brilliant.'],
+    respectful: ['{at} good point on {kw}.', '{at} I see {kw} a bit differently, but fair argument.']
+  },
+  pt: {
+    hostile: ['{at} "{kw}"? Pior opiniao sobre {kw} que li hoje.', '{at} ninguem pediu sua opiniao sobre {kw}.', '{at} {kw} de novo? Desliga o celular.'],
+    annoyed: ['{at} {kw}? Ta bom, se voce diz.', '{at} hm. Essa parte de {kw} nao me convenceu.', '{at} ja falamos de {kw}.'],
+    neutral: ['{at} {kw}, hein. Interessante.', '{at} pera, como assim {kw}?', '{at} nao sei sobre {kw}, mas ok.'],
+    friendly: ['{at} a parte do {kw} e verdade demais.', '{at} isso! {kw} e exatamente isso.', '{at} salvando pelo {kw}.'],
+    close: ['{at} kkkk eu sabia que voce ia postar sobre {kw}.', '{at} a gente precisa falar de {kw} hoje.'],
+    crush: ['{at} ate seus posts sobre {kw} fazem meu dia.', '{at} ok, essa do {kw} foi meio genial.'],
+    respectful: ['{at} bom ponto sobre {kw}.', '{at} vejo {kw} de outro jeito, mas o argumento e justo.']
+  }
+};
+const STOP = new Set('about after again also being because before could every first from have just like make more much never only other really should since still than that their there these they thing think this those very what when where which while will with would your youre isso essa esse este esta para pela pelo porque quando ainda depois agora sobre todo toda tudo voces voce mesmo mais muito como onde entao tambem nossa nosso minha meu seus suas deles delas hoje'.split(' '));
+
+/** The subject word of the post being answered (a hashtag first, else its longest content word). */
+export function keyword(context = '') {
+  const m = String(context).match(/posted: "([\s\S]*?)"(?:\n|$)/);
+  const text = m ? m[1] : '';
+  const tag = text.match(/#([\p{L}\p{N}_]{3,30})/u);
+  if (tag) return '#' + tag[1];
+  const words = (text.replace(/@\S+|https?:\S+/g, ' ').match(/[\p{L}][\p{L}\p{N}'-]{3,}/gu) || []).filter((w) => !STOP.has(w.toLowerCase().replace(/'/g, '')));
+  return words.sort((a, b) => b.length - a.length)[0] || '';
+}
+
 const OTHER = {
   en: {
     defend: ['{at} leave them alone, they are right.', 'Hey, back off {at}.', '{at} I am with them on this one.'],
@@ -90,7 +123,7 @@ const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length) % arr.length];
  * A templated line.
  * @param {{ character: any, kind?: string, context?: string, lang?: string, feeling?: string, target?: any, rnd?: () => number }} o
  */
-export function line({ character: c, kind = 'post', lang = 'en', feeling = 'neutral', target = null, rnd = Math.random }) {
+export function line({ character: c, kind = 'post', context = '', lang = 'en', feeling = 'neutral', target = null, rnd = Math.random }) {
   const L = String(lang || 'en').toLowerCase().startsWith('pt') ? 'pt' : 'en';
   const at = target ? `@${target.handle}` : '';
   const topic = c?.topics?.[0] || c?.likes?.[0] || 'life';
@@ -98,7 +131,8 @@ export function line({ character: c, kind = 'post', lang = 'en', feeling = 'neut
   let s;
   if (kind === 'reply' || kind === 'flirt' || kind === 'roast') {
     const f = kind === 'flirt' ? 'crush' : kind === 'roast' ? 'hostile' : feeling;
-    s = pick(REPLIES[L][f] || REPLIES[L].neutral, rnd);
+    const kw = keyword(context);
+    s = kw ? pick(ABOUT[L][f] || ABOUT[L].neutral, rnd).replaceAll('{kw}', kw) : pick(REPLIES[L][f] || REPLIES[L].neutral, rnd);
   } else if (OTHER[L][kind]) {
     s = pick(OTHER[L][kind], rnd);
   } else {

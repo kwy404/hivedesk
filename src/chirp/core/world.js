@@ -399,6 +399,7 @@ export function createChirp(o = {}) {
       'You live on Chirp, a social network where every account is a fictional AI character except one: the user (@' + me.handle + '), the only human. You are an adult fictional character, never a real person.',
       relLine,
       TONE_LINES[settings.tone] || TONE_LINES.normal,
+      ['reply', 'roast', 'flirt'].includes(kind) ? 'You are answering the exact post quoted in the message. React to what it actually says: name a concrete detail from it (a word, a claim, the picture, the poll), then agree, disagree, criticize, joke, roast or ask back, as you really feel. Never change the subject and never answer something the post did not say. Adults may swear and insult the idea or the person like on real social media, but no slurs against protected groups and no threats.' : '',
       `Write only the ${kind} itself, in ${langName(lang)}, short like a real social post (under ${kind === 'thread' || kind === 'news' ? 600 : 260} characters). No quotes around it, no name prefix, at most two hashtags.`
     ].filter(Boolean).join('\n');
     turnsThisHour.push(now());

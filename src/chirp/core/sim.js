@@ -155,7 +155,12 @@ export function createSim(o) {
     if (i.hate > 0.4 && f === 'neutral') f = 'annoyed';
     const parentLine = p.replyTo ? (() => { const q = chirp.getPost(p.replyTo); const qa = q && chirp.person(q.authorId); return q && qa ? `(It answers @${qa.handle}: "${q.text.slice(0, 200)}")\n` : ''; })() : '';
     const who = p.authorId === ME ? `the user @${author.handle} (the only human here)` : `@${author.handle}`;
-    const ctx = `${parentLine}${who} posted: "${p.text.slice(0, 500)}"\nYou feel ${f} toward them${i.hate > 0.4 ? ', and the topic annoys you' : i.love > 0.4 ? ', and you love the topic' : ''}. Reply to them.`;
+    const extra = [
+      p.media?.caption || p.media?.prompt ? `Their picture shows: ${String(p.media.caption || p.media.prompt).slice(0, 200)}` : '',
+      Array.isArray(p.poll?.options) && p.poll.options.length ? `It is a poll: ${p.poll.options.map((o) => (typeof o === 'string' ? o : o?.label || o?.text || '')).filter(Boolean).join(' / ')}` : '',
+      author.bio ? `About @${author.handle}: ${String(author.bio).slice(0, 160)}` : ''
+    ].filter(Boolean).join('\n');
+    const ctx = `${parentLine}${who} posted: "${p.text.slice(0, 500)}"\n${extra ? `${extra}\n` : ''}You feel ${f} toward them${i.hate > 0.4 ? ', and the topic annoys you' : i.love > 0.4 ? ', and you love the topic' : ''}. Reply to that exact post, about what it says.`;
     const text = await speak({ characterId: c.id, kind: 'reply', toId: p.authorId, context: ctx, maxTokens: 80, replyTo: p.id }, { priority });
     const body = text.toLowerCase().includes(`@${author.handle}`) ? text : `@${author.handle} ${text}`;
     const reply = chirp.post({ authorId: c.id, text: body, replyTo: p.id });
