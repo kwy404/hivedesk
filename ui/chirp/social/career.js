@@ -29,7 +29,7 @@ export function renderCareer(host) {
         h('div', { class: 'cs-text', text: p.text }),
         job ? h('div', { class: 'cs-job' }, icon('office'), h('div', {}, h('b', { text: p.meta.title }), h('div', { class: 'cs-sub', text: `${money(p.meta.salary)} · ${String(p.meta.contract || '').toUpperCase()}` })),
           btn('chirp.social.career.apply', 'check', async () => { if (await run('chirp.career.apply', { jobId: p.meta.jobId })) { S.sub = 'jobs'; paintNav(); paint(); } }, 'btn btn-sm btn-primary')) : null,
-        h('div', { class: 'cs-post-f' }, h('button', { type: 'button', class: ['cs-like', (p.likes || []).includes('me') && 'on'], on: { click: async (e) => { const r = await run('chirp.react', { id: p.id, kind: 'like' }); if (r) e.currentTarget.lastChild.textContent = String(r.likes?.length ?? ''); } } }, icon('star'), h('span', { text: String((p.likes || []).length) })),
+        h('div', { class: 'cs-post-f' }, h('button', { type: 'button', class: ['cs-like', (p.likes || []).includes('me') && 'on'], on: { click: async (e) => { const b = e.currentTarget; const r = await run('chirp.react', { id: p.id, kind: 'like' }); if (r && b) { const n = Array.isArray(r.likes) ? r.likes.length : Number(r.likes); b.lastChild.textContent = Number.isFinite(n) && n > 0 ? String(n) : ''; } } } }, icon('star'), h('span', { text: String((p.likes || []).length) })),
           h('span', { class: 'cs-sub', tx: 'chirp.social.repliesN', txArgs: { n: p.replies || 0 } }))));
   }
 

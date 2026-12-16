@@ -68,7 +68,7 @@ export function renderPhotos(host) {
     await sheet(nameOf(p.authorId), (body, done) => {
       const comments = h('div', { class: 'cs-comments' }, ...(th?.replies || []).map((c) => h('div', { class: 'cs-comment' }, h('b', { text: nameOf(c.authorId) }), ' ', h('span', { text: c.text }))));
       const input = h('input', { class: 'field-in', tp: 'chirp.social.photos.addComment', ta: 'chirp.social.photos.addComment', maxLength: 500 });
-      const like = h('button', { type: 'button', class: ['cs-like', (p.likes || []).includes('me') && 'on'], on: { click: async () => { const r = await run('chirp.photos.like', { postId: p.id }); if (r) { like.classList.toggle('on'); like.lastChild.textContent = String(r.likes?.length ?? ''); } } } }, icon('star'), h('span', { text: String((p.likes || []).length) }));
+      const like = h('button', { type: 'button', class: ['cs-like', (p.likes || []).includes('me') && 'on'], on: { click: async () => { const r = await run('chirp.photos.like', { postId: p.id }); if (r) { like.classList.toggle('on'); { const n = Array.isArray(r.likes) ? r.likes.length : Number(r.likes); like.lastChild.textContent = Number.isFinite(n) && n > 0 ? String(n) : ''; } } } } }, icon('star'), h('span', { text: String((p.likes || []).length) }));
       const send = async () => { const text = input.value.trim(); if (!text) return; input.value = ''; const c = await run('chirp.photos.comment', { postId: p.id, text }); if (c) comments.append(h('div', { class: 'cs-comment' }, h('b', { tx: 'chirp.social.you' }), ' ', h('span', { text: c.text }))); };
       input.addEventListener('keydown', (e) => { if (e.key === 'Enter') send(); });
       body.classList.add('cs-viewer');
