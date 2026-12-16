@@ -103,7 +103,8 @@ describe('Chirp window', () => {
       await ticks(4);
       moreBtn().click();
       await ticks(4);
-      const tile = [...root.querySelectorAll('.chp-more-t')].find((x) => x.textContent === labels[i]);
+      // by position: a tile label can carry a live unread count that changes between openings
+      const tile = root.querySelectorAll('.chp-more-t')[i];
       expect(tile, `More tile ${labels[i]}`).toBeTruthy();
       const label = tile.textContent;
       tile.click();
