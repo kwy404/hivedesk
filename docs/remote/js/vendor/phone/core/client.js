@@ -7,9 +7,9 @@
 // events: 'sas' ({ sas, host }), 'paired' ({ deviceId, grants, host }), 'refused' (reason), 'welcome' (body),
 //         'state' (snapshot), 'feed' (items), 'notice' (body), 'grants' (list), 'remote' (msg), 'close' (reason)
 
-import { Emitter } from '../../lend/core/emitter.js?v=1eb2ac35f2';
-import { PairGuest, KnownGuest, PhoneHandshakeError, failMessage, parseHs, cleanName } from './handshake.js?v=1eb2ac35f2';
-import { FrameSession } from './session.js?v=1eb2ac35f2';
+import { Emitter } from '../../lend/core/emitter.js?v=00b3832950';
+import { PairGuest, KnownGuest, PhoneHandshakeError, failMessage, parseHs, cleanName } from './handshake.js?v=00b3832950';
+import { FrameSession } from './session.js?v=00b3832950';
 
 export const PING_MS = 10_000;
 export const SILENCE_MS = 35_000;

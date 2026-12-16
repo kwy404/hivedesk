@@ -2431,6 +2431,11 @@
    "text": "Language"
   },
   {
+   "id": "d51c5960ec",
+   "kind": "attr",
+   "text": "Dark theme"
+  },
+  {
    "id": "034e273304",
    "kind": "attr",
    "text": "Chapters"

@@ -516,8 +516,20 @@ p { margin: 0; }
   --glow: .78; --er: 28px;
   --ease: cubic-bezier(.22, 1, .36, 1);
 }
+:root[data-theme="light"] {
+    --bg: #fff; --bg-2: #f7f7f8; --surface: #fff; --surface-2: #f2f2f4;
+    --text: #050506; --text-2: #3c3f47; --muted: #60636c;
+    --line: rgb(5 5 6 / .08); --line-2: rgb(5 5 6 / .14); --line-3: rgb(5 5 6 / .24);
+    --accent: #4a56d4; --accent-2: #3a45b8; --accent-ink: #fff;
+    --accent-a: rgb(74 86 212 / .08); --accent-b: rgb(74 86 212 / .18);
+    --ok: #1a7f52; --warn: #a86400; --bad: #c2353a;
+    --s1: #2f9bff; --s2: #7a55ff; --s3: #f0468f; --s4: #ff8a3d; --s5: #1fc7a4;
+    --glow: .55;
+  color-scheme: light;
+}
+:root[data-theme="dark"] { color-scheme: dark; }
 @media (prefers-color-scheme: light) {
-  :root {
+  :root:not([data-theme]) {
     --bg: #fff; --bg-2: #f7f7f8; --surface: #fff; --surface-2: #f2f2f4;
     --text: #050506; --text-2: #3c3f47; --muted: #60636c;
     --line: rgb(5 5 6 / .08); --line-2: rgb(5 5 6 / .14); --line-3: rgb(5 5 6 / .24);
@@ -600,3 +612,14 @@ body { font-feature-settings: "ss01", "cv11"; }
   .edge { opacity: var(--glow); }
 }
 @media print { .edge, .orb { display: none; } }
+
+/* theme toggle in the top bar: the moon shows in dark, the sun in light */
+.theme { display: inline-grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 1px solid var(--line-2); border-radius: 999px; background: transparent; color: var(--text-2); cursor: pointer; transition: color .2s, border-color .2s, transform .3s var(--ease); }
+.theme:hover { color: var(--text); border-color: var(--line-3); }
+.theme:active { transform: scale(.92); }
+.theme svg { grid-area: 1 / 1; width: 18px; height: 18px; transition: opacity .25s, transform .4s var(--ease); }
+.theme .t-sun, [data-theme="light"] .theme .t-moon { opacity: 0; transform: rotate(-60deg) scale(.6); }
+[data-theme="light"] .theme .t-sun { opacity: 1; transform: none; }
+html.theme-swap, html.theme-swap * { transition: background-color .35s, color .35s, border-color .35s !important; }
+@media (prefers-reduced-motion: reduce) { .theme, .theme svg { transition: none; } html.theme-swap, html.theme-swap * { transition: none !important; } }
+@media (max-width: 360px) { .lang-cur { display: none; } .top .wrap { gap: 10px; } }

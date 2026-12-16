@@ -30,6 +30,29 @@ if (lang) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && lang.open) { lang.open = false; lang.querySelector('summary').focus(); } });
 }
 
+// Theme: the head script already set data-theme (saved choice, else the system). The button flips it and saves
+// the choice; with no saved choice the page keeps following the system when it changes.
+const root = document.documentElement;
+const themeBtn = document.querySelector('[data-theme-toggle]');
+const paintTheme = (t) => {
+  root.setAttribute('data-theme', t);
+  if (themeBtn) themeBtn.setAttribute('aria-pressed', String(t === 'dark'));
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) m.content = t === 'light' ? '#ffffff' : '#000000';
+};
+paintTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+if (themeBtn) themeBtn.addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  root.classList.add('theme-swap');
+  paintTheme(next);
+  try { localStorage.setItem('hivedesk.site.theme', next); } catch {}
+  setTimeout(() => root.classList.remove('theme-swap'), 400);
+});
+matchMedia('(prefers-color-scheme: light)').addEventListener?.('change', (e) => {
+  let saved = null;
+  try { saved = localStorage.getItem('hivedesk.site.theme'); } catch {}
+  if (!saved) paintTheme(e.matches ? 'light' : 'dark');
+});
+
 for (const b of document.querySelectorAll('[data-copy]')) {
   b.addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1600); } catch {}

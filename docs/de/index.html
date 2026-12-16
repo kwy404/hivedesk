@@ -4,6 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<script>
+/* The theme: a saved choice wins, otherwise the system decides. Set before paint, so there is no flash. */
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('hivedesk.site.theme'); } catch (e) {}
+  if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <title>hivedesk: privater KI-Chat für jeden Tag, plus Coding-Agent</title>
 <meta name="description" content="Kostenlose Open-Source-KI auf Computer und Handy: Chat, Lernen, Dateien, Video, Stimme, Routinen, Märkte und Coding-Agent. Ohne Konto, ohne Cloud.">
 <meta name="author" content="Alexandre Kohler">
@@ -205,13 +214,15 @@ document.documentElement.classList.add('js');
 })();
 </script>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../assets/home.css?v=1eb2ac35f2">
-<script type="module" src="../assets/home.js?v=1eb2ac35f2"></script>
+<link rel="stylesheet" href="../assets/home.css?v=00b3832950">
+<script type="module" src="../assets/home.js?v=00b3832950"></script>
 </head>
 <body>
 <div class="edge" aria-hidden="true"><span class="edge-bloom"><i></i></span><span class="edge-core"><i></i></span></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
+    <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></g></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
     <symbol id="i-orb" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/></g></symbol>
     <symbol id="i-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></g></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.7 5.5 3.7 9s-1.2 6.5-3.7 9c-2.5-2.5-3.7-5.5-3.7-9S9.5 5.5 12 3z"/></g></symbol>
@@ -277,6 +288,7 @@ document.documentElement.classList.add('js');
         <li><a href="/hivedesk/ru/" hreflang="ru" lang="ru" translate="no">Русский</a></li>
       </ul>
     </details>
+    <button class="theme" type="button" aria-label="Dunkles Design" aria-pressed="true" data-theme-toggle><svg class="t-moon" aria-hidden="true"><use href="#i-moon"/></svg><svg class="t-sun" aria-hidden="true"><use href="#i-sun"/></svg></button>
     <a class="btn primary sm" href="#download">Download</a>
   </div>
 </header>
