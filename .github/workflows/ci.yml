@@ -39,6 +39,8 @@ jobs:
         run: node scripts/check-css.mjs
       - name: CSS variables check (no undefined var() without a fallback)
         run: node scripts/check-css-vars.mjs
+      - name: Translation keys used by the UI exist in every language
+        run: node scripts/check-i18n-used.mjs
       - name: Tests
         run: npx vitest run --exclude test/ui/desktop-views.test.js
       # The whole desktop booted against a real engine and measured at five screen sizes: minutes of layout work,
