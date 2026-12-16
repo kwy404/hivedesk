@@ -96,11 +96,12 @@ let qseq = 0;
 export function normalizeQuiz(json, o = {}) {
   const banca = BANCAS[o.banca] ? o.banca : 'generic';
   const b = BANCAS[banca];
-  const list = Array.isArray(json) ? json : Array.isArray(json?.questions) ? json.questions : [];
+  const list = quizList(json);
   const questions = [];
   let dropped = 0;
-  for (const raw of list) {
-    const stem = String(raw?.stem ?? raw?.question ?? '').trim();
+  for (const raw0 of list) {
+    const raw = itemOf(raw0);
+    const stem = String(raw?.stem ?? '').trim();
     let answer = String(raw?.answer ?? '').trim().toUpperCase();
     if (!stem) { dropped++; continue; }
     const q = { id: raw.id || `q${Date.now().toString(36)}${(qseq++).toString(36)}`, banca, stem, explanation: String(raw.explanation ?? '').trim(), subject: String(raw.subject || o.subject || '').trim(), difficulty: Math.min(5, Math.max(1, Math.round(+raw.difficulty || 3))) };
@@ -121,6 +122,135 @@ export function normalizeQuiz(json, o = {}) {
     questions.push(q);
   }
   return { questions, dropped };
+}
+
+/** The question list in what a model returned: { questions }, a bare list, another list key or one question. */
+function quizList(json) {
+  if (Array.isArray(json)) return json;
+  if (!json || typeof json !== 'object') return [];
+  if (Array.isArray(json.questions)) return json.questions;
+  const key = Object.keys(json).find((k) => Array.isArray(json[k]) && json[k].some((x) => x && typeof x === 'object'));
+  if (key) return json[key];
+  return pick(json, STEM_KEYS) != null ? [json] : [];
+}
+
+const STEM_KEYS = ['stem', 'question', 'pergunta', 'enunciado', 'statement', 'item', 'text', 'q'];
+const OPTION_KEYS = ['options', 'alternatives', 'alternativas', 'choices', 'opcoes', 'answers'];
+const ANSWER_KEYS = ['answer', 'correct', 'correct_answer', 'correctAnswer', 'resposta', 'correta', 'gabarito', 'key'];
+const pick = (o, keys) => { for (const k of keys) if (o[k] != null && o[k] !== '') return o[k]; return null; };
+
+/**
+ * One model item in the usual shape: other key names (pergunta, alternativas, resposta), options as an
+ * object { A: ..., B: ... }, the answer as the option text or as a number.
+ */
+function itemOf(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const out = { ...raw, stem: pick(raw, STEM_KEYS) ?? '' };
+  let opts = pick(raw, OPTION_KEYS.filter((k) => k !== 'answers' || Array.isArray(raw.answers) || (raw.answers && typeof raw.answers === 'object')));
+  if (opts && !Array.isArray(opts) && typeof opts === 'object') opts = Object.keys(opts).sort().map((k) => opts[k]);
+  if (opts != null) out.options = opts;
+  let ans = pick(raw, ANSWER_KEYS.filter((k) => !(k === 'answers' && Array.isArray(raw.answers))));
+  if (typeof ans === 'object' && ans) ans = ans.letter ?? ans.text ?? '';
+  if (Array.isArray(out.options) && ans != null) {
+    const a = String(ans).trim();
+    const texts = out.options.map((x) => String(typeof x === 'object' ? x?.text ?? '' : x).replace(/^\s*\(?[A-Ha-h][).:-]\s+/, '').trim().toLowerCase());
+    const at = texts.indexOf(a.replace(/^\s*\(?[A-Ha-h][).:-]\s+/, '').toLowerCase());
+    if (/^\(?[A-Ha-h]\)?$/.test(a)) ans = a;
+    else if (at >= 0) ans = LETTERS[at];
+    else if (/^\d+$/.test(a) && +a >= 0 && +a <= out.options.length) ans = LETTERS[+a === 0 ? 0 : +a - 1];
+    else {
+      // an option object marked correct
+      const marked = out.options.findIndex((x) => x && typeof x === 'object' && (x.correct === true || x.isCorrect === true));
+      if (!a && marked >= 0) ans = LETTERS[marked];
+    }
+  } else if (Array.isArray(out.options)) {
+    const marked = out.options.findIndex((x) => x && typeof x === 'object' && (x.correct === true || x.isCorrect === true));
+    if (marked >= 0) ans = LETTERS[marked];
+  }
+  if (typeof ans === 'boolean') ans = ans ? 'C' : 'E';
+  out.answer = ans ?? '';
+  out.explanation = raw.explanation ?? raw.explicacao ?? raw.justificativa ?? raw.why ?? '';
+  return out;
+}
+
+/**
+ * Messages for the second try: a plain numbered list, easier for a small model than JSON.
+ * @param {{ topic?: string, text?: string, n?: number, banca?: string, lang?: string }} o
+ */
+export function quizTextMessages(o = {}) {
+  const banca = BANCAS[o.banca] ? o.banca : 'generic';
+  const b = BANCAS[banca];
+  const n = Math.min(90, Math.max(1, o.n || 10));
+  const letters = LETTERS.slice(0, b.options).split('');
+  const example = b.kind === 'judge'
+    ? '1. <statement>\nAnswer: C\nWhy: <one sentence>\n\n2. <statement>\nAnswer: E\nWhy: <one sentence>'
+    : `1. <question>\n${letters.map((l) => `${l}) <option>`).join('\n')}\nAnswer: ${letters[1]}\nWhy: <one sentence>`;
+  const sys = [
+    `You write ${b.kind === 'judge' ? 'true or false statements (C = certo, E = errado)' : `multiple choice questions with ${b.options} options`} for students.`,
+    'Use exactly this plain format, no JSON, no other text:',
+    example,
+    'Facts must be correct.',
+    `Write in ${o.lang || 'the language of the topic'}.`
+  ].join('\n');
+  const user = [
+    `Write ${n} ${b.kind === 'judge' ? 'statements' : 'questions'}${o.topic ? ` about: ${o.topic}` : ''}.`,
+    o.text ? `Base text:\n${String(o.text).slice(0, 6000)}` : ''
+  ].filter(Boolean).join('\n');
+  return [{ role: 'system', content: sys }, { role: 'user', content: user }];
+}
+
+const NUM_LINE = /^\s*(?:[#*_]+\s*)?(?:(?:quest(?:ao|ão|ion)|pergunta|item|q)\s*)?(\d{1,2})\s*[.):\-]\s*(?:[*_]+\s*)?(.*)$/i;
+const OPT_LINE = /^\s*(?:[-*•]\s*)?(?:[*_]+)?\(?([A-Ha-h])\s*[).:\-]\s*(?:[*_]+)?\s*(.+?)\s*$/;
+const ANS_LINE = /^\s*(?:[-*•]\s*)?(?:[*_]+)?(?:answer|correct answer|resposta(?: correta)?|gabarito|correta|respuesta|r[ée]ponse|antwort|risposta)\b[^:]*:\s*(?:[*_]+)?\s*(.+?)\s*$/i;
+const WHY_LINE = /^\s*(?:[-*•]\s*)?(?:[*_]+)?(?:why|explanation|explica[çc][ãa]o|justificativa|porque|por que)\b[^:]*:\s*(?:[*_]+)?\s*(.+?)\s*$/i;
+
+/**
+ * Questions from a plain text answer: a numbered list with lettered options and an "Answer: B" line
+ * (or the correct option marked with * or "(correct)"). Returns raw items for normalizeQuiz.
+ * @returns {object[]}
+ */
+export function parseQuizText(text, o = {}) {
+  const judge = (BANCAS[o.banca] || BANCAS.generic).kind === 'judge';
+  const lines = String(text || '').replace(/\r/g, '').split('\n');
+  const blocks = [];
+  let cur = null;
+  const start = (stem) => { cur = { stem: [stem], options: [], answer: '', explanation: '', marked: -1 }; blocks.push(cur); };
+  for (const line0 of lines) {
+    const line = line0.replace(/\*\*/g, '').trimEnd();
+    if (!line.trim()) continue;
+    const ans = ANS_LINE.exec(line);
+    if (ans && cur) { cur.answer = ans[1]; continue; }
+    const why = WHY_LINE.exec(line);
+    if (why && cur) { cur.explanation = why[1]; continue; }
+    const opt = OPT_LINE.exec(line);
+    if (opt && cur && !judge) {
+      let t = opt[2];
+      if (/\(\s*(correct|correta|certa)\s*\)|[✓✔]|\s\*$/i.test(t)) { cur.marked = cur.options.length; t = t.replace(/\(\s*(correct|correta|certa)\s*\)|[✓✔]|\s\*$/gi, '').trim(); }
+      cur.options.push(t);
+      continue;
+    }
+    const num = NUM_LINE.exec(line);
+    if (num && num[2].trim()) { start(num[2].trim()); continue; }
+    if (!cur) { start(line.trim()); continue; }
+    if (!cur.options.length && !cur.answer) cur.stem.push(line.trim());
+  }
+  return blocks.map((b) => {
+    let answer = b.answer;
+    if (!answer && b.marked >= 0) answer = LETTERS[b.marked];
+    if (judge) {
+      const a = String(answer).trim().toUpperCase();
+      answer = /^(C\b|CERTO|TRUE|VERDADEIRO|V\b)/.test(a) ? 'C' : /^(E\b|ERRADO|FALSE|FALSO|F\b)/.test(a) ? 'E' : a;
+    } else {
+      const a = String(answer).trim();
+      const m = /^\(?([A-Ha-h])\b\)?/.exec(a);
+      if (m) answer = m[1].toUpperCase();
+      else {
+        const at = b.options.findIndex((x) => x.toLowerCase() === a.toLowerCase());
+        if (at >= 0) answer = LETTERS[at];
+      }
+    }
+    return { stem: b.stem.join(' ').trim(), options: b.options, answer, explanation: b.explanation };
+  }).filter((q) => q.stem && (judge || q.options.length));
 }
 
 /* ---------- TRI (3PL) ---------- */

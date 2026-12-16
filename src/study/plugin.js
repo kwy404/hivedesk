@@ -522,9 +522,14 @@ export function registerStudy({ server, store, ask = null, live = () => {}, now 
     // try before saying so, as a person would press "try again".
     let questions = [];
     let dropped = 0;
+    // The second try asks for a plain numbered list instead of JSON: easier for a very small model.
     for (let attempt = 0; attempt < 2 && !questions.length; attempt++) {
-      const r = await model()({ messages: Q.quizMessages({ topic, text, n, banca, level: d.level, lang: d.lang, subjects: d.subjects }), schema: Q.quizSchema(banca), maxTokens: Math.min(16000, 500 + n * 450) });
+      const plain = attempt > 0;
+      const r = await model()(plain
+        ? { messages: Q.quizTextMessages({ topic, text, n, banca, lang: d.lang }), maxTokens: Math.min(16000, 400 + n * 350), temperature: 0.7 }
+        : { messages: Q.quizMessages({ topic, text, n, banca, level: d.level, lang: d.lang, subjects: d.subjects }), schema: Q.quizSchema(banca), maxTokens: Math.min(16000, 500 + n * 450) });
       ({ questions, dropped } = Q.normalizeQuiz(r.json || safeJson(r.text), { banca }));
+      if (!questions.length) ({ questions, dropped } = Q.normalizeQuiz(Q.parseQuizText(r.text, { banca }), { banca }));
     }
     if (!questions.length) throw Object.assign(new Error('the model did not return usable questions, try again'), { code: 'unavailable' });
     const quizId = `q${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
