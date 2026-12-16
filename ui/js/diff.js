@@ -31,7 +31,7 @@ export function diffView(diff, content) {
     if (line.startsWith('---') || line.startsWith('+++') || line.startsWith('diff ') || line.startsWith('index ')) continue;
     if (count++ > 4000) { frag.append(h('div', { class: 'hunk', text: t('diff.truncated') })); break; }
     const m = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@(.*)$/.exec(line);
-    if (m) { a = +m[1]; b = +m[2]; frag.append(h('div', { class: 'hunk', role: 'row', text: line })); continue; }
+    if (m) { a = +m[1]; b = +m[2]; frag.append(h('div', { class: 'hunk', role: 'row', translate: false, text: line })); continue; }
     if (line === '\\ No newline at end of file') continue;
     const sign = line[0];
     const body = line.slice(1);
@@ -39,7 +39,8 @@ export function diffView(diff, content) {
     if (sign === '+') { cls = 'add'; lb = b++; }
     else if (sign === '-') { cls = 'del'; la = a++; }
     else { la = a++; lb = b++; }
-    frag.append(h('div', { class: `d ${cls}`, role: 'row' },
+    // a line of the file is code, never app text: a translator must leave it as it is
+    frag.append(h('div', { class: `d ${cls}`, role: 'row', translate: false },
       h('span', { text: String(la) }), h('span', { text: String(lb) }), h('span', { text: sign === ' ' || !sign ? ' ' : sign }), h('span', { text: body || ' ' })));
   }
   root.append(frag);

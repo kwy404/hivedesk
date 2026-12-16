@@ -83,7 +83,7 @@ function newspaper(p) {
     playing = false;
   });
   return h('div', { class: 'chp-paper' },
-    h('div', { class: 'chp-paper-h' }, h('span', { class: 'chp-paper-t', text: String(p.text || '').split('\n')[0] }), h('span', { class: 'chp-muted', text: p.meta?.day || '' })),
+    h('div', { class: 'chp-paper-h' }, h('span', { class: 'chp-paper-t', tx: 'chirp.paper.title' }), h('span', { class: 'chp-muted', text: p.meta?.day || '' })),
     p.meta?.lead ? h('p', { class: 'chp-paper-lead', text: p.meta.lead }) : null,
     h('ol', { class: 'chp-paper-l' }, hl.map((x) => h('li', { text: x }))),
     h('div', { class: 'chp-row' }, play, h('span', { class: 'chp-muted', tx: 'chirp.paper.by', txArgs: { name: by.name } })));
