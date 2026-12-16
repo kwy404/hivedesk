@@ -119,7 +119,7 @@ export function createPlayerEngine(o) {
 
   async function chapters(d = {}) {
     const file = resolve(d.src);
-    const key = keyOf(file, 'chapters-t25'); // the scene threshold in the key: chapters found with an older one are found again
+    const key = keyOf(file, 'chapters-rgb25'); // the scene finder in the key: chapters found with an older one are found again
     const f = path.join(cache, `${key}.chapters.json`);
     if (fs.existsSync(f)) return JSON.parse(fs.readFileSync(f, 'utf8'));
     return once(key, async () => {
