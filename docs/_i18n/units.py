@@ -127,8 +127,12 @@ def any_text(node):
     return False
 
 
+VERSION_RE = re.compile(r'(?<![\d.])\d+\.\d+\.\d+(?![\d]|\.\d)')
+
+
 def unit_id(text):
-    return hashlib.sha1(text.encode('utf-8')).hexdigest()[:10]
+    """The id ignores version numbers, so a version bump keeps every translation."""
+    return hashlib.sha1(VERSION_RE.sub('0.0.0', text).encode('utf-8')).hexdigest()[:10]
 
 
 def to_placeholders(src, node):

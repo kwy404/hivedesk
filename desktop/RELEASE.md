@@ -49,6 +49,8 @@ Check a key locally: `HIVEDESK_UPDATE_KEY="$(cat ~/.hivedesk-release/update-key.
 1. Set the version in `package.json` (for example `1.1.0`, or `1.1.0-beta.1` for the beta channel).
 2. Write `desktop/release-notes/<version>.json` with the notes in all 10 languages
    (`en`, `pt-BR`, `es`, `fr`, `de`, `it`, `ja`, `ko`, `zh-CN`, `ru`). The update panel shows them.
+   Run `node scripts/site-version.mjs` so the site follows `package.json` (the site check fails otherwise),
+   add the version to the changelog block in `docs/index.html`, then `python3 docs/_i18n/build.py`.
 3. Commit, then tag and push the tag: `git tag v1.1.0 && git push origin v1.1.0`.
 4. The workflow checks the key and the notes, runs the desktop tests, builds and tests every installer, signs
    `latest.json`, writes `SHA256SUMS.txt` and creates the release. A version with a `-` becomes a pre-release,

@@ -4,11 +4,14 @@ import path from 'node:path';
 import { ROOT, rel } from './files.mjs';
 import { stale } from './stamp-site.mjs';
 import { check as budget } from './check-budget.mjs';
+import { packageVersion, siteVersion } from './site-version.mjs';
 
 const DOCS = path.join(ROOT, 'docs');
 const ALLOWED = [/^https:\/\/cdn\.jsdelivr\.net\/npm\//, /^https:\/\/fonts\.googleapis\.com\//, /^https:\/\/fonts\.gstatic\.com\//];
 const problems = [];
 // Pages and modules ask for their files with ?v=<asset version>; the stamps must be current.
+// The version on the site comes from package.json alone (scripts/site-version.mjs moves every page to it).
+if (siteVersion() !== packageVersion()) problems.push(`docs: the pages say ${siteVersion()}, package.json says ${packageVersion()}: run node scripts/site-version.mjs`);
 for (const [file] of stale()) problems.push(`${rel(file)}: asset version stamp is out of date, run node scripts/stamp-site.mjs`);
 
 if (!fs.existsSync(path.join(DOCS, 'index.html'))) {

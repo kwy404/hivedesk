@@ -23,8 +23,8 @@ BASE = 'https://kwy404.github.io/hivedesk/'
 LANGS = ['en', 'pt-BR', 'es', 'fr', 'de', 'it', 'ja', 'ko', 'zh-Hans', 'ru']
 LOCALE = {'en': 'en_US', 'pt-BR': 'pt_BR', 'es': 'es_ES', 'fr': 'fr_FR', 'de': 'de_DE', 'it': 'it_IT', 'ja': 'ja_JP', 'ko': 'ko_KR', 'zh-Hans': 'zh_CN', 'ru': 'ru_RU'}
 def _version():
-    m = re.search(r'<p class="mono" translate="no">hivedesk ([0-9][^<]*)</p>', open(os.path.join(DOCS, 'index.html'), encoding='utf-8').read())
-    return m.group(1) if m else json.load(open(os.path.join(os.path.dirname(DOCS), 'package.json'), encoding='utf-8'))['version']
+    """The site version has one source: package.json (scripts/site-version.mjs moves the pages to it)."""
+    return json.load(open(os.path.join(os.path.dirname(DOCS), 'package.json'), encoding='utf-8'))['version']
 
 
 VERSION = _version()

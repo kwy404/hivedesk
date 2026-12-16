@@ -56,7 +56,7 @@
    "text": "<x1>08</x1>Download"
   },
   {
-   "id": "853bb4d9c0",
+   "id": "bc0b80a8b9",
    "kind": "html",
    "text": "New in 1.5.2"
   },
@@ -106,7 +106,7 @@
    "text": "Free and open source (MIT). Windows, macOS, Linux and Android."
   },
   {
-   "id": "cb29e72026",
+   "id": "154b966978",
    "kind": "html",
    "text": "Everything in 1.5.2"
   },
@@ -2156,7 +2156,7 @@
    "text": "Every file of the release is listed with its SHA-256 in <x1>SHA256SUMS.txt</x1>. Compare it with the hash of the file you downloaded."
   },
   {
-   "id": "44c5877824",
+   "id": "edd9f3c23a",
    "kind": "html",
    "text": "With Node.js 20 or newer you can also run <c1/>, which opens in your browser. Coming from 1.1.0 or older? Download 1.5.2 once by hand: the update signing key changed, and updates are automatic again after that. <x2>All versions</x2>"
   },
@@ -2179,6 +2179,21 @@
    "id": "93c2970e9a",
    "kind": "html",
    "text": "The full history is in <x1>CHANGELOG.md</x1>."
+  },
+  {
+   "id": "df4f424a8e",
+   "kind": "html",
+   "text": "December 2026"
+  },
+  {
+   "id": "ac919eb27a",
+   "kind": "html",
+   "text": "hivedesk 1.5.2 fixes what people hit after installing 1.5.1. Missing values no longer show as undefined, null or NaN anywhere: the screens fall back to nothing or a placeholder. Button labels size to their text and never break inside a word, in all ten languages. Pictures are made even when the graphics build of the picture engine crashes: the small CPU build takes over by itself. Chirp characters always answer your posts, also when the model is slow or the world is paused, and Chirp has five clear places plus one More sheet. Chat errors are said in plain words. On Android the app opens faster and lighter, picks a smaller model for phones with less memory, says what to do when no model is ready (download the small one or connect your computer), and makes pictures through a paired computer. A calm multicolor glow runs around the window or the phone screen while the assistant listens, thinks or speaks, and a ribbon orb leads voice mode and the empty chat; both rest when idle and stay still on weak hardware."
+  },
+  {
+   "id": "9335ad2a87",
+   "kind": "html",
+   "text": "hivedesk 1.5.1 fixes the Android app reported on real phones. Chat bubbles wrap long text again and your messages sit on the right instead of squeezing to a word per line. Model and voice downloads keep going on slow networks, resume after a pause and show the exact reason when something fails, with Try again. The phone now answers weather, exchange rates and crypto prices and searches the web by itself, with sources, without a paired PC, and says plainly when there is no internet. Screens fit phones from 320 px to tablets and larger system fonts. On the computer: the dock and tooltips follow a language switch at once, video titles get their font on Linux again, video chapters are found more reliably, and a Chirp message sent while a character is typing is answered."
   },
   {
    "id": "aa173edcde",
@@ -2254,11 +2269,6 @@
    "id": "c213b50f70",
    "kind": "html",
    "text": "The Android app, with Chirp, routines and markets, a new serious look everywhere, and a new update signing key."
-  },
-  {
-   "id": "df4f424a8e",
-   "kind": "html",
-   "text": "December 2026"
   },
   {
    "id": "910fbfbd39",
@@ -2396,7 +2406,7 @@
    "text": "Free, open source AI on your computer and phone: chat, study, files, video, voice, routines, markets and a coding agent. No account, no cloud."
   },
   {
-   "id": "816d0e77c1",
+   "id": "b8d415eb0c",
    "kind": "attr",
    "text": "hivedesk 1.5.2: a private AI chat for every day, plus a coding agent"
   },
@@ -2406,7 +2416,7 @@
    "text": "Chat, study, files, video, voice, routines, markets, Chirp and a coding agent, on your own computer and phone. Free and open source, no account."
   },
   {
-   "id": "2e0ef357d0",
+   "id": "08dd003e4e",
    "kind": "attr",
    "text": "hivedesk 1.5.2: a chat window with the assistant orb, on a calm dark background"
   },

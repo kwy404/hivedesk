@@ -5,7 +5,7 @@
   "1d497b3607": "Modo Dev",
   "164b3d4809": "Novedades",
   "a479c9c34e": "Descargar",
-  "853bb4d9c0": "Novedades de la 1.5.2",
+  "bc0b80a8b9": "Novedades de la 1.5.2",
   "2e899b0f5f": "Un chat de IA para el día a día.<x1/><x2>Un agente de programación cuando lo necesites.</x2>",
   "8a6a819cef": "hivedesk ejecuta modelos abiertos en tu propio ordenador y en tu móvil. Pregunta lo que quieras, estudia, escribe, crea archivos, imágenes y vídeos, o simplemente conversa. Cambia al modo Dev y crea, prueba y publica software. Sin cuenta, sin suscripción, y nada sale de tu equipo.",
   "546a291245": "Ver las novedades",
@@ -120,7 +120,7 @@
   "9cac9b63d6": "<c1/>Descargar el APK",
   "e6cc90fdca": "Comprueba los archivos",
   "f1796cbe40": "Cada archivo de la versión aparece con su SHA-256 en <x1>SHA256SUMS.txt</x1>. Compáralo con el hash del archivo que has descargado.",
-  "44c5877824": "Con Node.js 20 o posterior también puedes ejecutar <c1/>, que se abre en tu navegador. ¿Vienes de la 1.1.0 o anterior? Descarga la 1.5.2 a mano una vez: la clave de firma de las actualizaciones ha cambiado, y después las actualizaciones vuelven a ser automáticas. <x2>Todas las versiones</x2>",
+  "edd9f3c23a": "Con Node.js 20 o posterior también puedes ejecutar <c1/>, que se abre en tu navegador. ¿Vienes de la 1.1.0 o anterior? Descarga la 1.5.2 a mano una vez: la clave de firma de las actualizaciones ha cambiado, y después las actualizaciones vuelven a ser automáticas. <x2>Todas las versiones</x2>",
   "7e4b91991b": "Qué ha cambiado",
   "93c2970e9a": "El historial completo está en <x1>CHANGELOG.md</x1>.",
   "aa173edcde": "La versión del chat para el día a día",
@@ -155,8 +155,8 @@
   "f25ce1b8a3": "Seguridad",
   "34c6fcdcda": "Versión preliminar beta",
   "5cfa4e1786": "Hecho por <x1>Alexandre Kohler</x1>. Licencia MIT.",
-  "816d0e77c1": "hivedesk 1.5.2: chat de IA privado para cada día y agente de código",
-  "2e0ef357d0": "hivedesk 1.5.2: una ventana de chat con el orbe del asistente, sobre un fondo oscuro y sereno",
+  "b8d415eb0c": "hivedesk 1.5.2: chat de IA privado para cada día y agente de código",
+  "08dd003e4e": "hivedesk 1.5.2: una ventana de chat con el orbe del asistente, sobre un fondo oscuro y sereno",
   "bb52c96a50": "hivedesk, inicio",
   "89b86ab0e6": "Idioma",
   "8a069ed1c6": "Términos de uso",
@@ -340,7 +340,7 @@
   "fc0e255d83": "<x1>06</x1>Desarrollar",
   "a597931917": "<x1>07</x1>En todas partes",
   "744784d1e3": "<x1>08</x1>Descargar",
-  "cb29e72026": "Todo en la 1.5.2",
+  "154b966978": "Todo en la 1.5.2",
   "e5ad00ecfa": "Escribe o habla, con el nivel de razonamiento que elijas.",
   "5b5559e49b": "Estudio y archivos",
   "868846653d": "Del colegio al doctorado, y archivos que parecen diseñados.",
@@ -488,7 +488,9 @@
   "6cffa05cc1": "La multitud",
   "c60cb66d94": "millones",
   "d956bbd851": "Cada persona es una semilla hasta que la miras. Abre un perfil y se convierte en alguien con nombre, trabajo y pasado, siempre la misma persona. Dan me gusta, siguen, votan y compran.",
-  "bb12e8aaae": "Hilos"
+  "bb12e8aaae": "Hilos",
+  "ac919eb27a": "hivedesk 1.5.2 corrige lo que apareció al instalar la 1.5.1. Los valores que faltan ya no se muestran como undefined, null o NaN en ningún lugar. Los botones se ajustan a su texto y nunca cortan una palabra, en los diez idiomas. Las imágenes se crean aunque falle la versión gráfica del motor de imágenes: la versión pequeña para CPU toma el relevo sola. Los personajes de Chirp siempre responden a tus publicaciones, también con el modelo lento o el mundo en pausa, y Chirp tiene cinco lugares claros y una hoja Más. Los errores del chat se explican con palabras sencillas. En Android la app abre más rápido y más ligera, elige un modelo más pequeño en teléfonos con menos memoria, dice qué hacer cuando no hay modelo listo (descargar el pequeño o conectar el ordenador) y crea imágenes con el ordenador emparejado. Un brillo de colores tranquilo rodea la ventana o la pantalla del movil mientras el asistente escucha, piensa o habla, y un orbe de cintas aparece en el modo de voz y en el chat vacio; ambos se detienen en reposo y quedan quietos en equipos modestos.",
+  "9335ad2a87": "hivedesk 1.5.1 corrige la app de Android reportada en teléfonos reales. Las burbujas del chat vuelven a ajustar los textos largos y tus mensajes quedan a la derecha, sin apretarse a una palabra por línea. Las descargas de modelos y voces siguen en redes lentas, se reanudan tras una pausa y muestran el motivo exacto cuando algo falla, con Reintentar. El teléfono ahora responde el clima, los tipos de cambio y los precios de criptomonedas y busca en la web por sí solo, con fuentes, sin un PC vinculado, y dice con claridad cuando no hay internet. Las pantallas caben en teléfonos desde 320 px hasta tabletas y con letra del sistema más grande. En el ordenador: la barra y las sugerencias cambian de idioma al instante, los títulos de vídeo vuelven a tener fuente en Linux, los capítulos de vídeo se detectan mejor y un mensaje de Chirp enviado mientras un personaje escribe recibe respuesta."
  },
  "js": {}
 }
