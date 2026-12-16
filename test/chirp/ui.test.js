@@ -96,9 +96,15 @@ describe('Chirp window', () => {
     await ticks(4);
     const n = root.querySelectorAll('.chp-more-t').length;
     expect(n).toBeGreaterThanOrEqual(6);
+    const labels = [...root.querySelectorAll('.chp-more-t')].map((x) => x.textContent);
     for (let i = 0; i < n; i++) {
-      if (!root.querySelector('.chp-more-t')) { moreBtn().click(); await ticks(4); }
-      const tile = root.querySelectorAll('.chp-more-t')[i];
+      // every tile from a fresh sheet: close what is open (sheets of the view before), then open More again
+      for (const x of [...root.querySelectorAll('.chp-sheet [aria-label]')].filter((b) => b.matches('button') && b.closest('.chp-sheet-h'))) x.click();
+      await ticks(4);
+      moreBtn().click();
+      await ticks(4);
+      const tile = [...root.querySelectorAll('.chp-more-t')].find((x) => x.textContent === labels[i]);
+      expect(tile, `More tile ${labels[i]}`).toBeTruthy();
       const label = tile.textContent;
       tile.click();
       await ticks(12);

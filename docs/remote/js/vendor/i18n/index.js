@@ -54,6 +54,8 @@ export function number(locale, n, opts) {
   const k = `${locale}|${opts ? JSON.stringify(opts) : ''}`;
   let nf = numCache.get(k);
   if (!nf) { try { nf = new Intl.NumberFormat(locale, opts); } catch { nf = new Intl.NumberFormat('en', opts); } numCache.set(k, nf); }
+  // a missing or broken number prints nothing, never "NaN"
+  if (n == null || n === '' || (typeof n !== 'bigint' && Number.isNaN(Number(n)))) return '';
   return nf.format(n);
 }
 
@@ -109,6 +111,7 @@ function options(src) {
  */
 export function format(locale, msg, params = {}, hash) {
   if (typeof msg !== 'string') return '';
+  if (!params || typeof params !== 'object') params = {};
   if (!msg.includes('{') && !msg.includes('#')) return msg;
   let out = '';
   for (const b of blocks(msg)) {
@@ -120,7 +123,8 @@ export function format(locale, msg, params = {}, hash) {
     if (!m) { out += `{${b.body}}`; continue; }
     const [, name, kind, rest] = m;
     const v = params[name];
-    if (!kind) out += v == null ? '' : typeof v === 'number' ? number(locale, v) : String(v);
+    // a missing, broken or object value prints nothing, never "undefined", "NaN" or "[object Object]"
+    if (!kind) out += v == null || (typeof v === 'object' && !(v instanceof Date)) ? '' : typeof v === 'number' ? number(locale, v) : String(v);
     else if (kind === 'number') out += number(locale, Number(v) || 0);
     else if (kind === 'plural') {
       const n = Number(v) || 0;

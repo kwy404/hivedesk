@@ -47,7 +47,7 @@ export async function loadState() {
   return st;
 }
 
-export const person = (id) => S.people.get(id) || { id, name: id, handle: id };
+export const person = (id) => S.people.get(id) || { id, name: id == null ? '' : String(id), handle: id == null ? '' : String(id) };
 export const isAi = (id) => id !== ME;
 
 /** The simulation time now, from the clock anchors. */

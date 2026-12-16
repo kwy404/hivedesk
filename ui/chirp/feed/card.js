@@ -3,6 +3,7 @@
 // newspaper with its audio), the quoted chirp, and the action row with live counters that update in place.
 import { h, icon } from '../../js/dom.js';
 import { t } from '../../js/i18n.js';
+import { scrubNow } from '../../js/text-guard.js';
 import { S, ME, nav, run, avatar, nameRow, rich, ago, num, imageUrl, person, speak, stopSpeaking } from './kit.js';
 
 export const posts = new Map();
@@ -165,6 +166,8 @@ function fill(el, p, o) {
       p.authorId === ME && !p.deleted ? h('button', { type: 'button', class: 'chp-act chp-act-del', ta: 'chirp.act.delete', title: t('chirp.act.delete'), on: { click: async (e) => { e.stopPropagation(); const r = await run('chirp.delete', { id: p.id }); if (r) update({ ...p, deleted: true, text: '' }); } } }, icon('trash')) : null));
   el.append(avatar(p.authorId, 'md'), body);
   if (el._crowdBox) { body.append(el._crowdBox); el._crowdBox = null; }
+  // a post still arriving in parts never shows undefined, null or NaN, even before the page guard sees it
+  scrubNow(el);
 }
 
 /** A chirp changed (picture ready, poll vote, deletion): every card of it is drawn again. */
