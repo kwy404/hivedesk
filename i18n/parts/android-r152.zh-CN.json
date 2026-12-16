@@ -1,0 +1,9 @@
+{
+  "android.err.needModel": "聊天模型还不在这部手机上。下载适合这部手机的小模型，或连接你的电脑，即可开始聊天。",
+  "android.ready.title": "准备聊天",
+  "android.ready.imageTitle": "生成图片",
+  "android.ready.chat": "要聊天，请下载一次适合这部手机的小模型（之后无需联网即可使用），或连接你的电脑，用它更大的模型聊天。",
+  "android.ready.image": "图片由你的电脑生成。连接电脑后再请求一次，图片会显示在这个聊天里。",
+  "android.ready.download": "下载 {model}（{size}）",
+  "android.ready.pair": "连接我的电脑"
+}

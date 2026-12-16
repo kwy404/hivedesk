@@ -1,0 +1,9 @@
+{
+  "android.err.needModel": "The chat model is not on this phone yet. Download the small model for this phone, or connect your computer, to start chatting.",
+  "android.ready.title": "Get the chat ready",
+  "android.ready.imageTitle": "Make pictures",
+  "android.ready.chat": "To chat, download the small model for this phone once (it then works without the internet), or connect your computer and chat with its bigger models.",
+  "android.ready.image": "Pictures are made by your computer. Connect it and ask again; the picture shows here in the chat.",
+  "android.ready.download": "Download {model} ({size})",
+  "android.ready.pair": "Connect my computer"
+}

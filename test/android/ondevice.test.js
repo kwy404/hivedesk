@@ -256,6 +256,9 @@ describe('pictures on the phone', () => {
     expect(imageRoute({ info, runtime: true, paired: false }).where).toBe('phone');
     expect(imageRoute({ info, runtime: true, paired: true, want: 'computer' }).where).toBe('computer');
     expect(imageRoute({ info, runtime: false, paired: true }).where).toBe('computer');
+    expect(imageRoute({ info, runtime: true, paired: true, online: true }).where).toBe('computer');
+    expect(imageRoute({ info, runtime: true, paired: true, online: false }).where).toBe('phone');
+    expect(imageRoute({ info, runtime: true, paired: true, online: true, want: 'phone' }).where).toBe('phone');
     expect(imageRoute({ info, runtime: false, paired: false })).toEqual({ where: 'none', reason: 'no_runtime' });
     expect(imageRoute({ info: { totalRam: 2 * GB }, runtime: true, paired: false })).toEqual({ where: 'none', reason: 'too_small' });
     // asked for the computer but none is paired: the phone still makes it

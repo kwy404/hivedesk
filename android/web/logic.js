@@ -83,7 +83,7 @@ export function errorKey(code) {
     checksum: 'android.err.checksum', no_space: 'android.err.space', policy: 'android.err.policy',
     // codes of the HiveNative plugin
     bad_checksum: 'android.err.checksum', http: 'android.err.download', network: 'android.err.download', incomplete: 'android.err.download',
-    load_failed: 'android.err.load', not_loaded: 'android.err.load', missing: 'android.err.load', model_error: 'android.err.model',
+    no_model: 'android.err.needModel', load_failed: 'android.err.load', not_loaded: 'android.err.load', missing: 'android.err.load', model_error: 'android.err.model',
     expired: 'android.err.expired', used: 'android.err.expired', bad_invite: 'android.err.badInvite', refused: 'android.err.refused',
     mismatch: 'android.err.refused', relays: 'android.err.offline', no_desktop: 'android.err.offline', unknown_phone: 'android.err.notPaired'
   };
@@ -150,7 +150,9 @@ export function chatBackend(o) {
       } catch (err) {
         if (err?.code === 'policy') return { blocked: true, rule: err.rule || 'policy', text: err.message };
         const nice = o.describe?.(err);
-        if (nice) throw Object.assign(new Error(nice), { code: 'android', cause: err.code, partial: err.partial });
+        // no model on the phone or no computer: the error box also offers the way out (download or pair)
+        const setup = err?.code === 'no_model' || err?.code === 'not_paired' || err?.code === 'unknown_phone';
+        if (nice) throw Object.assign(new Error(nice), { code: setup ? 'android_setup' : 'android', cause: err.code, partial: err.partial });
         throw err;
       }
     },

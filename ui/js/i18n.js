@@ -23,13 +23,51 @@ const listeners = new Set();
 export const locale = () => code;
 export const onLocale = (fn) => { listeners.add(fn); return () => listeners.delete(fn); };
 
+async function fetchTable(file) {
+  const r = await fetch(`/i18n/${file}`, { cache: 'no-cache' });
+  if (!r.ok) throw new Error(`i18n/${file}: ${r.status}`);
+  return r.json();
+}
+
 async function load(c) {
   if (tables.has(c)) return tables.get(c);
-  const r = await fetch(`/i18n/${c}.json`, { cache: 'no-cache' });
-  if (!r.ok) throw new Error(`i18n/${c}.json: ${r.status}`);
-  const m = await r.json();
+  const m = await fetchTable(`${c}.json`);
   tables.set(c, m);
   return m;
+}
+
+// The phone starts with <code>.core.json (only the strings of the chat and its own screens, written by
+// android/scripts/assemble.mjs) and swaps in the full table right after the first paint (whenComplete).
+const fullLoads = new Map(); // code -> Promise of the full table
+function loadFull(c) {
+  if (!fullLoads.has(c)) {
+    fullLoads.set(c, fetchTable(`${c}.json`).then((m) => {
+      tables.set(c, m);
+      if (c === FALLBACK) english = m;
+      if (c === code) messages = m;
+      L.v++;
+      retranslate(document);
+      for (const fn of listeners) { try { fn(code); } catch (err) { console.error(err); } }
+      return m;
+    }).catch((err) => { console.warn('[hivedesk] full strings not loaded', c, err.message); return null; }));
+  }
+  return fullLoads.get(c);
+}
+async function loadCore(c) {
+  if (tables.has(c)) return tables.get(c);
+  try {
+    const m = await fetchTable(`${c}.core.json`);
+    tables.set(c, m);
+    fullStart.push(c);
+    return m;
+  } catch {
+    return load(c);
+  }
+}
+const fullStart = [];
+/** Resolves when every table that started from its core part has its full strings (the phone). */
+export function whenComplete() {
+  return Promise.all(fullStart.splice(0).map(loadFull).concat([...fullLoads.values()]));
 }
 
 function saved() { try { return localStorage.getItem(KEY); } catch { return null; } }
@@ -63,9 +101,16 @@ export function tmap(prefix) {
   });
 }
 
-export async function init(osLocale) {
-  try { english = await load(FALLBACK); } catch (err) { console.warn('[hivedesk] no English strings', err.message); }
-  await setLocale(detect(osLocale), { save: false });
+/** @param {string} [osLocale] @param {{ core?: boolean }} [opts] core: start with the core strings (the phone) */
+export async function init(osLocale, opts = {}) {
+  const get = opts.core ? loadCore : load;
+  const first = detect(osLocale);
+  // English (the fallback) and the chosen language load side by side
+  const [en, mine] = await Promise.all([get(FALLBACK).catch((err) => { console.warn('[hivedesk] no English strings', err.message); return {}; }),
+    first === FALLBACK || !CODES.includes(first) ? null : get(first).catch(() => null)]);
+  english = en;
+  if (mine) tables.set(first, mine);
+  await setLocale(first, { save: false });
   L.ready = true;
 }
 

@@ -1,0 +1,9 @@
+{
+  "android.err.needModel": "Le modèle du chat n'est pas encore sur ce téléphone. Téléchargez le petit modèle pour ce téléphone, ou connectez votre ordinateur, pour commencer à discuter.",
+  "android.ready.title": "Préparer le chat",
+  "android.ready.imageTitle": "Créer des images",
+  "android.ready.chat": "Pour discuter, téléchargez une fois le petit modèle pour ce téléphone (il marche ensuite sans internet), ou connectez votre ordinateur et discutez avec ses modèles plus grands.",
+  "android.ready.image": "Les images sont faites par votre ordinateur. Connectez-le et redemandez ; l'image s'affiche ici dans le chat.",
+  "android.ready.download": "Télécharger {model} ({size})",
+  "android.ready.pair": "Connecter mon ordinateur"
+}

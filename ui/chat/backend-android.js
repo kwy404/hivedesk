@@ -104,6 +104,11 @@ export function createAndroidBackend(o) {
 
   async function chatLocal({ messages, signal, onToken, options = {} }) {
     if (messages.some((m) => m.images?.length)) throw err('no_vision', 'the model on the phone cannot see pictures; connect your computer for that');
+    // No silent download of hundreds of MB from a chat message: the chat says what to do (download or pair).
+    const want = await currentModel();
+    if (loaded !== want.file && !loading && !options.download && !(await downloaded(want).catch(() => true))) {
+      throw err('no_model', 'the chat model is not on this phone yet', { model: want.name, size: want.size });
+    }
     const m = await ensureModel({ onProgress: options.onProgress });
     const id = `c${Date.now().toString(36)}${(seq++).toString(36)}`;
     let text = '';
@@ -190,14 +195,14 @@ export function createAndroidBackend(o) {
       return chatLocal(req);
     },
 
-    /** Image generation runs on the computer only. */
-    async image({ prompt, signal, withPhoto } = {}) {
+    /** Image generation on the paired computer (in any chat mode: the chat may run on the phone). */
+    async image({ prompt, signal, withPhoto, image } = {}) {
       if (o.check) {
         const r = o.check(prompt, { kind: 'image', withPhoto: !!withPhoto });
         if (r?.blocked) throw err('policy', r.message, { rule: r.rule });
       }
-      if (mode !== 'computer' || !remote?.image) throw err('no_image', 'pictures are made by your computer; connect it first');
-      return remote.image({ prompt, signal });
+      if (!remote?.image) throw err('no_image', 'pictures are made by your computer; connect it first');
+      return remote.image({ prompt, signal, ...(image ? { image } : {}) });
     },
 
     async makeFile(spec) {

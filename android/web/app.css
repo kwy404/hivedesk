@@ -380,3 +380,17 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
   .ad-scrim, .ad-sheet, .vm, .ed, .cx-mobile .cx-side { transition: none !important; }
   .ad-wave i, .vm-orb i, .ad-mic.on::after, .ad-progress::-webkit-progress-value, .cx-mobile .cx-msg:last-child, .ad-boot-dot { animation: none !important; }
 }
+
+/* ---------- phone speed: what a mid phone's GPU paints every frame while scrolling ----------
+   No blur behind panels (backdrop-filter repaints all that is under it on every scroll frame), short flat
+   shadows instead of wide soft ones, and long lists let the WebView skip the rows that are off screen. */
+html:root, html:root[data-theme] {
+  --blur: none;
+  --shadow-win: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .5));
+  --shadow-pop: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .6)), 0 6px 14px -8px rgb(var(--shadow-rgb) / var(--shadow-a));
+  --elev-1: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .5));
+  --shadow-modal: 0 0 0 1px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .6)), 0 8px 20px -10px rgb(var(--shadow-rgb) / var(--shadow-a));
+  --shadow-drawer: 0 0 12px rgb(var(--shadow-rgb) / calc(var(--shadow-a) * .6));
+}
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.cx-msg:not(:nth-last-child(-n+6)), .chp-card { content-visibility: auto; contain-intrinsic-block-size: auto 96px; }

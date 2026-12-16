@@ -76,4 +76,14 @@ describe('android assemble (android/www)', () => {
     expect(pt['android.settings.title']).toBeTruthy();
     expect(pt['android.settings.title']).not.toBe(en['android.settings.title']);
   });
+
+  it('writes small core string files with what the chat needs at start (the full file loads after the first paint)', () => {
+    for (const code of ['en', 'pt-BR', 'ja']) {
+      const full = JSON.parse(fs.readFileSync(path.join(www, 'i18n', `${code}.json`), 'utf8'));
+      const core = JSON.parse(fs.readFileSync(path.join(www, 'i18n', `${code}.core.json`), 'utf8'));
+      expect(Object.keys(core).length).toBeLessThan(Object.keys(full).length / 2);
+      for (const k of ['android.settings.title', 'android.status.needDownload', 'android.ready.chat', 'cx.retry', 'cx.tools']) expect(core[k]).toBe(full[k]);
+      expect(Object.keys(core).some((k) => k.startsWith('favo.'))).toBe(false);
+    }
+  });
 });

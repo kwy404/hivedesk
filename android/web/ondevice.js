@@ -179,13 +179,15 @@ export function pickImageModel(info, { have = new Set(), quality = 'auto' } = {}
 /**
  * Where a picture is made. 'phone' when the phone can (runtime in the APK and a model that fits), unless
  * the person asked for the best quality and a computer is paired; 'computer' when paired; else 'none' with
- * the reason ('no_runtime' | 'too_small').
- * @param {{ info: any, runtime: boolean, paired: boolean, want?: 'auto'|'phone'|'computer', have?: Set<string> }} o
+ * the reason ('no_runtime' | 'too_small'). With 'auto', a paired computer that is connected right now makes
+ * it (bigger models, no phone download, no hot phone), whatever mode the chat is in.
+ * @param {{ info: any, runtime: boolean, paired: boolean, online?: boolean, want?: 'auto'|'phone'|'computer', have?: Set<string> }} o
  */
 export function imageRoute(o) {
   const want = o.want || 'auto';
   const model = o.runtime ? pickImageModel(o.info, { have: o.have }) : null;
   if (want === 'computer' && o.paired) return { where: 'computer' };
+  if (want === 'auto' && o.paired && o.online) return { where: 'computer' };
   if (model) return { where: 'phone', model }; // asked for the computer but none is paired: the phone still makes it
   if (o.paired) return { where: 'computer' };
   return { where: 'none', reason: o.runtime ? 'too_small' : 'no_runtime' };

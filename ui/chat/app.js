@@ -393,10 +393,12 @@ export function mountChat(o) {
     // never raw engine text up front: a plain sentence, and the technical line folded under Details
     const plain = key === 'cx.err.generic' ? plainError(err.message) : null;
     const detail = String(err.message || '').trim();
-    const box = h('div', { class: 'cx-errbox', role: 'alert' }, ic('warn'), h('div', {}, h('p', { tx: plain?.key || key }),
-      detail && key === 'cx.err.generic' ? h('details', { class: 'cx-errdetail' }, h('summary', { tx: 'plainerr.details' }), h('p', { text: detail })) : null));
+    // the phone backend's errors are already plain words ('android', 'android_setup' when a setup step helps)
+    const own = (err.code === 'android' || err.code === 'android_setup') && detail;
+    const box = h('div', { class: 'cx-errbox', role: 'alert' }, ic('warn'), h('div', {}, own ? h('p', { text: detail }) : h('p', { tx: plain?.key || key }),
+      detail && !own && key === 'cx.err.generic' ? h('details', { class: 'cx-errdetail' }, h('summary', { tx: 'plainerr.details' }), h('p', { text: detail })) : null));
     const row = h('div', { class: 'cx-errrow' }, h('button', { type: 'button', class: 'cx-btn', tx: 'cx.retry', on: { click: () => regenerate() } }));
-    if (err.code === 'no_model' && features.model) row.append(h('button', { type: 'button', class: 'cx-btn cx-btn-q', tx: 'cx.err.setup', on: { click: () => features.model() } }));
+    if ((err.code === 'no_model' || err.code === 'android_setup') && features.model) row.append(h('button', { type: 'button', class: 'cx-btn cx-btn-q', tx: 'cx.err.setup', on: { click: () => features.model() } }));
     box.append(row);
     return box;
   }

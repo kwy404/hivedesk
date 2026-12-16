@@ -3,7 +3,8 @@
 //   www/index.html, www/android/**      the Android entry page and the built in chat (android/web)
 //   www/chat, www/files-out, www/imagine, www/screen, www/legal, www/js, www/css   from ui/ (same URLs as the desktop)
 //   www/phone/core, www/lend/core       the phone pairing and session code (connected mode)
-//   www/i18n/                           index.js and the locale files, with the android.* strings merged in
+//   www/i18n/                           index.js and the locale files, with the android.* strings merged in, and
+//                                       <code>.core.json: only the keys the start of the app uses (coreStrings)
 //   www/assets/                         icons and illustrations (not the big marketing images)
 //   www/src/files, www/src/policy       the isomorphic file generators and the content check
 //   www/src/chat/prompts.js             the system prompts of the chat (the on-device model uses them)
@@ -128,6 +129,58 @@ export function findBareImports(www) {
   return found;
 }
 
+// Static imports (not import()): what the WebView loads before the composer is usable.
+const STATIC = /(?:^|[\s;}])(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]|(?:^|[\s;])import\s*['"]([^'"]+)['"]/g;
+
+/** Every file the entry module loads at start (static imports, followed through www): [absolute path]. */
+export function startupFiles(www, entry = 'android/app.js') {
+  const seen = new Set();
+  const walk = (file) => {
+    if (seen.has(file) || !fs.existsSync(file)) return;
+    seen.add(file);
+    const code = fs.readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    for (const m of code.matchAll(STATIC)) {
+      const spec = m[1] || m[2];
+      if (!spec || !/^(\.|\/)/.test(spec)) continue;
+      walk(spec.startsWith('/') ? path.join(www, spec) : path.resolve(path.dirname(file), spec));
+    }
+  };
+  walk(path.join(www, entry));
+  return [...seen];
+}
+
+/** The first segments of the translation keys a set of modules names ('cx', 'android', ...), from their quoted strings. */
+export function keyPrefixes(files) {
+  const out = new Set();
+  for (const f of files) {
+    const text = fs.readFileSync(f, 'utf8');
+    // the pairing protocol has no screen text: its op names ('chirp.read', 'routines.list') are not keys
+    if (/[\\/](phone|lend)[\\/]core[\\/]/.test(f)) continue;
+    for (const m of text.matchAll(/['"`]([a-z][\w-]*)\.[\w${}-]/g)) out.add(m[1]);
+  }
+  return out;
+}
+
+/**
+ * Writes <code>.core.json next to every locale file: the keys whose first segment one of the startup modules
+ * names (the chat, the phone's own screens, the errors). The phone shows the chat with these and loads the full
+ * file right after (ui/js/i18n.js init core, whenComplete). Returns { prefixes, bytes: { code: [core, full] } }.
+ */
+export function coreStrings(www) {
+  const prefixes = keyPrefixes(startupFiles(www).filter((f) => /\.m?js$/.test(f)));
+  const dir = path.join(www, 'i18n');
+  const bytes = {};
+  for (const f of fs.readdirSync(dir).filter((x) => /^[a-zA-Z]{2}(-[a-zA-Z]{2})?\.json$/.test(x))) {
+    const table = readJson(path.join(dir, f)) || {};
+    const core = {};
+    for (const [k, v] of Object.entries(table)) if (prefixes.has(k.split('.')[0])) core[k] = v;
+    const text = JSON.stringify(core);
+    fs.writeFileSync(path.join(dir, f.replace(/\.json$/, '.core.json')), text);
+    bytes[f.slice(0, -5)] = [text.length, fs.statSync(path.join(dir, f)).size];
+  }
+  return { prefixes: [...prefixes].sort(), bytes };
+}
+
 function readJson(file) {
   try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
 }
@@ -158,6 +211,8 @@ export function assemble(o = {}) {
   // The entry page sits at the web root.
   fs.renameSync(path.join(www, 'android', 'index.html'), path.join(www, 'index.html'));
   const added = mergeStrings(path.join(root, 'i18n'), path.join(www, 'i18n'));
+  const core = coreStrings(www);
+  log(`assemble: core strings ${core.bytes.en ? `${core.bytes.en[0]} of ${core.bytes.en[1]} bytes (en)` : ''}, ${core.prefixes.length} key groups`);
   if (o.vendor !== false) {
     const core = path.join(ANDROID, 'node_modules', '@capacitor', 'core', 'dist', 'index.js');
     if (!fs.existsSync(core)) throw new Error('assemble: run npm ci in android/ first (@capacitor/core is missing)');

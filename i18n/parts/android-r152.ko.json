@@ -1,0 +1,9 @@
+{
+  "android.err.needModel": "채팅 모델이 아직 이 휴대폰에 없습니다. 이 휴대폰용 작은 모델을 다운로드하거나 컴퓨터를 연결해 채팅을 시작하세요.",
+  "android.ready.title": "채팅 준비",
+  "android.ready.imageTitle": "이미지 만들기",
+  "android.ready.chat": "채팅하려면 이 휴대폰용 작은 모델을 한 번 다운로드하거나(그 다음에는 인터넷 없이 작동) 컴퓨터를 연결해 더 큰 모델과 채팅하세요.",
+  "android.ready.image": "이미지는 컴퓨터가 만듭니다. 컴퓨터를 연결하고 다시 요청하면 이미지가 여기 채팅에 표시됩니다.",
+  "android.ready.download": "{model} 다운로드 ({size})",
+  "android.ready.pair": "내 컴퓨터 연결"
+}

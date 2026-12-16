@@ -1,0 +1,9 @@
+{
+  "android.err.needModel": "チャットのモデルがまだこの携帯にありません。この携帯向けの小さなモデルをダウンロードするか、コンピューターを接続してチャットを始めましょう。",
+  "android.ready.title": "チャットの準備",
+  "android.ready.imageTitle": "画像を作る",
+  "android.ready.chat": "チャットするには、この携帯向けの小さなモデルを一度ダウンロードするか（その後はオフラインで動きます）、コンピューターを接続して大きなモデルでチャットします。",
+  "android.ready.image": "画像はコンピューターが作ります。接続してもう一度頼むと、画像がこのチャットに表示されます。",
+  "android.ready.download": "{model} をダウンロード（{size}）",
+  "android.ready.pair": "コンピューターを接続"
+}

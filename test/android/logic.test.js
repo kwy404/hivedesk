@@ -101,9 +101,12 @@ describe('android models', () => {
 
   it('picks the model by RAM and disk', () => {
     expect(pickModel({ totalRam: 2 * GB }).id).toBe('qwen2.5-0.5b');
-    expect(pickModel({ totalRam: 3 * GB }).id).toBe('llama3.2-1b');
-    expect(pickModel({ totalRam: 3.6 * GB }).id).toBe('qwen2.5-1.5b');
-    expect(pickModel({ totalRam: 8 * GB }).id).toBe('llama3.2-3b');
+    expect(pickModel({ totalRam: 3 * GB }).id).toBe('qwen2.5-0.5b');
+    expect(pickModel({ totalRam: 2.7 * GB }).id).toBe('qwen2.5-0.5b');
+    expect(pickModel({ totalRam: 3.6 * GB }).id).toBe('llama3.2-1b');
+    expect(pickModel({ totalRam: 5.6 * GB }).id).toBe('qwen2.5-1.5b');
+    expect(pickModel({ totalRam: 8 * GB }).id).toBe('qwen2.5-1.5b');
+    expect(pickModel({ totalRam: 11.5 * GB }).id).toBe('llama3.2-3b');
     expect(pickModel({ totalRam: 8 * GB, freeDisk: 1.2 * GB }).id).toBe('llama3.2-1b');
     expect(pickModel({}).id).toBe('qwen2.5-0.5b');
   });
