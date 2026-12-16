@@ -156,6 +156,21 @@ await step('app starts offline', async () => {
   record('app starts offline', !!ready && ready.kids > 0 && !ready.fatal && ready.native && net === 'offline', { ...ready, network: net, files });
 });
 
+// android/web/app.js writes window.__hdStartup.composerMs (page start to a usable composer) and deferredMs (what
+// loads after it: the rest of the strings, Chirp/routines/markets, continuity). A cold start, the app just launched.
+await step('startup: the composer is usable in under 2 s', async () => {
+  let r = null;
+  for (let i = 0; i < 30; i++) {
+    r = await page(`const s = window.__hdStartup || {}; const input = document.querySelector('.cx-input');
+      const mods = performance.getEntriesByType('resource').filter((e) => /\.m?js$/.test(e.name.split('?')[0]));
+      const strings = performance.getEntriesByType('resource').filter((e) => /\/i18n\//.test(e.name)).map((e) => e.name.split('/').pop());
+      return { composerMs: s.composerMs, deferredMs: s.deferredMs, input: !!input && !input.disabled, modules: mods.length, strings };`).catch(() => null);
+    if (r?.composerMs != null && r.deferredMs != null) break;
+    await sleep(500);
+  }
+  record('startup: the composer is usable in under 2 s', !!r && r.input && r.composerMs != null && r.composerMs < 2000, { ...r, ms: r?.composerMs });
+});
+
 let firstAnswer = '';
 await step('chat answers offline', async () => {
   const r = await page(`${HIVE}

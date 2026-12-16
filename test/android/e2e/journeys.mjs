@@ -329,6 +329,30 @@ export async function runJourneys(ctx) {
     const downloadState = r.ready === '0' && r.label.length > 10 && /\d/.test(r.label) && r.action.length > 0;
     record('chat says which model to download', downloadState || r.ready === '1', { ...r, note: r.ready === '1' ? 'the model the phone picked is already on it' : undefined });
   });
+  // Without the model a message does not fail silently: plain words, Try again, and a way out (download or connect).
+  await step('a message without the model says what to do (download or connect)', async () => {
+    const name = 'a message without the model says what to do (download or connect)';
+    const r = await page(`if ($('.cx-status')?.dataset.ready === '1') return { skipped: 'the model the phone picked is already on it' };
+      const errs = $$('.cx-errbox').length;
+      const input = $('.cx-input');
+      input.focus(); input.value = 'hello';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await wait(200); $('.cx-send').click();
+      await until(() => $$('.cx-errbox').length > errs, 20000);
+      const box = $$('.cx-errbox').pop();
+      if (!box) return { error: 'no error box' };
+      const buttons = $$('.cx-errrow button', box);
+      let sheet = null;
+      if (buttons[1]) {
+        buttons[1].click();
+        const s = await until(() => sheetNamed(t('android.ready.title')), 5000);
+        sheet = s ? $$('button', s).map((b) => b.textContent.trim()).filter(Boolean) : null;
+      }
+      await closeSheets();
+      return { text: box.querySelector('p')?.textContent || '', want: t('android.err.needModel'), buttons: buttons.map((b) => b.textContent.trim()), sheet };`);
+    if (r.skipped) { record(name, true, { note: r.skipped }); return; }
+    record(name, !r.error && r.text === r.want && r.buttons.length >= 2 && (r.sheet || []).length >= 2, r);
+  });
   await step('the model pushed by the test is picked in Settings', async () => {
     const r = await page(`$('.cx-head .ad-x[aria-label="' + t('android.settings.title') + '"]').click();
       const s = await until(() => sheetNamed(t('android.settings.title'))?.querySelector('.ad-models'), 15000);
@@ -364,6 +388,36 @@ export async function runJourneys(ctx) {
     record('the answer in the chat is right (Paris)', /paris/i.test(text), { answer: text.slice(0, 120), note: 'the small model answered something else' }, { soft: true });
   });
   await sweep('chat');
+
+  // A picture asked in the chat goes to the paired computer (a stand-in one here, window.__hdTest) and shows in the chat.
+  await step('a picture asked in the chat is made by the paired computer and shown', async () => {
+    const r = await page(`await closeSheets();
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const g = c.getContext('2d'); g.fillStyle = '#c0392b'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#27ae60'; g.fillRect(16, 16, 32, 32);
+      const png = c.toDataURL('image/png');
+      let asked = null;
+      if (!window.__hdTest) return { error: 'no test hook' };
+      window.__hdTest.computer({
+        status: async () => ({ ready: true, model: 'stand-in computer', canImage: true, canSee: true }),
+        chat: async () => ({ text: 'ok' }),
+        image: async ({ prompt }) => { asked = prompt; await wait(400); return { mime: 'image/png', data: png.split(',')[1], url: png }; },
+        stop() {}
+      });
+      const imgs = $$('.cx-msg.cx-a img').length;
+      const input = $('.cx-input');
+      input.focus(); input.value = 'a red apple on a wooden table';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      $('.cx-tool-btn').click();
+      const item = await until(() => $$('.cx-tool').find((b) => b.querySelector('.cx-tool-t')?.textContent === t('cx.tool.image')), 5000);
+      if (!item) { window.__hdTest.computer(null); return { error: 'no image tool in the menu' }; }
+      item.click();
+      const img = await until(() => $$('.cx-msg.cx-a img').length > imgs && $$('.cx-msg.cx-a img').pop(), 30000);
+      if (img && !img.complete) await img.decode().catch(() => {});
+      const out = { asked, shown: !!img, src: img ? img.src.slice(0, 22) : '', w: img?.naturalWidth || 0, box: img ? Math.round(img.getBoundingClientRect().width) : 0 };
+      window.__hdTest.computer(null);
+      return out;`, 60000);
+    record('a picture asked in the chat is made by the paired computer and shown', !r.error && r.asked === 'a red apple on a wooden table' && r.shown && r.src.startsWith('data:image/png') && r.w === 64 && r.box > 0, r);
+  });
 
   /* ---------- theme */
   await step('Settings > Look switches dark and light', async () => {

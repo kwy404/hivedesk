@@ -162,6 +162,48 @@ export async function runOnline({ adb, adbTry, sleep, record, out }) {
     record('online: the phone chat searches the web and answers the weather by itself', ok, r);
   });
 
+  // The real first run on a small phone: the small chat model (Qwen2.5 0.5B Q4, models.js MODELS[0]) comes down
+  // through the app's own download manager, loads, and answers one message through the phone chat path with
+  // streamed pieces. Saved under its own name, so the copy the offline stage pushed is not touched.
+  await run('online: the small model downloads and answers a message on the phone', async () => {
+    const name = 'online: the small model downloads and answers a message on the phone';
+    const r = await page(`${N}
+      const M = await import('/android/models.js');
+      const reach = await N.request('https://huggingface.co/api/models/' + M.MODELS[0].repo, { timeout: 20000 }).then((x) => x.status, (e) => 'failed: ' + (e.code || '') + ' ' + e.message);
+      if (reach !== 200) return { skipped: 'Hugging Face is not reachable from the emulator (' + reach + ')' };
+      const { createDownloads } = await import('/android/download.js');
+      const { createAndroidBackend } = await import('/chat/backend-android.js');
+      const { chatBackend } = await import('/android/logic.js');
+      const { systemPrompt } = await import('/src/chat/prompts.js');
+      const small = M.MODELS[0];
+      const entry = { ...small, id: 'e2e-small', file: 'e2e-small-' + small.file };
+      await N.hive.deleteModel({ file: entry.file }).catch(() => {});
+      const d = createDownloads({ hive: N.hive, info: N.deviceInfo, url: () => M.modelUrl(small) });
+      const models = { ...M, byId: (id) => (id === entry.id ? entry : null), pickModel: () => entry };
+      const backend = createAndroidBackend({ hive: N.hive, models, info: N.deviceInfo, modelId: entry.id, download: (m, o) => d.get(m, o) });
+      const chat = chatBackend({ backend, systemPrompt: (o) => systemPrompt(o) });
+      const t0 = Date.now();
+      let events = 0, received = 0;
+      try {
+        await backend.ensureModel({ onProgress: (p) => { if (p.phase === 'download') { events++; received = p.received; } } });
+      } catch (e) {
+        await N.hive.deleteModel({ file: entry.file }).catch(() => {});
+        if (['network', 'http', 'incomplete'].includes(e.code)) return { skipped: 'the download did not finish on this runner (' + e.code + ': ' + e.message + ')' };
+        return { error: 'download or load failed: ' + e.code + ' ' + e.message };
+      }
+      const downloadMs = Date.now() - t0;
+      let pieces = 0;
+      const t1 = Date.now();
+      const answer = await chat.chat({ messages: [{ role: 'user', content: 'What is the capital of France? Answer with one word.' }], onToken: () => { pieces++; } })
+        .then((x) => x, (e) => ({ error: e.code + ' ' + e.message }));
+      const answerMs = Date.now() - t1;
+      await N.hive.deleteModel({ file: entry.file }).catch(() => {});
+      return { downloadMs, answerMs, events, received, size: small.size, pieces, text: String(answer.text || '').slice(0, 200), error: answer.error };`, 20 * 60 * 1000);
+    if (r.skipped) { console.log(name + ': skipped, ' + r.skipped); record(name, false, { note: 'skipped: ' + r.skipped }, { soft: true }); return; }
+    record(name, !r.error && r.received === r.size && r.pieces > 0 && r.text.trim().length > 0, r);
+    record('online: the small model answers right (Paris)', /paris/i.test(r.text || ''), { answer: r.text }, { soft: true });
+  });
+
   await run('online: a failed request says the host and why', async () => {
     const r = await page(`${N}
       const bad = await N.request('https://no-such-host.invalid/x', { timeout: 10000 }).then(() => null, (e) => ({ code: e.code, message: e.message }));
