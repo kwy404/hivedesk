@@ -206,6 +206,9 @@ export function createChirp(o = {}) {
     if (!p) throw fail('not_found', 'That chirp is gone.');
     if (!['like', 'repost'].includes(kind)) throw fail('bad_request', 'like or repost');
     if (!person(who)) throw fail('not_found', 'No such person.');
+    // older saves or imported posts may carry a count instead of the list of people
+    if (!Array.isArray(p.likes)) p.likes = [];
+    if (!Array.isArray(p.reposts)) p.reposts = [];
     const list = kind === 'like' ? p.likes : p.reposts;
     const i = list.indexOf(who);
     const on = i === -1;

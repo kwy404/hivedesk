@@ -172,8 +172,8 @@ export async function crowdBox(host, post) {
   if (!r) return;
   const reasons = r.why || post.why || [];
   if (reasons.length) host.append(h('div', { class: 'ppl-whybox' }, h('b', { tx: 'people.algo.whyThis' }), h('ul', { class: 'ppl-list' }, reasons.map((w) => h('li', { text: why(w) })))));
-  host.append(h('div', { class: 'chp-muted', tx: 'people.crowdLine', txArgs: { views: num(r.stats.views), likes: num(r.stats.likes), reposts: num(r.stats.reposts) } }));
-  for (const c of r.comments) {
+  host.append(h('div', { class: 'chp-muted', tx: 'people.crowdLine', txArgs: { views: num(r.stats?.views), likes: num(r.stats?.likes), reposts: num(r.stats?.reposts) } }));
+  for (const c of r.comments || []) {
     // answering a crowd comment pulls that person out of the crowd: their comment becomes a real reply you can answer
     const answer = h('button', { type: 'button', class: 'chp-chip chp-chip-btn', tx: 'people.answer', on: { click: async (e) => {
       e.stopPropagation();

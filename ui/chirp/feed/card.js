@@ -20,8 +20,8 @@ const svgIcon = (k) => { const s = h('span', { class: 'chp-svg' }); s.innerHTML 
 
 export function remember(p) {
   if (p?.id) {
-    if (!Array.isArray(p.likes)) p.likes = [];
-    if (!Array.isArray(p.reposts)) p.reposts = [];
+    if (!Array.isArray(p.likes) && !Number.isFinite(p.likes)) p.likes = [];
+    if (!Array.isArray(p.reposts) && !Number.isFinite(p.reposts)) p.reposts = [];
     // the crowd's numbers and the For You reasons (src/chirp/people) stay when a frame without them arrives
     const old = posts.get(p.id);
     if (old && old !== p) { if (old.crowd && !p.crowd) p.crowd = old.crowd; if (old.why && !p.why) p.why = old.why; }
@@ -99,7 +99,10 @@ function quoteBox(id) {
 }
 
 /** Counts with the crowd of procedural people added (likes, reposts and comments they leave in aggregate). */
-const crowdN = (p, kind, n) => n + (p.crowd ? (kind === 'like' ? p.crowd.likes : kind === 'repost' ? p.crowd.reposts : kind === 'reply' ? p.crowd.comments : 0) || 0 : 0);
+// likes and reposts arrive as a list of ids (computer) or as a plain number (phone, crowd, older saves)
+const ids = (v) => (Array.isArray(v) ? v : []);
+const sizeOf = (v) => (Array.isArray(v) ? v.length : Number.isFinite(Number(v)) ? Number(v) : 0);
+const crowdN = (p, kind, n) => (Number(n) || 0) + (p.crowd ? (kind === 'like' ? p.crowd.likes : kind === 'repost' ? p.crowd.reposts : kind === 'reply' ? p.crowd.comments : 0) || 0 : 0);
 
 /** The crowd's comments and why this post was recommended, opened under the card on demand. */
 function crowdAct(p, el) {
@@ -116,10 +119,8 @@ function crowdAct(p, el) {
 }
 
 function action(kind, p) {
-  const likes = p.likes || [];
-  const reposts = p.reposts || [];
-  const on = kind === 'like' ? likes.includes(ME) : kind === 'repost' ? reposts.includes(ME) : false;
-  const count = crowdN(p, kind, kind === 'like' ? likes.length : kind === 'repost' ? reposts.length : kind === 'reply' ? p.replies || 0 : p.quotes || 0);
+  const on = kind === 'like' ? ids(p.likes).includes(ME) : kind === 'repost' ? ids(p.reposts).includes(ME) : false;
+  const count = crowdN(p, kind, kind === 'like' ? sizeOf(p.likes) : kind === 'repost' ? sizeOf(p.reposts) : kind === 'reply' ? p.replies || 0 : p.quotes || 0);
   const b = h('button', { type: 'button', class: `chp-act chp-act-${kind} ${on ? 'on' : ''}`, ta: `chirp.act.${kind}`, title: t(`chirp.act.${kind}`) }, svgIcon(kind), h('span', { class: 'chp-count', text: count ? num(count) : '' }));
   b.dataset.kind = kind;
   b.addEventListener('click', async (e) => {
@@ -184,10 +185,14 @@ export function counts(f) {
   const p = posts.get(f.id);
   if (p) {
     if (f.kind === 'like' || f.kind === 'repost') {
-      const list = f.kind === 'like' ? p.likes : p.reposts;
-      const i = list.indexOf(f.who);
-      if (f.on && i === -1) list.push(f.who);
-      if (!f.on && i !== -1) list.splice(i, 1);
+      const key = f.kind === 'like' ? 'likes' : 'reposts';
+      if (!Array.isArray(p[key])) p[key] = typeof f[key] === 'number' ? f[key] : sizeOf(p[key]) + (f.on ? 1 : -1);
+      else {
+        const list = p[key];
+        const i = list.indexOf(f.who);
+        if (f.on && i === -1) list.push(f.who);
+        if (!f.on && i !== -1) list.splice(i, 1);
+      }
     }
     if (typeof f.replies === 'number') p.replies = f.replies;
     if (typeof f.quotes === 'number') p.quotes = f.quotes;
@@ -197,12 +202,12 @@ export function counts(f) {
     for (const kind of ['like', 'repost', 'reply', 'quote']) {
       const b = el.querySelector(`.chp-act-${kind}`);
       if (!b || !p) continue;
-      const n = crowdN(p, kind, kind === 'like' ? p.likes.length : kind === 'repost' ? p.reposts.length : kind === 'reply' ? p.replies : p.quotes);
+      const n = crowdN(p, kind, kind === 'like' ? sizeOf(p.likes) : kind === 'repost' ? sizeOf(p.reposts) : kind === 'reply' ? p.replies : p.quotes);
       const c = b.querySelector('.chp-count');
       const text = n ? num(n) : '';
       if (c.textContent !== text) { c.textContent = text; c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick'); }
-      if (kind === 'like') b.classList.toggle('on', p.likes.includes(ME));
-      if (kind === 'repost') b.classList.toggle('on', p.reposts.includes(ME));
+      if (kind === 'like') b.classList.toggle('on', ids(p.likes).includes(ME));
+      if (kind === 'repost') b.classList.toggle('on', ids(p.reposts).includes(ME));
     }
   }
 }
