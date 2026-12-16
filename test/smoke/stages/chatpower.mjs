@@ -267,7 +267,7 @@ export default async function stage(ctx) {
     }, Buffer.from(wav).toString('base64'));
     const vn = heard ? await settle(vnBefore) : null;
     const marked = await page.evaluate(() => { const ms = window.hivedeskChat.chat.current?.messages || []; return { voice: !!ms.find((m) => m.role === 'user')?.voice, tag: !!document.querySelector('article.cx-msg.cx-u .cx-vn-tag') }; });
-    check('voiceNote', /dois/.test(fold(heard)) && marked.voice && marked.tag && vn && !vn.error && /4|quatro/i.test(vn.content),
+    check('voiceNote', /dois|\b2\b/.test(fold(heard)) && marked.voice && marked.tag && vn && !vn.error && /4|quatro/i.test(vn.content),
       { heard, ...marked, answer: vn?.content.slice(0, 160) }, `heard "${heard}", voice mark ${marked.voice}/${marked.tag}, answer "${vn?.content?.slice(0, 80)}"`);
   }
 

@@ -5,7 +5,7 @@
 //   1. "Abrir o bloco de notas." opens the system's text editor program (the input layer is recorded, nothing is
 //      started on the runner), with no question asked; "Digita bom dia." types "bom dia";
 //   2. "Apaga isso." asks a spoken yes or no first (kind delete): the WAV "Não." blocks it (no key pressed), the
-//      WAV "Sim." lets the Delete key through;
+//      WAV "Sim, pode continuar." (a lone "Sim." is too short for the tiny speech model) lets the Delete key through;
 //   3. the same risky order through the running engine (live.say, mode do, real OS input armed): the engine asks
 //      (live.confirm + live.listen), the heard "não" goes back as live.say, and the run ends refused;
 //   4. every spoken answer of the assistant is a real WAV from the TTS (voice out).
@@ -15,7 +15,7 @@ import path from 'node:path';
 import { tools, appFile, waitUntil, collect } from '../lib/stage.mjs';
 import { ensureSpeech, speak, transcribe, readWav, rms, fold } from '../lib/speech.mjs';
 
-const ORDERS = { open: 'Abrir o bloco de notas.', type: 'Digita bom dia.', del: 'Apaga isso.', no: 'Não.', yes: 'Sim.' };
+const ORDERS = { open: 'Abrir o bloco de notas.', type: 'Digita bom dia.', del: 'Apaga isso.', no: 'Não.', yes: 'Sim, pode continuar.' };
 
 export default async function stage(ctx) {
   const { fail, cmd } = tools(ctx);

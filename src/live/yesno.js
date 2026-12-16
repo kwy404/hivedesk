@@ -23,7 +23,7 @@ const EN = {
 export const YES_NO = Object.freeze({
   en: EN,
   'pt-BR': {
-    yes: ['sim', 'pode', 'pode sim', 'claro', 'isso', 'certo', 'confirmo', 'confirma', 'manda', 'pode mandar', 'pode enviar', 'vai', 'beleza', 'ta bom', 'tudo bem', 'com certeza', 'faz', 'faca', 'positivo'],
+    yes: ['sim', 'pode', 'pode sim', 'claro', 'isso', 'certo', 'confirmo', 'confirma', 'manda', 'pode mandar', 'pode enviar', 'vai', 'beleza', 'ta bom', 'tudo bem', 'com certeza', 'faz', 'faca', 'positivo', 'pode continuar', 'continua', 'continue', 'pode seguir', 'pode fazer', 'pode apagar'],
     no: ['nao', 'nao pode', 'para', 'pare', 'cancela', 'cancelar', 'espera', 'agora nao', 'nunca', 'negativo'],
     filler: ['por favor', 'obrigado', 'obrigada', 'bom', 'entao', 'hum', 'mel', 'isso ai']
   },

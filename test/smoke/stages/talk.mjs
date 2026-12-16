@@ -93,8 +93,9 @@ export default async function stage(ctx) {
 
     /* 4. memory */
     const hist = await cmd('talk.history', { convId });
-    detail.history = { turns: (hist.turns || []).length, style: hist.style };
-    if ((hist.turns || []).length < 2 || !fold(hist.turns[0].content).includes('ceu')) fail('talk.history does not keep the turn', detail.history);
+    // the turn kept is what was heard (speech to text may hear "ceu" as "seu"), so check it against the transcript
+    detail.history = { turns: (hist.turns || []).length, style: hist.style, first: String(hist.turns?.[0]?.content || '').slice(0, 120), heard: said.slice(0, 120) };
+    if ((hist.turns || []).length < 2 || fold(hist.turns[0].content).trim() !== fold(said).trim() || hist.turns[1].role !== 'assistant') fail('talk.history does not keep the turn', detail.history);
 
     /* 5. barge in */
     let cutAt = 0;
