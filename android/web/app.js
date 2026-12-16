@@ -12,6 +12,7 @@
 
 import { init as initI18n, t, locale, onLocale, setLocale, LOCALES, fmtBytes } from '../js/i18n.js';
 import { h } from '../js/dom.js';
+import { installTextGuard } from '../js/text-guard.js';
 import { mountChat } from '../chat/app.js';
 import { createAndroidBackend } from '../chat/backend-android.js';
 import { systemPrompt, langName } from '../src/chat/prompts.js';
@@ -46,6 +47,8 @@ import { defaultEffort, rememberEffort } from '../chat/effort-picker.js';
 import { textView as legalText, LEGAL_VERSION } from '../legal/index.js';
 import { installEveryday } from './everyday.js';
 import { createOnline } from './online.js';
+
+installTextGuard(); // the same missing-value guard as the desktop (ui/js/text-guard.js)
 
 const S = {
   version: '', // from android/build.json (package.json at build time), then the installed versionName

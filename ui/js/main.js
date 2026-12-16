@@ -1,6 +1,7 @@
 // hivedesk desktop: boot, wiring between the engine, the store and the shell.
 
 import { h, icon } from './dom.js';
+import { installTextGuard } from './text-guard.js';
 import * as net from './net.js';
 import { ui, rev, S, loadHello, applyEvent, applyLive, onEvent, worker, liveState, hydrateExtra } from './store.js';
 import * as wm from './wm.js';
@@ -58,6 +59,9 @@ try {
 } catch {}
 
 /* ---------- icons ---------- */
+// no "undefined", "null", "NaN" or "[object Object]" on screen, even from a view that forgot a fallback
+installTextGuard();
+
 async function loadSprite() {
   try {
     const r = await fetch('/assets/icons/sprite.svg');

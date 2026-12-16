@@ -5,6 +5,33 @@ import { t, fmtBytes as iBytes, fmtTime as iTime, fmtDuration as iDuration, fmtA
 import { mdToHtml } from './md.js';
 import { glyph } from './icons.js';
 
+// Words that only reach the screen when a value was missing: "undefined", "null", "NaN", "[object Object]".
+export const BAD_TEXT = /\[object Object\]|\b(?:undefined|null|NaN)\b/;
+const BAD_TEXT_G = /\s*(?:\[object Object\]|\b(?:undefined|null|NaN)\b)/g;
+const RAW_TAGS = new Set(['PRE', 'CODE', 'TEXTAREA', 'KBD', 'SAMP', 'SCRIPT', 'STYLE']);
+
+/** Removes the missing-value words from a string; the rest of the text stays as it is. */
+export function scrubText(s) {
+  if (typeof s !== 'string' || !BAD_TEXT.test(s)) return s;
+  const out = s.replace(BAD_TEXT_G, '');
+  return /^\s/.test(s) ? out : out.replace(/^\s+/, '');
+}
+
+/**
+ * Text safe to show: null, undefined, NaN and objects become '' (or the fallback), numbers and strings
+ * stay, strings lose the missing-value words ("@undefined" becomes "@").
+ * @param {any} v
+ * @param {string} [fallback]
+ */
+export function safeText(v, fallback = '') {
+  if (v == null || v === false) return fallback;
+  if (typeof v === 'number') return Number.isNaN(v) ? fallback : String(v);
+  if (typeof v === 'string') { const s = scrubText(v); return s === '' && v !== '' ? fallback : s; }
+  if (typeof v === 'boolean' || typeof v === 'bigint') return String(v);
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? fallback : v.toLocaleString();
+  return fallback;
+}
+
 /**
  * Creates an element. `props` keys: class, text, html (trusted strings only), style,
  * dataset, attrs, on (event map), and any other key is set as a property.
@@ -38,7 +65,7 @@ export function h(tag, props, ...children) {
       if (k === 'tip') { el.dataset.tip = v; continue; }
       if (k === 'kb') { el.dataset.kb = v; continue; }
       if (k === 'class') el.setAttribute('class', Array.isArray(v) ? v.filter(Boolean).join(' ') : v);
-      else if (k === 'text') el.textContent = v;
+      else if (k === 'text') el.textContent = RAW_TAGS.has(el.tagName) ? (typeof v === 'string' || typeof v === 'number' ? String(v) : safeText(v)) : safeText(v);
       else if (k === 'html') el.innerHTML = v;
       else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
       else if (k === 'style') el.setAttribute('style', v);
@@ -54,10 +81,15 @@ export function h(tag, props, ...children) {
 }
 
 export function append(el, children) {
+  const raw = RAW_TAGS.has(el.tagName);
   for (const c of children) {
     if (c == null || c === false) continue;
     if (Array.isArray(c)) append(el, c);
-    else el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+    else if (c instanceof Node) el.append(c);
+    else {
+      const s = raw && typeof c === 'string' ? c : safeText(c);
+      if (s !== '') el.append(document.createTextNode(s));
+    }
   }
   return el;
 }
