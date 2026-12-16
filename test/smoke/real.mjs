@@ -530,6 +530,29 @@ async function stageImage() {
   const v = checkPng(bytes, { width: g.width, height: g.height });
   detail.png = { ...v, contentType: type, id };
   if (!v.ok) throw fail(`the picture is not a valid PNG of ${g.width}x${g.height}: ${v.error}`, detail);
+  // The way people ask (owner report: "it does not create images"): a sentence typed in the chat must end with the
+  // picture shown in the answer, not only a file on disk.
+  if (context) {
+    const page = await openChatPage();
+    await page.evaluate(() => window.hivedeskChat?.chat?.newChat?.());
+    await page.waitForTimeout(300);
+    const before = await page.locator('img.im-pic').count();
+    const input = page.locator('textarea.cx-input');
+    await input.click();
+    await input.pressSequentially('crie uma imagem de um gato laranja dormindo no sofa', { delay: 8 });
+    const t2 = Date.now();
+    await page.keyboard.press('Enter');
+    const shown = await page.waitForFunction((n) => {
+      const pics = [...document.querySelectorAll('img.im-pic')];
+      const last = pics[pics.length - 1];
+      if (pics.length > n && last.complete && last.naturalWidth > 0) return { w: last.naturalWidth, h: last.naturalHeight };
+      const err = [...document.querySelectorAll('.im-card')].pop()?.querySelector('.im-err, [role=alert]');
+      return err ? { error: err.textContent.trim().slice(0, 300) } : false;
+    }, before, { timeout: A.imageTimeout * 1000, polling: 1000 }).then((x) => x.jsonValue()).catch((err) => ({ error: `no picture in the chat: ${err.message.split('\n')[0]}` }));
+    await shot(page, 'image-chat');
+    detail.chat = { seconds: Math.round((Date.now() - t2) / 1000), ...shown };
+    if (shown.error) throw fail(`asking for a picture in the chat: ${shown.error}`, detail);
+  } else detail.chat = { skipped: 'no browser in this run' };
   return { ok: true, detail };
 }
 
