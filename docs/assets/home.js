@@ -308,6 +308,7 @@ function demo(root) {
         post.classList.add('seen');
         const other = list.children[1 + (n % 3)];
         if (other) { other.classList.remove('liked'); void other.offsetWidth; other.classList.add('liked'); }
+        if (other) countUp(other.querySelector('.lk'), 3 + Math.floor(Math.random() * 40));
       }
     };
     watch(root, (v) => { visible = v; if (v && !started) { started = true; loop(c.next()); } });
@@ -413,6 +414,23 @@ function demo(root) {
   };
   reset();
   watch(root, (v) => { visible = v; if (v && !started) { started = true; loop(c.next()); } });
+}
+
+// a like count climbs by n, keeping the page's own thousands separator
+function countUp(el, n) {
+  const node = el && [...el.childNodes].find((x) => x.nodeType === 3 && /\d/.test(x.textContent));
+  if (!node) return;
+  const raw = node.textContent;
+  const sep = (raw.match(/\d([^\d\s])\d{3}/) || [])[1] || '';
+  const from = parseInt(raw.replace(/\D/g, ''), 10) || 0;
+  const fmt = (v) => String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+  const t0 = performance.now();
+  const step = (t) => {
+    const k = Math.min(1, (t - t0) / 700);
+    node.textContent = ' ' + fmt(Math.round(from + n * (1 - (1 - k) ** 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
 function watch(el, fn) {
