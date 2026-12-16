@@ -79,7 +79,8 @@ export function createSim(o) {
     speaking++;
     const key = d.key || `${d.characterId}:${realNow()}`;
     const typing = (on) => chirp.live('chirp.typing', { characterId: d.characterId, replyTo: d.replyTo || null, key, on });
-    if (!busy && chirp.canUseModel()) typing(true);
+    // replies to the user always show the typing mark, written by the model or not, so nobody stares at silence
+    if (priority || (!busy && chirp.canUseModel())) typing(true);
     try {
       return await chirp.say({ ...d, template: busy || d.template, lane: priority ? 'owner' : 'peer', onToken: (tok) => chirp.live('chirp.stream', { characterId: d.characterId, key, token: tok }) });
     } finally { speaking--; typing(false); }
@@ -271,7 +272,7 @@ export function createSim(o) {
       pool.splice(pool.indexOf(c), 1);
       responders.push(c);
     }
-    responders.forEach((c, k) => later(realNow() + delay(4 + k * 6, 14 + k * 10), () => doReply(c, chirp.clock.now(), chirp.getPost(p.id), { priority: true }), true));
+    responders.forEach((c, k) => later(realNow() + delay(4 + k * 6, 14 + k * 10), () => doReply(c, chirp.clock.now(), chirp.getPost(p.id), { priority: true }), 'owner'));
     if (!p.replyTo && rnd() < 0.25) {
       const c = weighted(pool, (x) => interest(x, p.text).love + interest(x, p.text).hate + 0.1);
       if (c) later(realNow() + delay(20, 60), async () => { await doQuote(c, chirp.clock.now()); }, true);
@@ -279,7 +280,11 @@ export function createSim(o) {
   }
 
   /* ---------- the agenda ---------- */
-  function later(at, run, real = false) { agenda.push({ at, run, real }); }
+  function later(at, run, real = false) {
+    // answers to the user go out even when the world is paused or stopped: the user is waiting for them
+    if (real === 'owner' && !timer && !chirp.settings.running) { const t = setTimeout(() => track(Promise.resolve().then(run)), Math.max(0, at - realNow())); t.unref?.(); return; }
+    agenda.push({ at, run, real });
+  }
 
   const inflight = new Set();
   function track(pr) {
@@ -303,7 +308,7 @@ export function createSim(o) {
     const simAt = chirp.clock.now();
     const wall = realNow();
     const paused = chirp.clock.speed() === 0;
-    const due = agenda.filter((a) => (a.real ? a.at <= wall && !paused : a.at <= simAt));
+    const due = agenda.filter((a) => (a.real ? a.at <= wall && (!paused || a.real === 'owner') : a.at <= simAt));
     agenda = agenda.filter((a) => !due.includes(a));
     // never awaited here: a slow model turn must not hold the clock (or the user's replies) back
     for (const a of due) track(Promise.resolve().then(a.run));

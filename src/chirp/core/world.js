@@ -399,14 +399,24 @@ export function createChirp(o = {}) {
       `Write only the ${kind} itself, in ${langName(lang)}, short like a real social post (under ${kind === 'thread' || kind === 'news' ? 600 : 260} characters). No quotes around it, no name prefix, at most two hashtags.`
     ].filter(Boolean).join('\n');
     turnsThisHour.push(now());
+    // a slow or busy model never holds a post back: past the limit the turn is dropped and a written line goes out
+    const ac = new AbortController();
+    const outer = d.signal;
+    if (outer) { if (outer.aborted) ac.abort(); else outer.addEventListener('abort', () => ac.abort(), { once: true }); }
+    const limit = Math.max(1000, Number(d.timeoutMs) || (d.lane === 'owner' ? 45000 : 90000));
+    let timer = null;
+    const late = new Promise((_, rej) => { timer = setTimeout(() => { ac.abort(); rej(new Error('timeout')); }, limit); timer.unref?.(); });
     try {
-      const r = await turn({ messages: [{ role: 'system', content: system }, { role: 'user', content: ctx || `Write a new ${kind}.` }], options: { maxTokens: max, temperature: 0.95, onToken: d.onToken }, signal: d.signal, lane: d.lane });
+      const r = await Promise.race([turn({ messages: [{ role: 'system', content: system }, { role: 'user', content: ctx || `Write a new ${kind}.` }], options: { maxTokens: max, temperature: 0.95, onToken: d.onToken }, signal: ac.signal, lane: d.lane }), late]);
+      clearTimeout(timer);
       modelOk = true;
       const text = tidyOutput(r?.text || '', c);
       if (!text || check(text, { kind: 'text' }).blocked) return fallback();
       return text;
-    } catch {
-      modelOk = false;
+    } catch (err) {
+      clearTimeout(timer);
+      // a turn that ran out of time says nothing about the model itself
+      if (err?.message !== 'timeout') modelOk = false;
       return fallback();
     }
   }
