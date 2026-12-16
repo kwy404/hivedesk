@@ -12,6 +12,7 @@
 
 import { init as initI18n, whenComplete as whenStrings, t, locale, onLocale, setLocale, LOCALES, fmtBytes } from '../js/i18n.js';
 import { h } from '../js/dom.js';
+import { assist, glowOf, ribbonOrb } from '../js/siri.js';
 import { installTextGuard } from '../js/text-guard.js';
 import { mountChat } from '../chat/app.js';
 import { createAndroidBackend } from '../chat/backend-android.js';
@@ -884,7 +885,8 @@ async function voiceMode() {
   S.talk = { style: S.talkStyle, langName: langName(locale()) };
   talkTurns = [];
   N.keepAwake(true);
-  const orb = h('button', { type: 'button', class: 'vm-orb', ta: 'android.voice.interrupt' }, h('i'), h('i'), h('i'));
+  const ribbon = ribbonOrb({ size: 168, state: 'listening' });
+  const orb = h('button', { type: 'button', class: 'vm-orb vm-orb-ribbon', ta: 'android.voice.interrupt' }, ribbon);
   const said = h('p', { class: 'vm-said' });
   const stateEl = h('p', { class: 'vm-state', tx: 'android.voice.listening' });
   const styles = h('div', { class: 'vm-styles', role: 'radiogroup', 'aria-label': t('android.voice.style') },
@@ -905,6 +907,8 @@ async function voiceMode() {
     ask: talkAsk,
     onState: (state, text) => {
       box.dataset.state = state;
+      ribbon.setState(state);
+      assist('voice', glowOf(state));
       if (state !== 'idle') { stateEl.textContent = t(`android.voice.${state}`); if (text) said.textContent = text; }
       if (state === 'idle' && box.isConnected) close();
     }
@@ -924,6 +928,7 @@ async function voiceMode() {
   function close() {
     if (closed) return;
     closed = true;
+    assist('voice', null);
     conv.stop();
     for (const off of offs) off();
     if (local) localVoice.end();

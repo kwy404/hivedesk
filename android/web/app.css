@@ -196,14 +196,14 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .vm-top { position: absolute; top: calc(16px + var(--safe-t)); left: 0; right: 0; text-align: center; }
 .vm-where { font-size: 13px; color: var(--muted-t); }
 .vm-orb { position: relative; width: 168px; height: 168px; border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer; }
-.vm-orb i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 38% 32%, var(--accent-2), var(--accent) 58%, color-mix(in srgb, var(--accent) 30%, transparent) 72%, transparent 74%); }
-.vm-orb i:nth-child(2) { inset: -14px; background: none; border: 1px solid var(--accent-line); opacity: .7; }
-.vm-orb i:nth-child(3) { inset: -30px; background: none; border: 1px solid var(--accent-a); opacity: .5; }
-.vm[data-state=listening] .vm-orb i:first-child { animation: ad-breathe 2.4s ease-in-out infinite; }
-.vm[data-state=listening] .vm-orb i:nth-child(n+2) { animation: ad-ring 2s ease-out infinite; }
-.vm[data-state=thinking] .vm-orb i:first-child { animation: ad-breathe 1s ease-in-out infinite; opacity: .85; }
-.vm[data-state=speaking] .vm-orb i:first-child { animation: ad-talk .5s ease-in-out infinite alternate; }
-.vm[data-state=speaking] .vm-orb i:nth-child(2) { animation: ad-ring 1s ease-out infinite; }
+.vm-orb > i { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 38% 32%, var(--accent-2), var(--accent) 58%, color-mix(in srgb, var(--accent) 30%, transparent) 72%, transparent 74%); }
+.vm-orb > i:nth-child(2) { inset: -14px; background: none; border: 1px solid var(--accent-line); opacity: .7; }
+.vm-orb > i:nth-child(3) { inset: -30px; background: none; border: 1px solid var(--accent-a); opacity: .5; }
+.vm[data-state=listening] .vm-orb > i:first-child { animation: ad-breathe 2.4s ease-in-out infinite; }
+.vm[data-state=listening] .vm-orb > i:nth-child(n+2) { animation: ad-ring 2s ease-out infinite; }
+.vm[data-state=thinking] .vm-orb > i:first-child { animation: ad-breathe 1s ease-in-out infinite; opacity: .85; }
+.vm[data-state=speaking] .vm-orb > i:first-child { animation: ad-talk .5s ease-in-out infinite alternate; }
+.vm[data-state=speaking] .vm-orb > i:nth-child(2) { animation: ad-ring 1s ease-out infinite; }
 @keyframes ad-talk { from { transform: scale(.94); } to { transform: scale(1.04); } }
 .vm-state { margin: 0; font-size: 15px; color: var(--text-2); }
 .vm-said { margin: 0; max-width: 32ch; min-height: 3em; text-align: center; font-size: 20px; line-height: 1.4; color: var(--text); }
@@ -212,7 +212,7 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .vm-style[aria-checked=true] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 .vm-hint { display: block; margin-top: 4px; font-size: 12px; color: var(--muted-t); }
 /* The offline voice reports the microphone level: the outer ring follows the voice while listening. */
-.vm[data-engine=local][data-state=listening] .vm-orb i:nth-child(2) { animation: none; transform: scale(calc(1 + var(--vm-level, 0) * .18)); transition: transform 90ms linear; }
+.vm[data-engine=local][data-state=listening] .vm-orb > i:nth-child(2) { animation: none; transform: scale(calc(1 + var(--vm-level, 0) * .18)); transition: transform 90ms linear; }
 .ad-progress { display: block; width: 100%; height: 4px; margin-top: 6px; border: 0; border-radius: 2px; background: var(--line); accent-color: var(--accent); }
 .ad-progress::-webkit-progress-bar { background: var(--line); border-radius: 2px; }
 .ad-progress::-webkit-progress-value { background: var(--accent); border-radius: 2px; transition: width 200ms linear; }
@@ -351,7 +351,7 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
     --well: rgb(246 246 247 / .7); --glass: rgb(255 255 255 / .88); --glass-2: rgb(247 247 248 / .92); --glass-line: rgb(22 24 29 / .09);
     --glass-hi: rgb(22 24 29 / .03); --scrim: rgb(246 246 247 / .66); --ring: rgb(74 86 212);
   }
-  .vm-orb i { background: radial-gradient(circle at 38% 32%, var(--accent-2), var(--accent) 58%, transparent 74%); }
+  .vm-orb > i { background: radial-gradient(circle at 38% 32%, var(--accent-2), var(--accent) 58%, transparent 74%); }
 }
 
 /* the phone as the computer's mouse, keyboard, air mouse and slide remote (padview.js) */
@@ -378,7 +378,7 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .ad-scrim, .ad-sheet, .vm, .ed, .cx-mobile .cx-side { transition: none !important; }
-  .ad-wave i, .vm-orb i, .ad-mic.on::after, .ad-progress::-webkit-progress-value, .cx-mobile .cx-msg:last-child, .ad-boot-dot { animation: none !important; }
+  .ad-wave i, .vm-orb > i, .ad-mic.on::after, .ad-progress::-webkit-progress-value, .cx-mobile .cx-msg:last-child, .ad-boot-dot { animation: none !important; }
 }
 
 /* ---------- phone speed: what a mid phone's GPU paints every frame while scrolling ----------

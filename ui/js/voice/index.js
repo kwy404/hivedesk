@@ -11,6 +11,7 @@
 import { h, icon, reducedMotion, clear, append } from '../dom.js';
 import { t, locale, onLocale, LOCALES, setLocale, dlError } from '../i18n.js';
 import { format } from '/i18n/index.js';
+import { assist, glowOf } from '../siri.js';
 import { S, worker, currentJob, jobTasks, onEvent } from '../store.js';
 import { command, on as onFrame, token } from '../net.js';
 import * as act from '../actions.js';
@@ -309,7 +310,7 @@ conv = createConversation({
   wake: (text) => matchWake(text, vt, locale()),
   cancelReply: () => { if (hook) hook.cancel?.(); else if (currentReply) command('voice.reply.cancel', { replyId: currentReply }).catch(() => {}); },
   chime: (kind) => play(kind === 'open' ? 'tick' : 'task'),
-  onState: (state, phase) => { setPhase(phase, state); hook?.onState?.(state, phase); },
+  onState: (state, phase) => { assist('voice', glowOf(state)); setPhase(phase, state); hook?.onState?.(state, phase); },
   onError: (err) => showError(err?.code || err?.name || 'error', err),
   onSpeechStart: () => { if (sttChoice().engine === 'browser') ensureListener()?.start(); },
   prefs: () => ({ handsFree: prefs.talk !== 'push', wake: prefs.wake }),

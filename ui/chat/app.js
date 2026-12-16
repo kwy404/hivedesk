@@ -2,6 +2,7 @@
 // at the bottom. Works on the desktop (the engine backend) and in the Android app (on-device or paired),
 // in every UI language. Developer features stay out of here; the desktop shell adds them through `features`.
 import { h } from '../js/dom.js';
+import { assist, ribbonOrb } from '../js/siri.js';
 import { plainError } from '../js/plain-error.js';
 import { place as placeFloating } from '../js/position.js';
 import { t, locale, onLocale, fmtBytes, fmtKeys } from '../js/i18n.js';
@@ -309,7 +310,7 @@ export function mountChat(o) {
     const cards = [...new Set(keys)].map((k) => h('button', { type: 'button', class: 'cx-card', on: { click: () => starter(k) } },
       h('span', { class: 'cx-card-t', tx: `cx.start.${k}.title` }), h('span', { class: 'cx-card-d', tx: `cx.start.${k}.text` })));
     return h('div', { class: 'cx-empty' },
-      h('div', { class: 'cx-mark', html: MARK }),
+      h('div', { class: 'cx-mark cx-mark-orb' }, ribbonOrb({ size: 72, state: 'calm' })),
       h('h2', { class: 'cx-hello', tx: p === 'study' ? 'cx.hello.study' : 'cx.hello' }),
       h('div', { class: 'cx-cards' }, cards),
       features.areas ? h('button', { type: 'button', class: 'cx-btn cx-btn-q cx-areas', on: { click: () => features.areas() } }, ic('book'), h('span', { tx: 'kits.home' })) : null,
@@ -745,6 +746,7 @@ export function mountChat(o) {
     sendBtn.setAttribute('aria-label', t(on ? 'cx.stop' : 'cx.send'));
     sendBtn.classList.toggle('busy', on);
     el.classList.toggle('cx-busy', on);
+    assist('chat', on ? 'thinking' : null);
     autosize();
   }
 
