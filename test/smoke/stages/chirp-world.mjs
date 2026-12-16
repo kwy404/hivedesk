@@ -213,6 +213,18 @@ async function windowCheck(ctx, cmd, check) {
   const live = await page.waitForFunction((x) => [...document.querySelectorAll('.chp .chp-card')].some((c) => c.textContent.includes(x)), text, { timeout: 20000, polling: 200 }).then(() => true).catch(() => false);
   check(live, 'a new chirp did not appear in the open feed without a reload');
   try { await page.screenshot({ path: `${ctx.out}/chirp-window.png` }); } catch { /* a picture of the window is a bonus */ }
+  // the look for review: the More sheet at desktop size, then the feed at phone width
+  try {
+    const more = await page.$('.chp-navb[aria-haspopup="dialog"]');
+    if (more) { await more.click(); await page.waitForTimeout(400); await page.screenshot({ path: `${ctx.out}/chirp-more.png` }); await page.keyboard.press('Escape'); }
+    const vp = page.viewportSize();
+    for (const w of [1920, 390]) {
+      await page.setViewportSize({ width: w, height: w > 1000 ? 1080 : 844 });
+      await page.waitForTimeout(500);
+      await page.screenshot({ path: `${ctx.out}/chirp-${w}.png` });
+    }
+    if (vp) await page.setViewportSize(vp);
+  } catch { /* pictures are a bonus */ }
   await page.keyboard.press('Escape').catch(() => {});
   return { checked: true, cards, live, ms: Date.now() - t0 };
 }
