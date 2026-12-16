@@ -27,7 +27,7 @@ function personRow(p) {
   return h('button', { type: 'button', class: 'ppl-row', on: { click: () => (core ? nav.go('profile', { id: p.id }) : openPerson(p.id)) } },
     core ? avatar(p.id, 'sm', { click: false }) : crowdAv(p, 'sm'),
     h('span', { class: 'ppl-row-b' },
-      h('span', { class: 'ppl-row-n' }, h('b', { text: p.name }), h('span', { class: 'chp-handle', text: `@${p.handle}` }), core ? h('span', { class: 'chp-chip', tx: `people.tier.${p.tier || 'core'}` }) : null),
+      h('span', { class: 'ppl-row-n' }, h('b', { text: p.name }), h('span', { class: 'chp-handle', text: p.handle ? `@${p.handle}` : '' }), core ? h('span', { class: 'chp-chip', tx: `people.tier.${p.tier || 'core'}` }) : null),
       h('span', { class: 'chp-muted', text: [p.job, p.city, p.age ? t('people.age', { n: p.age }) : ''].filter(Boolean).join(' · ') }),
       h('span', { class: 'ppl-chips' }, (p.tribeNames || (p.tribes || []).map((x) => x.name || x)).slice(0, 3).map((x) => h('span', { class: 'chp-chip', text: x })))),
     p.followers != null ? h('span', { class: 'ppl-row-f' }, h('b', { text: num(p.followers) }), h('span', { class: 'chp-muted', tx: 'people.followers' })) : null);
@@ -48,7 +48,7 @@ async function personView(host, id) {
   const kv = (k, v) => (v ? h('div', { class: 'ppl-kv' }, h('span', { class: 'chp-muted', tx: k }), h('span', { text: String(v) })) : null);
   host.append(h('div', { class: 'ppl-prof' },
     h('div', { class: 'ppl-prof-h' }, crowdAv(p, 'lg'), h('div', {},
-      h('h2', { class: 'ppl-name', text: p.name }), h('div', { class: 'chp-handle', text: `@${p.handle}` }),
+      h('h2', { class: 'ppl-name', text: p.name }), h('div', { class: 'chp-handle', text: p.handle ? `@${p.handle}` : '' }),
       h('div', { class: 'chp-row' }, h('span', { class: 'chp-ai', tx: 'chirp.ai' }), h('span', { class: 'chp-chip', tx: 'people.tier.crowd' }), h('span', { class: 'chp-muted', tx: 'people.seed', txArgs: { seed: p.seed } }))), promote),
     h('p', { class: 'ppl-bio', text: p.bio }),
     h('div', { class: 'ppl-stats' }, h('span', {}, h('b', { text: num(p.followers) }), ' ', h('span', { tx: 'people.followers' })), h('span', {}, h('b', { text: num(p.following) }), ' ', h('span', { tx: 'people.following' }))),

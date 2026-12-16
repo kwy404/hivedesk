@@ -118,7 +118,7 @@ export function optionCard(o, { kind, big = false } = {}) {
   if (!o) return null;
   const m = modelOf(o.modelId);
   const v = m?.variants?.find((x) => x.quant === o.quant);
-  return h('article', { class: `mx-card${big ? ' mx-card-big' : ''}`, 'aria-label': `${T(`models.pick.${kind}`)}: ${o.name}` },
+  return h('article', { class: `mx-card${big ? ' mx-card-big' : ''}`, 'aria-label': `${T(`models.pick.${kind}`)}: ${m?.name || o.name || ''}` },
     h('div', { class: 'mx-card-h' }, h('span', { class: `hchip ${kind === 'recommended' ? 'hchip-honey' : 'hchip-info'}`, text: T(`models.pick.${kind}`) }),
       o.installed ? h('span', { class: 'hchip hchip-ok', text: T('models.badge.installed') }) : null),
     h('h3', { class: 'mx-card-t', text: m?.name || o.name }, h('span', { class: 'mx-quant', text: o.quant })),

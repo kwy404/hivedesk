@@ -3,7 +3,7 @@
 // the user sells (offers, requests, haggling, deliveries with a file made in the app, refunds).
 import { h, icon, clear, mdNode } from '../../js/dom.js';
 import { t } from '../../js/i18n.js';
-import { cmd, run, money, pct, date, monthName, nameOf, avatar, remember, section, stat, btn, empty, note, simLine, field, numInput, textInput, select, sheet, row, load, toast, linkOf } from './kit.js';
+import { cmd, run, money, pct, date, monthName, nameOf, avatar, remember, section, stat, btn, empty, note, simLine, field, numInput, textInput, select, sheet, row, load, toast, linkOf, joinDot } from './kit.js';
 import { table } from './bank.js';
 
 const KINDS = ['design', 'code', 'music', 'video', 'tutoring', 'consulting', 'art', 'writing'];
@@ -17,14 +17,14 @@ export function workView(host, go) {
     return [
       section('favo.work.contracts', contracts.length ? h('div', { class: 'fv-list' }, contracts.map((c) => row({
         lead: h('span', { class: 'fv-cat' }, icon('doc')),
-        title: `${c.title} . ${c.company}`,
+        title: joinDot(c.title, c.company),
         sub: [t(`favo.work.regime.${c.regime}`), t(`favo.work.st.${c.status}`), c.signedAt ? t('favo.work.signedOn', { date: date(c.signedAt) }) : ''].filter(Boolean).join(' . '),
         value: money(c.salary), on: () => contractSheet(c, go)
       }))) : empty('favo.work.noContracts'),
       w.fgts > 0 ? stat('favo.work.fgts', money(w.fgts)) : null,
       w.seguro?.left > 0 ? note('favo.work.seguro', { n: w.seguro.left, amount: money(w.seguro.value) }) : null),
       section('favo.work.offers', w.offers.length ? h('div', { class: 'fv-list' }, w.offers.map((o) => row({
-        lead: avatar(o.owner, 30), title: `${o.title} . ${o.company}`,
+        lead: avatar(o.owner, 30), title: joinDot(o.title, o.company),
         sub: [t(`favo.work.regime.${o.regime}`), o.regime === 'clt' ? t('favo.work.benefits', { vt: money(o.vt), vr: money(o.vr) }) : ''].filter(Boolean).join(' . '),
         value: money(o.salary),
         extra: btn('favo.work.apply', async () => {
@@ -37,7 +37,7 @@ export function workView(host, go) {
       section('favo.sv.title', note('favo.sv.desc'), btn('favo.sv.new', () => offerSheet(go), { kind: 'primary', ic: 'plus' }),
         sv.offers.length ? h('div', { class: 'fv-list' }, sv.offers.map((o) => row({ lead: h('span', { class: 'fv-cat' }, icon('tag')), title: o.title, sub: [t(`favo.sv.kind.${o.kind}`), o.open ? t('favo.sv.open') : t('favo.sv.closed'), o.reviews ? t('favo.sv.rating', { r: o.rating, n: o.reviews }) : ''].filter(Boolean).join(' . '), value: money(o.price), extra: o.open ? btn('favo.sv.close', async () => { if (await run('job.service.close', { id: o.id })) go('work'); }) : null }))) : null),
       section('favo.sv.deals', sv.deals.length ? h('div', { class: 'fv-list' }, sv.deals.map((d) => row({
-        lead: avatar(d.client, 30), title: `${nameOf(d.client)} . ${d.title}`,
+        lead: avatar(d.client, 30), title: joinDot(nameOf(d.client), d.title),
         sub: [t(`favo.sv.st.${d.status}`), d.deadline && d.status === 'accepted' ? t('favo.sv.deadline', { date: date(d.deadline) }) : '', d.stars ? t('favo.sv.stars', { n: d.stars }) : '', d.repeat ? t('favo.sv.repeat') : ''].filter(Boolean).join(' . '),
         value: money(d.escrow || d.counter || d.price), on: () => dealSheet(d, go)
       }))) : empty('favo.sv.noDeals')),

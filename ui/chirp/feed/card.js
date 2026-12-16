@@ -31,14 +31,15 @@ export function remember(p) {
 
 /** A line chart from points, drawn as SVG (the finance bro's posts). */
 function chart(m) {
-  const pts = m.points || [];
+  const pts = (m.points || []).map(Number).filter(Number.isFinite);
   if (pts.length < 2) return null;
   const min = Math.min(...pts); const max = Math.max(...pts); const W = 300; const H = 110;
   const xy = pts.map((v, i) => `${Math.round((i / (pts.length - 1)) * W)},${Math.round(H - 8 - ((v - min) / (max - min || 1)) * (H - 16))}`).join(' ');
   const up = pts[pts.length - 1] >= pts[0];
   const wrap = h('figure', { class: `chp-chart ${up ? 'up' : 'down'}` });
   wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${xy}" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>`;
-  wrap.append(h('figcaption', { text: `${m.label || ''} ${up ? '+' : ''}${(((pts[pts.length - 1] - pts[0]) / pts[0]) * 100).toFixed(1)}%` }));
+  const pct = pts[0] ? ((pts[pts.length - 1] - pts[0]) / pts[0]) * 100 : NaN;
+  wrap.append(h('figcaption', { text: `${m.label || ''}${Number.isFinite(pct) ? ` ${up ? '+' : ''}${pct.toFixed(1)}%` : ''}` }));
   return wrap;
 }
 

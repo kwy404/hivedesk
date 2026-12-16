@@ -43,7 +43,7 @@ export async function loadPeople() {
   } catch { /* core without the command: names come from each list */ }
   return people;
 }
-export const nameOf = (id) => (id === 'me' ? t('chirp.social.you') : people.get(id)?.name || id);
+export const nameOf = (id) => (id === 'me' ? t('chirp.social.you') : people.get(id)?.name || id || '');
 export const handleOf = (id) => people.get(id)?.handle || id;
 
 /** A round avatar: the character's portrait when ready, else initials. */

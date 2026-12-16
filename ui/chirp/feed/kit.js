@@ -79,7 +79,7 @@ export function nameRow(id, { title = true } = {}) {
   return h('span', { class: 'chp-name' },
     h('button', { type: 'button', class: 'chp-name-n', ...(own ? { tx: 'chirp.social.you' } : { text: p.name }), on: { click: (e) => { e.stopPropagation(); nav.go('profile', { id }); } } }),
     id === ME ? h('span', { class: 'chp-human', tx: 'chirp.human' }) : h('span', { class: 'chp-ai', tx: 'chirp.ai', title: t('chirp.aiTip') }),
-    h('span', { class: 'chp-handle', text: `@${p.handle}` }),
+    h('span', { class: 'chp-handle', text: p.handle ? `@${p.handle}` : '' }),
     title && p.title ? h('span', { class: 'chp-badge', text: p.title }) : null);
 }
 

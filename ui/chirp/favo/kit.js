@@ -55,13 +55,16 @@ export const pct = (n, digits = 2) => `${(Number(n) || 0) > 0 ? '+' : ''}${fmtNu
 export const qty = (n) => fmtNumber(Number(n) || 0, { maximumFractionDigits: 6 });
 export const day = (ts) => (ts ? fmtDate(ts, { day: '2-digit', month: 'short' }) : '');
 export const date = (ts) => (ts ? fmtDate(ts, { dateStyle: 'medium' }) : '');
-export const monthName = (m) => { const [y, mo] = String(m).split('-').map(Number); return y ? fmtDate(Date.UTC(y, mo - 1, 15), { month: 'long', year: 'numeric' }) : m; };
+export const monthName = (m) => { const [y, mo] = String(m ?? '').split('-').map(Number); return y && mo ? fmtDate(Date.UTC(y, mo - 1, 15), { month: 'long', year: 'numeric' }) : String(m ?? ''); };
 export const tone = (n) => ((Number(n) || 0) > 0 ? 'up' : (Number(n) || 0) < 0 ? 'down' : '');
+
+/** "Title . Company" without the parts that are missing. */
+export const joinDot = (...parts) => parts.filter((x) => x != null && x !== '').join(' . ');
 
 /** People of the world (id -> { name, handle, avatarImageId }). */
 export const people = new Map();
 export const remember = (list) => { for (const p of list || []) if (p?.id) people.set(p.id, p); };
-export const nameOf = (id) => (id === 'me' ? t('favo.you') : people.get(id)?.name || (id === 'agency' ? t('favo.market.agency') : id === 'fund' ? t('favo.company.fund') : id));
+export const nameOf = (id) => (id === 'me' ? t('favo.you') : people.get(id)?.name || (id === 'agency' ? t('favo.market.agency') : id === 'fund' ? t('favo.company.fund') : id || ''));
 export function avatar(id, size = 32) {
   const p = people.get(id);
   const img = p?.avatarImageId;

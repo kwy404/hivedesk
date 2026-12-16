@@ -2,7 +2,7 @@
 // invoices, Pix, the savings box, loans with their tables and the credit score explained.
 import { h, icon, clear } from '../../js/dom.js';
 import { t } from '../../js/i18n.js';
-import { cmd, run, money, pct, day, date, monthName, tone, nameOf, avatar, remember, people, section, stat, btn, empty, note, pill, simLine, field, numInput, textInput, select, sheet, row, load, bar, toast, oops } from './kit.js';
+import { cmd, run, money, pct, day, date, monthName, tone, nameOf, avatar, remember, people, section, stat, btn, empty, note, pill, simLine, field, numInput, textInput, select, sheet, row, load, bar, toast, oops, joinDot } from './kit.js';
 import { pendingBlock } from './pix.js';
 
 /** The flat ring of the score gauge: a track and the filled part as SVG strokes (no gradients). */
@@ -87,7 +87,7 @@ export function homeView(host, go) {
       section('favo.card.title', cardBlock(s, inv, go)),
       unread.length ? section('favo.inbox', h('div', { class: 'fv-list' }, unread.slice(0, 6).map((n) => row({ lead: h('span', { class: 'fv-cat' }, icon('bell')), title: noteText(n), sub: day(n.at) }))),
         btn('favo.inbox.read', async () => { await run('favo.notes.read'); go('home'); })) : null,
-      s.job ? section('favo.work.current', row({ lead: h('span', { class: 'fv-cat' }, icon('office')), title: `${s.job.title} . ${s.job.company}`, sub: t(`favo.work.regime.${s.job.regime}`), value: money(s.job.salary), on: () => go('work') })) : null,
+      s.job ? section('favo.work.current', row({ lead: h('span', { class: 'fv-cat' }, icon('office')), title: joinDot(s.job.title, s.job.company), sub: t(`favo.work.regime.${s.job.regime}`), value: money(s.job.salary), on: () => go('work') })) : null,
       section('favo.latest', s.statement.length ? h('div', { class: 'fv-list' }, s.statement.slice(0, 8).map(entryRow)) : empty('favo.st.empty'), btn('favo.act.statement', () => go('statement'))),
       simLine()
     ];
