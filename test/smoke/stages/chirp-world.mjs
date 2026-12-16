@@ -98,6 +98,17 @@ export default async function stage(ctx) {
       if (hasModel) check(seen('chirp.stream').length > 0, 'a model is loaded but no chirp.stream frame (live model text) arrived');
     }
 
+    /* ---------- the user posts on the feed, someone answers (owner report: nobody answered) ---------- */
+    {
+      const tPost = Date.now();
+      const top = await cmd('chirp.post', { text: 'Qual o melhor anime da temporada? Quero indicacoes, e voces acham que Rust vale a pena?' });
+      let first = null;
+      try {
+        first = await until('a character answers the user post', async () => (await cmd('chirp.thread', { id: top.id })).replies.find((r) => r.authorId !== top.authorId), 180000, 1000);
+      } catch (err) { problems.push(err.message); }
+      if (first) step('your post', { seconds: Math.round((Date.now() - tPost) / 1000), by: first.authorId, text: first.text.slice(0, 120) });
+    }
+
     /* ---------- the Chirp window shows the feed live ---------- */
     detail.window = await windowCheck(ctx, cmd, check);
 
