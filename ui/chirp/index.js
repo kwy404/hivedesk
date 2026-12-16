@@ -253,6 +253,8 @@ export function open(view, args) {
 
 /** A link to Chirp in the chat side list, so it reads as a normal part of the app. */
 function sideLink(tries = 0) {
+  // a retry can fire after the page (or a test DOM) is gone
+  if (typeof document === 'undefined') return;
   const side = document.querySelector('.cx-side');
   if (!side) { if (tries < 40) setTimeout(() => sideLink(tries + 1), 500); return; }
   if (side.querySelector('.chp-sidelink')) return;
