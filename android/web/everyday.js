@@ -15,6 +15,10 @@ import { createPhoneNet } from './phone-net.js';
 import { createLocalChirp } from './chirp-local.js';
 import { createPhoneEvents } from './phone-events.js';
 
+// likes arrive as a number from the phone's own Chirp and as a list of ids from the paired computer
+const likeCount = (p) => { const n = Array.isArray(p.likes) ? p.likes.length : Number(p.likes); return Number.isFinite(n) && n > 0 ? String(n) : ''; };
+
+
 export const AREAS = Object.freeze([
   { id: 'chirp', icon: 'chat', grant: 'chirp.read', probe: 'chirp.state' },
   { id: 'routines', icon: 'clock', grant: 'phone.routines', probe: 'routines.list' },
@@ -201,7 +205,7 @@ export function installEveryday(ctx) {
         h('div', { class: 'ev-post-h' }, p.authorId === 'me' ? avatar({ name: name('me'), id: 'me' }) : avatar(light.person(p.authorId)), h('b', { text: name(p.authorId) }), h('span', { class: 'ev-muted', text: fmtAgo(Date.now() - p.at) })),
         h('p', { class: 'ev-text', text: line(p) }),
         ...p.replies.map((r) => h('p', { class: 'ev-reply' }, h('b', { text: `${name(r.authorId)} ` }), h('span', { text: t(r.line) }))),
-        h('div', { class: 'ev-acts' }, h('button', { type: 'button', class: `cx-btn cx-btn-q cx-btn-s ev-like ${p.liked ? 'on' : ''}`, 'aria-pressed': String(p.liked), on: { click: () => { light.like(p.id); paint(); } } }, ic('check'), h('span', { text: String(p.likes) })))))
+        h('div', { class: 'ev-acts' }, h('button', { type: 'button', class: `cx-btn cx-btn-q cx-btn-s ev-like ${p.liked ? 'on' : ''}`, 'aria-pressed': String(p.liked), on: { click: () => { light.like(p.id); paint(); } } }, ic('check'), h('span', { text: likeCount(p) })))))
         : [h('p', { class: 'ad-note', tx: 'android.ev.light.empty' })]));
     }
     paint();
