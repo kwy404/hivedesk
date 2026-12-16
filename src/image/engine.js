@@ -85,7 +85,12 @@ export function createImageEngine(o) {
   const writeJson = (f, v) => { try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(v, null, 1) + '\n'); } catch { /* read only */ } };
   const settings = () => readJson(settingsFile, {});
 
-  const keyFor = (h) => (o.platformKey !== undefined ? o.platformKey : sdPlatformKey(h, release));
+  // A graphics build that crashed once (old driver, missing runtime library, a lost device) is set aside for the
+  // CPU build, which is slower but always draws; the mark lives next to the settings and a new build clears it.
+  const gpuFailFile = path.join(path.dirname(settingsFile), 'gpu-failed.json');
+  const cpuKey = (h) => sdPlatformKey({ ...h, gpu: null }, release);
+  const gpuFailed = () => readJson(gpuFailFile, null)?.tag === release.tag;
+  const keyFor = (h) => (o.platformKey !== undefined ? o.platformKey : gpuFailed() ? cpuKey(h) : sdPlatformKey(h, release));
   const binary = (h) => o.binary || sdInstalled(home, keyFor(h), release);
   const manualPaths = (id) => settings().manual?.[id] || null;
   const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
@@ -363,7 +368,7 @@ export function createImageEngine(o) {
 
   async function runJob(job) {
     const h = await hardware();
-    const bin = binary(h);
+    let bin = binary(h);
     if (!bin) throw new ImageError('needs_install', 'the picture engine is not installed yet');
     const started = Date.now();
     gallery.ensure();
@@ -378,11 +383,18 @@ export function createImageEngine(o) {
       try {
         r = await runSd(job, bin, buildSdArgs({ ...t.args, output: out }), t.kind === 'upscale' ? 'upscale' : 'generate', i);
       } catch (err) {
-        // Out of graphics memory (a small or shared GPU, a Mac VM): once more with the weights kept in RAM and the
+        // A crash of the graphics build: the CPU build takes over (toCpu). Out of graphics memory (a small or shared
+        // GPU, a Mac VM): once more with the weights kept in RAM and the
         // decoder in tiles, which fits far smaller cards; only a second failure reaches the person.
-        if (err.code !== 'out_of_memory' || job.cancelled || (t.args.offload && t.args.vaeTiling)) throw err;
-        bus.live('image.progress', { jobId: job.id, index: i, count: job.tasks.length, phase: 'retry_low_memory', fraction: i / job.tasks.length });
-        r = await runSd(job, bin, buildSdArgs({ ...t.args, offload: true, vaeTiling: true, output: out }), t.kind === 'upscale' ? 'upscale' : 'generate', i);
+        if (err.code === 'failed' && !job.cancelled && (await toCpu(job, h, i))) {
+          bin = binary(h);
+          r = await runSd(job, bin, buildSdArgs({ ...t.args, output: out }), t.kind === 'upscale' ? 'upscale' : 'generate', i);
+          r.viaCpu = true;
+        } else if (err.code !== 'out_of_memory' || job.cancelled || (t.args.offload && t.args.vaeTiling)) throw err;
+        else {
+          bus.live('image.progress', { jobId: job.id, index: i, count: job.tasks.length, phase: 'retry_low_memory', fraction: i / job.tasks.length });
+          r = await runSd(job, bin, buildSdArgs({ ...t.args, offload: true, vaeTiling: true, output: out }), t.kind === 'upscale' ? 'upscale' : 'generate', i);
+        }
       }
       if (!fs.existsSync(out)) throw new ImageError('failed', r.error || 'the picture engine finished without a picture');
       if (t.post) t.post(out);
@@ -394,6 +406,19 @@ export function createImageEngine(o) {
     }
     job.totalMs = Date.now() - started;
     return job.results;
+  }
+
+  /** The graphics build failed: once, install the CPU build (small) and use it from now on. False when no way. */
+  async function toCpu(job, h, index) {
+    if (o.binary || o.platformKey !== undefined || gpuFailed()) return false;
+    const key = cpuKey(h);
+    if (!key || key === sdPlatformKey(h, release)) return false;
+    bus.live('image.progress', { jobId: job.id, index, count: job.tasks.length, phase: 'retry_cpu', fraction: index / job.tasks.length });
+    try {
+      await installSd(home, key, { consented: true, release, fetchImpl: o.fetchImpl, onProgress: (p) => bus.live('image.progress', { jobId: job.id, index, count: job.tasks.length, phase: 'retry_cpu', fraction: index / job.tasks.length, received: p?.received, total: p?.total }) });
+    } catch { return false; }
+    writeJson(gpuFailFile, { tag: release.tag, at: Date.now(), from: sdPlatformKey(h, release) });
+    return !!sdInstalled(home, key, release);
   }
 
   function runSd(job, bin, args, kind, index) {

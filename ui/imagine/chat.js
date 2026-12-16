@@ -82,7 +82,7 @@ async function makePictures(chat, text, req = {}) {
   let prompt = text, negative, aspect = req.aspect || null, brief = null;
   try {
     if (!req.raw) {
-      const e = await cmd('image.enhance', { text, context: contextOf(chat.current?.messages?.slice(0, -2) || []) }, 120000);
+      const e = await cmd('image.enhance', { text, context: contextOf(chat.current?.messages?.slice(0, -2) || []) }, 30000);
       if (e.refused) return refuse(holder, e);
       prompt = e.prompt; negative = e.negative; aspect = aspect || e.aspect; brief = e.brief || null;
     }
