@@ -140,9 +140,10 @@
   --fs-14: 14px;
   --fs-15: 15px;
   --fs-16: 16px;
-  --fs-20: 20px;
-  --fs-24: 24px;
-  --fs-28: 28px;
+  /* heading sizes are fluid: smaller on a phone, full size from about 900 px wide */
+  --fs-20: clamp(17px, 15px + 0.6vw, 20px);
+  --fs-24: clamp(19px, 16px + 0.9vw, 24px);
+  --fs-28: clamp(21px, 17px + 1.2vw, 28px);
   --lh-tight: 1.25;
   --lh: 1.5;
   --lh-read: 1.65;
@@ -256,6 +257,20 @@
   background: var(--glass); border: 1px solid var(--glass-line); border-radius: var(--r-win);
   box-shadow: var(--elev-1); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
 }
+
+/* Buttons size to their label: a label never breaks inside a word (German and Russian words are long) and
+   never wraps to a second line in a pill button. A row of buttons wraps whole buttons to the next line instead.
+   Only a button inside a constrained row (toolbar, tab strip, card footer) may shrink, and then it ends in an
+   ellipsis instead of cutting a word. Card-like buttons (rows of a list) keep wrapping at spaces. */
+:where(button, [role=button], [role=tab], a.btn) { overflow-wrap: normal; word-break: normal; hyphens: manual; }
+:where(.btn, .cx-btn, .chip, .hchip, .cx-chip, .tab, [role=tab], .seg button, .pill) { white-space: nowrap; flex-shrink: 0; }
+:where(.btn-row, .actions, .btns, .buttons, .dlg-actions, .dlg-f, .cx-modal-row, .cx-errrow, .set-look-foot, .vo-foot, .row-btns, .card-actions, [role=toolbar]) { flex-wrap: wrap; min-width: 0; }
+:where(.btn-row, .actions, .btns, .buttons, .dlg-actions, .dlg-f, .cx-modal-row, .cx-errrow, .card-actions) > * { min-width: 0; }
+:where([role=tablist], .tabs, .toolbar, .cx-row) :where(.btn, .cx-btn, .chip, .tab, [role=tab]) { min-width: 0; flex-shrink: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* flex and grid children may shrink below their content, so a long word moves the box, not the page */
+:where(.row, .grow, .card, .cx-msg, .cx-body, [class$="-row"], [class$="-main"]) { min-width: 0; }
+/* Body text wraps anywhere as the last resort (long links, hashes); labels and buttons never do. */
+:where(p, li, dd, td, blockquote, figcaption, .md, .cx-body) { overflow-wrap: anywhere; }
 
 /* Forced colors (Windows high contrast, contrast themes): backgrounds and shadows are dropped by the system, so
    icons draw in the system text colors, every surface and control keeps a visible border and focus stays marked. */

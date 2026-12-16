@@ -249,7 +249,7 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .ed-tab[aria-selected=true] { color: var(--ed-on); }
 .ed-tab[aria-selected=true] svg { color: var(--accent); }
 .ed-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.ed-btn { min-height: 40px; padding: 0 16px; border: 1px solid var(--ed-line-2); border-radius: 999px; background: var(--ed-btn); color: var(--ed-ink); }
+.ed-btn { min-height: 40px; padding: 0 16px; white-space: nowrap; flex-shrink: 0; border: 1px solid var(--ed-line-2); border-radius: 999px; background: var(--ed-btn); color: var(--ed-ink); }
 .ed-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
 .ed-btn:disabled { opacity: .4; }
 .ed-swatch { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--ed-line-2); background: var(--sw); }
@@ -271,6 +271,8 @@ html.ready .ad-boot { opacity: 0; pointer-events: none; }
 .ad-ic { width: 20px; height: 20px; flex: none; }
 .cx-ib > svg { width: 20px; height: 20px; }
 .cx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; max-width: 100%; }
+/* a label in a flex button ends in an ellipsis on a narrow phone instead of breaking inside a word */
+.cx-btn > span, .ed-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cx-btn > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cx-btn > svg { width: 18px; height: 18px; flex: none; }
 .ad-wide { display: flex; }

@@ -194,7 +194,7 @@
 .cx-errbox > .cx-ic { color: var(--cx-bad); margin-top: 2px; }
 .cx-errbox p { margin: 0 0 6px; }
 .cx-errdetail { font-size: 12.5px; color: var(--cx-muted); }
-.cx-errrow { display: flex; gap: 8px; margin-top: 8px; }
+.cx-errrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
 /* ---------- composer ---------- */
 .cx-foot { padding: 0 24px 14px; }
@@ -248,8 +248,8 @@
 .cx-modal { width: min(420px, calc(100% - 32px)); padding: 20px; border: 1px solid var(--cx-line-2); border-radius: var(--r-lg, 12px); background: var(--cx-panel); box-shadow: var(--cx-shadow-modal); }
 .cx-modal h3 { margin: 0 0 8px; font-size: 16px; }
 .cx-modal p { margin: 0 0 18px; color: var(--cx-text-2); font-size: 14px; }
-.cx-modal-row { display: flex; justify-content: flex-end; gap: 8px; }
-.cx-btn { min-height: 34px; padding: 6px 14px; line-height: 1.3; max-width: 100%; overflow-wrap: anywhere; border: 1px solid transparent; border-radius: 8px; background: var(--cx-text); color: var(--cx-bg) !important; font-size: 13.5px; font-weight: 500; cursor: pointer; }
+.cx-modal-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.cx-btn { min-height: 34px; padding: 6px 14px; line-height: 1.3; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; word-break: normal; border: 1px solid transparent; border-radius: 8px; background: var(--cx-text); color: var(--cx-bg) !important; font-size: 13.5px; font-weight: 500; cursor: pointer; }
 .cx-btn-q { background: none; border-color: var(--cx-line-2); color: var(--cx-text) !important; }
 .cx-btn-danger { background: var(--cx-bad); color: var(--cx-bg) !important; }
 .cx-btn-s { min-height: 26px; padding: 3px 10px; font-size: 12px; }
