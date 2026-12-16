@@ -1676,6 +1676,8 @@
   "chirp.notif.event": "В Chirp что-то происходит",
   "chirp.notif.favo": "Новости банка Favo (симуляция)",
   "chirp.notif.follow": "{name} подписался(ась) на вас",
+  "chirp.notif.group": "{name} написал(а) в группе",
+  "chirp.notif.other": "Новое от {name}",
   "chirp.notif.like": "{name} оценил(а) ваш чирп",
   "chirp.notif.mention": "{name} упомянул(а) вас",
   "chirp.notif.money": "Движение денег на вашем счёте",

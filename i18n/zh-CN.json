@@ -1676,6 +1676,8 @@
   "chirp.notif.event": "Chirp 上正在发生一些事",
   "chirp.notif.favo": "Favo 银行通知（模拟）",
   "chirp.notif.follow": "{name} 关注了你",
+  "chirp.notif.group": "{name} 在群组里发了消息",
+  "chirp.notif.other": "来自 {name} 的新动态",
   "chirp.notif.like": "{name} 喜欢了你的啾文",
   "chirp.notif.mention": "{name} 提到了你",
   "chirp.notif.money": "你的账户有资金变动",

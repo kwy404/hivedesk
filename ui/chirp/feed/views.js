@@ -2,7 +2,7 @@
 // relationships, edit personality), a thread (with typing and the reply being written live, export as a
 // vertical video), notifications, and explore (search, trending, communities).
 import { h, icon } from '../../js/dom.js';
-import { t, fmtNumber } from '../../js/i18n.js';
+import { t, has, fmtNumber } from '../../js/i18n.js';
 import { ask, saveText } from '../../js/panel.js';
 import { notify } from '../../js/notify.js';
 import { S, ME, nav, run, avatar, nameRow, person, ago, onLive, speak, num, loadState } from './kit.js';
@@ -191,7 +191,7 @@ export async function notificationsView(host) {
   host.append(h('div', { class: 'chp-notifs' }, r.list.map((n) => h('button', { type: 'button', class: `chp-notif ${n.read ? '' : 'new'}`, on: { click: () => openOf(n)?.() } },
     h('span', { class: 'chp-notif-i' }, icon(ICON[n.kind] || 'bell')),
     n.from ? avatar(n.from, 'sm', { click: false }) : null,
-    h('div', { class: 'chp-notif-b' }, h('span', { text: t(`chirp.notif.${n.kind}`, { name: person(n.from).name || n.name || '' }) }), textOf(n) ? h('span', { class: 'chp-muted chp-clip', text: textOf(n) }) : null),
+    h('div', { class: 'chp-notif-b' }, h('span', { text: t(has(`chirp.notif.${n.kind}`) ? `chirp.notif.${n.kind}` : 'chirp.notif.other', { name: person(n.from).name || n.name || '' }) }), textOf(n) ? h('span', { class: 'chp-muted chp-clip', text: textOf(n) }) : null),
     h('span', { class: 'chp-time', text: ago(n.at) })))));
 }
 

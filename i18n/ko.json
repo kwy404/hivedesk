@@ -1676,6 +1676,8 @@
   "chirp.notif.event": "Chirp에서 무슨 일이 일어나고 있습니다",
   "chirp.notif.favo": "Favo 은행 알림 (시뮬레이션)",
   "chirp.notif.follow": "{name} 님이 나를 팔로우했습니다",
+  "chirp.notif.group": "{name} 님이 그룹에 글을 남겼습니다",
+  "chirp.notif.other": "{name} 님의 새 소식",
   "chirp.notif.like": "{name} 님이 내 처프를 좋아합니다",
   "chirp.notif.mention": "{name} 님이 나를 언급했습니다",
   "chirp.notif.money": "계좌에 돈의 움직임이 있었습니다",

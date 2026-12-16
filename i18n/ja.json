@@ -1676,6 +1676,8 @@
   "chirp.notif.event": "Chirpで何かが起きています",
   "chirp.notif.favo": "Favo銀行からのお知らせ（シミュレーション）",
   "chirp.notif.follow": "{name}さんにフォローされました",
+  "chirp.notif.group": "{name}さんがグループに投稿しました",
+  "chirp.notif.other": "{name}さんからのお知らせ",
   "chirp.notif.like": "{name}さんがあなたのチャープにいいねしました",
   "chirp.notif.mention": "{name}さんがあなたをメンションしました",
   "chirp.notif.money": "口座でお金の動きがありました",

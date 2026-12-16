@@ -1676,6 +1676,8 @@
   "chirp.notif.event": "Something is happening on Chirp",
   "chirp.notif.favo": "Favo bank update (simulation)",
   "chirp.notif.follow": "{name} followed you",
+  "chirp.notif.group": "{name} wrote in a group",
+  "chirp.notif.other": "New from {name}",
   "chirp.notif.like": "{name} liked your chirp",
   "chirp.notif.mention": "{name} mentioned you",
   "chirp.notif.money": "Money moved in your account",
