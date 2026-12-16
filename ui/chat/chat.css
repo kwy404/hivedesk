@@ -194,6 +194,8 @@
 .cx-errbox > .cx-ic { color: var(--cx-bad); margin-top: 2px; }
 .cx-errbox p { margin: 0 0 6px; }
 .cx-errdetail { font-size: 12.5px; color: var(--cx-muted); }
+.cx-errdetail summary { cursor: pointer; }
+.cx-errdetail p { margin: 4px 0 0; overflow-wrap: anywhere; }
 .cx-errrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 
 /* ---------- composer ---------- */

@@ -2,6 +2,7 @@
 // at the bottom. Works on the desktop (the engine backend) and in the Android app (on-device or paired),
 // in every UI language. Developer features stay out of here; the desktop shell adds them through `features`.
 import { h } from '../js/dom.js';
+import { plainError } from '../js/plain-error.js';
 import { place as placeFloating } from '../js/position.js';
 import { t, locale, onLocale, fmtBytes, fmtKeys } from '../js/i18n.js';
 import { renderMarkdown, plainText } from './markdown.js';
@@ -389,7 +390,11 @@ export function mountChat(o) {
 
   function errorBox(err) {
     const key = { no_model: 'cx.err.noModel', model_failed: 'cx.err.failed', offline: 'cx.err.offline', timeout: 'cx.err.timeout', no_memory: 'cx.err.memory' }[err.code] || 'cx.err.generic';
-    const box = h('div', { class: 'cx-errbox', role: 'alert' }, ic('warn'), h('div', {}, h('p', { tx: key }), err.message && key === 'cx.err.generic' ? h('p', { class: 'cx-errdetail', text: err.message }) : null));
+    // never raw engine text up front: a plain sentence, and the technical line folded under Details
+    const plain = key === 'cx.err.generic' ? plainError(err.message) : null;
+    const detail = String(err.message || '').trim();
+    const box = h('div', { class: 'cx-errbox', role: 'alert' }, ic('warn'), h('div', {}, h('p', { tx: plain?.key || key }),
+      detail && key === 'cx.err.generic' ? h('details', { class: 'cx-errdetail' }, h('summary', { tx: 'plainerr.details' }), h('p', { text: detail })) : null));
     const row = h('div', { class: 'cx-errrow' }, h('button', { type: 'button', class: 'cx-btn', tx: 'cx.retry', on: { click: () => regenerate() } }));
     if (err.code === 'no_model' && features.model) row.append(h('button', { type: 'button', class: 'cx-btn cx-btn-q', tx: 'cx.err.setup', on: { click: () => features.model() } }));
     box.append(row);
