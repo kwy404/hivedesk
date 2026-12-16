@@ -79,12 +79,37 @@ function build(host, ctx, opts = {}) {
     return { close };
   }
 
+  // Five places a person needs every day stay in the bar; everything else (the world tools, the bank and the other
+  // apps, settings) sits in one "More" sheet, grouped, so the bar never grows into a wall of buttons.
+  const PRIMARY = ['home', 'explore', 'notifications', 'section:dms', 'profile'];
   function paintNav() {
+    const primary = PRIMARY.map((id) => {
+      if (id.startsWith('section:')) { const d = sections.get(id.slice(8)); return d ? navBtn(id, d.icon || 'chat', d.labelKey, d.badge?.() || 0) : null; }
+      const n = NAV.find((x) => x.id === id);
+      return navBtn(n.id, n.glyph, `chirp.nav.${n.id}`, n.id === 'notifications' ? S.unread : 0);
+    });
+    const hiddenBadges = [...sections.entries()].filter(([id]) => !PRIMARY.includes(`section:${id}`)).reduce((n, [, d]) => n + (Number(d.badge?.()) || 0), 0);
+    const cur = stack[stack.length - 1]?.name;
+    const inMore = cur && !PRIMARY.includes(cur);
+    const more = h('button', { type: 'button', class: `chp-navb ${inMore ? 'on' : ''}`, 'aria-haspopup': 'dialog', title: t('chirp.nav.more'), on: { click: () => openMore() } },
+      icon('more'), h('span', { class: 'chp-navl', tx: 'chirp.nav.more' }), hiddenBadges ? h('span', { class: 'chp-badge-n', text: hiddenBadges > 99 ? '99+' : String(hiddenBadges) }) : null);
     navEl.replaceChildren(
       h('div', { class: 'chp-brand', html: logoSvg({ size: 26 }) }, h('span', { class: 'chp-word', tx: 'chirp.title' })),
-      ...NAV.map((n) => navBtn(n.id, n.glyph, `chirp.nav.${n.id}`, n.id === 'notifications' ? S.unread : 0)),
-      ...[...sections.entries()].map(([id, d]) => navBtn(`section:${id}`, d.icon || 'chat', d.labelKey, d.badge?.() || 0)),
+      ...primary.filter(Boolean), more,
       h('button', { type: 'button', class: 'chp-post-btn', on: { click: () => nav.compose({}) } }, icon('plus'), h('span', { tx: 'chirp.compose.send' })));
+  }
+  function openMore() {
+    let sh = null;
+    const go = (id) => { sh?.close(); stack.length = 0; nav.go(id); };
+    const tile = (id, glyph, key, badge = 0) => h('button', { type: 'button', class: 'chp-more-t', on: { click: () => go(id) } },
+      icon(glyph), h('span', { class: 'chp-more-l', tx: key }), badge ? h('span', { class: 'chp-badge-n', text: badge > 99 ? '99+' : String(badge) }) : null);
+    const world = ['rooms', 'stories', 'graph', 'history', 'cast'].map((id) => tile(id, NAV.find((n) => n.id === id).glyph, `chirp.nav.${id}`));
+    const apps = [...sections.entries()].filter(([id]) => !PRIMARY.includes(`section:${id}`)).map(([id, d]) => tile(`section:${id}`, d.icon || 'chat', d.labelKey, Number(d.badge?.()) || 0));
+    const body = h('div', { class: 'chp-more-b' },
+      h('h3', { class: 'chp-more-h', tx: 'chirp.more.apps' }), h('div', { class: 'chp-more-g' }, apps),
+      h('h3', { class: 'chp-more-h', tx: 'chirp.more.world' }), h('div', { class: 'chp-more-g' }, world),
+      h('div', { class: 'chp-more-g' }, tile('settings', 'more', 'chirp.nav.settings')));
+    sh = sheet('chirp.nav.more', body);
   }
   rebuildNav = paintNav;
   function navBtn(id, glyph, key, badge) {

@@ -59,7 +59,8 @@ describe('Chirp window', () => {
     await ticks(20);
     const root = document.querySelector('.chp');
     expect(root).toBeTruthy();
-    expect(root.querySelectorAll('.chp-navb').length).toBeGreaterThanOrEqual(10);
+    expect(root.querySelectorAll('.chp-navb').length).toBeGreaterThanOrEqual(5);
+    expect(root.querySelectorAll('.chp-navb').length).toBeLessThanOrEqual(7);
     expect(root.querySelector('.chp-logo')).toBeTruthy();
     expect(root.querySelectorAll('.chp-tab').length).toBe(3);
     const area = root.querySelector('.chp-compose textarea');
@@ -89,9 +90,25 @@ describe('Chirp window', () => {
       await ticks(12);
       expect(root.querySelector('.chp-view').children.length, label).toBeGreaterThan(0);
     }
+    // and every place in the More sheet
+    const moreBtn = () => root.querySelector('.chp-navb[aria-haspopup="dialog"]');
+    moreBtn().click();
+    await ticks(4);
+    const n = root.querySelectorAll('.chp-more-t').length;
+    expect(n).toBeGreaterThanOrEqual(6);
+    for (let i = 0; i < n; i++) {
+      if (!root.querySelector('.chp-more-t')) { moreBtn().click(); await ticks(4); }
+      const tile = root.querySelectorAll('.chp-more-t')[i];
+      const label = tile.textContent;
+      tile.click();
+      await ticks(12);
+      expect(root.querySelector('.chp-view').children.length, label).toBeGreaterThan(0);
+    }
     expect(errors).toEqual([]);
-    // a profile with affection meters
-    root.querySelectorAll('.chp-navb')[7].click();
+    // a profile with affection meters (Characters, in the More sheet)
+    moreBtn().click();
+    await ticks(4);
+    [...root.querySelectorAll('.chp-more-t')].find((x) => x.textContent === EN['chirp.nav.cast']).click();
     await ticks(12);
     root.querySelector('.chp-person').click();
     await ticks(12);
