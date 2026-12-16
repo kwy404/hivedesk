@@ -115,7 +115,7 @@ export function row({ lead = null, title, sub = null, value = null, valueCls = '
   const el = h(on ? 'button' : 'div', { class: ['fv-row', on ? 'fv-row-btn' : ''], type: on ? 'button' : undefined, on: on ? { click: on } : undefined },
     lead ? h('span', { class: 'fv-row-lead' }, lead) : null,
     h('span', { class: 'fv-row-main' }, title instanceof Node ? title : h('span', { class: 'fv-row-t', text: title }), sub ? (sub instanceof Node ? sub : h('span', { class: 'fv-row-s', text: sub })) : null),
-    value != null ? h('span', { class: ['fv-row-v', valueCls] }, value instanceof Node ? value : String(value)) : null,
+    value != null ? h('span', { class: ['fv-row-v', valueCls] }, value) : null,
     extra);
   return el;
 }

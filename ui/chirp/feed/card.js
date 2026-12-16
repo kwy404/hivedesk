@@ -58,13 +58,14 @@ function media(p) {
 function poll(p) {
   if (!p.poll) return null;
   // votes of the cast plus the crowd's votes (src/chirp/people), when the feed carries them
-  const votes = (o, i) => o.votes.length + (p.crowd?.poll?.[i] || 0);
-  const total = p.poll.options.reduce((n, o, i) => n + votes(o, i), 0);
-  const mine = p.poll.options.findIndex((o) => o.votes.includes(ME));
-  return h('div', { class: 'chp-poll' }, p.poll.options.map((o, i) => {
+  const opts = Array.isArray(p.poll.options) ? p.poll.options : [];
+  const votes = (o, i) => (o?.votes?.length || 0) + (p.crowd?.poll?.[i] || 0);
+  const total = opts.reduce((n, o, i) => n + votes(o, i), 0);
+  const mine = opts.findIndex((o) => o?.votes?.includes(ME));
+  return h('div', { class: 'chp-poll' }, opts.map((o, i) => {
     const pct = total ? Math.round((votes(o, i) / total) * 100) : 0;
     return h('button', { type: 'button', class: `chp-poll-o ${mine === i ? 'on' : ''}`, on: { click: async (e) => { e.stopPropagation(); const r = await run('chirp.vote', { id: p.id, option: i }); if (r) update(r); } } },
-      h('span', { class: 'chp-poll-bar', style: { width: `${mine === -1 ? 0 : pct}%` } }), h('span', { class: 'chp-poll-l', text: o.label }), mine === -1 ? null : h('span', { class: 'chp-poll-p', text: `${pct}%` }));
+      h('span', { class: 'chp-poll-bar', style: { width: `${mine === -1 ? 0 : pct}%` } }), h('span', { class: 'chp-poll-l', text: o?.label }), mine === -1 ? null : h('span', { class: 'chp-poll-p', text: `${pct}%` }));
   }), h('span', { class: 'chp-muted', tx: 'chirp.poll.votes', txArgs: { n: total } }));
 }
 
@@ -82,7 +83,7 @@ function newspaper(p) {
     playing = false;
   });
   return h('div', { class: 'chp-paper' },
-    h('div', { class: 'chp-paper-h' }, h('span', { class: 'chp-paper-t', text: p.text.split('\n')[0] }), h('span', { class: 'chp-muted', text: p.meta?.day || '' })),
+    h('div', { class: 'chp-paper-h' }, h('span', { class: 'chp-paper-t', text: String(p.text || '').split('\n')[0] }), h('span', { class: 'chp-muted', text: p.meta?.day || '' })),
     p.meta?.lead ? h('p', { class: 'chp-paper-lead', text: p.meta.lead }) : null,
     h('ol', { class: 'chp-paper-l' }, hl.map((x) => h('li', { text: x }))),
     h('div', { class: 'chp-row' }, play, h('span', { class: 'chp-muted', tx: 'chirp.paper.by', txArgs: { name: by.name } })));
@@ -92,8 +93,8 @@ function quoteBox(id) {
   const q = posts.get(id);
   if (!q) return null;
   return h('div', { class: 'chp-quote', on: { click: (e) => { e.stopPropagation(); nav.go('thread', { id }); } } },
-    h('div', { class: 'chp-quote-h' }, avatar(q.authorId, 'xs', { dot: false, click: false }), nameRow(q.authorId, { title: false }), h('span', { class: 'chp-time', text: ago(q.at) })),
-    h('div', { class: 'chp-text', text: q.deleted ? t('chirp.deleted') : q.text.slice(0, 280) }));
+    h('div', { class: 'chp-quote-h' }, avatar(q.authorId, 'xs', { dot: false, click: false }), nameRow(q.authorId, { title: false }), h('span', { class: 'chp-time', text: q.at ? ago(q.at) : '' })),
+    h('div', { class: 'chp-text', text: q.deleted ? t('chirp.deleted') : String(q.text || '').slice(0, 280) }));
 }
 
 /** Counts with the crowd of procedural people added (likes, reposts and comments they leave in aggregate). */
@@ -148,7 +149,7 @@ function fill(el, p, o) {
   el.dataset.kind = p.kind;
   const parent = p.replyTo && !o.compact ? posts.get(p.replyTo) : null;
   const body = h('div', { class: 'chp-card-b' },
-    h('div', { class: 'chp-card-h' }, nameRow(p.authorId), h('span', { class: 'chp-time', title: new Date(p.at).toLocaleString(), text: ago(p.at) }),
+    h('div', { class: 'chp-card-h' }, nameRow(p.authorId), h('span', { class: 'chp-time', title: p.at ? new Date(p.at).toLocaleString() : null, text: p.at ? ago(p.at) : '' }),
       p.community ? h('button', { type: 'button', class: 'chp-chip', text: t(`chirp.cm.${p.community}`), on: { click: (e) => { e.stopPropagation(); nav.go('explore', { community: p.community }); } } }) : null),
     p.replyTo && !o.compact ? h('div', { class: 'chp-ctx', tx: 'chirp.replyingTo', txArgs: { handle: parent ? person(parent.authorId).handle : '' } }) : null,
     p.deleted ? h('div', { class: 'chp-text chp-muted', tx: 'chirp.deleted' })
