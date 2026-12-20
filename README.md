@@ -1,3 +1,5 @@
+<p align="center"><a href="https://github.com/sponsors/kwy404"><img src="https://img.shields.io/badge/Sponsor-kwy404-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor kwy404 on GitHub"></a></p>
+
 <h1 align="center">hivedesk</h1>
 
 <p align="center"><b>A private AI assistant that runs on your own computer and phone: free, offline, with no account and no API key.</b><br>
